@@ -1,6 +1,6 @@
 id: "door-single-swing"
 name: "Single swing door"
-version: "0.2.0"
+version: "0.3.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-01"
@@ -288,11 +288,30 @@ parameters:
     label: "Plan opening angle"
     group: "Drawing"
     limits:
-      min: 30.0
+      min: 0.0
       max: 180.0
       step:
         metric: 15.0
         imperial: 15.0
+  leaf_angle:
+    type: "angle"
+    default: 0.0
+    label: "Leaf opening angle in 3D"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 180.0
+      step:
+        metric: 15.0
+        imperial: 15.0
+  cut_depth:
+    type: "length"
+    default: 0.0
+    label: "Opening cut depth"
+    group: "Opening"
+    limits:
+      min: 0.0
+      max: 1.0
   frame_material:
     type: "material"
     default: "painted_timber"
@@ -352,6 +371,9 @@ rules:
     front_casing_inset:
       expr: "if leaf_type = \"rebated\" then leaf_lap + mm(2) else 0"
       note: "Front casing steps back so the rebated leaf lap sits beside it."
+    void_from:
+      expr: "if cut_depth > 0 and cut_depth < host.thickness then host.face_front - seat_y - cut_depth else -host.face_back - seat_y - mm(10)"
+      note: "Back end of the opening (y). A cut depth of 0, or one at least the host's thickness, cuts through; a smaller one cuts that deep from the swing-side face."
     hinge: "[-leaf_width / 2, leaf_front]"
     leaf_tip: "[hinge[1] + leaf_width * cos(opening_angle), hinge[2] + leaf_width * sin(opening_angle)]"
     hinge_sym:
@@ -519,11 +541,18 @@ recipe:
       profile: "leaf_core_outline"
       from: "leaf_back"
       to: "leaf_front - leaf_lap_thickness"
-  leaf:
+  leaf_closed:
     op: "union"
     args:
       items: "[leaf_flush, leaf_lap_part, leaf_core]"
     note: "Union skips steps whose 'when' is false."
+  leaf:
+    op: "rotate"
+    args:
+      geometry: "leaf_closed"
+      center: "[hinge[1], hinge[2], 0]"
+      angle: "leaf_angle"
+    note: "The leaf turned about its hinge line by the 3D opening angle (0: closed)."
   panel_low:
     op: "extrude"
     args:
@@ -593,20 +622,32 @@ recipe:
       profile: "circle([handle_x, handle_height - key_distance], mm(20))"
       from: "leaf_back - mm(8)"
       to: "leaf_back"
-  handle:
+  handle_closed:
     op: "union"
     args:
       items: "[rose_front, neck_front, lever_front, rose_back, neck_back, lever_back, key_rose_front, key_rose_back]"
+  handle:
+    op: "rotate"
+    args:
+      geometry: "handle_closed"
+      center: "[hinge[1], hinge[2], 0]"
+      angle: "leaf_angle"
   lever_simple_profile:
     op: "rectangle"
     plane: "xz"
     args:
       min: "[handle_x - mm(130), handle_height - mm(10)]"
       max: "[handle_x + mm(10), handle_height + mm(10)]"
-  handle_simple:
+  handle_simple_closed:
     op: "union"
     args:
       items: "[extrude(lever_simple_profile, leaf_front, leaf_front + mm(55)), extrude(lever_simple_profile, leaf_back - mm(55), leaf_back)]"
+  handle_simple:
+    op: "rotate"
+    args:
+      geometry: "handle_simple_closed"
+      center: "[hinge[1], hinge[2], 0]"
+      angle: "leaf_angle"
   hinge_knuckle:
     op: "circle"
     plane: "xy"
@@ -621,7 +662,7 @@ recipe:
     op: "extrude"
     args:
       profile: "opening"
-      from: "-host.face_back - seat_y - mm(10)"
+      from: "void_from"
       to: "host.face_front - seat_y + mm(10)"
   jamb_left_plan:
     op: "union"
