@@ -32,6 +32,7 @@ parameters:
     options:
       - "top"
       - "core_top"
+      - "centre"
       - "bottom"
   elevation_offset:
     type: "length"
@@ -72,7 +73,7 @@ rules:
       expr: "for i in 1..count(layers) return sum(sublist(layers.thickness, 1, i)) - layers[i].thickness"
       note: "Depth of each layer's top face below the slab top."
     core_index: "if count(index_of(layers.core, true)) > 0 then index_of(layers.core, true)[1] else ceiling(count(layers) / 2)"
-    top_z: "if reference = \"top\" then elevation_offset else if reference = \"core_top\" then elevation_offset + layer_start[core_index] else elevation_offset + total_thickness"
+    top_z: "if reference = \"top\" then elevation_offset else if reference = \"core_top\" then elevation_offset + layer_start[core_index] else if reference = \"centre\" then elevation_offset + total_thickness / 2 else elevation_offset + total_thickness"
     bottom_z: "top_z - total_thickness"
     gross_area: "abs(sum(for i in 1..count(boundary) return boundary[i][1] * boundary[modulo(i, count(boundary)) + 1][2] - boundary[modulo(i, count(boundary)) + 1][1] * boundary[i][2])) / 2"
     holes_area: "sum(append(for h in holes return abs(sum(for i in 1..count(h) return h[i][1] * h[modulo(i, count(h)) + 1][2] - h[modulo(i, count(h)) + 1][1] * h[i][2])) / 2, 0))"
