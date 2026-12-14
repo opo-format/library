@@ -415,6 +415,12 @@ recipe:
     args:
       min: "[-rebate_width / 2, -mm(1)]"
       max: "[rebate_width / 2, rebate_height]"
+  stop_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-rebate_width / 2, 0]"
+      max: "[rebate_width / 2, rebate_height]"
   clear_outline:
     op: "rectangle"
     plane: "xz"
@@ -462,7 +468,7 @@ recipe:
   stop_profile:
     op: "difference"
     args:
-      a: "rebate_outline"
+      a: "stop_outline"
       b: "clear_outline"
   stop:
     op: "extrude"
