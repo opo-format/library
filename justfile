@@ -14,7 +14,7 @@ ifc:
     if [ ! -d "$src/schemas" ]; then
         rm -rf "$src" && mkdir -p "$src"
         git -C "$src" init -q
-        git -C "$src" fetch -q --depth 1 --filter=blob:none https://github.com/buildingSMART/IFC4.x-development "$rev"
+        git -C "$src" fetch -q --depth 1 https://github.com/buildingSMART/IFC4.x-development "$rev"
         git -C "$src" checkout -q FETCH_HEAD -- schemas
     fi
     {{opo}} ifc "$src/schemas" -o build/ifc
