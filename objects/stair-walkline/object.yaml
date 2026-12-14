@@ -463,7 +463,7 @@ rules:
     cu:
       expr: "for c in cidx return if ckind[c] = \"landing\" then 1 else winders"
       note: "Treads used by each corner (a landing counts as one)."
-    nflight_treads: "treads - sum(cu)"
+    nflight_treads: "treads - (if nc > 0 then sum(cu) else 0)"
     fcum: "for i in 1..nseg return sum(for j in 1..i return max(fl[j], 0))"
     nf:
       expr: "for i in 1..nseg return round(nflight_treads * fcum[i] / fcum[nseg]) - (if i = 1 then 0 else round(nflight_treads * fcum[i - 1] / fcum[nseg]))"
