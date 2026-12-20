@@ -505,8 +505,14 @@ rules:
     steps:
       expr: "for i in 1..2 * treads return if modulo(i, 2) = 1 then [tread_x[(i + 1) / 2], (i + 1) / 2 * riser] else [tread_x[i / 2] + tread_d[i / 2], i / 2 * riser]"
       note: "Front and back of each tread and of the landing."
-    underside: "if landing then [[run, treads * riser - waist_v], [xa, z_land - waist_thickness], [xb, z_land - waist_thickness], [under_x0, under_z0]] else [[run, treads * riser - waist_v], [under_x0, under_z0]]"
-    profile_points: "if structure = \"waist\" then concatenate([[0, 0]], steps, [[run, total_rise]], underside) else concatenate([[0, 0]], steps, [[run, total_rise], [run, 0]])"
+    top_end:
+      expr: "if last_tread_flush then run + tread_going else run"
+      note: "Back of the solid. With a flush top the last riser climbs to the upper floor at total_rise and the solid continues one going behind it, under the floor edge, so the top riser has material behind it (no tread is added)."
+    underside: "if landing then [[top_end, total_rise - waist_v], [xa, z_land - waist_thickness], [xb, z_land - waist_thickness], [under_x0, under_z0]] else [[top_end, total_rise - waist_v], [under_x0, under_z0]]"
+    top_points:
+      expr: "if last_tread_flush then [[run, total_rise], [top_end, total_rise]] else []"
+      note: "Last riser and the floor edge behind it; empty when the stair has its own top tread."
+    profile_points: "if structure = \"waist\" then concatenate([[0, 0]], steps, top_points, underside) else concatenate([[0, 0]], steps, top_points, [[top_end, 0]])"
     has_stringers: "structure = \"timber_stringers\" or structure = \"steel_stringers\""
     j_cut: "floor(view.cut_height / riser)"
     x_cut:
