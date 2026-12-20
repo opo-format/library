@@ -1,6 +1,6 @@
 id: "window-casement"
 name: "Casement / tilt-turn window"
-version: "0.3.0"
+version: "0.4.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-08"
@@ -1066,6 +1066,12 @@ rules:
     stop_clear:
       expr: "[min(pws) - 2 * stop_width, panel_clear_height - 2 * stop_width]"
       note: "Clear size inside the stop of the narrowest panel (width, height)."
+    bar_gap_x:
+      expr: "for i in 1..n return (pws[i] - (if opens[i] then 2 * sash_width else 0)) / (bar_columns + 1) - bar_width"
+      note: "Clear glass between two glazing bar columns (or between a bar and the edge of the glass), for each panel."
+    bar_gap_y:
+      expr: "for i in 1..n return (panel_clear_height - (if opens[i] then 2 * sash_width else 0)) / (bar_rows + 1) - bar_width"
+      note: "Clear glass between two glazing bar rows, for each panel."
     sash_inner_w: "min(pws) - 2 * sash_width"
     sash_inner_h: "zi1 - (z0 + frame_width) - 2 * sash_width"
     net_area:
@@ -1100,6 +1106,22 @@ rules:
       expr: "stop_width = 0 or 2 * stop_width < min(pws) - 2 * sash_width"
       severity: "error"
       message: "The stop is too wide for the panel."
+    sash_height_fits:
+      expr: "not(rect) or panel_clear_height > 2 * sash_width + 0.05"
+      severity: "error"
+      message: "The window is too low for its frame and sashes: no glass is left. Make it higher, or the sash and frame narrower. (Working limit: at least 50 mm of glass.)"
+    glass_fits_sash:
+      expr: "not(rect) or glass_thickness <= sash_depth or count(index_of(opens, true)) = 0"
+      severity: "error"
+      message: "The glass is thicker than the sash, so it sticks out. Use thinner glass or a deeper sash."
+    glass_fits_frame:
+      expr: "glass_thickness <= frame_depth"
+      severity: "error"
+      message: "The glass is thicker than the frame is deep, so it sticks out. Use thinner glass or a deeper frame."
+    bars_apart:
+      expr: "not(rect) or (bar_columns = 0 and bar_rows = 0) or ((bar_columns = 0 or min(bar_gap_x) >= 0.02) and (bar_rows = 0 or min(bar_gap_y) >= 0.02))"
+      severity: "error"
+      message: "The glazing bars are too close together: they would merge. Use fewer bars or narrower bars. (Working limit: at least 20 mm of glass between two bars.)"
     panels_fit:
       expr: "min(pws) > 2 * sash_width + 0.05"
       severity: "error"
