@@ -5221,7 +5221,7 @@ IfcColumn:
       op: "union"
       plane: "xy"
       args:
-        items: "[rotate(if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else if profile_kind = \"drawn\" then difference(polygon(drawn_outline), for h in drawn_holes return polygon(h)) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])]), [0, 0], roll - 90)]"
+        items: "[rotate(if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else if profile_kind = \"drawn\" then move(difference(region(outline), for h in holes return region(h)), drawn_shift) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])]), [0, 0], roll - 90)]"
       note: "Plan symbol of a vertical member at its axis: the outline of its own profile, at the justification point."
   representations:
     plan.low:
@@ -5268,6 +5268,20 @@ IfcColumn:
             holes: []
             material: "reinforced_concrete"
           note: "Example outline with straight sides; the area is 0.09 m²."
+        - name: "Drawn stadium 0.6 × 0.2 (lines and arcs)"
+          values:
+            profile_kind: "drawn"
+            outline:
+              start: [0.0, 0.0]
+              segments:
+                - line: {to: [0.4, 0.0]}
+                - arc: {through: [0.5, 0.1], to: [0.4, 0.2]}
+                - line: {to: [0.0, 0.2]}
+                - arc: {through: [-0.1, 0.1], to: [0.0, 0.0]}
+              closed: true
+            holes: []
+            material: "reinforced_concrete"
+          note: "Straight sides 0.4 m long, end caps of radius 0.1 m; the box is 0.6 × 0.2 m and the area 0.111416 m² (the volume of a 3 m column 0.334248 m³)."
         - name: "Drawn outline 0.4 × 0.3 with a 0.1 × 0.1 hole"
           values:
             profile_kind: "drawn"

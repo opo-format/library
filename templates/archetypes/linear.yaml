@@ -27,7 +27,7 @@ parameters:
       channel: "Channel (U)"
       angle: "Angle (L)"
       drawn: "Drawn outline"
-    description: "Profiles from the shared profile library set these values by variant. A drawn outline (straight sides) takes its size from the outline and holes slots."
+    description: "Profiles from the shared profile library set these values by variant. A drawn outline (lines and arcs) takes its size from the outline and holes slots."
   profile_name:
     type: "text"
     default: ""
@@ -141,40 +141,40 @@ slots:
       min_segment_length: 0.01
     description: "Axis of the member (the justification point of the profile follows it)."
   outline:
-    type: "polygon"
+    type: "curve_loop"
     plane: "profile"
     default: [[0.0, 0.0], [0.4, 0.0], [0.3, 0.3], [0.1, 0.3]]
     rules:
       closed: true
       non_self_intersecting: true
-    description: "Closed outline of a drawn profile (profile_kind drawn), straight sides, in metres: u across, v up. Justification and roll work from the box around it."
+    description: "Closed outline of a drawn profile (profile_kind drawn), in metres: u across, v up. Lines and arcs, or a circle (proposal 0012). Justification and roll work from the box around the true outline."
   holes:
-    type: "polygon_list"
+    type: "curve_loop_list"
     plane: "profile"
     default: []
     rules:
       inside: "outline"
-    description: "Holes of a drawn profile: closed outlines inside the outline, straight sides."
+    description: "Holes of a drawn profile: closed outlines inside the outline, lines and arcs."
 rules:
   derived:
-    outline_u: "for p in outline return p[1]"
-    outline_v: "for p in outline return p[2]"
+    outline_box:
+      expr: "bounds(outline)"
+      note: "The box around the true outline (proposal 0016): arcs count by their curve, not by their end points."
     profile_width:
-      expr: "if profile_kind = \"drawn\" then max(outline_u) - min(outline_u) else width"
+      expr: "if profile_kind = \"drawn\" then outline_box.size[1] else width"
       note: "Width of the box around the profile (the drawn outline, or the width parameter)."
     cu:
       expr: "if justification_h = \"left\" then -profile_width / 2 else if justification_h = \"right\" then profile_width / 2 else 0"
       note: "Profile centre, across."
     profile_height:
-      expr: "if profile_kind = \"circle\" or profile_kind = \"circ_hollow\" then width else if profile_kind = \"drawn\" then max(outline_v) - min(outline_v) else depth"
+      expr: "if profile_kind = \"circle\" or profile_kind = \"circ_hollow\" then width else if profile_kind = \"drawn\" then outline_box.size[2] else depth"
       note: "Height of the box around the profile."
     cv:
       expr: "if justification_v = \"top\" then -profile_height / 2 else if justification_v = \"bottom\" then profile_height / 2 else 0"
       note: "Profile centre, up."
-    drawn_outline:
-      expr: "for p in outline return [p[1] + cu - (max(outline_u) + min(outline_u)) / 2, p[2] + cv - (max(outline_v) + min(outline_v)) / 2]"
-      note: "The drawn outline moved so that the centre of its box is at the profile centre."
-    drawn_holes: "for h in holes return for p in h return [p[1] + cu - (max(outline_u) + min(outline_u)) / 2, p[2] + cv - (max(outline_v) + min(outline_v)) / 2]"
+    drawn_shift:
+      expr: "[cu - outline_box.centre[1], cv - outline_box.centre[2]]"
+      note: "Moves the drawn outline so that the centre of its box is at the profile centre."
     seg_start: "[path[2][1] - path[1][1], path[2][2] - path[1][2], path[2][3] - path[1][3]]"
     seg_end: "[path[count(path)][1] - path[count(path) - 1][1], path[count(path)][2] - path[count(path) - 1][2], path[count(path)][3] - path[count(path) - 1][3]]"
     len_start: "sqrt(seg_start[1] ** 2 + seg_start[2] ** 2 + seg_start[3] ** 2)"
@@ -187,8 +187,8 @@ rules:
     length: "sum(for i in 1..count(axis_path) - 1 return sqrt((axis_path[i + 1][1] - axis_path[i][1]) ** 2 + (axis_path[i + 1][2] - axis_path[i][2]) ** 2 + (axis_path[i + 1][3] - axis_path[i][3]) ** 2))"
     plan_path: "for p in axis_path return [p[1], p[2]]"
     area:
-      expr: "if profile_kind = \"rectangle\" then width * depth else if profile_kind = \"i_section\" then 2 * width * flange_thickness + (depth - 2 * flange_thickness) * web_thickness else if profile_kind = \"circle\" then 3.141592653589793 * (width / 2) ** 2 else if profile_kind = \"rect_hollow\" then width * depth - (width - 2 * wall_thickness) * (depth - 2 * wall_thickness) else if profile_kind = \"circ_hollow\" then 3.141592653589793 * ((width / 2) ** 2 - (width / 2 - wall_thickness) ** 2) else if profile_kind = \"channel\" then 2 * width * flange_thickness + (depth - 2 * flange_thickness) * web_thickness else if profile_kind = \"drawn\" then abs(sum(for i in 1..count(outline) return outline[i][1] * outline[if i = count(outline) then 1 else i + 1][2] - outline[if i = count(outline) then 1 else i + 1][1] * outline[i][2])) / 2 - sum(concatenate([0], for h in holes return abs(sum(for i in 1..count(h) return h[i][1] * h[if i = count(h) then 1 else i + 1][2] - h[if i = count(h) then 1 else i + 1][1] * h[i][2])) / 2)) else (width + depth - wall_thickness) * wall_thickness"
-      note: "Cross-section area (fillets ignored); for a drawn outline the area inside the outline minus the holes."
+      expr: "if profile_kind = \"rectangle\" then width * depth else if profile_kind = \"i_section\" then 2 * width * flange_thickness + (depth - 2 * flange_thickness) * web_thickness else if profile_kind = \"circle\" then 3.141592653589793 * (width / 2) ** 2 else if profile_kind = \"rect_hollow\" then width * depth - (width - 2 * wall_thickness) * (depth - 2 * wall_thickness) else if profile_kind = \"circ_hollow\" then 3.141592653589793 * ((width / 2) ** 2 - (width / 2 - wall_thickness) ** 2) else if profile_kind = \"channel\" then 2 * width * flange_thickness + (depth - 2 * flange_thickness) * web_thickness else if profile_kind = \"drawn\" then area(outline) - sum(concatenate([0], for h in holes return area(h))) else (width + depth - wall_thickness) * wall_thickness"
+      note: "Cross-section area (fillets ignored); for a drawn outline the area inside the true outline minus the holes."
     density:
       expr: "if material = \"steel\" then 7850 else if material = \"reinforced_concrete\" then 2500 else if material = \"concrete\" then 2400 else null"
       note: "From the material (null if the material has no density)."
@@ -198,13 +198,13 @@ rules:
       severity: "error"
       message: "The path needs at least two points."
     outline_points:
-      expr: "profile_kind != \"drawn\" or count(outline) >= 3"
+      expr: "profile_kind != \"drawn\" or (area(outline) != null and area(outline) > 0)"
       severity: "error"
-      message: "A drawn outline needs at least three points."
+      message: "A drawn outline must enclose an area."
     holes_inside:
-      expr: "profile_kind != \"drawn\" or (sum(concatenate([0], for h in holes return sum(for q in h return if modulo(sum(for i in 1..count(outline) return if (outline[i][2] > q[2]) != (outline[if i = count(outline) then 1 else i + 1][2] > q[2]) and q[1] < (outline[if i = count(outline) then 1 else i + 1][1] - outline[i][1]) * (q[2] - outline[i][2]) / (outline[if i = count(outline) then 1 else i + 1][2] - outline[i][2]) + outline[i][1] then 1 else 0), 2) = 1 then 0 else 1))) = 0 and sum(concatenate([0], for h in holes return sum(for i in 1..count(h) return sum(for k in 1..count(outline) return if ((h[if i = count(h) then 1 else i + 1][1] - h[i][1]) * (outline[k][2] - h[i][2]) - (h[if i = count(h) then 1 else i + 1][2] - h[i][2]) * (outline[k][1] - h[i][1])) * ((h[if i = count(h) then 1 else i + 1][1] - h[i][1]) * (outline[if k = count(outline) then 1 else k + 1][2] - h[i][2]) - (h[if i = count(h) then 1 else i + 1][2] - h[i][2]) * (outline[if k = count(outline) then 1 else k + 1][1] - h[i][1])) < 0 and ((outline[if k = count(outline) then 1 else k + 1][1] - outline[k][1]) * (h[i][2] - outline[k][2]) - (outline[if k = count(outline) then 1 else k + 1][2] - outline[k][2]) * (h[i][1] - outline[k][1])) * ((outline[if k = count(outline) then 1 else k + 1][1] - outline[k][1]) * (h[if i = count(h) then 1 else i + 1][2] - outline[k][2]) - (outline[if k = count(outline) then 1 else k + 1][2] - outline[k][2]) * (h[if i = count(h) then 1 else i + 1][1] - outline[k][1])) < 0 then 1 else 0)))) = 0)"
+      expr: "profile_kind != \"drawn\" or (area(outline) != null and area(outline) - sum(concatenate([0], for h in holes return area(h))) > 0)"
       severity: "error"
-      message: "A hole of the drawn profile lies outside the outline, or crosses it."
+      message: "The holes of the drawn profile leave no area (the input rule `inside` checks that each lies in the outline)."
     walls_fit:
       expr: "not((profile_kind = \"rect_hollow\" or profile_kind = \"circ_hollow\") and 2 * wall_thickness >= min(width, profile_height))"
       severity: "error"
@@ -219,7 +219,7 @@ recipe:
     op: "union"
     plane: "profile"
     args:
-      items: "[if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else if profile_kind = \"drawn\" then difference(polygon(drawn_outline), for h in drawn_holes return polygon(h)) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])])]"
+      items: "[if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else if profile_kind = \"drawn\" then move(difference(region(outline), for h in holes return region(h)), drawn_shift) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])])]"
     note: "Profile in its own plane: u across (left of travel), v up."
   body:
     op: "sweep"
