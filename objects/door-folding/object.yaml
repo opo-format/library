@@ -1,17 +1,1090 @@
 id: "door-folding"
 name: "Folding door"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "O-05"
+type_name: "Folding door 1600 × 2100 clear opening, 4 panels"
+description: "Two to eight panels on a top track that fold into a zig-zag at one side or at both sides of the opening. fold_angle turns the panels in 3D and in plan; at 0 the panels lie in one line and close the opening."
+tags:
+  - "door"
+  - "folding"
+  - "generic"
+references:
+  - ref: "ifc-4.3-pset-doorliningproperties-pset-doorpanelproperties"
+    role: "IFC parameters"
+    used: "Names and meaning of LiningDepth, LiningThickness, CasingThickness, CasingDepth, ThresholdThickness, ThresholdDepth, PanelDepth."
+  - ref: "iso-21542-2021-eu-en-17210-functional-requirements-ada-2010"
+    role: "rules"
+    used: "Accessibility rule set layers."
+  - ref: "us-ada-2010-standards"
+    role: "rules"
+    used: "404.2.3 clear width and 404.2.7 hardware heights in the US ADA rule set layer."
+parameters:
+  nominal_width:
+    type: "length"
+    default: 1.6
+    label: "Clear width of the opening"
+    group: "Size"
+    limits:
+      min: 0.5
+      max: 6.0
+      step:
+        metric: 0.005
+        imperial: 0.0127
+  nominal_height:
+    type: "length"
+    default: 2.1
+    label: "Height of the opening"
+    group: "Size"
+    limits:
+      min: 1.8
+      max: 3.0
+      step:
+        metric: 0.005
+        imperial: 0.0127
+  panels:
+    type: "integer"
+    default: 4
+    label: "Panels"
+    group: "Leaf"
+    limits:
+      min: 2
+      max: 8
+    description: "All panels have the same width, the clear width divided by this number. With stack_side split the number must be even."
+  stack_side:
+    type: "choice"
+    default: "left"
+    label: "Folds to"
+    group: "Leaf"
+    options:
+      - "left"
+      - "right"
+      - "split"
+    option_labels:
+      left: "Left"
+      right: "Right"
+      split: "Both sides"
+    description: "Seen from the front (+y). Left: the first panel is hinged to the left jamb. Split: half of the panels fold to each side."
+  fold_angle:
+    type: "angle"
+    default: 0.0
+    label: "Fold angle"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 85.0
+      step:
+        metric: 5.0
+        imperial: 5.0
+    description: "Angle of every panel from the closed line. 0: closed, in one line. Turns the panels in 3D and in plan, each one in the opposite sense to its neighbour, to a zig-zag."
+  panel_thickness:
+    type: "length"
+    default: 0.04
+    label: "Panel thickness"
+    group: "Leaf"
+    limits:
+      min: 0.02
+      max: 0.08
+      step:
+        metric: 0.001
+        imperial: 0.0015875
+    description: "IFC PanelDepth. Working default, not a norm."
+  floor_gap:
+    type: "length"
+    default: 0.007
+    label: "Gap under panels"
+    group: "Leaf"
+    limits:
+      min: 0.0
+      max: 0.03
+  track_height:
+    type: "length"
+    default: 0.06
+    label: "Track height"
+    group: "Track"
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Height of the track box above the panels. Working default, not a norm."
+  cut_depth:
+    type: "length"
+    default: 0.0
+    label: "Opening cut depth"
+    group: "Opening"
+    limits:
+      min: 0.0
+      max: 1.0
+  frame_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Track material"
+    group: "Materials"
+    options: "materials"
+  leaf_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Panel material"
+    group: "Materials"
+    options: "materials"
+slots: {}
+rules:
+  derived:
+    opening_width: "nominal_width"
+    opening_height: "nominal_height"
+    panel_w:
+      expr: "opening_width / panels"
+      note: "Gaps between panels are left out of the widths."
+    panel_height: "opening_height - floor_gap"
+    c: "cos(fold_angle)"
+    s: "sin(fold_angle)"
+    t: "panel_thickness"
+    half: "panels / 2"
+    seat_y: "0"
+    void_from: "-host.face_back - seat_y - mm(10)"
+    p0_left:
+      expr: "stack_side = \"left\" or (stack_side = \"split\" and 0 < half)"
+      note: "Panel 1 hangs in the stack at the left jamb."
+    p0_j: "if p0_left then 0 else panels - 1 - 0"
+    p0_odd: "modulo(p0_j, 2) = 1"
+    p0_x: "if p0_left then -opening_width / 2 + p0_j * panel_w * c else opening_width / 2 - p0_j * panel_w * c"
+    p0_y: "if p0_odd then panel_w * s else 0"
+    p0_a: "if p0_left then (if p0_odd then -fold_angle else fold_angle) else (if p0_odd then 180 + fold_angle else 180 - fold_angle)"
+    p0_y0: "if p0_left then 0 else -t"
+    p0_ex: "p0_x + (if p0_left then panel_w * c else -panel_w * c)"
+    p1_left:
+      expr: "stack_side = \"left\" or (stack_side = \"split\" and 1 < half)"
+      note: "Panel 2 hangs in the stack at the left jamb."
+    p1_j: "if p1_left then 1 else panels - 1 - 1"
+    p1_odd: "modulo(p1_j, 2) = 1"
+    p1_x: "if p1_left then -opening_width / 2 + p1_j * panel_w * c else opening_width / 2 - p1_j * panel_w * c"
+    p1_y: "if p1_odd then panel_w * s else 0"
+    p1_a: "if p1_left then (if p1_odd then -fold_angle else fold_angle) else (if p1_odd then 180 + fold_angle else 180 - fold_angle)"
+    p1_y0: "if p1_left then 0 else -t"
+    p1_ex: "p1_x + (if p1_left then panel_w * c else -panel_w * c)"
+    p2_left:
+      expr: "stack_side = \"left\" or (stack_side = \"split\" and 2 < half)"
+      note: "Panel 3 hangs in the stack at the left jamb."
+    p2_j: "if p2_left then 2 else panels - 1 - 2"
+    p2_odd: "modulo(p2_j, 2) = 1"
+    p2_x: "if p2_left then -opening_width / 2 + p2_j * panel_w * c else opening_width / 2 - p2_j * panel_w * c"
+    p2_y: "if p2_odd then panel_w * s else 0"
+    p2_a: "if p2_left then (if p2_odd then -fold_angle else fold_angle) else (if p2_odd then 180 + fold_angle else 180 - fold_angle)"
+    p2_y0: "if p2_left then 0 else -t"
+    p2_ex: "p2_x + (if p2_left then panel_w * c else -panel_w * c)"
+    p3_left:
+      expr: "stack_side = \"left\" or (stack_side = \"split\" and 3 < half)"
+      note: "Panel 4 hangs in the stack at the left jamb."
+    p3_j: "if p3_left then 3 else panels - 1 - 3"
+    p3_odd: "modulo(p3_j, 2) = 1"
+    p3_x: "if p3_left then -opening_width / 2 + p3_j * panel_w * c else opening_width / 2 - p3_j * panel_w * c"
+    p3_y: "if p3_odd then panel_w * s else 0"
+    p3_a: "if p3_left then (if p3_odd then -fold_angle else fold_angle) else (if p3_odd then 180 + fold_angle else 180 - fold_angle)"
+    p3_y0: "if p3_left then 0 else -t"
+    p3_ex: "p3_x + (if p3_left then panel_w * c else -panel_w * c)"
+    p4_left:
+      expr: "stack_side = \"left\" or (stack_side = \"split\" and 4 < half)"
+      note: "Panel 5 hangs in the stack at the left jamb."
+    p4_j: "if p4_left then 4 else panels - 1 - 4"
+    p4_odd: "modulo(p4_j, 2) = 1"
+    p4_x: "if p4_left then -opening_width / 2 + p4_j * panel_w * c else opening_width / 2 - p4_j * panel_w * c"
+    p4_y: "if p4_odd then panel_w * s else 0"
+    p4_a: "if p4_left then (if p4_odd then -fold_angle else fold_angle) else (if p4_odd then 180 + fold_angle else 180 - fold_angle)"
+    p4_y0: "if p4_left then 0 else -t"
+    p4_ex: "p4_x + (if p4_left then panel_w * c else -panel_w * c)"
+    p5_left:
+      expr: "stack_side = \"left\" or (stack_side = \"split\" and 5 < half)"
+      note: "Panel 6 hangs in the stack at the left jamb."
+    p5_j: "if p5_left then 5 else panels - 1 - 5"
+    p5_odd: "modulo(p5_j, 2) = 1"
+    p5_x: "if p5_left then -opening_width / 2 + p5_j * panel_w * c else opening_width / 2 - p5_j * panel_w * c"
+    p5_y: "if p5_odd then panel_w * s else 0"
+    p5_a: "if p5_left then (if p5_odd then -fold_angle else fold_angle) else (if p5_odd then 180 + fold_angle else 180 - fold_angle)"
+    p5_y0: "if p5_left then 0 else -t"
+    p5_ex: "p5_x + (if p5_left then panel_w * c else -panel_w * c)"
+    p6_left:
+      expr: "stack_side = \"left\" or (stack_side = \"split\" and 6 < half)"
+      note: "Panel 7 hangs in the stack at the left jamb."
+    p6_j: "if p6_left then 6 else panels - 1 - 6"
+    p6_odd: "modulo(p6_j, 2) = 1"
+    p6_x: "if p6_left then -opening_width / 2 + p6_j * panel_w * c else opening_width / 2 - p6_j * panel_w * c"
+    p6_y: "if p6_odd then panel_w * s else 0"
+    p6_a: "if p6_left then (if p6_odd then -fold_angle else fold_angle) else (if p6_odd then 180 + fold_angle else 180 - fold_angle)"
+    p6_y0: "if p6_left then 0 else -t"
+    p6_ex: "p6_x + (if p6_left then panel_w * c else -panel_w * c)"
+    p7_left:
+      expr: "stack_side = \"left\" or (stack_side = \"split\" and 7 < half)"
+      note: "Panel 8 hangs in the stack at the left jamb."
+    p7_j: "if p7_left then 7 else panels - 1 - 7"
+    p7_odd: "modulo(p7_j, 2) = 1"
+    p7_x: "if p7_left then -opening_width / 2 + p7_j * panel_w * c else opening_width / 2 - p7_j * panel_w * c"
+    p7_y: "if p7_odd then panel_w * s else 0"
+    p7_a: "if p7_left then (if p7_odd then -fold_angle else fold_angle) else (if p7_odd then 180 + fold_angle else 180 - fold_angle)"
+    p7_y0: "if p7_left then 0 else -t"
+    p7_ex: "p7_x + (if p7_left then panel_w * c else -panel_w * c)"
+  checks:
+    panel_min:
+      expr: "panel_w >= mm(200)"
+      severity: "error"
+      message: "A panel is narrower than 200 mm."
+    split_even:
+      expr: "stack_side != \"split\" or modulo(panels, 2) = 0"
+      severity: "error"
+      message: "With the panels folding to both sides the number of panels must be even."
+recipe:
+  opening:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-opening_width / 2, 0]"
+      max: "[opening_width / 2, opening_height]"
+  void:
+    op: "extrude"
+    args:
+      profile: "opening"
+      from: "void_from"
+      to: "host.face_front - seat_y + mm(10)"
+    note: "The hole is the same for every fold angle."
+  track:
+    op: "box"
+    args:
+      min: "[-opening_width / 2, -t - mm(10), opening_height]"
+      max: "[opening_width / 2, t + mm(10), opening_height + track_height]"
+  track_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-opening_width / 2, opening_height]"
+      max: "[opening_width / 2, opening_height + track_height]"
+  track_line_plan:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[-opening_width / 2, 0]"
+      end: "[opening_width / 2, 0]"
+    note: "The track is above the cut: drawn as an overhead line."
+  p0_closed:
+    op: "box"
+    when: "panels > 0"
+    args:
+      min: "[0, p0_y0, floor_gap]"
+      max: "[panel_w, p0_y0 + t, floor_gap + panel_height]"
+  p0_turned:
+    op: "rotate"
+    when: "panels > 0"
+    args:
+      geometry: "p0_closed"
+      center: "[0, 0, 0]"
+      angle: "p0_a"
+  p0:
+    op: "move"
+    when: "panels > 0"
+    args:
+      geometry: "p0_turned"
+      by: "[p0_x, p0_y, 0]"
+    note: "Panel 1: its first edge at the hinge, turned by fold_angle (opposite sense to its neighbour)."
+  p0_plan_closed:
+    op: "rectangle"
+    plane: "xy"
+    when: "panels > 0"
+    args:
+      min: "[0, p0_y0]"
+      max: "[panel_w, p0_y0 + t]"
+  p0_plan_turned:
+    op: "rotate"
+    when: "panels > 0"
+    args:
+      geometry: "p0_plan_closed"
+      center: "[0, 0]"
+      angle: "p0_a"
+  p0_plan:
+    op: "move"
+    when: "panels > 0"
+    args:
+      geometry: "p0_plan_turned"
+      by: "[p0_x, p0_y]"
+  p0_elev:
+    op: "rectangle"
+    plane: "xz"
+    when: "panels > 0"
+    args:
+      min: "[min(p0_x, p0_ex), floor_gap]"
+      max: "[max(p0_x, p0_ex), floor_gap + panel_height]"
+  p1_closed:
+    op: "box"
+    when: "panels > 1"
+    args:
+      min: "[0, p1_y0, floor_gap]"
+      max: "[panel_w, p1_y0 + t, floor_gap + panel_height]"
+  p1_turned:
+    op: "rotate"
+    when: "panels > 1"
+    args:
+      geometry: "p1_closed"
+      center: "[0, 0, 0]"
+      angle: "p1_a"
+  p1:
+    op: "move"
+    when: "panels > 1"
+    args:
+      geometry: "p1_turned"
+      by: "[p1_x, p1_y, 0]"
+    note: "Panel 2: its first edge at the hinge, turned by fold_angle (opposite sense to its neighbour)."
+  p1_plan_closed:
+    op: "rectangle"
+    plane: "xy"
+    when: "panels > 1"
+    args:
+      min: "[0, p1_y0]"
+      max: "[panel_w, p1_y0 + t]"
+  p1_plan_turned:
+    op: "rotate"
+    when: "panels > 1"
+    args:
+      geometry: "p1_plan_closed"
+      center: "[0, 0]"
+      angle: "p1_a"
+  p1_plan:
+    op: "move"
+    when: "panels > 1"
+    args:
+      geometry: "p1_plan_turned"
+      by: "[p1_x, p1_y]"
+  p1_elev:
+    op: "rectangle"
+    plane: "xz"
+    when: "panels > 1"
+    args:
+      min: "[min(p1_x, p1_ex), floor_gap]"
+      max: "[max(p1_x, p1_ex), floor_gap + panel_height]"
+  p2_closed:
+    op: "box"
+    when: "panels > 2"
+    args:
+      min: "[0, p2_y0, floor_gap]"
+      max: "[panel_w, p2_y0 + t, floor_gap + panel_height]"
+  p2_turned:
+    op: "rotate"
+    when: "panels > 2"
+    args:
+      geometry: "p2_closed"
+      center: "[0, 0, 0]"
+      angle: "p2_a"
+  p2:
+    op: "move"
+    when: "panels > 2"
+    args:
+      geometry: "p2_turned"
+      by: "[p2_x, p2_y, 0]"
+    note: "Panel 3: its first edge at the hinge, turned by fold_angle (opposite sense to its neighbour)."
+  p2_plan_closed:
+    op: "rectangle"
+    plane: "xy"
+    when: "panels > 2"
+    args:
+      min: "[0, p2_y0]"
+      max: "[panel_w, p2_y0 + t]"
+  p2_plan_turned:
+    op: "rotate"
+    when: "panels > 2"
+    args:
+      geometry: "p2_plan_closed"
+      center: "[0, 0]"
+      angle: "p2_a"
+  p2_plan:
+    op: "move"
+    when: "panels > 2"
+    args:
+      geometry: "p2_plan_turned"
+      by: "[p2_x, p2_y]"
+  p2_elev:
+    op: "rectangle"
+    plane: "xz"
+    when: "panels > 2"
+    args:
+      min: "[min(p2_x, p2_ex), floor_gap]"
+      max: "[max(p2_x, p2_ex), floor_gap + panel_height]"
+  p3_closed:
+    op: "box"
+    when: "panels > 3"
+    args:
+      min: "[0, p3_y0, floor_gap]"
+      max: "[panel_w, p3_y0 + t, floor_gap + panel_height]"
+  p3_turned:
+    op: "rotate"
+    when: "panels > 3"
+    args:
+      geometry: "p3_closed"
+      center: "[0, 0, 0]"
+      angle: "p3_a"
+  p3:
+    op: "move"
+    when: "panels > 3"
+    args:
+      geometry: "p3_turned"
+      by: "[p3_x, p3_y, 0]"
+    note: "Panel 4: its first edge at the hinge, turned by fold_angle (opposite sense to its neighbour)."
+  p3_plan_closed:
+    op: "rectangle"
+    plane: "xy"
+    when: "panels > 3"
+    args:
+      min: "[0, p3_y0]"
+      max: "[panel_w, p3_y0 + t]"
+  p3_plan_turned:
+    op: "rotate"
+    when: "panels > 3"
+    args:
+      geometry: "p3_plan_closed"
+      center: "[0, 0]"
+      angle: "p3_a"
+  p3_plan:
+    op: "move"
+    when: "panels > 3"
+    args:
+      geometry: "p3_plan_turned"
+      by: "[p3_x, p3_y]"
+  p3_elev:
+    op: "rectangle"
+    plane: "xz"
+    when: "panels > 3"
+    args:
+      min: "[min(p3_x, p3_ex), floor_gap]"
+      max: "[max(p3_x, p3_ex), floor_gap + panel_height]"
+  p4_closed:
+    op: "box"
+    when: "panels > 4"
+    args:
+      min: "[0, p4_y0, floor_gap]"
+      max: "[panel_w, p4_y0 + t, floor_gap + panel_height]"
+  p4_turned:
+    op: "rotate"
+    when: "panels > 4"
+    args:
+      geometry: "p4_closed"
+      center: "[0, 0, 0]"
+      angle: "p4_a"
+  p4:
+    op: "move"
+    when: "panels > 4"
+    args:
+      geometry: "p4_turned"
+      by: "[p4_x, p4_y, 0]"
+    note: "Panel 5: its first edge at the hinge, turned by fold_angle (opposite sense to its neighbour)."
+  p4_plan_closed:
+    op: "rectangle"
+    plane: "xy"
+    when: "panels > 4"
+    args:
+      min: "[0, p4_y0]"
+      max: "[panel_w, p4_y0 + t]"
+  p4_plan_turned:
+    op: "rotate"
+    when: "panels > 4"
+    args:
+      geometry: "p4_plan_closed"
+      center: "[0, 0]"
+      angle: "p4_a"
+  p4_plan:
+    op: "move"
+    when: "panels > 4"
+    args:
+      geometry: "p4_plan_turned"
+      by: "[p4_x, p4_y]"
+  p4_elev:
+    op: "rectangle"
+    plane: "xz"
+    when: "panels > 4"
+    args:
+      min: "[min(p4_x, p4_ex), floor_gap]"
+      max: "[max(p4_x, p4_ex), floor_gap + panel_height]"
+  p5_closed:
+    op: "box"
+    when: "panels > 5"
+    args:
+      min: "[0, p5_y0, floor_gap]"
+      max: "[panel_w, p5_y0 + t, floor_gap + panel_height]"
+  p5_turned:
+    op: "rotate"
+    when: "panels > 5"
+    args:
+      geometry: "p5_closed"
+      center: "[0, 0, 0]"
+      angle: "p5_a"
+  p5:
+    op: "move"
+    when: "panels > 5"
+    args:
+      geometry: "p5_turned"
+      by: "[p5_x, p5_y, 0]"
+    note: "Panel 6: its first edge at the hinge, turned by fold_angle (opposite sense to its neighbour)."
+  p5_plan_closed:
+    op: "rectangle"
+    plane: "xy"
+    when: "panels > 5"
+    args:
+      min: "[0, p5_y0]"
+      max: "[panel_w, p5_y0 + t]"
+  p5_plan_turned:
+    op: "rotate"
+    when: "panels > 5"
+    args:
+      geometry: "p5_plan_closed"
+      center: "[0, 0]"
+      angle: "p5_a"
+  p5_plan:
+    op: "move"
+    when: "panels > 5"
+    args:
+      geometry: "p5_plan_turned"
+      by: "[p5_x, p5_y]"
+  p5_elev:
+    op: "rectangle"
+    plane: "xz"
+    when: "panels > 5"
+    args:
+      min: "[min(p5_x, p5_ex), floor_gap]"
+      max: "[max(p5_x, p5_ex), floor_gap + panel_height]"
+  p6_closed:
+    op: "box"
+    when: "panels > 6"
+    args:
+      min: "[0, p6_y0, floor_gap]"
+      max: "[panel_w, p6_y0 + t, floor_gap + panel_height]"
+  p6_turned:
+    op: "rotate"
+    when: "panels > 6"
+    args:
+      geometry: "p6_closed"
+      center: "[0, 0, 0]"
+      angle: "p6_a"
+  p6:
+    op: "move"
+    when: "panels > 6"
+    args:
+      geometry: "p6_turned"
+      by: "[p6_x, p6_y, 0]"
+    note: "Panel 7: its first edge at the hinge, turned by fold_angle (opposite sense to its neighbour)."
+  p6_plan_closed:
+    op: "rectangle"
+    plane: "xy"
+    when: "panels > 6"
+    args:
+      min: "[0, p6_y0]"
+      max: "[panel_w, p6_y0 + t]"
+  p6_plan_turned:
+    op: "rotate"
+    when: "panels > 6"
+    args:
+      geometry: "p6_plan_closed"
+      center: "[0, 0]"
+      angle: "p6_a"
+  p6_plan:
+    op: "move"
+    when: "panels > 6"
+    args:
+      geometry: "p6_plan_turned"
+      by: "[p6_x, p6_y]"
+  p6_elev:
+    op: "rectangle"
+    plane: "xz"
+    when: "panels > 6"
+    args:
+      min: "[min(p6_x, p6_ex), floor_gap]"
+      max: "[max(p6_x, p6_ex), floor_gap + panel_height]"
+  p7_closed:
+    op: "box"
+    when: "panels > 7"
+    args:
+      min: "[0, p7_y0, floor_gap]"
+      max: "[panel_w, p7_y0 + t, floor_gap + panel_height]"
+  p7_turned:
+    op: "rotate"
+    when: "panels > 7"
+    args:
+      geometry: "p7_closed"
+      center: "[0, 0, 0]"
+      angle: "p7_a"
+  p7:
+    op: "move"
+    when: "panels > 7"
+    args:
+      geometry: "p7_turned"
+      by: "[p7_x, p7_y, 0]"
+    note: "Panel 8: its first edge at the hinge, turned by fold_angle (opposite sense to its neighbour)."
+  p7_plan_closed:
+    op: "rectangle"
+    plane: "xy"
+    when: "panels > 7"
+    args:
+      min: "[0, p7_y0]"
+      max: "[panel_w, p7_y0 + t]"
+  p7_plan_turned:
+    op: "rotate"
+    when: "panels > 7"
+    args:
+      geometry: "p7_plan_closed"
+      center: "[0, 0]"
+      angle: "p7_a"
+  p7_plan:
+    op: "move"
+    when: "panels > 7"
+    args:
+      geometry: "p7_plan_turned"
+      by: "[p7_x, p7_y]"
+  p7_elev:
+    op: "rectangle"
+    plane: "xz"
+    when: "panels > 7"
+    args:
+      min: "[min(p7_x, p7_ex), floor_gap]"
+      max: "[max(p7_x, p7_ex), floor_gap + panel_height]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "p0"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p1"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p2"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p3"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p4"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p5"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p6"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p7"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "track"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "p0"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p1"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p2"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p3"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p4"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p5"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p6"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p7"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "track"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "p0"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p1"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p2"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p3"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p4"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p5"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p6"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "p7"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "track"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "cut"
+    overlay:
+      - geometry: "p0_plan"
+        class: "cut"
+        category: "leaf"
+      - geometry: "p1_plan"
+        class: "cut"
+        category: "leaf"
+      - geometry: "p2_plan"
+        class: "cut"
+        category: "leaf"
+      - geometry: "p3_plan"
+        class: "cut"
+        category: "leaf"
+      - geometry: "p4_plan"
+        class: "cut"
+        category: "leaf"
+      - geometry: "p5_plan"
+        class: "cut"
+        category: "leaf"
+      - geometry: "p6_plan"
+        class: "cut"
+        category: "leaf"
+      - geometry: "p7_plan"
+        class: "cut"
+        category: "leaf"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "cut_or_project"
+    overlay:
+      - geometry: "p0_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p1_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p2_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p3_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p4_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p5_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p6_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p7_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "track_line_plan"
+        class: "overhead"
+        category: "frame"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "cut_or_project"
+    overlay:
+      - geometry: "p0_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p1_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p2_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p3_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p4_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p5_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p6_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "p7_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "track_line_plan"
+        class: "overhead"
+        category: "frame"
+  elevation.low:
+    context: "elevation"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "p0_elev"
+        class: "projected"
+      - geometry: "p1_elev"
+        class: "projected"
+      - geometry: "p2_elev"
+        class: "projected"
+      - geometry: "p3_elev"
+        class: "projected"
+      - geometry: "p4_elev"
+        class: "projected"
+      - geometry: "p5_elev"
+        class: "projected"
+      - geometry: "p6_elev"
+        class: "projected"
+      - geometry: "p7_elev"
+        class: "projected"
+  elevation.medium:
+    context: "elevation"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "p0_elev"
+        class: "projected"
+      - geometry: "p1_elev"
+        class: "projected"
+      - geometry: "p2_elev"
+        class: "projected"
+      - geometry: "p3_elev"
+        class: "projected"
+      - geometry: "p4_elev"
+        class: "projected"
+      - geometry: "p5_elev"
+        class: "projected"
+      - geometry: "p6_elev"
+        class: "projected"
+      - geometry: "p7_elev"
+        class: "projected"
+      - geometry: "track_outline"
+        class: "projected"
+  elevation.high:
+    context: "elevation"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "p0_elev"
+        class: "projected"
+      - geometry: "p1_elev"
+        class: "projected"
+      - geometry: "p2_elev"
+        class: "projected"
+      - geometry: "p3_elev"
+        class: "projected"
+      - geometry: "p4_elev"
+        class: "projected"
+      - geometry: "p5_elev"
+        class: "projected"
+      - geometry: "p6_elev"
+        class: "projected"
+      - geometry: "p7_elev"
+        class: "projected"
+      - geometry: "track_outline"
+        class: "projected"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  hosts:
+    - "IfcWall"
+  inputs:
+    thickness:
+      type: "length"
+      from: "thickness"
+      default: 0.115
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+    face_back:
+      type: "length"
+      from: "face_back"
+      default: 0.0575
+    core_front:
+      type: "length"
+      from: "core_front"
+      default: 0.0575
+    core_back:
+      type: "length"
+      from: "core_back"
+      default: 0.0575
+  seat:
+    to: "axis"
+    offset: "seat_y"
+  head: "[[-opening_width / 2, 0, opening_height], [opening_width / 2, 0, opening_height]]"
+  void:
+    geometry: "void"
+    ifc: "IfcOpeningElement"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the opening width, at finished floor level, at the wall centre. x along the wall, y through it (front = the side the panels fold to), z up."
+  flip:
+    "y":
+      label: "Side the panels fold to"
+      values:
+        - "front"
+        - "back"
+  snap_points:
+    - name: "opening_left"
+      point: "[-opening_width / 2, 0, 0]"
+    - name: "opening_right"
+      point: "[opening_width / 2, 0, 0]"
+    - name: "opening_head"
+      point: "[0, 0, opening_height]"
+handles:
+  - parameter: "nominal_width"
+    view:
+      - "elevation"
+      - "model"
+    at: "[opening_width / 2, 0, opening_height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "nominal_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, opening_height]"
+    axis: "z"
+materials:
+  - "painted_timber"
 ifc:
   class: "IfcDoor"
   predefinedType: "DOOR"
-sheet:
-  scope: "Bifold (2 panels) or multi-panel folding door on a top track, one or both sides."
-  not_in_scope:
-    - "glazed folding façade systems (later)"
-  ifc: "IfcDoor · DOOR · OperationType FOLDING_TO_LEFT / FOLDING_TO_RIGHT / DOUBLE_DOOR_FOLDING"
-  based_on: "— · IFC as above · US bifold sizes."
-  parameters: "`panels` (2–8) · `stack_side` left | right | split · `fold_angle` (drawing only) · panel thickness."
-  sizes: "US bifold closet doors use the 24\"–36\" × 80\" leaf range *(per-panel sizes to collect)* · EU: by maker, use O-01 opening sizes."
-  lod: "Plan: zig-zag panels at fold angle + arcs (medium), stack only (low)."
+  properties:
+    bsi::ifc::prop::OverallWidth: "opening_width"
+    bsi::ifc::prop::OverallHeight: "opening_height"
+    bsi::ifc::prop::OperationType: "if stack_side = \"split\" then \"DOUBLE_DOOR_FOLDING\" else if stack_side = \"left\" then \"FOLDING_TO_LEFT\" else \"FOLDING_TO_RIGHT\""
+    bsi::ifc::prop::PanelDepth: "panel_thickness"
+    bsi::ifc::prop::PanelWidth: "1 / panels"
+    bsi::ifc::prop::PanelOperation: "\"FOLDING\""
+    bsi::ifc::prop::PanelPosition: "\"MIDDLE\""
+  property_sets:
+    Pset_DoorPanelProperties:
+      - "PanelDepth"
+      - "PanelWidth"
+      - "PanelOperation"
+      - "PanelPosition"
+  parameter_pset: "OPO_Parameters"
+  note: "All parameters are also written to OPO_Parameters."
