@@ -99,13 +99,13 @@ parameters:
     description: "Which face is outside, for hosted objects and elevations (proposal 0004, decision 0024)."
 slots:
   path:
-    type: "polyline"
+    type: "path"
     plane: "xy"
     default: [[0.0, 0.0], [5.0, 0.0]]
     rules:
       open: true
       min_segment_length: 0.01
-    description: "Wall path in plan. Layers are listed from the left of the direction of travel to the right."
+    description: "Wall path in plan: straight segments and arcs (proposal 0013); a list of points is a path of lines. Layers are listed from the left of the direction of travel to the right."
 rules:
   derived:
     total_thickness: "sum(layers.thickness)"
@@ -123,7 +123,7 @@ rules:
     height: "if top_mode = \"storey\" then level.height + top_offset - base_offset else unconnected_height"
     bottom: "base_offset"
     top: "base_offset + height"
-    path_length: "sum(for i in 1..count(path) - 1 return sqrt((path[i + 1][1] - path[i][1]) ** 2 + (path[i + 1][2] - path[i][2]) ** 2))"
+    path_length: "length(path)"
   checks:
     has_layers:
       expr: "count(layers) >= 1"

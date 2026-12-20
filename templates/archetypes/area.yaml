@@ -54,14 +54,14 @@ parameters:
     group: "Data"
 slots:
   boundary:
-    type: "polygon"
+    type: "curve_loop"
     plane: "xy"
     default: [[0.0, 0.0], [6.0, 0.0], [6.0, 4.0], [0.0, 4.0]]
     rules:
       closed: true
       non_self_intersecting: true
   holes:
-    type: "polygon_list"
+    type: "curve_loop_list"
     plane: "xy"
     default: []
     rules:
@@ -75,11 +75,10 @@ rules:
     core_index: "if count(index_of(layers.core, true)) > 0 then index_of(layers.core, true)[1] else ceiling(count(layers) / 2)"
     top_z: "if reference = \"top\" then elevation_offset else if reference = \"core_top\" then elevation_offset + layer_start[core_index] else if reference = \"centre\" then elevation_offset + total_thickness / 2 else elevation_offset + total_thickness"
     bottom_z: "top_z - total_thickness"
-    gross_area: "abs(sum(for i in 1..count(boundary) return boundary[i][1] * boundary[modulo(i, count(boundary)) + 1][2] - boundary[modulo(i, count(boundary)) + 1][1] * boundary[i][2])) / 2"
-    holes_area: "sum(append(for h in holes return abs(sum(for i in 1..count(h) return h[i][1] * h[modulo(i, count(h)) + 1][2] - h[modulo(i, count(h)) + 1][1] * h[i][2])) / 2, 0))"
+    gross_area: "area(boundary)"
+    holes_area: "sum(append(for h in holes return area(h), 0))"
     net_area: "gross_area - holes_area"
-    closed_boundary: "append(boundary, boundary[1])"
-    perimeter: "sum(for i in 1..count(closed_boundary) - 1 return sqrt((closed_boundary[i + 1][1] - closed_boundary[i][1]) ** 2 + (closed_boundary[i + 1][2] - closed_boundary[i][2]) ** 2))"
+    perimeter: "perimeter(boundary)"
   checks:
     has_layers:
       expr: "count(layers) >= 1"
@@ -89,18 +88,18 @@ rules:
       expr: "min(layers.thickness) > 0"
       severity: "error"
       message: "Every layer needs a thickness above zero."
-    boundary_points:
-      expr: "count(boundary) >= 3"
+    boundary_area:
+      expr: "area(boundary) > 0"
       severity: "error"
-      message: "The boundary needs at least three points."
+      message: "The boundary needs an area above zero."
   rulesets: {}
 recipe:
   region:
     op: "difference"
     plane: "xy"
     args:
-      a: "polygon(boundary)"
-      b: "for h in holes return polygon(h)"
+      a: "region(boundary)"
+      b: "region(holes)"
   layer_solids:
     op: "for_each"
     plane: "xy"
