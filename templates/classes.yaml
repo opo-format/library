@@ -98,8 +98,113 @@ IfcWall:
 IfcSlab:
   archetype: "area"
   name: "Slab (class template)"
-  description: "Layered slab from a boundary with holes: build-up from the top down with materials and hatches, reference face, offset from the storey."
+  description: "Layered slab from a boundary with holes: build-up from the top down with materials and hatches, reference face, offset from the storey. Optionally sloped (angle and direction), with plumb or square edges."
   default_type: "FLOOR"
+  parameters:
+    slope_angle:
+      type: "angle"
+      default: 0.0
+      label: "Slope"
+      group: "Construction"
+      description: "Slope of the top face in degrees from level. 0 is a level slab. The layers and the reference face are measured square to the slope. The boundary is the plan outline (seen from above)."
+      limits:
+        min: 0
+        max: 60
+    slope_direction:
+      type: "angle"
+      default: 90.0
+      label: "Slope direction"
+      group: "Construction"
+      description: "Direction in plan in which the slab rises, in degrees counter-clockwise from +x. The sloped plane passes through the object origin at the reference height."
+      visible: "slope_angle > 0"
+      limits:
+        min: -360
+        max: 360
+    edge:
+      type: "choice"
+      default: "plumb"
+      label: "Edge cut"
+      group: "Construction"
+      description: "Cut of the slab edge: plumb (upright) or square to the slope. Level edges are not modelled yet."
+      visible: "slope_angle > 0"
+      options:
+        - "plumb"
+        - "square"
+  rules:
+    derived:
+      cos_slope: "cos(slope_angle)"
+      sin_slope: "sin(slope_angle)"
+      tan_slope: "tan(slope_angle)"
+      dir_x: "cos(slope_direction)"
+      dir_y: "sin(slope_direction)"
+      top_z:
+        expr: "if reference = \"top\" then elevation_offset / cos(slope_angle) else if reference = \"core_top\" then (elevation_offset + layer_start[core_index]) / cos(slope_angle) else if reference = \"centre\" then (elevation_offset + total_thickness / 2) / cos(slope_angle) else (elevation_offset + total_thickness) / cos(slope_angle)"
+        note: "Height of the top face at the object origin. Distances from the reference face are measured square to the slope, so the vertical distance is that divided by cos(slope)."
+      bottom_z:
+        expr: "top_z - total_thickness / cos(slope_angle)"
+        note: "Height of the bottom face at the object origin (vertical distance for a plumb edge)."
+      down_h:
+        expr: "if edge = \"square\" then sin_slope else 0"
+        note: "Horizontal shift of the bottom edge per metre of thickness, towards the high side (square edge)."
+      down_v:
+        expr: "if edge = \"square\" then cos_slope else 1 / cos_slope"
+        note: "Vertical drop of the bottom edge per metre of thickness."
+      plan_to_slope: "1 / cos_slope"
+      top_face_area: "net_area / cos_slope"
+      slope_gross_area: "gross_area / cos_slope"
+      slope_volume: "net_area * total_thickness / cos_slope"
+    checks:
+      sloped_holes:
+        expr: "slope_angle = 0 or count(holes) = 0"
+        severity: "warning"
+        message: "Holes of a sloped slab are counted in the net area and volume, but not yet cut out of the 3D model (needs a solid difference). Plan and quantities are right."
+  recipe:
+    layer_solids:
+      when: "slope_angle = 0"
+    body:
+      when: "slope_angle = 0"
+    sloped_layer_solids:
+      op: "for_each"
+      when: "slope_angle > 0"
+      args:
+        items: "layers"
+        as: "layer"
+        index: "i"
+        do: "loft([for p in boundary return [p[1] + layer_start[i] * down_h * dir_x, p[2] + layer_start[i] * down_h * dir_y, top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y) - layer_start[i] * down_v], for p in boundary return [p[1] + (layer_start[i] + layer.thickness) * down_h * dir_x, p[2] + (layer_start[i] + layer.thickness) * down_h * dir_y, top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y) - (layer_start[i] + layer.thickness) * down_v]])"
+    sloped_body:
+      op: "loft"
+      when: "slope_angle > 0"
+      args:
+        sections: "[for p in boundary return [p[1], p[2], top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y)], for p in boundary return [p[1] + total_thickness * down_h * dir_x, p[2] + total_thickness * down_h * dir_y, top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y) - total_thickness * down_v]]"
+  ifc:
+    quantities:
+      GrossArea: "gross_area / cos_slope"
+      NetArea: "net_area / cos_slope"
+      GrossVolume: "gross_area * total_thickness / cos_slope"
+      NetVolume: "net_area * total_thickness / cos_slope"
+  representations:
+    model.low:
+      items:
+        - geometry: "body"
+          material: "layers[core_index].material"
+        - geometry: "sloped_body"
+          material: "layers[core_index].material"
+    model.medium:
+      items:
+        - geometry: "layer_solids"
+          material: "each.material"
+          part: "Layer"
+        - geometry: "sloped_layer_solids"
+          material: "each.material"
+          part: "Layer"
+    model.high:
+      items:
+        - geometry: "layer_solids"
+          material: "each.material"
+          part: "Layer"
+        - geometry: "sloped_layer_solids"
+          material: "each.material"
+          part: "Layer"
   layers:
     types-examples:
       kind: "types"
@@ -132,6 +237,26 @@ IfcSlab:
               - material: "plaster"
                 thickness: 0.01
                 function: "finish"
+        - name: "Sloped terrace slab, concrete 300, plumb edge, 30 degrees"
+          values:
+            layers:
+              - material: "reinforced_concrete"
+                thickness: 0.3
+                function: "structure"
+                core: true
+            slope_angle: 30.0
+            edge: "plumb"
+          note: "Test values from issue 145: on a boundary of 6 m by 3.464102 m (4 m measured on the slope) the top face is 24 m2, 20.784610 m2 seen from above, the volume 7.2 m3 and the bottom edge 0.346410 m below the top edge."
+        - name: "Sloped terrace slab, concrete 300, edge square to the slope, 30 degrees"
+          values:
+            layers:
+              - material: "reinforced_concrete"
+                thickness: 0.3
+                function: "structure"
+                core: true
+            slope_angle: 30.0
+            edge: "square"
+          note: "Test values from issue 145: the low bottom edge is 0.259808 m lower and 0.15 m to the side of the top edge; volume 7.2 m3 on the boundary above."
         - name: "Timber floor, boards 22 on structure 200"
           values:
             layers:
