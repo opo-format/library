@@ -1,11 +1,11 @@
 id: "door-entrance-assembly"
 name: "Entrance door assembly (side lights, fanlight)"
-version: "0.1.0"
+version: "0.2.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-06"
 type_name: "Entrance door assembly 1500 × 2500 opening"
-description: "A door with an optional side light on each side and an optional fanlight in one outer frame. Fixed panels of glass or solid; a single swing leaf in the middle."
+description: "A door with an optional side light on each side and an optional fanlight in one outer frame. Fixed panels of glass or solid; one or two swing leaves in the middle, any of them fixed."
 tags:
   - "door"
   - "entrance"
@@ -194,6 +194,34 @@ parameters:
     limits:
       min: 0.0
       max: 0.01
+  leaf_count:
+    type: "choice"
+    default: "single"
+    label: "Leaves in the door"
+    group: "Leaf"
+    options:
+      - "single"
+      - "double"
+    option_labels:
+      single: "Single leaf"
+      double: "Double leaf"
+    description: "A double door has two equal leaves between the side lights, with the leaf gap between them."
+  fixed_leaf:
+    type: "choice"
+    default: "none"
+    label: "Fixed leaf"
+    group: "Leaf"
+    options:
+      - "none"
+      - "first"
+      - "second"
+      - "both"
+    option_labels:
+      none: "All leaves open"
+      first: "First (hinge-side) leaf fixed"
+      second: "Second leaf fixed"
+      both: "Both leaves fixed"
+    description: "A fixed leaf has no handle, no swing in plan and stays closed whatever the opening angle. In a single door any value but none fixes the leaf. The first leaf is the one on the hinge side before flipping."
   floor_gap:
     type: "length"
     default: 0.007
@@ -274,6 +302,30 @@ parameters:
       step:
         metric: 15.0
         imperial: 15.0
+  second_opening_angle:
+    type: "angle"
+    default: 90.0
+    label: "Second leaf: plan opening angle"
+    group: "Drawing"
+    visible: "leaf_count = \"double\""
+    limits:
+      min: 0.0
+      max: 180.0
+      step:
+        metric: 15.0
+        imperial: 15.0
+  second_leaf_angle:
+    type: "angle"
+    default: 0.0
+    label: "Second leaf: opening angle in 3D"
+    group: "Drawing"
+    visible: "leaf_count = \"double\""
+    limits:
+      min: 0.0
+      max: 180.0
+      step:
+        metric: 15.0
+        imperial: 15.0
   reveal_offset:
     type: "length"
     default: 0.0
@@ -340,10 +392,26 @@ rules:
     clear_height:
       expr: "door_z1 - z_floor"
       note: "Clear height for the door: from the top of the threshold to the underside of the transom or head."
-    leaf_width: "clear_width - 2 * leaf_gap"
+    is_double: "leaf_count = \"double\""
+    mid_x: "(door_x0 + door_x1) / 2"
+    leaf1_x0: "door_x0 + leaf_gap"
+    leaf1_x1: "if is_double then mid_x - leaf_gap / 2 else door_x1 - leaf_gap"
+    leaf2_x0: "mid_x + leaf_gap / 2"
+    leaf2_x1: "door_x1 - leaf_gap"
+    leaf_width:
+      expr: "leaf1_x1 - leaf1_x0"
+      note: "Width of each leaf (the two leaves of a double door are equal)."
+    fixed1: "if is_double then (fixed_leaf = \"first\" or fixed_leaf = \"both\") else fixed_leaf != \"none\""
+    fixed2: "is_double and (fixed_leaf = \"second\" or fixed_leaf = \"both\")"
+    has_handle1: "not(fixed1)"
+    has_handle2: "is_double and not(fixed2)"
+    angle1: "if fixed1 then 0 else leaf_angle"
+    angle2: "if fixed2 then 0 else second_leaf_angle"
+    plan_angle1: "if fixed1 then 0 else opening_angle"
+    plan_angle2: "if fixed2 then 0 else second_opening_angle"
     leaf_height: "door_z1 - leaf_gap - bottom_gap"
     usable_clear_width:
-      expr: "clear_width - leaf_thickness"
+      expr: "if is_double then clear_width - 2 * leaf_thickness else clear_width - leaf_thickness"
       note: "Clear width with the leaf open at 90°: the open leaf takes its thickness off the hinge side."
     wall_centre:
       expr: "(host.face_front - host.face_back) / 2"
@@ -357,9 +425,12 @@ rules:
     void_from:
       expr: "if cut_depth > 0 and cut_depth < host.thickness then host.face_front - seat_y - cut_depth else -host.face_back - seat_y - mm(10)"
       note: "Back end of the opening (y). A cut depth of 0, or one at least the host's thickness, cuts through; a smaller one cuts that deep from the swing-side face."
-    hinge: "[door_x0 + leaf_gap, leaf_front]"
-    leaf_tip: "[hinge[1] + leaf_width * cos(opening_angle), hinge[2] + leaf_width * sin(opening_angle)]"
+    hinge: "[leaf1_x0, leaf_front]"
+    hinge2: "[leaf2_x1, leaf_front]"
+    leaf_tip: "[hinge[1] + leaf_width * cos(plan_angle1), hinge[2] + leaf_width * sin(plan_angle1)]"
+    leaf_tip2: "[hinge2[1] - leaf_width * cos(plan_angle2), hinge2[2] + leaf_width * sin(plan_angle2)]"
     handle_x: "hinge[1] + leaf_width - backset"
+    handle_x2: "hinge2[1] - leaf_width + backset"
     sl_x1: "door_x0 - mullion_width"
     sr_x0: "door_x1 + mullion_width"
     hinge_count: "if leaf_height > mm(2300) then 3 else 2"
@@ -368,9 +439,13 @@ rules:
       note: "Typical hinge positions (250 mm from leaf ends, third hinge centred). Not a norm value."
   checks:
     leaf_min:
-      expr: "leaf_width >= mm(400)"
+      expr: "leaf_width >= (if is_double then mm(250) else mm(400))"
       severity: "error"
-      message: "Door leaf is narrower than 400 mm: the side lights leave too little width for the door."
+      message: "Door leaf is too narrow (under 400 mm for a single door, 250 mm for each leaf of a double door): the side lights leave too little width for the door. Working limits, not norm values."
+    double_leaf_narrow:
+      expr: "not(is_double) or leaf_width >= mm(400)"
+      severity: "warning"
+      message: "Each leaf of the double door is narrower than 400 mm: make the side lights narrower or the assembly wider."
     leaf_height_min:
       expr: "leaf_height > 0"
       severity: "error"
@@ -378,7 +453,7 @@ rules:
     single_leaf_max:
       expr: "leaf_width <= mm(1250)"
       severity: "warning"
-      message: "Leaf wider than 1250 mm: consider a double door."
+      message: "Leaf wider than 1250 mm: consider a double door or more leaves."
     leaf_fits_frame:
       expr: "leaf_thickness + mm(5) <= frame_depth"
       severity: "error"
@@ -388,9 +463,13 @@ rules:
       severity: "error"
       message: "The fixed panels are thicker than the frame depth."
     handle_on_leaf:
-      expr: "handle_height + mm(30) < bottom_gap + leaf_height and backset < leaf_width / 2"
+      expr: "handle_height + mm(30) < bottom_gap + leaf_height and (fixed1 and not(has_handle2) or backset < leaf_width / 2)"
       severity: "error"
       message: "Handle lies outside the leaf."
+    fixed_leaf_double:
+      expr: "is_double or fixed_leaf != \"second\""
+      severity: "warning"
+      message: "A single door has only a first leaf: fixed leaf 'second' fixes it like 'first'."
     clear_width:
       expr: "rules.accessibility = null or (if rules.accessibility.measure = \"clear_passage\" then clear_width else usable_clear_width) >= rules.accessibility.min_clear_width"
       severity: "warning"
@@ -491,8 +570,8 @@ recipe:
     op: "rectangle"
     plane: "xz"
     args:
-      min: "[door_x0 + leaf_gap, bottom_gap]"
-      max: "[door_x1 - leaf_gap, bottom_gap + leaf_height]"
+      min: "[leaf1_x0, bottom_gap]"
+      max: "[leaf1_x1, bottom_gap + leaf_height]"
   leaf_closed:
     op: "extrude"
     args:
@@ -504,8 +583,8 @@ recipe:
     args:
       geometry: "leaf_closed"
       center: "[hinge[1], hinge[2], 0]"
-      angle: "leaf_angle"
-    note: "The leaf turned about its hinge line by the 3D opening angle (0: closed). Only the leaf moves."
+      angle: "angle1"
+    note: "The leaf turned about its hinge line by the 3D opening angle (0: closed; a fixed leaf stays closed). Only the leaf moves."
   rose_front:
     op: "extrude"
     plane: "xz"
@@ -570,13 +649,15 @@ recipe:
       items: "[rose_front, neck_front, lever_front, rose_back, neck_back, lever_back, key_rose_front, key_rose_back]"
   handle:
     op: "rotate"
+    when: "has_handle1"
     args:
       geometry: "handle_closed"
       center: "[hinge[1], hinge[2], 0]"
-      angle: "leaf_angle"
+      angle: "angle1"
   lever_simple_profile:
     op: "rectangle"
     plane: "xz"
+    when: "has_handle1"
     args:
       min: "[handle_x - mm(130), handle_height - mm(10)]"
       max: "[handle_x + mm(10), handle_height + mm(10)]"
@@ -586,10 +667,160 @@ recipe:
       items: "[extrude(lever_simple_profile, leaf_front, leaf_front + mm(55)), extrude(lever_simple_profile, leaf_back - mm(55), leaf_back)]"
   handle_simple:
     op: "rotate"
+    when: "has_handle1"
     args:
       geometry: "handle_simple_closed"
       center: "[hinge[1], hinge[2], 0]"
-      angle: "leaf_angle"
+      angle: "angle1"
+  leaf_outline_2:
+    op: "rectangle"
+    plane: "xz"
+    when: "is_double"
+    args:
+      min: "[leaf2_x0, bottom_gap]"
+      max: "[leaf2_x1, bottom_gap + leaf_height]"
+  leaf_closed_2:
+    op: "extrude"
+    when: "is_double"
+    args:
+      profile: "leaf_outline_2"
+      from: "leaf_back"
+      to: "leaf_front"
+  leaf_2:
+    op: "rotate"
+    when: "is_double"
+    args:
+      geometry: "leaf_closed_2"
+      center: "[hinge2[1], hinge2[2], 0]"
+      angle: "-angle2"
+    note: "The second leaf turned about its own hinge line (0: closed; a fixed leaf stays closed)."
+  rose_front_2:
+    op: "extrude"
+    plane: "xz"
+    when: "has_handle2"
+    args:
+      profile: "circle([handle_x2, handle_height], mm(26))"
+      from: "leaf_front"
+      to: "leaf_front + mm(8)"
+  neck_front_2:
+    op: "extrude"
+    plane: "xz"
+    when: "has_handle2"
+    args:
+      profile: "circle([handle_x2, handle_height], mm(9.5))"
+      from: "leaf_front + mm(8)"
+      to: "leaf_front + mm(55)"
+  lever_front_2:
+    op: "extrude"
+    plane: "yz"
+    when: "has_handle2"
+    args:
+      profile: "circle([leaf_front + mm(45.5), handle_height], mm(9.5))"
+      from: "handle_x2 - mm(9.5)"
+      to: "handle_x2 + mm(130)"
+  rose_back_2:
+    op: "extrude"
+    plane: "xz"
+    when: "has_handle2"
+    args:
+      profile: "circle([handle_x2, handle_height], mm(26))"
+      from: "leaf_back - mm(8)"
+      to: "leaf_back"
+  neck_back_2:
+    op: "extrude"
+    plane: "xz"
+    when: "has_handle2"
+    args:
+      profile: "circle([handle_x2, handle_height], mm(9.5))"
+      from: "leaf_back - mm(55)"
+      to: "leaf_back - mm(8)"
+  lever_back_2:
+    op: "extrude"
+    plane: "yz"
+    when: "has_handle2"
+    args:
+      profile: "circle([leaf_back - mm(45.5), handle_height], mm(9.5))"
+      from: "handle_x2 - mm(9.5)"
+      to: "handle_x2 + mm(130)"
+  handle_closed_2:
+    op: "union"
+    when: "has_handle2"
+    args:
+      items: "[rose_front_2, neck_front_2, lever_front_2, rose_back_2, neck_back_2, lever_back_2]"
+  handle_2:
+    op: "rotate"
+    when: "has_handle2"
+    args:
+      geometry: "handle_closed_2"
+      center: "[hinge2[1], hinge2[2], 0]"
+      angle: "-angle2"
+  lever_simple_profile_2:
+    op: "rectangle"
+    plane: "xz"
+    when: "has_handle2"
+    args:
+      min: "[handle_x2 - mm(10), handle_height - mm(10)]"
+      max: "[handle_x2 + mm(130), handle_height + mm(10)]"
+  handle_simple_closed_2:
+    op: "union"
+    when: "has_handle2"
+    args:
+      items: "[extrude(lever_simple_profile_2, leaf_front, leaf_front + mm(55)), extrude(lever_simple_profile_2, leaf_back - mm(55), leaf_back)]"
+  handle_simple_2:
+    op: "rotate"
+    when: "has_handle2"
+    args:
+      geometry: "handle_simple_closed_2"
+      center: "[hinge2[1], hinge2[2], 0]"
+      angle: "-angle2"
+  hinge_knuckle_2:
+    op: "circle"
+    plane: "xy"
+    when: "is_double"
+    args:
+      center: "hinge2"
+      radius: "mm(7)"
+  hinges_2:
+    op: "union"
+    when: "is_double"
+    args:
+      items: "[extrude(hinge_knuckle_2, hinge_z[1] - mm(50), hinge_z[1] + mm(50)), extrude(hinge_knuckle_2, hinge_z[2] - mm(50), hinge_z[2] + mm(50)), if hinge_count = 3 then extrude(hinge_knuckle_2, hinge_z[3] - mm(50), hinge_z[3] + mm(50)) else null]"
+  leaf_closed_plan_2:
+    op: "rectangle"
+    plane: "xy"
+    when: "is_double"
+    args:
+      min: "[leaf2_x0, leaf_back]"
+      max: "[leaf2_x1, leaf_front]"
+  leaf_open_plan_2:
+    op: "rotate"
+    when: "is_double"
+    args:
+      geometry: "leaf_closed_plan_2"
+      center: "hinge2"
+      angle: "-plan_angle2"
+  leaf_line_plan_2:
+    op: "line"
+    plane: "xy"
+    when: "is_double"
+    args:
+      start: "hinge2"
+      end: "leaf_tip2"
+  swing_arc_plan_2:
+    op: "arc"
+    plane: "xy"
+    when: "is_double and not(fixed2)"
+    args:
+      center: "hinge2"
+      radius: "leaf_width"
+      start_angle: "180 - second_opening_angle"
+      end_angle: "180"
+  swing_indicator_2:
+    op: "polyline"
+    plane: "xz"
+    when: "is_double and not(fixed2)"
+    args:
+      points: "[[leaf2_x1, bottom_gap], [leaf2_x0, bottom_gap + leaf_height / 2], [leaf2_x1, bottom_gap + leaf_height]]"
   hinge_knuckle:
     op: "circle"
     plane: "xy"
@@ -610,14 +841,14 @@ recipe:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[door_x0 + leaf_gap, leaf_back]"
-      max: "[door_x1 - leaf_gap, leaf_front]"
+      min: "[leaf1_x0, leaf_back]"
+      max: "[leaf1_x1, leaf_front]"
   leaf_open_plan:
     op: "rotate"
     args:
       geometry: "leaf_closed_plan"
       center: "hinge"
-      angle: "opening_angle"
+      angle: "plan_angle1"
   leaf_line_plan:
     op: "line"
     plane: "xy"
@@ -628,6 +859,7 @@ recipe:
   swing_arc_plan:
     op: "arc"
     plane: "xy"
+    when: "not(fixed1)"
     args:
       center: "hinge"
       radius: "leaf_width"
@@ -648,8 +880,9 @@ recipe:
   swing_indicator:
     op: "polyline"
     plane: "xz"
+    when: "not(fixed1)"
     args:
-      points: "[[door_x0 + leaf_gap, bottom_gap], [door_x1 - leaf_gap, bottom_gap + leaf_height / 2], [door_x0 + leaf_gap, bottom_gap + leaf_height]]"
+      points: "[[leaf1_x0, bottom_gap], [leaf1_x1, bottom_gap + leaf_height / 2], [leaf1_x0, bottom_gap + leaf_height]]"
     note: "Two corners on the hinge side, the point on the opening (handle) side."
 representations:
   model.low:
@@ -671,6 +904,10 @@ representations:
         part: "Fixed panels"
         category: "panel"
       - geometry: "leaf"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+      - geometry: "leaf_2"
         material: "leaf_material"
         part: "Leaf"
         category: "leaf"
@@ -697,11 +934,19 @@ representations:
         material: "leaf_material"
         part: "Leaf"
         category: "leaf"
+      - geometry: "leaf_2"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
       - geometry: "threshold_body"
         material: "frame_material"
         part: "Threshold"
         category: "sill"
       - geometry: "handle_simple"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "handle_simple_2"
         material: "hardware_material"
         part: "Hardware"
         category: "hardware"
@@ -727,6 +972,10 @@ representations:
         material: "leaf_material"
         part: "Leaf"
         category: "leaf"
+      - geometry: "leaf_2"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
       - geometry: "threshold_body"
         material: "frame_material"
         part: "Threshold"
@@ -735,7 +984,15 @@ representations:
         material: "hardware_material"
         part: "Hardware"
         category: "hardware"
+      - geometry: "handle_2"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
       - geometry: "hinges"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "hinges_2"
         material: "hardware_material"
         part: "Hardware"
         category: "hardware"
@@ -755,7 +1012,14 @@ representations:
       - geometry: "leaf_line_plan"
         class: "cut"
         category: "leaf"
+      - geometry: "leaf_line_plan_2"
+        class: "cut"
+        category: "leaf"
       - geometry: "swing_arc_plan"
+        class: "annotation"
+        role: "opening"
+        category: "leaf"
+      - geometry: "swing_arc_plan_2"
         class: "annotation"
         role: "opening"
         category: "leaf"
@@ -780,7 +1044,15 @@ representations:
         class: "cut"
         hatch: "leaf_material"
         category: "leaf"
+      - geometry: "leaf_open_plan_2"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
       - geometry: "swing_arc_plan"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
+      - geometry: "swing_arc_plan_2"
         class: "annotation"
         role: "swing"
         category: "leaf"
@@ -804,7 +1076,15 @@ representations:
         class: "cut"
         hatch: "leaf_material"
         category: "leaf"
+      - geometry: "leaf_open_plan_2"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
       - geometry: "swing_arc_plan"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
+      - geometry: "swing_arc_plan_2"
         class: "annotation"
         role: "swing"
         category: "leaf"
@@ -840,9 +1120,16 @@ representations:
         class: "projected"
       - geometry: "leaf_outline"
         class: "projected"
+      - geometry: "leaf_outline_2"
+        class: "projected"
       - geometry: "lever_simple_profile"
         class: "projected"
+      - geometry: "lever_simple_profile_2"
+        class: "projected"
       - geometry: "swing_indicator"
+        class: "annotation"
+        role: "swing"
+      - geometry: "swing_indicator_2"
         class: "annotation"
         role: "swing"
   elevation.high:
@@ -859,6 +1146,9 @@ representations:
       method: "project"
     overlay:
       - geometry: "swing_indicator"
+        class: "annotation"
+        role: "swing"
+      - geometry: "swing_indicator_2"
         class: "annotation"
         role: "swing"
   section:
@@ -958,14 +1248,14 @@ ifc:
   properties:
     bsi::ifc::prop::OverallWidth: "frame_width"
     bsi::ifc::prop::OverallHeight: "frame_height"
-    bsi::ifc::prop::OperationType: "if flip.x = \"right\" then \"SINGLE_SWING_RIGHT\" else \"SINGLE_SWING_LEFT\""
+    bsi::ifc::prop::OperationType: "if is_double then \"DOUBLE_DOOR_SINGLE_SWING\" else if flip.x = \"right\" then \"SINGLE_SWING_RIGHT\" else \"SINGLE_SWING_LEFT\""
     bsi::ifc::prop::LiningDepth: "frame_depth"
     bsi::ifc::prop::LiningThickness: "frame_member"
     bsi::ifc::prop::TransomThickness: "if fanlight then transom_width else null"
     bsi::ifc::prop::ThresholdThickness: "if threshold then threshold_thickness else 0"
     bsi::ifc::prop::ThresholdDepth: "if threshold then frame_depth else null"
     bsi::ifc::prop::PanelDepth: "leaf_thickness"
-    bsi::ifc::prop::PanelWidth: "1"
+    bsi::ifc::prop::PanelWidth: "if is_double then 0.5 else 1"
     bsi::ifc::prop::PanelOperation: "\"SWINGING\""
     bsi::ifc::prop::PanelPosition: "\"MIDDLE\""
   property_sets:
