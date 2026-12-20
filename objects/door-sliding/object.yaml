@@ -1,11 +1,11 @@
 id: "door-sliding"
 name: "Sliding door"
-version: "0.1.0"
+version: "0.2.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-03"
 type_name: "Sliding door 900 × 2100 clear opening"
-description: "One leaf sliding on a track in front of the wall (surface mounted). The leaf covers the opening with an overlap onto the wall at each side and moves with open_fraction, in 3D and in plan."
+description: "One leaf, or two bi-parting leaves, sliding on a track in front of the wall (surface mounted). The leaf covers the opening with an overlap onto the wall at each side and moves with open_fraction, in 3D and in plan."
 tags:
   - "door"
   - "sliding"
@@ -43,6 +43,18 @@ parameters:
       step:
         metric: 0.005
         imperial: 0.0127
+  leaves:
+    type: "choice"
+    default: "one"
+    label: "Leaves"
+    group: "Leaf"
+    options:
+      - "one"
+      - "two"
+    option_labels:
+      one: "One leaf"
+      two: "Two leaves, bi-parting"
+    description: "Two leaves meet in the middle of the opening when closed and slide apart, one to each side, in the same plane. Each covers half the opening plus the overlap. Then `slide_side` is not used."
   slide_side:
     type: "choice"
     default: "left"
@@ -154,15 +166,17 @@ rules:
   derived:
     opening_width: "nominal_width"
     opening_height: "nominal_height"
+    bi: "leaves = \"two\""
     leaf_width:
-      expr: "opening_width + 2 * overlap"
-      note: "The closed leaf covers the opening and the overlap at each side."
+      expr: "if bi then opening_width / 2 + overlap else opening_width + 2 * overlap"
+      note: "The closed leaf covers the opening and the overlap at each side. With two leaves, each covers half the opening and one overlap."
     leaf_height: "opening_height + overlap - floor_gap"
     travel:
-      expr: "leaf_width - overlap"
-      note: "Distance the leaf moves from closed to fully open: the opening plus one overlap, so the whole clear width is free."
-    slide_dir: "if slide_side = \"left\" then -1 else 1"
+      expr: "if bi then opening_width / 2 else leaf_width - overlap"
+      note: "Distance a leaf moves from closed to fully open: the opening plus one overlap, so the whole clear width is free. Two leaves: half the opening each."
+    slide_dir: "if bi or slide_side = \"left\" then -1 else 1"
     dx: "slide_dir * open_fraction * travel"
+    dx2: "open_fraction * travel"
     wall_centre:
       expr: "(host.face_front - host.face_back) / 2"
       note: "Centre of the wall thickness, from the wall's location line (proposal 0004)."
@@ -171,12 +185,15 @@ rules:
       expr: "host.face_front - seat_y + wall_clearance"
       note: "Back face of the leaf (y): in front of the wall's swing-side face."
     leaf_y1: "leaf_y0 + leaf_thickness"
-    lx0: "-leaf_width / 2 + dx"
-    lx1: "leaf_width / 2 + dx"
-    track_x0: "-leaf_width / 2 - (if slide_dir < 0 then travel else 0)"
-    track_x1: "leaf_width / 2 + (if slide_dir > 0 then travel else 0)"
+    lx0: "if bi then -opening_width / 2 - overlap + dx else -leaf_width / 2 + dx"
+    lx1: "if bi then dx else leaf_width / 2 + dx"
+    l2x0: "dx2"
+    l2x1: "opening_width / 2 + overlap + dx2"
+    track_x0: "if bi then -opening_width / 2 - overlap - travel else -leaf_width / 2 - (if slide_dir < 0 then travel else 0)"
+    track_x1: "if bi then opening_width / 2 + overlap + travel else leaf_width / 2 + (if slide_dir > 0 then travel else 0)"
     void_from: "-host.face_back - seat_y - mm(10)"
     pull_x: "if slide_dir < 0 then lx1 - mm(60) else lx0 + mm(60)"
+    pull_x2: "l2x0 + mm(60)"
   checks:
     leaf_min:
       expr: "leaf_width >= mm(400)"
@@ -218,6 +235,20 @@ recipe:
       profile: "leaf_outline"
       from: "leaf_y0"
       to: "leaf_y1"
+  leaf_outline_2:
+    op: "rectangle"
+    plane: "xz"
+    when: "bi"
+    args:
+      min: "[l2x0, floor_gap]"
+      max: "[l2x1, floor_gap + leaf_height]"
+  leaf_2:
+    op: "extrude"
+    when: "bi"
+    args:
+      profile: "leaf_outline_2"
+      from: "leaf_y0"
+      to: "leaf_y1"
   track:
     op: "box"
     args:
@@ -240,6 +271,25 @@ recipe:
     args:
       min: "[pull_x - mm(10), handle_height - mm(60)]"
       max: "[pull_x + mm(10), handle_height + mm(60)]"
+  pull_2:
+    op: "box"
+    when: "bi"
+    args:
+      min: "[pull_x2 - mm(10), leaf_y1, handle_height - mm(60)]"
+      max: "[pull_x2 + mm(10), leaf_y1 + mm(25), handle_height + mm(60)]"
+  pull_profile_2:
+    op: "rectangle"
+    plane: "xz"
+    when: "bi"
+    args:
+      min: "[pull_x2 - mm(10), handle_height - mm(60)]"
+      max: "[pull_x2 + mm(10), handle_height + mm(60)]"
+  panel_low_2:
+    op: "box"
+    when: "bi"
+    args:
+      min: "[l2x0, leaf_y0, floor_gap]"
+      max: "[l2x1, leaf_y1, floor_gap + leaf_height]"
   panel_low:
     op: "box"
     args:
@@ -258,6 +308,25 @@ recipe:
     args:
       min: "[lx0, leaf_y0]"
       max: "[lx1, leaf_y1]"
+  leaf_plan_2:
+    op: "rectangle"
+    plane: "xy"
+    when: "bi"
+    args:
+      min: "[l2x0, leaf_y0]"
+      max: "[l2x1, leaf_y1]"
+  slide_arrow_2:
+    op: "polyline"
+    plane: "xy"
+    when: "bi"
+    args:
+      points: "[[(l2x0 + l2x1) / 2 - mm(150), leaf_y1 + mm(100)], [(l2x0 + l2x1) / 2 + mm(150), leaf_y1 + mm(100)], [(l2x0 + l2x1) / 2 + mm(100), leaf_y1 + mm(130)], [(l2x0 + l2x1) / 2 + mm(150), leaf_y1 + mm(100)], [(l2x0 + l2x1) / 2 + mm(100), leaf_y1 + mm(70)]]"
+  slide_arrow_elev_2:
+    op: "polyline"
+    plane: "xz"
+    when: "bi"
+    args:
+      points: "[[(l2x0 + l2x1) / 2 - 0.2, floor_gap + leaf_height / 2], [(l2x0 + l2x1) / 2 + 0.2, floor_gap + leaf_height / 2], [(l2x0 + l2x1) / 2 + 0.14, floor_gap + leaf_height / 2 + 0.05], [(l2x0 + l2x1) / 2 + 0.2, floor_gap + leaf_height / 2], [(l2x0 + l2x1) / 2 + 0.14, floor_gap + leaf_height / 2 - 0.05]]"
   track_line_plan:
     op: "line"
     plane: "xy"
@@ -291,6 +360,10 @@ representations:
         material: "leaf_material"
         part: "Leaf"
         category: "leaf"
+      - geometry: "panel_low_2"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
       - geometry: "track"
         material: "frame_material"
         part: "Track"
@@ -310,11 +383,19 @@ representations:
         material: "leaf_material"
         part: "Leaf"
         category: "leaf"
+      - geometry: "leaf_2"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
       - geometry: "track"
         material: "frame_material"
         part: "Track"
         category: "frame"
       - geometry: "pull"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "pull_2"
         material: "hardware_material"
         part: "Hardware"
         category: "hardware"
@@ -332,11 +413,19 @@ representations:
         material: "leaf_material"
         part: "Leaf"
         category: "leaf"
+      - geometry: "leaf_2"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
       - geometry: "track"
         material: "frame_material"
         part: "Track"
         category: "frame"
       - geometry: "pull"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "pull_2"
         material: "hardware_material"
         part: "Hardware"
         category: "hardware"
@@ -356,7 +445,14 @@ representations:
       - geometry: "leaf_plan"
         class: "cut"
         category: "leaf"
+      - geometry: "leaf_plan_2"
+        class: "cut"
+        category: "leaf"
       - geometry: "slide_arrow"
+        class: "annotation"
+        role: "opening"
+        category: "leaf"
+      - geometry: "slide_arrow_2"
         class: "annotation"
         role: "opening"
         category: "leaf"
@@ -378,10 +474,18 @@ representations:
         class: "cut"
         hatch: "leaf_material"
         category: "leaf"
+      - geometry: "leaf_plan_2"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
       - geometry: "track_line_plan"
         class: "overhead"
         category: "frame"
       - geometry: "slide_arrow"
+        class: "annotation"
+        role: "opening"
+        category: "leaf"
+      - geometry: "slide_arrow_2"
         class: "annotation"
         role: "opening"
         category: "leaf"
@@ -402,10 +506,18 @@ representations:
         class: "cut"
         hatch: "leaf_material"
         category: "leaf"
+      - geometry: "leaf_plan_2"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
       - geometry: "track_line_plan"
         class: "overhead"
         category: "frame"
       - geometry: "slide_arrow"
+        class: "annotation"
+        role: "opening"
+        category: "leaf"
+      - geometry: "slide_arrow_2"
         class: "annotation"
         role: "opening"
         category: "leaf"
@@ -421,6 +533,8 @@ representations:
     items:
       - geometry: "leaf_outline"
         class: "projected"
+      - geometry: "leaf_outline_2"
+        class: "projected"
   elevation.medium:
     context: "elevation"
     lod: "medium"
@@ -434,11 +548,18 @@ representations:
     items:
       - geometry: "leaf_outline"
         class: "projected"
+      - geometry: "leaf_outline_2"
+        class: "projected"
       - geometry: "track_outline"
         class: "projected"
       - geometry: "pull_profile"
         class: "projected"
+      - geometry: "pull_profile_2"
+        class: "projected"
       - geometry: "slide_arrow_elev"
+        class: "annotation"
+        role: "swing"
+      - geometry: "slide_arrow_elev_2"
         class: "annotation"
         role: "swing"
   elevation.high:
@@ -453,11 +574,18 @@ representations:
     items:
       - geometry: "leaf_outline"
         class: "projected"
+      - geometry: "leaf_outline_2"
+        class: "projected"
       - geometry: "track_outline"
         class: "projected"
       - geometry: "pull_profile"
         class: "projected"
+      - geometry: "pull_profile_2"
+        class: "projected"
       - geometry: "slide_arrow_elev"
+        class: "annotation"
+        role: "swing"
+      - geometry: "slide_arrow_elev_2"
         class: "annotation"
         role: "swing"
   section:
@@ -545,9 +673,9 @@ ifc:
   properties:
     bsi::ifc::prop::OverallWidth: "opening_width"
     bsi::ifc::prop::OverallHeight: "opening_height"
-    bsi::ifc::prop::OperationType: "if slide_side = \"left\" then \"SLIDING_TO_LEFT\" else \"SLIDING_TO_RIGHT\""
+    bsi::ifc::prop::OperationType: "if bi then \"DOUBLE_DOOR_SLIDING\" else if slide_side = \"left\" then \"SLIDING_TO_LEFT\" else \"SLIDING_TO_RIGHT\""
     bsi::ifc::prop::PanelDepth: "leaf_thickness"
-    bsi::ifc::prop::PanelWidth: "1"
+    bsi::ifc::prop::PanelWidth: "if bi then 0.5 else 1"
     bsi::ifc::prop::PanelOperation: "\"SLIDING\""
     bsi::ifc::prop::PanelPosition: "\"MIDDLE\""
   property_sets:
