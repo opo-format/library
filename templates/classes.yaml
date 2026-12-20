@@ -6595,3 +6595,78 @@ IfcCivilElement:
   parameters:
     form:
       default: "outline"
+IfcSpace:
+  archetype: "area"
+  name: "Space (class template)"
+  description: "Room or other space from an outline that can have holes, raised to a height: its body is the outline extruded from the storey level up. In plan it shows the outline. Net and gross floor area, gross perimeter and volume are derived. Finding the outline from the surrounding walls is the application's work. The height is an illustrative default, not a norm value."
+  default_type: "INTERNAL"
+  parameters:
+    layers: null
+    load_bearing: null
+    is_external: null
+    reference: null
+    height:
+      type: "length"
+      default: 2.7
+      label: "Height"
+      group: "Geometry"
+      limits:
+        min: 0.1
+        max: 50
+      description: "Height of the space above its floor level."
+    label:
+      type: "text"
+      default: ""
+      label: "Label"
+      group: "Data"
+      description: "Name shown in plan (IFC LongName), for example the room's use."
+  slots:
+    boundary:
+      description: "Outline of the space in plan."
+  rules:
+    derived:
+      total_thickness: "height"
+      layer_start: null
+      core_index: null
+      top_z: "elevation_offset + height"
+      bottom_z: "elevation_offset"
+      gross_volume: "gross_area * height"
+      net_volume: "net_area * height"
+    checks:
+      has_layers: null
+      layer_thickness: null
+      height_positive:
+        expr: "height > 0"
+        severity: "error"
+        message: "The height must be above zero."
+  recipe:
+    layer_solids: null
+  representations:
+    model.medium:
+      items:
+        - geometry: "body"
+    model.high:
+      items:
+        - geometry: "body"
+    model.low:
+      items:
+        - geometry: "body"
+    section: null
+  host:
+    is_host: false
+    accepts: []
+    provides: {}
+    joins: null
+    note: "A space is bounded by walls, slabs and ceilings and does not host other elements."
+  materials: []
+  ifc:
+    material_layer_set: null
+    properties:
+      "bsi::ifc::prop::LongName": "label"
+    quantities:
+      Height: "height"
+      GrossPerimeter: "perimeter"
+      GrossFloorArea: "gross_area"
+      NetFloorArea: "net_area"
+      GrossVolume: "gross_volume"
+      NetVolume: "net_volume"
