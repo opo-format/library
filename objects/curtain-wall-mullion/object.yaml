@@ -98,6 +98,15 @@ parameters:
       min: -0.5
       max: 0.5
     description: "Passed by the curtain wall from where its drawn line sits on the glass (outer face, centre or inner face) and its offset; the member moves with the glass."
+  corner_turn:
+    type: "angle"
+    default: 90.0
+    label: "Sharpest corner of this kind in the wall"
+    group: "Placement"
+    limits:
+      min: 0.0
+      max: 160.0
+    description: "Passed by the curtain wall: the largest turn of the baseline in the direction of this member (to the left for an outside corner, to the right for an inside corner). An outside corner post reaches along each face from the corner at least as far as its depth, and further when the corner turns by more than 90 degrees; every post of the wall uses the same reach, so the glass and the transoms stop where the posts end. Moving the glass off the drawn line moves the corner along both faces, by this turn."
   trim_start:
     type: "length"
     default: 0.0
@@ -184,22 +193,25 @@ rules:
     leg:
       expr: "profile_depth + glass_offset + glass_thickness / 2"
       note: "How far an outside corner post reaches along each face from the corner."
+    reach:
+      expr: "leg * max(1, tan(corner_turn / 2))"
+      note: "How far an outside corner post reaches along each face from the corner: its depth, or more at a corner that turns by more than 90 degrees."
     cap_leg:
-      expr: "if convex then leg else profile_width"
+      expr: "if convex then reach else profile_width"
       note: "Cap legs: to the end of the post outside, one face width inside."
     q1: "[node[1] + (-(glass_offset + glass_thickness / 2)) * (na[1] + nb[1]) / mden, node[2] + (-(glass_offset + glass_thickness / 2)) * (na[2] + nb[2]) / mden]"
     q3: "[node[1] + (-leg) * (na[1] + nb[1]) / mden, node[2] + (-leg) * (na[2] + nb[2]) / mden]"
     la: "(q1[1] - q3[1]) * da[1] + (q1[2] - q3[2]) * da[2]"
     lb: "(q3[1] - q1[1]) * db[1] + (q3[2] - q1[2]) * db[2]"
     corner_body_pts:
-      expr: "if convex then [q1, [q1[1] + lb * db[1], q1[2] + lb * db[2]], q3, [q1[1] - la * da[1], q1[2] - la * da[2]]] else [[path[1][1] - profile_width * da[1] - (glass_offset + glass_thickness / 2) * na[1], path[1][2] - profile_width * da[2] - (glass_offset + glass_thickness / 2) * na[2]], q1, [path[1][1] + profile_width * db[1] - (glass_offset + glass_thickness / 2) * nb[1], path[1][2] + profile_width * db[2] - (glass_offset + glass_thickness / 2) * nb[2]], [path[1][1] + profile_width * db[1] - leg * nb[1], path[1][2] + profile_width * db[2] - leg * nb[2]], q3, [path[1][1] - profile_width * da[1] - leg * na[1], path[1][2] - profile_width * da[2] - leg * na[2]]]"
-      note: "Outside: a post behind the glass, its faces parallel and square to both glass planes. Inside: an L wrapped round the back of the corner, one face width under each pane."
+      expr: "if convex then [q1, [node[1] + reach * db[1] - (glass_offset + glass_thickness / 2) * nb[1], node[2] + reach * db[2] - (glass_offset + glass_thickness / 2) * nb[2]], [node[1] + reach * db[1] - leg * nb[1], node[2] + reach * db[2] - leg * nb[2]], q3, [node[1] - reach * da[1] - leg * na[1], node[2] - reach * da[2] - leg * na[2]], [node[1] - reach * da[1] - (glass_offset + glass_thickness / 2) * na[1], node[2] - reach * da[2] - (glass_offset + glass_thickness / 2) * na[2]]] else [[node[1] - profile_width * da[1] - (glass_offset + glass_thickness / 2) * na[1], node[2] - profile_width * da[2] - (glass_offset + glass_thickness / 2) * na[2]], q1, [node[1] + profile_width * db[1] - (glass_offset + glass_thickness / 2) * nb[1], node[2] + profile_width * db[2] - (glass_offset + glass_thickness / 2) * nb[2]], [node[1] + profile_width * db[1] - leg * nb[1], node[2] + profile_width * db[2] - leg * nb[2]], q3, [node[1] - profile_width * da[1] - leg * na[1], node[2] - profile_width * da[2] - leg * na[2]]]"
+      note: "Outside: a post behind the glass that reaches the same distance along both faces and ends square to them, as deep as the profile. Inside: an L wrapped round the back of the corner, one face width under each pane."
     corner_cap_pts:
       expr: "[[node[1] - cap_leg * da[1] + glass_thickness / 2 * na[1], node[2] - cap_leg * da[2] + glass_thickness / 2 * na[2]], [node[1] + (glass_thickness / 2) * (na[1] + nb[1]) / mden, node[2] + (glass_thickness / 2) * (na[2] + nb[2]) / mden], [node[1] + cap_leg * db[1] + glass_thickness / 2 * nb[1], node[2] + cap_leg * db[2] + glass_thickness / 2 * nb[2]], [node[1] + cap_leg * db[1] + (glass_thickness / 2 + cap_depth) * nb[1], node[2] + cap_leg * db[2] + (glass_thickness / 2 + cap_depth) * nb[2]], [node[1] + (glass_thickness / 2 + cap_depth) * (na[1] + nb[1]) / mden, node[2] + (glass_thickness / 2 + cap_depth) * (na[2] + nb[2]) / mden], [node[1] - cap_leg * da[1] + (glass_thickness / 2 + cap_depth) * na[1], node[2] - cap_leg * da[2] + (glass_thickness / 2 + cap_depth) * na[2]]]"
       note: "An L-shaped cap in front of the glass, mitred at the corner."
     face_width:
-      expr: "if shape = \"corner_outside\" then 2 * (profile_depth + glass_offset + glass_thickness / 2) else if shape = \"corner_inside\" then 0 else profile_width"
-      note: "Reported to the curtain wall (frame interface). An outside corner post reaches one leg along each face, so the glass stops that far from the corner; at an inside corner the glass runs to the corner."
+      expr: "if shape = \"corner_outside\" then 2 * (reach + max(0, -glass_shift) * tan(corner_turn / 2)) else if shape = \"corner_inside\" then 2 * (profile_width + max(0, glass_shift) * tan(corner_turn / 2)) else profile_width"
+      note: "Reported to the curtain wall (frame interface). An outside corner post reaches one reach along each face and an inside corner post one face width, each measured from the grid line (the corner moves along the faces when the glass is moved off the drawn line), so the glass and the transoms stop that far from the corner and never run into the post."
     depth:
       expr: "profile_depth + glass_offset + glass_thickness / 2 + (if joint = \"captured\" then cap_depth else 0)"
       note: "Reported: overall depth."
