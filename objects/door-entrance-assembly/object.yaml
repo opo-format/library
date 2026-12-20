@@ -1,18 +1,984 @@
 id: "door-entrance-assembly"
-name: "Entrance door assembly (sidelights, fanlight)"
-status: "planned"
+name: "Entrance door assembly (side lights, fanlight)"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "O-06"
+type_name: "Entrance door assembly 1500 × 2500 opening"
+description: "A door with an optional side light on each side and an optional fanlight in one outer frame. Fixed panels of glass or solid; a single swing leaf in the middle."
+tags:
+  - "door"
+  - "entrance"
+  - "side light"
+  - "fanlight"
+references:
+  - ref: "bim-all-doors-dormakaba"
+    role: "parametric basis"
+    used: "Dimension chain with selectable nominal reference (opening, frame outside, leaf, clear passage); frame types; rebate and leaf lap logic; frame system defaults (lining, stop, lap, gaps); default 115 mm wall."
+  - ref: "ifc-4.3-pset-doorliningproperties-pset-doorpanelproperties"
+    role: "IFC parameters"
+    used: "Names and meaning of LiningDepth, LiningThickness, CasingThickness, CasingDepth, ThresholdThickness, ThresholdDepth, PanelDepth."
+  - ref: "iso-21542-2021-eu-en-17210-functional-requirements-ada-2010"
+    role: "rules"
+    used: "Accessibility rule set layers."
+  - ref: "us-ada-2010-standards"
+    role: "rules"
+    used: "404.2.3 clear width and 404.2.7 hardware heights in the US ADA rule set layer."
+parameters:
+  nominal_reference:
+    type: "choice"
+    default: "opening"
+    label: "Nominal size refers to"
+    group: "Size"
+    options:
+      - "opening"
+      - "frame_outside"
+    option_labels:
+      opening: "Wall opening"
+      frame_outside: "Frame outside"
+    description: "Which measure the nominal width/height describe: the wall opening or the outside of the frame."
+  nominal_width:
+    type: "length"
+    default: 1.5
+    label: "Nominal width"
+    group: "Size"
+    limits:
+      min: 0.8
+      max: 4.0
+      step:
+        metric: 0.005
+        imperial: 0.0127
+  nominal_height:
+    type: "length"
+    default: 2.5
+    label: "Nominal height"
+    group: "Size"
+    limits:
+      min: 1.8
+      max: 4.0
+      step:
+        metric: 0.005
+        imperial: 0.0127
+  frame_depth:
+    type: "length"
+    default: 0.1
+    label: "Frame depth"
+    group: "Frame"
+    limits:
+      min: 0.04
+      max: 0.4
+    description: "Depth of the frame, mullions and transom through the wall. Working default, not a norm."
+  frame_member:
+    type: "length"
+    default: 0.05
+    label: "Frame member width"
+    group: "Frame"
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Width of the jambs and the head. Working default, not a norm."
+  mullion_width:
+    type: "length"
+    default: 0.05
+    label: "Mullion width"
+    group: "Frame"
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Width of the posts between a side light and the door."
+  transom_width:
+    type: "length"
+    default: 0.05
+    label: "Transom width"
+    group: "Frame"
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Height of the bar between the door and the fanlight."
+  sidelight_left:
+    type: "boolean"
+    default: true
+    label: "Side light on the left"
+    group: "Side lights"
+  sidelight_left_width:
+    type: "length"
+    default: 0.3
+    label: "Left side light, clear width"
+    group: "Side lights"
+    visible: "sidelight_left"
+    limits:
+      min: 0.1
+      max: 1.5
+  sidelight_right:
+    type: "boolean"
+    default: true
+    label: "Side light on the right"
+    group: "Side lights"
+  sidelight_right_width:
+    type: "length"
+    default: 0.3
+    label: "Right side light, clear width"
+    group: "Side lights"
+    visible: "sidelight_right"
+    limits:
+      min: 0.1
+      max: 1.5
+  fanlight:
+    type: "boolean"
+    default: true
+    label: "Fanlight"
+    group: "Fanlight"
+  fanlight_height:
+    type: "length"
+    default: 0.35
+    label: "Fanlight, clear height"
+    group: "Fanlight"
+    visible: "fanlight"
+    limits:
+      min: 0.1
+      max: 1.5
+  panel_fill:
+    type: "choice"
+    default: "glass"
+    label: "Fixed panels"
+    group: "Fixed panels"
+    options:
+      - "glass"
+      - "solid"
+    option_labels:
+      glass: "Glass"
+      solid: "Solid panel"
+  panel_thickness:
+    type: "length"
+    default: 0.024
+    label: "Panel thickness"
+    group: "Fixed panels"
+    limits:
+      min: 0.004
+      max: 0.1
+    description: "Thickness of the glass unit or the solid panel. Working default, not a norm."
+  fit_gap:
+    type: "length"
+    default: 0.005
+    label: "Fitting gap, sides"
+    group: "Frame system"
+    limits:
+      min: 0.0
+      max: 0.03
+    description: "Wall opening to frame outside, per side."
+  fit_gap_top:
+    type: "length"
+    default: 0.005
+    label: "Fitting gap, top"
+    group: "Frame system"
+    limits:
+      min: 0.0
+      max: 0.05
+  leaf_thickness:
+    type: "length"
+    default: 0.04
+    label: "Leaf thickness"
+    group: "Leaf"
+    limits:
+      min: 0.025
+      max: 0.08
+      step:
+        metric: 0.001
+        imperial: 0.0015875
+    description: "IFC PanelDepth."
+  leaf_gap:
+    type: "length"
+    default: 0.003
+    label: "Leaf gap to frame"
+    group: "Leaf"
+    limits:
+      min: 0.0
+      max: 0.01
+  floor_gap:
+    type: "length"
+    default: 0.007
+    label: "Gap under leaf"
+    group: "Leaf"
+    limits:
+      min: 0.0
+      max: 0.03
+  threshold:
+    type: "boolean"
+    default: false
+    label: "Threshold"
+    group: "Threshold"
+  threshold_thickness:
+    type: "length"
+    default: 0.015
+    label: "Threshold thickness"
+    group: "Threshold"
+    visible: "threshold"
+    limits:
+      min: 0.003
+      max: 0.05
+    description: "IFC ThresholdThickness."
+  handle_height:
+    type: "length"
+    default: 1.0
+    label: "Handle height"
+    group: "Hardware"
+    limits:
+      min: 0.8
+      max: 1.25
+      step:
+        metric: 0.005
+        imperial: 0.0127
+    description: "Finished floor to centre of the lever."
+  backset:
+    type: "length"
+    default: 0.055
+    label: "Backset"
+    group: "Hardware"
+    limits:
+      min: 0.04
+      max: 0.1
+    description: "Leaf edge (lock side) to centre of the handle."
+  key_rose:
+    type: "boolean"
+    default: true
+    label: "Key rose below handle"
+    group: "Hardware"
+  key_distance:
+    type: "length"
+    default: 0.072
+    label: "Handle to key distance"
+    group: "Hardware"
+    visible: "key_rose"
+    limits:
+      min: 0.05
+      max: 0.1
+  opening_angle:
+    type: "angle"
+    default: 90.0
+    label: "Plan opening angle"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 180.0
+      step:
+        metric: 15.0
+        imperial: 15.0
+  leaf_angle:
+    type: "angle"
+    default: 0.0
+    label: "Leaf opening angle in 3D"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 180.0
+      step:
+        metric: 15.0
+        imperial: 15.0
+  reveal_offset:
+    type: "length"
+    default: 0.0
+    label: "Frame offset from the wall centre"
+    group: "Opening"
+    limits:
+      min: -0.3
+      max: 0.3
+    description: "Moves the frame across the wall, positive towards the swing side (+y)."
+  cut_depth:
+    type: "length"
+    default: 0.0
+    label: "Opening cut depth"
+    group: "Opening"
+    limits:
+      min: 0.0
+      max: 1.0
+  frame_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Frame material"
+    group: "Materials"
+    options: "materials"
+  leaf_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Leaf material"
+    group: "Materials"
+    options: "materials"
+  hardware_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Hardware material"
+    group: "Materials"
+    options: "materials"
+  panel_material:
+    type: "material"
+    default: "glass"
+    label: "Fixed panel material"
+    group: "Materials"
+    options: "materials"
+    description: "Used for the fixed panels when they are solid; glass panels are always glass."
+slots: {}
+rules:
+  derived:
+    opening_width: "if nominal_reference = \"opening\" then nominal_width else nominal_width + 2 * fit_gap"
+    opening_height: "if nominal_reference = \"opening\" then nominal_height else nominal_height + fit_gap_top"
+    frame_width: "opening_width - 2 * fit_gap"
+    frame_height: "opening_height - fit_gap_top"
+    z_floor:
+      expr: "if threshold then threshold_thickness else 0"
+      note: "Top of the threshold: the clear height starts here."
+    bottom_gap: "floor_gap + z_floor"
+    inner_x0: "-frame_width / 2 + frame_member"
+    inner_x1: "frame_width / 2 - frame_member"
+    inner_z1: "frame_height - frame_member"
+    door_x0: "inner_x0 + (if sidelight_left then sidelight_left_width + mullion_width else 0)"
+    door_x1: "inner_x1 - (if sidelight_right then sidelight_right_width + mullion_width else 0)"
+    fan_z0: "inner_z1 - (if fanlight then fanlight_height else 0)"
+    door_z1: "if fanlight then fan_z0 - transom_width else inner_z1"
+    clear_width:
+      expr: "door_x1 - door_x0"
+      note: "Clear width for the door, between the frame or mullions."
+    clear_height:
+      expr: "door_z1 - z_floor"
+      note: "Clear height for the door: from the top of the threshold to the underside of the transom or head."
+    leaf_width: "clear_width - 2 * leaf_gap"
+    leaf_height: "door_z1 - leaf_gap - bottom_gap"
+    usable_clear_width:
+      expr: "clear_width - leaf_thickness"
+      note: "Clear width with the leaf open at 90°: the open leaf takes its thickness off the hinge side."
+    wall_centre:
+      expr: "(host.face_front - host.face_back) / 2"
+      note: "Centre of the wall thickness, from the wall's location line (proposal 0004)."
+    seat_y:
+      expr: "wall_centre + reveal_offset"
+      note: "Where the assembly's centre plane sits in the wall."
+    frame_front: "frame_depth / 2"
+    leaf_front: "frame_front"
+    leaf_back: "leaf_front - leaf_thickness"
+    void_from:
+      expr: "if cut_depth > 0 and cut_depth < host.thickness then host.face_front - seat_y - cut_depth else -host.face_back - seat_y - mm(10)"
+      note: "Back end of the opening (y). A cut depth of 0, or one at least the host's thickness, cuts through; a smaller one cuts that deep from the swing-side face."
+    hinge: "[door_x0 + leaf_gap, leaf_front]"
+    leaf_tip: "[hinge[1] + leaf_width * cos(opening_angle), hinge[2] + leaf_width * sin(opening_angle)]"
+    handle_x: "hinge[1] + leaf_width - backset"
+    sl_x1: "door_x0 - mullion_width"
+    sr_x0: "door_x1 + mullion_width"
+    hinge_count: "if leaf_height > mm(2300) then 3 else 2"
+    hinge_z:
+      expr: "[bottom_gap + mm(250), bottom_gap + leaf_height - mm(250), bottom_gap + leaf_height / 2]"
+      note: "Typical hinge positions (250 mm from leaf ends, third hinge centred). Not a norm value."
+  checks:
+    leaf_min:
+      expr: "leaf_width >= mm(400)"
+      severity: "error"
+      message: "Door leaf is narrower than 400 mm: the side lights leave too little width for the door."
+    leaf_height_min:
+      expr: "leaf_height > 0"
+      severity: "error"
+      message: "The fanlight and transom leave no height for the door."
+    single_leaf_max:
+      expr: "leaf_width <= mm(1250)"
+      severity: "warning"
+      message: "Leaf wider than 1250 mm: consider a double door."
+    leaf_fits_frame:
+      expr: "leaf_thickness + mm(5) <= frame_depth"
+      severity: "error"
+      message: "The leaf does not fit in the frame depth."
+    panel_fits_frame:
+      expr: "panel_thickness <= frame_depth"
+      severity: "error"
+      message: "The fixed panels are thicker than the frame depth."
+    handle_on_leaf:
+      expr: "handle_height + mm(30) < bottom_gap + leaf_height and backset < leaf_width / 2"
+      severity: "error"
+      message: "Handle lies outside the leaf."
+    clear_width:
+      expr: "rules.accessibility = null or (if rules.accessibility.measure = \"clear_passage\" then clear_width else usable_clear_width) >= rules.accessibility.min_clear_width"
+      severity: "warning"
+      message: "Clear width is below the accessibility minimum of the active rule set."
+    handle_range:
+      expr: "rules.accessibility = null or rules.accessibility.handle_min = null or (handle_height >= rules.accessibility.handle_min and handle_height <= rules.accessibility.handle_max)"
+      severity: "warning"
+      message: "Handle height is outside the range of the active accessibility rule set."
+  rulesets:
+    accessibility:
+      default: null
+      note: "No accessibility requirement by default. Measured on the door leaf only."
+      fields:
+        min_clear_width: "length"
+        measure: "choice: clear_passage | usable_clear_width"
+        handle_min: "length"
+        handle_max: "length"
+recipe:
+  opening:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-opening_width / 2, 0]"
+      max: "[opening_width / 2, opening_height]"
+  frame_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-frame_width / 2, 0]"
+      max: "[frame_width / 2, frame_height]"
+  jamb_left:
+    op: "box"
+    args:
+      min: "[-frame_width / 2, -frame_depth / 2, 0]"
+      max: "[inner_x0, frame_depth / 2, frame_height]"
+  jamb_right:
+    op: "box"
+    args:
+      min: "[inner_x1, -frame_depth / 2, 0]"
+      max: "[frame_width / 2, frame_depth / 2, frame_height]"
+  head:
+    op: "box"
+    args:
+      min: "[inner_x0, -frame_depth / 2, inner_z1]"
+      max: "[inner_x1, frame_depth / 2, frame_height]"
+  mullion_left:
+    op: "box"
+    when: "sidelight_left"
+    args:
+      min: "[sl_x1, -frame_depth / 2, z_floor]"
+      max: "[door_x0, frame_depth / 2, door_z1]"
+  mullion_right:
+    op: "box"
+    when: "sidelight_right"
+    args:
+      min: "[door_x1, -frame_depth / 2, z_floor]"
+      max: "[sr_x0, frame_depth / 2, door_z1]"
+  transom:
+    op: "box"
+    when: "fanlight"
+    args:
+      min: "[inner_x0, -frame_depth / 2, door_z1]"
+      max: "[inner_x1, frame_depth / 2, fan_z0]"
+  frame:
+    op: "union"
+    args:
+      items: "[jamb_left, jamb_right, head, mullion_left, mullion_right, transom]"
+    note: "Union skips steps whose 'when' is false."
+  threshold_body:
+    op: "box"
+    when: "threshold"
+    args:
+      min: "[inner_x0, -frame_depth / 2, 0]"
+      max: "[inner_x1, frame_depth / 2, threshold_thickness]"
+  sidelight_left_panel:
+    op: "box"
+    when: "sidelight_left"
+    args:
+      min: "[inner_x0, -panel_thickness / 2, z_floor]"
+      max: "[sl_x1, panel_thickness / 2, door_z1]"
+  sidelight_right_panel:
+    op: "box"
+    when: "sidelight_right"
+    args:
+      min: "[sr_x0, -panel_thickness / 2, z_floor]"
+      max: "[inner_x1, panel_thickness / 2, door_z1]"
+  fanlight_panel:
+    op: "box"
+    when: "fanlight"
+    args:
+      min: "[inner_x0, -panel_thickness / 2, fan_z0]"
+      max: "[inner_x1, panel_thickness / 2, inner_z1]"
+  panels:
+    op: "union"
+    args:
+      items: "[sidelight_left_panel, sidelight_right_panel, fanlight_panel]"
+  leaf_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[door_x0 + leaf_gap, bottom_gap]"
+      max: "[door_x1 - leaf_gap, bottom_gap + leaf_height]"
+  leaf_closed:
+    op: "extrude"
+    args:
+      profile: "leaf_outline"
+      from: "leaf_back"
+      to: "leaf_front"
+  leaf:
+    op: "rotate"
+    args:
+      geometry: "leaf_closed"
+      center: "[hinge[1], hinge[2], 0]"
+      angle: "leaf_angle"
+    note: "The leaf turned about its hinge line by the 3D opening angle (0: closed). Only the leaf moves."
+  rose_front:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "circle([handle_x, handle_height], mm(26))"
+      from: "leaf_front"
+      to: "leaf_front + mm(8)"
+  neck_front:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "circle([handle_x, handle_height], mm(9.5))"
+      from: "leaf_front + mm(8)"
+      to: "leaf_front + mm(55)"
+  lever_front:
+    op: "extrude"
+    plane: "yz"
+    args:
+      profile: "circle([leaf_front + mm(45.5), handle_height], mm(9.5))"
+      from: "handle_x - mm(130)"
+      to: "handle_x + mm(9.5)"
+  rose_back:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "circle([handle_x, handle_height], mm(26))"
+      from: "leaf_back - mm(8)"
+      to: "leaf_back"
+  neck_back:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "circle([handle_x, handle_height], mm(9.5))"
+      from: "leaf_back - mm(55)"
+      to: "leaf_back - mm(8)"
+  lever_back:
+    op: "extrude"
+    plane: "yz"
+    args:
+      profile: "circle([leaf_back - mm(45.5), handle_height], mm(9.5))"
+      from: "handle_x - mm(130)"
+      to: "handle_x + mm(9.5)"
+  key_rose_front:
+    op: "extrude"
+    plane: "xz"
+    when: "key_rose"
+    args:
+      profile: "circle([handle_x, handle_height - key_distance], mm(20))"
+      from: "leaf_front"
+      to: "leaf_front + mm(8)"
+  key_rose_back:
+    op: "extrude"
+    plane: "xz"
+    when: "key_rose"
+    args:
+      profile: "circle([handle_x, handle_height - key_distance], mm(20))"
+      from: "leaf_back - mm(8)"
+      to: "leaf_back"
+  handle_closed:
+    op: "union"
+    args:
+      items: "[rose_front, neck_front, lever_front, rose_back, neck_back, lever_back, key_rose_front, key_rose_back]"
+  handle:
+    op: "rotate"
+    args:
+      geometry: "handle_closed"
+      center: "[hinge[1], hinge[2], 0]"
+      angle: "leaf_angle"
+  lever_simple_profile:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[handle_x - mm(130), handle_height - mm(10)]"
+      max: "[handle_x + mm(10), handle_height + mm(10)]"
+  handle_simple_closed:
+    op: "union"
+    args:
+      items: "[extrude(lever_simple_profile, leaf_front, leaf_front + mm(55)), extrude(lever_simple_profile, leaf_back - mm(55), leaf_back)]"
+  handle_simple:
+    op: "rotate"
+    args:
+      geometry: "handle_simple_closed"
+      center: "[hinge[1], hinge[2], 0]"
+      angle: "leaf_angle"
+  hinge_knuckle:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "hinge"
+      radius: "mm(7)"
+  hinges:
+    op: "union"
+    args:
+      items: "[extrude(hinge_knuckle, hinge_z[1] - mm(50), hinge_z[1] + mm(50)), extrude(hinge_knuckle, hinge_z[2] - mm(50), hinge_z[2] + mm(50)), if hinge_count = 3 then extrude(hinge_knuckle, hinge_z[3] - mm(50), hinge_z[3] + mm(50)) else null]"
+  void:
+    op: "extrude"
+    args:
+      profile: "opening"
+      from: "void_from"
+      to: "host.face_front - seat_y + mm(10)"
+  leaf_closed_plan:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[door_x0 + leaf_gap, leaf_back]"
+      max: "[door_x1 - leaf_gap, leaf_front]"
+  leaf_open_plan:
+    op: "rotate"
+    args:
+      geometry: "leaf_closed_plan"
+      center: "hinge"
+      angle: "opening_angle"
+  leaf_line_plan:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "hinge"
+      end: "leaf_tip"
+    note: "Low detail: the open leaf as a line from the hinge."
+  swing_arc_plan:
+    op: "arc"
+    plane: "xy"
+    args:
+      center: "hinge"
+      radius: "leaf_width"
+      start_angle: "0"
+      end_angle: "opening_angle"
+  plan_glass:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if sidelight_left then line([inner_x0, 0], [sl_x1, 0]) else null, if sidelight_right then line([sr_x0, 0], [inner_x1, 0]) else null]"
+    note: "Glass line of the side lights, as for windows."
+  sidelight_outlines:
+    op: "union"
+    plane: "xz"
+    args:
+      items: "[if sidelight_left then rectangle([inner_x0, z_floor], [sl_x1, door_z1]) else null, if sidelight_right then rectangle([sr_x0, z_floor], [inner_x1, door_z1]) else null, if fanlight then rectangle([inner_x0, fan_z0], [inner_x1, inner_z1]) else null]"
+    note: "Fixed panels in elevation."
+  swing_indicator:
+    op: "polyline"
+    plane: "xz"
+    args:
+      points: "[[door_x0 + leaf_gap, bottom_gap], [door_x1 - leaf_gap, bottom_gap + leaf_height / 2], [door_x0 + leaf_gap, bottom_gap + leaf_height]]"
+    note: "Two corners on the hinge side, the point on the opening (handle) side."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "frame"
+        material: "frame_material"
+        part: "Frame"
+        category: "frame"
+      - geometry: "panels"
+        material: "if panel_fill = \"glass\" then \"glass\" else panel_material"
+        part: "Fixed panels"
+        category: "panel"
+      - geometry: "leaf"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "frame"
+        material: "frame_material"
+        part: "Frame"
+        category: "frame"
+      - geometry: "panels"
+        material: "if panel_fill = \"glass\" then \"glass\" else panel_material"
+        part: "Fixed panels"
+        category: "panel"
+      - geometry: "leaf"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+      - geometry: "threshold_body"
+        material: "frame_material"
+        part: "Threshold"
+        category: "sill"
+      - geometry: "handle_simple"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "frame"
+        material: "frame_material"
+        part: "Frame"
+        category: "frame"
+      - geometry: "panels"
+        material: "if panel_fill = \"glass\" then \"glass\" else panel_material"
+        part: "Fixed panels"
+        category: "panel"
+      - geometry: "leaf"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+      - geometry: "threshold_body"
+        material: "frame_material"
+        part: "Threshold"
+        category: "sill"
+      - geometry: "handle"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "hinges"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "cut"
+    overlay:
+      - geometry: "leaf_line_plan"
+        class: "cut"
+        category: "leaf"
+      - geometry: "swing_arc_plan"
+        class: "annotation"
+        role: "opening"
+        category: "leaf"
+      - geometry: "plan_glass"
+        class: "projected"
+        role: "glass_line"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "cut_or_project"
+    overlay:
+      - geometry: "leaf_open_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "swing_arc_plan"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
+      - geometry: "plan_glass"
+        class: "projected"
+        role: "glass_line"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "cut_or_project"
+    overlay:
+      - geometry: "leaf_open_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "swing_arc_plan"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
+      - geometry: "plan_glass"
+        class: "projected"
+        role: "glass_line"
+  elevation.low:
+    context: "elevation"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "frame_outline"
+        class: "projected"
+  elevation.medium:
+    context: "elevation"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "frame_outline"
+        class: "projected"
+      - geometry: "sidelight_outlines"
+        class: "projected"
+      - geometry: "leaf_outline"
+        class: "projected"
+      - geometry: "lever_simple_profile"
+        class: "projected"
+      - geometry: "swing_indicator"
+        class: "annotation"
+        role: "swing"
+  elevation.high:
+    context: "elevation"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.high"
+      method: "project"
+    overlay:
+      - geometry: "swing_indicator"
+        class: "annotation"
+        role: "swing"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  hosts:
+    - "IfcWall"
+  inputs:
+    thickness:
+      type: "length"
+      from: "thickness"
+      default: 0.115
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+    face_back:
+      type: "length"
+      from: "face_back"
+      default: 0.0575
+    core_front:
+      type: "length"
+      from: "core_front"
+      default: 0.0575
+    core_back:
+      type: "length"
+      from: "core_back"
+      default: 0.0575
+  seat:
+    to: "axis"
+    offset: "seat_y"
+  head: "[[-opening_width / 2, 0, opening_height], [opening_width / 2, 0, opening_height]]"
+  void:
+    geometry: "void"
+    ifc: "IfcOpeningElement"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the opening width, at finished floor level, on the host's axis. x along the wall, y through it (front = swing side), z up."
+  flip:
+    x:
+      label: "Hinge side"
+      values:
+        - "left"
+        - "right"
+    "y":
+      label: "Swing side"
+      values:
+        - "front"
+        - "back"
+  snap_points:
+    - name: "opening_left"
+      point: "[-opening_width / 2, 0, 0]"
+    - name: "opening_right"
+      point: "[opening_width / 2, 0, 0]"
+    - name: "opening_head"
+      point: "[0, 0, opening_height]"
+handles:
+  - parameter: "nominal_width"
+    view:
+      - "elevation"
+      - "model"
+    at: "[opening_width / 2, 0, opening_height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "nominal_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, opening_height]"
+    axis: "z"
+  - parameter: "handle_height"
+    view:
+      - "elevation"
+    at: "[handle_x, 0, handle_height]"
+    axis: "z"
+  - parameter: "opening_angle"
+    view:
+      - "plan"
+    at: "leaf_tip"
+    kind: "angle"
+    center: "hinge"
+materials:
+  - "painted_timber"
+  - "stainless_steel"
+  - "glass"
 ifc:
   class: "IfcDoor"
-sheet:
-  scope: "Door with sidelight(s) and/or fanlight in one outer frame. Glazed or solid panels, optional threshold drip, letter plate."
-  not_in_scope:
-    - "storefront systems (O-16)"
-  ifc: "IfcDoor · DOOR containing nested O-01/O-02 + fixed glazed panels (IfcWindow · WINDOW, FIXEDCASEMENT) or one IfcDoor with transom/mullions (`TransomOffset`, `TransomThickness`)"
-  based_on: "bim-all-doors sidelight and fanlight parameters (`gs_sidelight_left/right`, sidelight widths, `gs_transom_height`, transom frame widths; CC0) · IFC TransomOffset/TransomThickness."
-  inputs: "Host wall."
-  parameters: "`sidelight_left` / `sidelight_right` (bool + width) · `fanlight` (bool + height) · `mullion_width`, `transom_width` · panel fill: glass | solid · door: nested O-01 or O-02 with its own parameters passed down."
-  rules: "Glazing next to doors and low glazing needs safety glazing under local rules (check; values to add to `rulesets.md` before building)."
-  sizes: "Built from the door catalogues + sidelight widths *(to collect per market)*."
-  lod: "As O-01 for the door; fixed panels as O-11."
+  predefinedType: "DOOR"
+  properties:
+    bsi::ifc::prop::OverallWidth: "frame_width"
+    bsi::ifc::prop::OverallHeight: "frame_height"
+    bsi::ifc::prop::OperationType: "if flip.x = \"right\" then \"SINGLE_SWING_RIGHT\" else \"SINGLE_SWING_LEFT\""
+    bsi::ifc::prop::LiningDepth: "frame_depth"
+    bsi::ifc::prop::LiningThickness: "frame_member"
+    bsi::ifc::prop::TransomThickness: "if fanlight then transom_width else null"
+    bsi::ifc::prop::ThresholdThickness: "if threshold then threshold_thickness else 0"
+    bsi::ifc::prop::ThresholdDepth: "if threshold then frame_depth else null"
+    bsi::ifc::prop::PanelDepth: "leaf_thickness"
+    bsi::ifc::prop::PanelWidth: "1"
+    bsi::ifc::prop::PanelOperation: "\"SWINGING\""
+    bsi::ifc::prop::PanelPosition: "\"MIDDLE\""
+  property_sets:
+    Pset_DoorLiningProperties:
+      - "LiningDepth"
+      - "LiningThickness"
+      - "TransomThickness"
+      - "ThresholdThickness"
+      - "ThresholdDepth"
+    Pset_DoorPanelProperties:
+      - "PanelDepth"
+      - "PanelWidth"
+      - "PanelOperation"
+      - "PanelPosition"
+  parameter_pset: "OPO_Parameters"
+  note: "The fixed panels are not written as IFC panels; all parameters are also written to OPO_Parameters."
