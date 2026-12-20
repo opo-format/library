@@ -1,15 +1,1186 @@
 id: "window-sliding"
 name: "Sliding window"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "O-10"
+description: "Horizontal sliding window in a wall opening: a frame with one to three tracks and two to four sashes. Each sash is fixed or slides to the left or to the right, sits in a track of its own or shares one, and neighbouring sashes in different tracks overlap by an amount so that they pass each other. Each sash has its own opening (0 closed, 1 fully open) shown in 3D, plan and elevation. Frame, sills, glazing bars, lintel and surround as in window-casement. Defaults are illustrative design values, not maker or norm values."
+tags:
+  - "window"
+  - "sliding"
+  - "sash"
+  - "openings"
+template: "IfcWindow"
+references:
+  - ref: "ifc-4.3-add2-ifcwindow"
+    role: "IFC parameters"
+    used: "Class, PartitioningType, panel OperationType SLIDINGHORIZONTAL and FIXEDCASEMENT, Pset_WindowLiningProperties and Pset_WindowPanelProperties names."
+  - ref: "us-irc"
+    role: "rules"
+    used: "Escape window and guard checks through the shared rule sets."
+sheet:
+  scope: "Horizontal sliders with two to four sashes on one to three tracks, each fixed or sliding left or right, with the overlap where sashes pass. Tracks in the frame."
+  not_in_scope:
+    - "shaped outlines (O-13)"
+    - "lift-and-slide patio doors (door-sliding, later)"
+    - "sash rollers and seals beyond a pull and the tracks"
+  ifc: "IfcWindow · WINDOW · PartitioningType DOUBLE_PANEL_VERTICAL / TRIPLE_PANEL_VERTICAL / USERDEFINED (four sashes) · panel OperationType SLIDINGHORIZONTAL / FIXEDCASEMENT"
+  based_on: "FreeCAD \"Sliding 2-pane\" / \"Sliding 4-pane\" presets (reference) · IFC as above · US sizes."
+  inputs: "Host wall."
+  parameters: "`nominal_reference` opening | frame_outside | rough_opening | clear_opening (default; width between the frame jambs), `width`, `height`, `sill_height`, `fitting_gap` · `sashes` 2–4 · `tracks` 1–3 · `overlap` (where neighbours in different tracks pass, default 0.05 m) · per sash `sash_N_operation` (fixed | slide_left | slide_right), `sash_N_track`, `sash_N_open` (0–1) · frame, sash, glass, bars, sills, lintel and surround as window-casement."
+  rules: "A sash stops against the next sash in its own track and against the jamb. `escape_windows`: net clear = the clear width with every sliding sash fully open × the clear height. Sashes in one track may not overlap in width (error)."
+  sizes: "US: widths 36\", 48\", 60\", 72\", 84\" × heights 24\", 36\", 48\", 60\" (rough openings; unit ½\" smaller) · EU: as O-08. Size catalogues are not part of this first draft."
+  lod: "3D: low frame and sashes as panes · medium frame, sashes, glass, bars, sills · high + tracks and pulls. Plan: low frame lines + one sash line per sash · medium frame and the sashes cut by the plan height + sills · high cut. Elevation: sashes at their open positions and arrows on moving sashes."
+  open_questions:
+    - "Frame and sash profiles: one generic box profile for now, as window-casement."
+    - "Hardware travel limits and sash weight limits (to verify per maker)."
+parameters:
+  width:
+    type: "length"
+    default: 1.2
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 50
+  height:
+    type: "length"
+    default: 1.2
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 50
+  sill_height:
+    type: "length"
+    default: 0.9
+    label: "Bottom above host base"
+    group: "Placement"
+    limits:
+      min: -5
+      max: 50
+  nominal_reference:
+    type: "choice"
+    default: "clear_opening"
+    label: "Width and height refer to"
+    group: "Size"
+    options:
+      - "clear_opening"
+      - "opening"
+      - "frame_outside"
+      - "rough_opening"
+    option_labels:
+      clear_opening: "Clear opening between the frame jambs and rails"
+      opening: "Wall opening"
+      frame_outside: "Frame outside"
+      rough_opening: "Rough opening (US framing; the same as the wall opening here)"
+  fitting_gap:
+    type: "length"
+    default: 0.01
+    label: "Fitting gap round the frame"
+    group: "Frame"
+    limits:
+      min: 0.0
+      max: 0.05
+  sashes:
+    type: "integer"
+    default: 2
+    label: "Sashes"
+    group: "Sashes"
+    limits:
+      min: 2
+      max: 4
+  tracks:
+    type: "integer"
+    default: 2
+    label: "Tracks"
+    group: "Sashes"
+    limits:
+      min: 1
+      max: 3
+  overlap:
+    type: "length"
+    default: 0.05
+    label: "Overlap where sashes pass"
+    group: "Sashes"
+    description: "Between neighbouring sashes in different tracks. Neighbours in one track meet edge to edge."
+    limits:
+      min: 0.0
+      max: 0.2
+  track_gap:
+    type: "length"
+    default: 0.01
+    label: "Gap between tracks"
+    group: "Sashes"
+    limits:
+      min: 0.002
+      max: 0.03
+  sash_1_operation:
+    type: "choice"
+    default: "fixed"
+    label: "Sash 1"
+    group: "Sashes"
+    options:
+      - "fixed"
+      - "slide_left"
+      - "slide_right"
+    visible: "sashes >= 1"
+    option_labels:
+      fixed: "Fixed"
+      slide_left: "Slides to the left"
+      slide_right: "Slides to the right"
+  sash_1_track:
+    type: "integer"
+    default: 1
+    label: "Sash 1 track (1 room side)"
+    group: "Sashes"
+    visible: "sashes >= 1 and tracks > 1"
+    limits:
+      min: 1
+      max: 3
+  sash_1_open:
+    type: "number"
+    default: 0.0
+    label: "Sash 1 open (0 closed, 1 fully open)"
+    group: "Drawing"
+    visible: "sashes >= 1 and sash_1_operation != \"fixed\""
+    limits:
+      min: 0.0
+      max: 1.0
+      step:
+        metric: 0.25
+        imperial: 0.25
+  sash_2_operation:
+    type: "choice"
+    default: "slide_left"
+    label: "Sash 2"
+    group: "Sashes"
+    options:
+      - "fixed"
+      - "slide_left"
+      - "slide_right"
+    visible: "sashes >= 2"
+    option_labels:
+      fixed: "Fixed"
+      slide_left: "Slides to the left"
+      slide_right: "Slides to the right"
+  sash_2_track:
+    type: "integer"
+    default: 2
+    label: "Sash 2 track (1 room side)"
+    group: "Sashes"
+    visible: "sashes >= 2 and tracks > 1"
+    limits:
+      min: 1
+      max: 3
+  sash_2_open:
+    type: "number"
+    default: 0.0
+    label: "Sash 2 open (0 closed, 1 fully open)"
+    group: "Drawing"
+    visible: "sashes >= 2 and sash_2_operation != \"fixed\""
+    limits:
+      min: 0.0
+      max: 1.0
+      step:
+        metric: 0.25
+        imperial: 0.25
+  sash_3_operation:
+    type: "choice"
+    default: "slide_right"
+    label: "Sash 3"
+    group: "Sashes"
+    options:
+      - "fixed"
+      - "slide_left"
+      - "slide_right"
+    visible: "sashes >= 3"
+    option_labels:
+      fixed: "Fixed"
+      slide_left: "Slides to the left"
+      slide_right: "Slides to the right"
+  sash_3_track:
+    type: "integer"
+    default: 1
+    label: "Sash 3 track (1 room side)"
+    group: "Sashes"
+    visible: "sashes >= 3 and tracks > 1"
+    limits:
+      min: 1
+      max: 3
+  sash_3_open:
+    type: "number"
+    default: 0.0
+    label: "Sash 3 open (0 closed, 1 fully open)"
+    group: "Drawing"
+    visible: "sashes >= 3 and sash_3_operation != \"fixed\""
+    limits:
+      min: 0.0
+      max: 1.0
+      step:
+        metric: 0.25
+        imperial: 0.25
+  sash_4_operation:
+    type: "choice"
+    default: "fixed"
+    label: "Sash 4"
+    group: "Sashes"
+    options:
+      - "fixed"
+      - "slide_left"
+      - "slide_right"
+    visible: "sashes >= 4"
+    option_labels:
+      fixed: "Fixed"
+      slide_left: "Slides to the left"
+      slide_right: "Slides to the right"
+  sash_4_track:
+    type: "integer"
+    default: 2
+    label: "Sash 4 track (1 room side)"
+    group: "Sashes"
+    visible: "sashes >= 4 and tracks > 1"
+    limits:
+      min: 1
+      max: 3
+  sash_4_open:
+    type: "number"
+    default: 0.0
+    label: "Sash 4 open (0 closed, 1 fully open)"
+    group: "Drawing"
+    visible: "sashes >= 4 and sash_4_operation != \"fixed\""
+    limits:
+      min: 0.0
+      max: 1.0
+      step:
+        metric: 0.25
+        imperial: 0.25
+  frame_width:
+    type: "length"
+    default: 0.07
+    label: "Frame width (lining thickness)"
+    group: "Frame"
+    limits:
+      min: 0.02
+      max: 0.3
+  frame_depth:
+    type: "length"
+    default: 0.1
+    label: "Frame depth"
+    group: "Frame"
+    limits:
+      min: 0.05
+      max: 0.4
+  sash_width:
+    type: "length"
+    default: 0.05
+    label: "Sash width (stiles and rails)"
+    group: "Sashes"
+    limits:
+      min: 0.03
+      max: 0.15
+  sash_depth:
+    type: "length"
+    default: 0.04
+    label: "Sash depth (each)"
+    group: "Sashes"
+    limits:
+      min: 0.02
+      max: 0.15
+  glass_thickness:
+    type: "length"
+    default: 0.024
+    label: "Glazing unit thickness"
+    group: "Glazing"
+    limits:
+      min: 0.004
+      max: 0.08
+  bar_rows:
+    type: "integer"
+    default: 0
+    label: "Glazing bar rows (per sash)"
+    group: "Glazing bars"
+    limits:
+      min: 0
+      max: 8
+  bar_columns:
+    type: "integer"
+    default: 0
+    label: "Glazing bar columns (per sash)"
+    group: "Glazing bars"
+    limits:
+      min: 0
+      max: 8
+  bar_width:
+    type: "length"
+    default: 0.025
+    label: "Glazing bar width"
+    group: "Glazing bars"
+    visible: "bar_rows > 0 or bar_columns > 0"
+    limits:
+      min: 0.01
+      max: 0.06
+  reveal_offset:
+    type: "length"
+    default: 0.0
+    label: "Frame offset from the wall centre"
+    group: "Placement"
+    limits:
+      min: -0.3
+      max: 0.3
+    description: "Positive towards the outside (+y)."
+  interior_sill:
+    type: "boolean"
+    default: true
+    label: "Interior sill board"
+    group: "Sills"
+  exterior_sill:
+    type: "boolean"
+    default: true
+    label: "Exterior sill"
+    group: "Sills"
+  sill_projection:
+    type: "length"
+    default: 0.04
+    label: "Sill projection beyond the wall face"
+    group: "Sills"
+    limits:
+      min: 0.0
+      max: 0.15
+  frame_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Frame"
+    group: "Materials"
+    options: "materials"
+  lintel:
+    type: "boolean"
+    default: false
+    label: "Lintel over the opening"
+    group: "Lintel"
+    description: "A nested IfcBeam (LINTEL) the width of the wall, bearing on each side of the opening."
+  lintel_height:
+    type: "length"
+    default: 0.2
+    label: "Lintel height"
+    group: "Lintel"
+    visible: "lintel"
+    limits:
+      min: 0.05
+      max: 1.0
+  lintel_bearing:
+    type: "length"
+    default: 0.15
+    label: "Bearing on each side"
+    group: "Lintel"
+    visible: "lintel"
+    limits:
+      min: 0.05
+      max: 0.5
+  lintel_profile:
+    type: "choice"
+    default: "rectangle"
+    label: "Lintel profile"
+    group: "Lintel"
+    options:
+      - "rectangle"
+      - "angle"
+      - "channel"
+      - "i_section"
+    visible: "lintel"
+    option_labels:
+      rectangle: "Solid rectangle (concrete, timber, stone)"
+      angle: "Steel angle"
+      channel: "Steel channel"
+      i_section: "Steel I-section"
+  lintel_width:
+    type: "length"
+    default: 0.1
+    label: "Lintel width (steel profiles)"
+    group: "Lintel"
+    visible: "lintel and lintel_profile != \"rectangle\""
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "A solid lintel takes the full wall thickness."
+  surround:
+    type: "boolean"
+    default: false
+    label: "Surround on the outside face"
+    group: "Surround"
+    description: "A frame round the opening on the outside of the wall (stone, render band, precast): its profile swept along the outline of the opening, so it follows arched and other outlines too."
+  surround_profile:
+    type: "choice"
+    default: "flat"
+    label: "Surround profile"
+    group: "Surround"
+    options:
+      - "flat"
+      - "stepped"
+    visible: "surround"
+    option_labels:
+      flat: "Flat band"
+      stepped: "Stepped (two bands)"
+  surround_width:
+    type: "length"
+    default: 0.15
+    label: "Surround width"
+    group: "Surround"
+    visible: "surround"
+    limits:
+      min: 0.02
+      max: 0.6
+  surround_depth:
+    type: "length"
+    default: 0.04
+    label: "Surround projection from the wall"
+    group: "Surround"
+    visible: "surround"
+    limits:
+      min: 0.005
+      max: 0.3
+  surround_material:
+    type: "material"
+    default: "render"
+    label: "Surround material"
+    group: "Surround"
+    options: "materials"
+    visible: "surround"
+  lintel_material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Lintel material"
+    group: "Lintel"
+    options: "materials"
+    visible: "lintel"
+  Pset_DoorWindowGlazingType:
+    type: "property_set"
+    default: {}
+    label: "Pset_DoorWindowGlazingType"
+    group: "IFC data"
+    properties:
+      - name: "GlassLayers"
+        measure: "IfcCountMeasure"
+      - name: "GlassThickness1"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "GlassThickness2"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "GlassThickness3"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "FillGas"
+        measure: "IfcLabel"
+      - name: "GlassColour"
+        measure: "IfcLabel"
+      - name: "IsTempered"
+        measure: "IfcBoolean"
+      - name: "IsLaminated"
+        measure: "IfcBoolean"
+      - name: "IsCoated"
+        measure: "IfcBoolean"
+      - name: "IsWired"
+        measure: "IfcBoolean"
+      - name: "VisibleLightReflectance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "VisibleLightTransmittance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "SolarAbsorption"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "SolarReflectance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "SolarTransmittance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "SolarHeatGainTransmittance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "ShadingCoefficient"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "ThermalTransmittanceSummer"
+        measure: "IfcThermalTransmittanceMeasure"
+      - name: "ThermalTransmittanceWinter"
+        measure: "IfcThermalTransmittanceMeasure"
+    optional: false
+  Pset_WindowCommon:
+    type: "property_set"
+    default: {}
+    label: "Pset_WindowCommon"
+    group: "IFC data"
+    properties:
+      - name: "Reference"
+        measure: "IfcIdentifier"
+      - name: "Status"
+        measure: "IfcLabel"
+        enum:
+          - "DEMOLISH"
+          - "EXISTING"
+          - "NEW"
+          - "TEMPORARY"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "AcousticRating"
+        measure: "IfcLabel"
+      - name: "FireRating"
+        measure: "IfcLabel"
+      - name: "SecurityRating"
+        measure: "IfcLabel"
+      - name: "IsExternal"
+        measure: "IfcBoolean"
+      - name: "Infiltration"
+        measure: "IfcVolumetricFlowRateMeasure"
+      - name: "ThermalTransmittance"
+        measure: "IfcThermalTransmittanceMeasure"
+      - name: "GlazingAreaFraction"
+        measure: "IfcPositiveRatioMeasure"
+      - name: "HasSillExternal"
+        measure: "IfcBoolean"
+      - name: "HasSillInternal"
+        measure: "IfcBoolean"
+      - name: "HasDrive"
+        measure: "IfcBoolean"
+      - name: "SmokeStop"
+        measure: "IfcBoolean"
+      - name: "FireExit"
+        measure: "IfcBoolean"
+      - name: "WaterTightnessRating"
+        measure: "IfcLabel"
+      - name: "MechanicalLoadRating"
+        measure: "IfcLabel"
+      - name: "WindLoadRating"
+        measure: "IfcLabel"
+    optional: false
+  Pset_WindowLiningProperties:
+    type: "property_set"
+    default: {}
+    label: "Pset_WindowLiningProperties"
+    group: "IFC data"
+    properties:
+      - name: "LiningDepth"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "LiningThickness"
+        measure: "IfcNonNegativeLengthMeasure"
+      - name: "TransomThickness"
+        measure: "IfcNonNegativeLengthMeasure"
+      - name: "MullionThickness"
+        measure: "IfcNonNegativeLengthMeasure"
+      - name: "FirstTransomOffset"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "SecondTransomOffset"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "FirstMullionOffset"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "SecondMullionOffset"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "LiningOffset"
+        measure: "IfcLengthMeasure"
+      - name: "LiningToPanelOffsetX"
+        measure: "IfcLengthMeasure"
+      - name: "LiningToPanelOffsetY"
+        measure: "IfcLengthMeasure"
+    optional: false
+  Pset_WindowPanelProperties:
+    type: "property_set"
+    default: {}
+    label: "Pset_WindowPanelProperties"
+    group: "IFC data"
+    properties:
+      - name: "OperationType"
+        measure: "IfcLabel"
+        enum:
+          - "BOTTOMHUNG"
+          - "FIXEDCASEMENT"
+          - "OTHEROPERATION"
+          - "PIVOTHORIZONTAL"
+          - "PIVOTVERTICAL"
+          - "REMOVABLECASEMENT"
+          - "SIDEHUNGLEFTHAND"
+          - "SIDEHUNGRIGHTHAND"
+          - "SLIDINGHORIZONTAL"
+          - "SLIDINGVERTICAL"
+          - "TILTANDTURNLEFTHAND"
+          - "TILTANDTURNRIGHTHAND"
+          - "TOPHUNG"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "PanelPosition"
+        measure: "IfcLabel"
+        enum:
+          - "BOTTOM"
+          - "LEFT"
+          - "MIDDLE"
+          - "RIGHT"
+          - "TOP"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "FrameDepth"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "FrameThickness"
+        measure: "IfcPositiveLengthMeasure"
+    optional: false
+rules:
+  derived:
+    cw:
+      expr: "if nominal_reference = \"clear_opening\" then width else if nominal_reference = \"frame_outside\" then width - 2 * frame_width else width - 2 * fitting_gap - 2 * frame_width"
+      note: "Clear width between the frame jambs: where the sashes slide."
+    ch:
+      expr: "if nominal_reference = \"clear_opening\" then height else if nominal_reference = \"frame_outside\" then height - 2 * frame_width else height - 2 * fitting_gap - 2 * frame_width"
+      note: "Clear height between the frame rails."
+    ow:
+      expr: "cw + 2 * frame_width + 2 * fitting_gap"
+      note: "Width of the wall opening."
+    oh:
+      expr: "ch + 2 * frame_width + 2 * fitting_gap"
+      note: "Height of the wall opening."
+    is_recess: "false"
+    y_from: "host.y_min - 0.01"
+    y_to: "host.y_max + 0.01"
+    z_from: "host.bottom - 0.01"
+    z_to: "host.top + 0.01"
+    depth: "host.thickness"
+    profile_points: "[[-ow / 2, sill_height], [ow / 2, sill_height], [ow / 2, sill_height + oh], [-ow / 2, sill_height + oh]]"
+    open_width: "ow"
+    open_height: "oh"
+    area: "ow * oh"
+    above_cut:
+      expr: "sill_height > view.cut_height"
+      note: "Opening starts above the plan cut: drawn dashed."
+    top: "sill_height + oh"
+    fy: "reveal_offset"
+    fd2: "frame_depth / 2"
+    x0: "-ow / 2 + fitting_gap"
+    x1: "ow / 2 - fitting_gap"
+    z0: "sill_height + fitting_gap"
+    z1: "sill_height + oh - fitting_gap"
+    xs0:
+      expr: "x0 + frame_width"
+      note: "Inner left edge of the frame: the sashes slide between xs0 and xs1."
+    xs1: "x1 - frame_width"
+    zb: "z0 + frame_width"
+    zt: "z1 - frame_width"
+    zh: "zt - zb"
+    n: "sashes"
+    ops:
+      expr: "sublist([sash_1_operation, sash_2_operation, sash_3_operation, sash_4_operation], 1, n)"
+      note: "Operation of each sash, left to right."
+    tr:
+      expr: "for t in sublist([sash_1_track, sash_2_track, sash_3_track, sash_4_track], 1, n) return if tracks = 1 then 1 else min(max(t, 1), tracks)"
+      note: "Track of each sash (1 room side), held within the tracks the frame has."
+    opens:
+      expr: "for i in 1..n return if ops[i] = \"fixed\" then 0 else sublist([sash_1_open, sash_2_open, sash_3_open, sash_4_open], 1, n)[i]"
+      note: "How far each sash is open; a fixed sash never is."
+    ov:
+      expr: "for i in 1..n return if i < n and tr[i] != tr[modulo(i, n) + 1] then overlap else 0"
+      note: "Overlap between sash i and the next: only where they run in different tracks."
+    sw:
+      expr: "(cw + sum(ov)) / n"
+      note: "Width of every sash. Closed, the sashes together cover the clear width."
+    xc:
+      expr: "for i in 1..n return xs0 + (i - 1) * sw - sum(for j in 1..n return if j < i then ov[j] else 0)"
+      note: "Left edge of each sash when closed."
+    lim_l:
+      expr: "for i in 1..n return max(for j in 1..n return if j < i and tr[j] = tr[i] then xc[j] + sw else xs0)"
+      note: "Furthest left a sash can go: the jamb, or the next sash in its own track."
+    lim_r: "for i in 1..n return min(for j in 1..n return if j > i and tr[j] = tr[i] then xc[j] else xs1)"
+    travel_l: "for i in 1..n return max(xc[i] - lim_l[i], 0)"
+    travel_r: "for i in 1..n return max(lim_r[i] - xc[i] - sw, 0)"
+    dx:
+      expr: "for i in 1..n return if ops[i] = \"slide_left\" then -opens[i] * travel_l[i] else if ops[i] = \"slide_right\" then opens[i] * travel_r[i] else 0"
+      note: "How far each sash has moved from its closed place (negative: to the left)."
+    sx:
+      expr: "for i in 1..n return xc[i] + dx[i]"
+      note: "Left edge of each sash now."
+    xf:
+      expr: "for i in 1..n return xc[i] + (if ops[i] = \"slide_left\" then -travel_l[i] else if ops[i] = \"slide_right\" then travel_r[i] else 0)"
+      note: "Left edge of each sash with every sliding sash fully open."
+    ty:
+      expr: "for i in 1..n return fy + (tr[i] - (tracks + 1) / 2) * (sash_depth + track_gap)"
+      note: "Sash centre in y: track 1 on the room side (-y). The tracks share no space."
+    gx0: "for i in 1..n return sx[i] + sash_width"
+    gx1: "for i in 1..n return sx[i] + sw - sash_width"
+    covered:
+      expr: "sum(for i in 1..n return sw - min(sw, max(concatenate([0], for j in 1..n return if sx[j] < sx[i] - 0.000000001 or (abs(sx[j] - sx[i]) <= 0.000000001 and j < i) then sx[j] + sw - sx[i] else 0))))"
+      note: "Width of the clear opening that the sashes cover now (all sashes have one width, so each adds what earlier ones do not)."
+    clear_width:
+      expr: "cw - covered"
+      note: "Clear width now."
+    covered_full:
+      expr: "sum(for i in 1..n return sw - min(sw, max(concatenate([0], for j in 1..n return if xf[j] < xf[i] - 0.000000001 or (abs(xf[j] - xf[i]) <= 0.000000001 and j < i) then xf[j] + sw - xf[i] else 0))))"
+    clear_width_full:
+      expr: "cw - covered_full"
+      note: "Clear width with every sliding sash fully open."
+    net_area:
+      expr: "clear_width_full * zh"
+      note: "Net clear opening for escape windows."
+    arrow_z: "(zb + zt) / 2"
+    outline_closed: "append(profile_points, profile_points[1])"
+    band_path:
+      expr: "concatenate([[(profile_points[1][1] + profile_points[2][1]) / 2, (profile_points[1][2] + profile_points[2][2]) / 2]], sublist(outline_closed, 2, count(outline_closed) - 1), [[(profile_points[1][1] + profile_points[2][1]) / 2, (profile_points[1][2] + profile_points[2][2]) / 2]])"
+      note: "The outline as a path starting mid-edge, so the band closes without a corner at its ends."
+    outline_ccw:
+      expr: "sum(for i in 1..count(profile_points) return profile_points[i][1] * profile_points[modulo(i, count(profile_points)) + 1][2] - profile_points[modulo(i, count(profile_points)) + 1][1] * profile_points[i][2]) > 0"
+      note: "Counter-clockwise outlines have their inside on the left."
+  checks:
+    glass_positive:
+      expr: "cw > 0.2 and ch > 0.2"
+      severity: "error"
+      message: "The clear opening is too small."
+    sashes_fit:
+      expr: "sw > 2 * sash_width + 0.05 and zh > 2 * sash_width + 0.05"
+      severity: "error"
+      message: "The sashes are too small for their stiles and rails."
+    tracks_fit:
+      expr: "tracks * sash_depth + (tracks - 1) * track_gap <= frame_depth"
+      severity: "error"
+      message: "The frame is too shallow for its tracks."
+    tracks_listed:
+      expr: "count(index_of(for t in sublist([sash_1_track, sash_2_track, sash_3_track, sash_4_track], 1, n) return t > tracks, true)) = 0"
+      severity: "error"
+      message: "A sash is on a track the frame does not have."
+    sashes_share_no_space:
+      expr: "sum(for i in 1..n return sum(for j in 1..n return if j > i and tr[i] = tr[j] and not(sx[i] + sw <= sx[j] + 0.000001 or sx[j] + sw <= sx[i] + 0.000001) then 1 else 0)) = 0"
+      severity: "error"
+      message: "Two sashes in one track share space. Put them in different tracks or open them so they do not meet."
+    sashes_in_frame:
+      expr: "min(sx) >= xs0 - 0.000001 and max(for i in 1..n return sx[i] + sw) <= xs1 + 0.000001"
+      severity: "error"
+      message: "A sash is outside the frame."
+    sashes_cover_opening:
+      expr: "overlap < sw - 2 * sash_width"
+      severity: "error"
+      message: "The overlap is larger than the sash allows."
+    escape_area:
+      expr: "rules.escape_windows = null or net_area >= rules.escape_windows.net_area_min"
+      severity: "warning"
+      message: "The sliding sashes do not give the net clear opening the active escape window rule set requires."
+    escape_sill:
+      expr: "rules.escape_windows = null or sill_height <= rules.escape_windows.sill_max"
+      severity: "warning"
+      message: "The sill is higher than the active escape window rule set allows."
+    guard_needed:
+      expr: "rules.guards = null or rules.guards.height_min = null or sill_height >= rules.guards.height_min"
+      severity: "warning"
+      message: "The sill is below the guard height: a guard or safety glazing is needed."
+  rulesets:
+    escape_windows:
+      default: null
+      note: "Off by default. Shared variants (library rulesets/escape_windows)."
+      fields:
+        net_area_min: "number"
+        sill_max: "length"
+    guards:
+      default: null
+      note: "Off by default. Shared variants (library rulesets/guards)."
+      fields:
+        height_min: "length"
+recipe:
+  profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "profile_points"
+  void_wall:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "profile"
+      from: "y_from"
+      to: "y_to"
+  void:
+    op: "union"
+    args:
+      items: "[void_wall]"
+  elev_outline:
+    op: "boundary_curves"
+    plane: "xz"
+    args:
+      region: "profile"
+  frame:
+    op: "union"
+    args:
+      items: "[box([x0, fy - fd2, z0], [xs0, fy + fd2, z1]), box([xs1, fy - fd2, z0], [x1, fy + fd2, z1]), box([xs0, fy - fd2, zt], [xs1, fy + fd2, z1]), box([xs0, fy - fd2, z0], [xs1, fy + fd2, zb])]"
+    note: "Jambs, head and sill rail. The sashes run in the tracks inside."
+  track_ribs:
+    op: "for_each"
+    args:
+      items: "for t in 1..tracks return t"
+      as: "t"
+      do: "union([box([xs0, fy + (t - (tracks + 1) / 2) * (sash_depth + track_gap) - 0.0075, zb], [xs1, fy + (t - (tracks + 1) / 2) * (sash_depth + track_gap) + 0.0075, zb + 0.012]), box([xs0, fy + (t - (tracks + 1) / 2) * (sash_depth + track_gap) - 0.0075, zt - 0.012], [xs1, fy + (t - (tracks + 1) / 2) * (sash_depth + track_gap) + 0.0075, zt])])"
+    note: "A rib on the sill rail and one under the head for each track."
+  sashes:
+    op: "for_each"
+    args:
+      items: "for i in 1..n return i"
+      as: "i"
+      do: "union([box([sx[i], ty[i] - sash_depth / 2, zb], [sx[i] + sash_width, ty[i] + sash_depth / 2, zt]), box([sx[i] + sw - sash_width, ty[i] - sash_depth / 2, zb], [sx[i] + sw, ty[i] + sash_depth / 2, zt]), box([sx[i] + sash_width, ty[i] - sash_depth / 2, zt - sash_width], [sx[i] + sw - sash_width, ty[i] + sash_depth / 2, zt]), box([sx[i] + sash_width, ty[i] - sash_depth / 2, zb], [sx[i] + sw - sash_width, ty[i] + sash_depth / 2, zb + sash_width])])"
+    note: "Each sash is a stile and rail frame at its place now: sx already includes how far it is open."
+  panes:
+    op: "for_each"
+    args:
+      items: "for i in 1..n return i"
+      as: "i"
+      do: "box([gx0[i], ty[i] - glass_thickness / 2, zb + sash_width], [gx1[i], ty[i] + glass_thickness / 2, zt - sash_width])"
+  panes_low:
+    op: "for_each"
+    args:
+      items: "for i in 1..n return i"
+      as: "i"
+      do: "box([sx[i], ty[i] - glass_thickness / 2, zb], [sx[i] + sw, ty[i] + glass_thickness / 2, zt])"
+  bars:
+    op: "for_each"
+    when: "bar_rows > 0 or bar_columns > 0"
+    args:
+      items: "for i in 1..n return i"
+      as: "i"
+      do: "union(concatenate(for r in 1..max(bar_rows, 1) return if bar_rows > 0 then box([gx0[i], ty[i] - glass_thickness, zb + sash_width + r * (zh - 2 * sash_width) / (bar_rows + 1) - bar_width / 2], [gx1[i], ty[i] + glass_thickness, zb + sash_width + r * (zh - 2 * sash_width) / (bar_rows + 1) + bar_width / 2]) else null, for c in 1..max(bar_columns, 1) return if bar_columns > 0 then box([gx0[i] + c * (gx1[i] - gx0[i]) / (bar_columns + 1) - bar_width / 2, ty[i] - glass_thickness, zb + sash_width], [gx0[i] + c * (gx1[i] - gx0[i]) / (bar_columns + 1) + bar_width / 2, ty[i] + glass_thickness, zt - sash_width]) else null))"
+    note: "Glazing bars across the glass of each sash, over the glass on both faces; they stop at the glass edge."
+  pulls:
+    op: "for_each"
+    args:
+      items: "for i in 1..n return i"
+      as: "i"
+      do: "if ops[i] = \"fixed\" then null else box([(if ops[i] = \"slide_left\" then sx[i] + sash_width / 2 else sx[i] + sw - sash_width / 2) - 0.012, ty[i] - sash_depth / 2 - 0.015, arrow_z - 0.07], [(if ops[i] = \"slide_left\" then sx[i] + sash_width / 2 else sx[i] + sw - sash_width / 2) + 0.012, ty[i] + sash_depth / 2 + 0.015, arrow_z + 0.07])"
+    note: "A pull on the stile of each moving sash that meets the next sash (closing stile)."
+  sill_inside:
+    op: "box"
+    when: "interior_sill"
+    args:
+      min: "[x0 - 0.02, host.y_min - sill_projection, sill_height - 0.02]"
+      max: "[x1 + 0.02, fy - fd2, sill_height]"
+  sill_outside:
+    op: "box"
+    when: "exterior_sill"
+    args:
+      min: "[x0 - 0.03, fy + fd2, sill_height - 0.03]"
+      max: "[x1 + 0.03, host.y_max + sill_projection, sill_height]"
+  plan_sash_lines:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "for i in 1..n return i"
+      as: "i"
+      do: "line([sx[i], ty[i]], [sx[i] + sw, ty[i]])"
+    note: "One line for each sash, in its track, at its place now: the sashes overlap where they pass."
+  plan_slides:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "for i in 1..n return i"
+      as: "i"
+      do: "if ops[i] = \"fixed\" then null else union([line([sx[i] + sw * (if ops[i] = \"slide_left\" then 0.7 else 0.3), ty[i] - sash_depth / 2 - 0.04], [sx[i] + sw * (if ops[i] = \"slide_left\" then 0.3 else 0.7), ty[i] - sash_depth / 2 - 0.04]), polyline([[sx[i] + sw * (if ops[i] = \"slide_left\" then 0.3 else 0.7) + (if ops[i] = \"slide_left\" then 0.06 else -0.06), ty[i] - sash_depth / 2 - 0.01], [sx[i] + sw * (if ops[i] = \"slide_left\" then 0.3 else 0.7), ty[i] - sash_depth / 2 - 0.04], [sx[i] + sw * (if ops[i] = \"slide_left\" then 0.3 else 0.7) + (if ops[i] = \"slide_left\" then 0.06 else -0.06), ty[i] - sash_depth / 2 - 0.07]])])"
+    note: "Sliding arrow beside each moving sash, dashed in drawings (role opening)."
+  plan_frame:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[rectangle([x0, fy - fd2], [xs0, fy + fd2]), rectangle([xs1, fy - fd2], [x1, fy + fd2])]"
+  elev_sashes:
+    op: "for_each"
+    plane: "xz"
+    args:
+      items: "for i in 1..n return i"
+      as: "i"
+      do: "polyline([[sx[i], zb], [sx[i] + sw, zb], [sx[i] + sw, zt], [sx[i], zt], [sx[i], zb]])"
+    note: "Outline of each sash at its place now; where sashes pass, the outlines overlap."
+  elev_arrows:
+    op: "for_each"
+    plane: "xz"
+    args:
+      items: "for i in 1..n return i"
+      as: "i"
+      do: "if ops[i] = \"fixed\" then null else union([line([sx[i] + sw * (if ops[i] = \"slide_left\" then 0.75 else 0.25), arrow_z], [sx[i] + sw * (if ops[i] = \"slide_left\" then 0.25 else 0.75), arrow_z]), polyline([[sx[i] + sw * (if ops[i] = \"slide_left\" then 0.25 else 0.75) + (if ops[i] = \"slide_left\" then 0.08 else -0.08), arrow_z + 0.05], [sx[i] + sw * (if ops[i] = \"slide_left\" then 0.25 else 0.75), arrow_z], [sx[i] + sw * (if ops[i] = \"slide_left\" then 0.25 else 0.75) + (if ops[i] = \"slide_left\" then 0.08 else -0.08), arrow_z - 0.05]])])"
+    note: "Arrow on each moving sash, pointing the way it slides."
+  plan_sills:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if interior_sill then rectangle([x0 - 0.02, host.y_min - sill_projection], [x1 + 0.02, fy - fd2]) else null, if exterior_sill then rectangle([x0 - 0.03, fy + fd2], [x1 + 0.03, host.y_max + sill_projection]) else null]"
+  surround_2d:
+    op: "band"
+    plane: "xz"
+    when: "surround"
+    args:
+      path: "band_path"
+      left: "if outline_ccw then 0 else surround_width"
+      right: "if outline_ccw then -surround_width else 0"
+  surround_outer_2d:
+    op: "band"
+    plane: "xz"
+    when: "surround and surround_profile = \"stepped\""
+    args:
+      path: "band_path"
+      left: "if outline_ccw then -surround_width / 2 else surround_width"
+      right: "if outline_ccw then -surround_width else surround_width / 2"
+  surround_body:
+    op: "extrude"
+    plane: "xz"
+    when: "surround"
+    args:
+      profile: "surround_2d"
+      from: "host.y_max"
+      to: "host.y_max + (if surround_profile = \"stepped\" then surround_depth / 2 else surround_depth)"
+  surround_step:
+    op: "extrude"
+    plane: "xz"
+    when: "surround and surround_profile = \"stepped\""
+    args:
+      profile: "surround_outer_2d"
+      from: "host.y_max"
+      to: "host.y_max + surround_depth"
+  lintel_obj:
+    op: "instance"
+    when: "lintel"
+    args:
+      object: "\"opo-format.org/library/templates/IfcBeam\""
+      values: "{predefined_type: \"LINTEL\", profile_kind: lintel_profile, ow: if lintel_profile = \"rectangle\" then host.thickness else lintel_width, depth: lintel_height, justification_v: \"bottom\", material: lintel_material}"
+      inputs: "{path: [[x0 - fitting_gap - lintel_bearing, (host.y_min + host.y_max) / 2, z1 + fitting_gap], [x1 + fitting_gap + lintel_bearing, (host.y_min + host.y_max) / 2, z1 + fitting_gap]]}"
+    note: "Optional: the lintel belongs to the wall, but placing it with the window keeps it sized to the opening."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "void"
+        role: "void"
+      - geometry: "frame"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "panes_low"
+        material: "\"glass\""
+    note: "The void is not drawn; it cuts the host."
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "void"
+        role: "void"
+      - geometry: "frame"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "sashes"
+        material: "frame_material"
+        part: "Sash"
+      - geometry: "panes"
+        material: "\"glass\""
+        part: "Glazing"
+      - geometry: "bars"
+        material: "frame_material"
+        part: "Glazing bars"
+      - geometry: "sill_inside"
+        material: "frame_material"
+        part: "Sill"
+      - geometry: "sill_outside"
+        material: "\"aluminium\""
+        part: "Sill"
+      - geometry: "lintel_obj"
+        part: "Lintel"
+      - geometry: "surround_body"
+        material: "surround_material"
+        part: "Surround"
+      - geometry: "surround_step"
+        material: "surround_material"
+        part: "Surround"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "void"
+        role: "void"
+      - geometry: "frame"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "sashes"
+        material: "frame_material"
+        part: "Sash"
+      - geometry: "panes"
+        material: "\"glass\""
+        part: "Glazing"
+      - geometry: "bars"
+        material: "frame_material"
+        part: "Glazing bars"
+      - geometry: "sill_inside"
+        material: "frame_material"
+        part: "Sill"
+      - geometry: "sill_outside"
+        material: "\"aluminium\""
+        part: "Sill"
+      - geometry: "lintel_obj"
+        part: "Lintel"
+      - geometry: "surround_body"
+        material: "surround_material"
+        part: "Surround"
+      - geometry: "surround_step"
+        material: "surround_material"
+        part: "Surround"
+      - geometry: "track_ribs"
+        material: "\"aluminium\""
+        part: "Frame"
+      - geometry: "pulls"
+        material: "\"aluminium\""
+        part: "Hardware"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "cut"
+    overlay:
+      - geometry: "plan_sash_lines"
+        class: "projected"
+        role: "glass_line"
+      - geometry: "plan_slides"
+        class: "annotation"
+        role: "opening"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "Cut from the 3D model at the plan height: each sash is cut in its own track, so sashes that pass each other show as two cut pieces side by side in y. Openings above the cut are drawn dashed with a cross."
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "cut_or_project"
+      exclude_parts:
+        - "Glazing"
+        - "Glazing bars"
+        - "Hardware"
+    overlay:
+      - geometry: "plan_sash_lines"
+        class: "projected"
+        role: "glass_line"
+      - geometry: "plan_slides"
+        class: "annotation"
+        role: "opening"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "cut_or_project"
+    overlay:
+      - geometry: "plan_slides"
+        class: "annotation"
+        role: "opening"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "elev_sashes"
+        class: "annotation"
+        role: "opening"
+      - geometry: "elev_arrows"
+        class: "annotation"
+        role: "opening"
+host:
+  hosts:
+    - "IfcWall"
+    - "IfcSlab"
+    - "IfcRoof"
+    - "IfcCovering"
+    - "IfcPlate"
+    - "IfcCurtainWall"
+    - "IfcBeam"
+    - "IfcColumn"
+    - "IfcMember"
+  inputs:
+    thickness:
+      type: "length"
+      default: 0.2
+    y_min:
+      type: "length"
+      default: -0.1
+    y_max:
+      type: "length"
+      default: 0.1
+    bottom:
+      type: "length"
+      default: 0.0
+    top:
+      type: "length"
+      default: 3.0
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to the host)"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Wall: centre of the width on the host axis at the host base. Slab: the outline's own coordinates on the slab."
+handles:
+  - parameter: "width"
+    view:
+      - "elevation"
+      - "model"
+    at: "[ow / 2, 0, sill_height + oh / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, sill_height + oh]"
+    axis: "z"
+materials:
+  - "painted_timber"
+  - "glass"
+  - "aluminium"
+  - "reinforced_concrete"
+  - "steel"
+  - "render"
 ifc:
   class: "IfcWindow"
-  predefinedType: "WINDOW"
-sheet:
-  scope: "Horizontal sliders, 2 or 4 panes (FreeCAD presets), one or more fixed. Tracks in frame."
-  ifc: "IfcWindow · WINDOW · DOUBLE_PANEL_VERTICAL / TRIPLE_PANEL_VERTICAL · panel OperationType SLIDINGHORIZONTAL / FIXEDCASEMENT"
-  based_on: "FreeCAD \"Sliding 2-pane\" / \"Sliding 4-pane\" presets (reference) · IFC · US sizes."
-  parameters: "as O-08 plus `panes` 2 | 3 | 4 · `moving` pattern (e.g. XO, OX, XOX, OXXO) · `open_fraction`."
-  sizes: "US: widths 36\", 48\", 60\", 72\", 84\" × heights 24\", 36\", 48\", 60\" (rough openings; unit ½\" smaller) · EU: as O-08."
-  lod: "Elevation: arrows on moving panes; plan: overlapping sash lines in two tracks."
+  predefinedType: "\"WINDOW\""
+  property_sets: "all parameters of type property_set, with the values set by `value` formulas"
+  properties:
+    bsi::ifc::prop::OverallWidth: "open_width"
+    bsi::ifc::prop::OverallHeight: "open_height"
+    bsi::ifc::prop::PartitioningType: "if n = 2 then \"DOUBLE_PANEL_VERTICAL\" else if n = 3 then \"TRIPLE_PANEL_VERTICAL\" else \"USERDEFINED\""
+    Pset_WindowLiningProperties.LiningDepth: "frame_depth"
+    Pset_WindowLiningProperties.LiningThickness: "frame_width"
+  quantities:
+    Qto_WindowBaseQuantities:
+      values:
+        Width: "open_width"
+        Height: "open_height"
+        Area: "area"
+      from_geometry:
+        - "Perimeter"
+  parameter_pset: "OPO_Parameters"
+  decomposition: "IfcWindow with one Pset_WindowPanelProperties per sash: OperationType SLIDINGHORIZONTAL for a sliding sash, FIXEDCASEMENT for a fixed one."
