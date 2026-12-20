@@ -1,19 +1,560 @@
 id: "door-sliding"
 name: "Sliding door"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "O-03"
+type_name: "Sliding door 900 × 2100 clear opening"
+description: "One leaf sliding on a track in front of the wall (surface mounted). The leaf covers the opening with an overlap onto the wall at each side and moves with open_fraction, in 3D and in plan."
+tags:
+  - "door"
+  - "sliding"
+  - "generic"
+references:
+  - ref: "ifc-4.3-pset-doorliningproperties-pset-doorpanelproperties"
+    role: "IFC parameters"
+    used: "Names and meaning of LiningDepth, LiningThickness, CasingThickness, CasingDepth, ThresholdThickness, ThresholdDepth, PanelDepth."
+  - ref: "iso-21542-2021-eu-en-17210-functional-requirements-ada-2010"
+    role: "rules"
+    used: "Accessibility rule set layers."
+  - ref: "us-ada-2010-standards"
+    role: "rules"
+    used: "404.2.3 clear width and 404.2.7 hardware heights in the US ADA rule set layer."
+parameters:
+  nominal_width:
+    type: "length"
+    default: 0.9
+    label: "Clear width of the opening"
+    group: "Size"
+    limits:
+      min: 0.5
+      max: 3.0
+      step:
+        metric: 0.005
+        imperial: 0.0127
+  nominal_height:
+    type: "length"
+    default: 2.1
+    label: "Height of the opening"
+    group: "Size"
+    limits:
+      min: 1.8
+      max: 3.0
+      step:
+        metric: 0.005
+        imperial: 0.0127
+  slide_side:
+    type: "choice"
+    default: "left"
+    label: "Slides to"
+    group: "Leaf"
+    options:
+      - "left"
+      - "right"
+    option_labels:
+      left: "Left"
+      right: "Right"
+    description: "Seen from the front (+y)."
+  overlap:
+    type: "length"
+    default: 0.05
+    label: "Overlap onto the wall"
+    group: "Leaf"
+    limits:
+      min: 0.0
+      max: 0.3
+    description: "How far the closed leaf covers the wall at each side of the opening. Working default from the object sheet (2 in), not a norm."
+  open_fraction:
+    type: "number"
+    default: 0.0
+    label: "Open fraction"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 1.0
+    description: "0: closed, 1: the leaf has moved clear of the opening. Moves the leaf in 3D and in plan."
+  wall_clearance:
+    type: "length"
+    default: 0.02
+    label: "Gap between wall and leaf"
+    group: "Leaf"
+    limits:
+      min: 0.005
+      max: 0.1
+    description: "Working default, not a norm."
+  track_height:
+    type: "length"
+    default: 0.06
+    label: "Track height"
+    group: "Track"
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Height of the track box above the leaf. Working default, not a norm."
+  leaf_thickness:
+    type: "length"
+    default: 0.04
+    label: "Leaf thickness"
+    group: "Leaf"
+    limits:
+      min: 0.025
+      max: 0.08
+      step:
+        metric: 0.001
+        imperial: 0.0015875
+    description: "IFC PanelDepth."
+  floor_gap:
+    type: "length"
+    default: 0.007
+    label: "Gap under leaf"
+    group: "Leaf"
+    limits:
+      min: 0.0
+      max: 0.03
+  handle_height:
+    type: "length"
+    default: 1.0
+    label: "Handle height"
+    group: "Hardware"
+    limits:
+      min: 0.8
+      max: 1.25
+      step:
+        metric: 0.005
+        imperial: 0.0127
+    description: "Finished floor to centre of the lever."
+  cut_depth:
+    type: "length"
+    default: 0.0
+    label: "Opening cut depth"
+    group: "Opening"
+    limits:
+      min: 0.0
+      max: 1.0
+  frame_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Track material"
+    group: "Materials"
+    options: "materials"
+  leaf_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Leaf material"
+    group: "Materials"
+    options: "materials"
+  hardware_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Hardware material"
+    group: "Materials"
+    options: "materials"
+slots: {}
+rules:
+  derived:
+    opening_width: "nominal_width"
+    opening_height: "nominal_height"
+    leaf_width:
+      expr: "opening_width + 2 * overlap"
+      note: "The closed leaf covers the opening and the overlap at each side."
+    leaf_height: "opening_height + overlap - floor_gap"
+    travel:
+      expr: "leaf_width - overlap"
+      note: "Distance the leaf moves from closed to fully open: the opening plus one overlap, so the whole clear width is free."
+    slide_dir: "if slide_side = \"left\" then -1 else 1"
+    dx: "slide_dir * open_fraction * travel"
+    wall_centre:
+      expr: "(host.face_front - host.face_back) / 2"
+      note: "Centre of the wall thickness, from the wall's location line (proposal 0004)."
+    seat_y: "wall_centre"
+    leaf_y0:
+      expr: "host.face_front - seat_y + wall_clearance"
+      note: "Back face of the leaf (y): in front of the wall's swing-side face."
+    leaf_y1: "leaf_y0 + leaf_thickness"
+    lx0: "-leaf_width / 2 + dx"
+    lx1: "leaf_width / 2 + dx"
+    track_x0: "-leaf_width / 2 - (if slide_dir < 0 then travel else 0)"
+    track_x1: "leaf_width / 2 + (if slide_dir > 0 then travel else 0)"
+    void_from: "-host.face_back - seat_y - mm(10)"
+    pull_x: "if slide_dir < 0 then lx1 - mm(60) else lx0 + mm(60)"
+  checks:
+    leaf_min:
+      expr: "leaf_width >= mm(400)"
+      severity: "error"
+      message: "Leaf is narrower than 400 mm."
+    pull_on_leaf:
+      expr: "handle_height + mm(60) < floor_gap + leaf_height"
+      severity: "error"
+      message: "Pull lies outside the leaf."
+    clear_width:
+      expr: "rules.accessibility = null or opening_width >= rules.accessibility.min_clear_width"
+      severity: "warning"
+      message: "Clear width is below the accessibility minimum of the active rule set."
+  rulesets:
+    accessibility:
+      default: null
+      note: "No accessibility requirement by default. The clear width is that of the opening, with the leaf fully open."
+      fields:
+        min_clear_width: "length"
+        measure: "choice: clear_passage | usable_clear_width"
+        handle_min: "length"
+        handle_max: "length"
+recipe:
+  opening:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-opening_width / 2, 0]"
+      max: "[opening_width / 2, opening_height]"
+  leaf_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[lx0, floor_gap]"
+      max: "[lx1, floor_gap + leaf_height]"
+  leaf:
+    op: "extrude"
+    args:
+      profile: "leaf_outline"
+      from: "leaf_y0"
+      to: "leaf_y1"
+  track:
+    op: "box"
+    args:
+      min: "[track_x0, leaf_y0 - mm(10), floor_gap + leaf_height]"
+      max: "[track_x1, leaf_y1 + mm(10), floor_gap + leaf_height + track_height]"
+  track_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[track_x0, floor_gap + leaf_height]"
+      max: "[track_x1, floor_gap + leaf_height + track_height]"
+  pull:
+    op: "box"
+    args:
+      min: "[pull_x - mm(10), leaf_y1, handle_height - mm(60)]"
+      max: "[pull_x + mm(10), leaf_y1 + mm(25), handle_height + mm(60)]"
+  pull_profile:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[pull_x - mm(10), handle_height - mm(60)]"
+      max: "[pull_x + mm(10), handle_height + mm(60)]"
+  panel_low:
+    op: "box"
+    args:
+      min: "[lx0, leaf_y0, floor_gap]"
+      max: "[lx1, leaf_y1, floor_gap + leaf_height]"
+  void:
+    op: "extrude"
+    args:
+      profile: "opening"
+      from: "void_from"
+      to: "host.face_front - seat_y + mm(10)"
+    note: "The hole is the same for every open fraction."
+  leaf_plan:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[lx0, leaf_y0]"
+      max: "[lx1, leaf_y1]"
+  track_line_plan:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[track_x0, (leaf_y0 + leaf_y1) / 2]"
+      end: "[track_x1, (leaf_y0 + leaf_y1) / 2]"
+    note: "The track is above the cut: drawn as an overhead line."
+  slide_arrow:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "[[(lx0 + lx1) / 2 - slide_dir * mm(150), leaf_y1 + mm(100)], [(lx0 + lx1) / 2 + slide_dir * mm(150), leaf_y1 + mm(100)], [(lx0 + lx1) / 2 + slide_dir * mm(100), leaf_y1 + mm(130)], [(lx0 + lx1) / 2 + slide_dir * mm(150), leaf_y1 + mm(100)], [(lx0 + lx1) / 2 + slide_dir * mm(100), leaf_y1 + mm(70)]]"
+    note: "Arrow showing the sliding direction, in front of the leaf."
+  slide_arrow_elev:
+    op: "polyline"
+    plane: "xz"
+    args:
+      points: "[[(lx0 + lx1) / 2 - slide_dir * 0.2, floor_gap + leaf_height / 2], [(lx0 + lx1) / 2 + slide_dir * 0.2, floor_gap + leaf_height / 2], [(lx0 + lx1) / 2 + slide_dir * 0.14, floor_gap + leaf_height / 2 + 0.05], [(lx0 + lx1) / 2 + slide_dir * 0.2, floor_gap + leaf_height / 2], [(lx0 + lx1) / 2 + slide_dir * 0.14, floor_gap + leaf_height / 2 - 0.05]]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panel_low"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+      - geometry: "track"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "leaf"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+      - geometry: "track"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+      - geometry: "pull"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "leaf"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+      - geometry: "track"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+      - geometry: "pull"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "cut"
+    overlay:
+      - geometry: "leaf_plan"
+        class: "cut"
+        category: "leaf"
+      - geometry: "slide_arrow"
+        class: "annotation"
+        role: "opening"
+        category: "leaf"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "cut_or_project"
+    overlay:
+      - geometry: "leaf_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "track_line_plan"
+        class: "overhead"
+        category: "frame"
+      - geometry: "slide_arrow"
+        class: "annotation"
+        role: "opening"
+        category: "leaf"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "cut_or_project"
+    overlay:
+      - geometry: "leaf_plan"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "track_line_plan"
+        class: "overhead"
+        category: "frame"
+      - geometry: "slide_arrow"
+        class: "annotation"
+        role: "opening"
+        category: "leaf"
+  elevation.low:
+    context: "elevation"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "leaf_outline"
+        class: "projected"
+  elevation.medium:
+    context: "elevation"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "leaf_outline"
+        class: "projected"
+      - geometry: "track_outline"
+        class: "projected"
+      - geometry: "pull_profile"
+        class: "projected"
+      - geometry: "slide_arrow_elev"
+        class: "annotation"
+        role: "swing"
+  elevation.high:
+    context: "elevation"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "leaf_outline"
+        class: "projected"
+      - geometry: "track_outline"
+        class: "projected"
+      - geometry: "pull_profile"
+        class: "projected"
+      - geometry: "slide_arrow_elev"
+        class: "annotation"
+        role: "swing"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  hosts:
+    - "IfcWall"
+  inputs:
+    thickness:
+      type: "length"
+      from: "thickness"
+      default: 0.115
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+    face_back:
+      type: "length"
+      from: "face_back"
+      default: 0.0575
+    core_front:
+      type: "length"
+      from: "core_front"
+      default: 0.0575
+    core_back:
+      type: "length"
+      from: "core_back"
+      default: 0.0575
+  seat:
+    to: "axis"
+    offset: "seat_y"
+  head: "[[-opening_width / 2, 0, opening_height], [opening_width / 2, 0, opening_height]]"
+  void:
+    geometry: "void"
+    ifc: "IfcOpeningElement"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the opening width, at finished floor level, on the host's axis. x along the wall, y through it (front = the side the leaf runs on), z up."
+  flip:
+    "y":
+      label: "Side of the leaf"
+      values:
+        - "front"
+        - "back"
+  snap_points:
+    - name: "opening_left"
+      point: "[-opening_width / 2, 0, 0]"
+    - name: "opening_right"
+      point: "[opening_width / 2, 0, 0]"
+    - name: "opening_head"
+      point: "[0, 0, opening_height]"
+handles:
+  - parameter: "nominal_width"
+    view:
+      - "elevation"
+      - "model"
+    at: "[opening_width / 2, 0, opening_height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "nominal_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, opening_height]"
+    axis: "z"
+  - parameter: "handle_height"
+    view:
+      - "elevation"
+    at: "[pull_x, leaf_y1, handle_height]"
+    axis: "z"
+materials:
+  - "painted_timber"
+  - "stainless_steel"
 ifc:
   class: "IfcDoor"
   predefinedType: "DOOR"
-sheet:
-  scope: "Leaf (or two bi-parting leaves) sliding on a track in front of the wall (surface-mounted) or inside a lining; top track and cover, floor guide, recessed pull handles. Optional glazed leaf (uses window glazing component)."
-  not_in_scope:
-    - "lift-and-slide patio doors (later, as a window/door system)"
-  ifc: "IfcDoor · DOOR · OperationType SLIDING_TO_LEFT / SLIDING_TO_RIGHT / DOUBLE_DOOR_SLIDING"
-  based_on: "FreeCAD BIM \"Sliding door\" preset (LGPL, reference: opening value slides the leaf, invertible direction) · O-01 frame/lining types · IFC as above."
-  inputs: "Host wall."
-  parameters: "`track`: surface | in_lining · `leaves`: 1 | 2 (bi-parting) · `overlap` (leaf overlap onto wall at each side, default 0.05 m / 2\") · `track_height` (above leaf) · `slide_side`: left | right · `open_fraction` (0–1, drawing only) · `leaf_glazing`: none | full | vision panel."
-  rules: "Free wall length beside the opening ≥ leaf width (check against host) · `accessibility` uses clear width with the leaf fully open."
-  sizes: "Same leaf sizes as O-01 per market (generic metric, UK, US); US closet bypass sizes *(to collect)*."
-  lod: "3D: low slab · medium leaf, track box, pulls · high + track profile, floor guide, handle recesses. Plan: low leaf line + arrow · medium leaf in open/closed position + track line (overhead class) · high cut. Elevation: leaf, track, arrow (annotation)."
+  properties:
+    bsi::ifc::prop::OverallWidth: "opening_width"
+    bsi::ifc::prop::OverallHeight: "opening_height"
+    bsi::ifc::prop::OperationType: "if slide_side = \"left\" then \"SLIDING_TO_LEFT\" else \"SLIDING_TO_RIGHT\""
+    bsi::ifc::prop::PanelDepth: "leaf_thickness"
+    bsi::ifc::prop::PanelWidth: "1"
+    bsi::ifc::prop::PanelOperation: "\"SLIDING\""
+    bsi::ifc::prop::PanelPosition: "\"MIDDLE\""
+  property_sets:
+    Pset_DoorPanelProperties:
+      - "PanelDepth"
+      - "PanelWidth"
+      - "PanelOperation"
+      - "PanelPosition"
+  parameter_pset: "OPO_Parameters"
+  note: "All parameters are also written to OPO_Parameters."
