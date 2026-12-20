@@ -1,6 +1,6 @@
 id: "window-casement"
 name: "Casement / tilt-turn window"
-version: "0.2.0"
+version: "0.3.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-08"
@@ -554,14 +554,85 @@ parameters:
     default: true
     label: "Exterior sill"
     group: "Sills"
-  sill_projection:
+  inner_sill_projection:
     type: "length"
     default: 0.04
-    label: "Sill projection beyond the wall face"
+    label: "Inner sill: projection beyond the wall face"
     group: "Sills"
+    visible: "interior_sill"
     limits:
       min: 0.0
       max: 0.15
+    description: "How far the inner sill board projects in front of the inner face of the wall (the -y face)."
+  inner_sill_thickness:
+    type: "length"
+    default: 0.02
+    label: "Inner sill: thickness"
+    group: "Sills"
+    visible: "interior_sill"
+    limits:
+      min: 0.0
+      max: 0.1
+    description: "Thickness of the inner sill board, down from the bottom of the opening."
+  inner_sill_overhang:
+    type: "length"
+    default: 0.02
+    label: "Inner sill: length past the opening"
+    group: "Sills"
+    visible: "interior_sill"
+    limits:
+      min: 0.0
+      max: 0.3
+    description: "How far the inner sill runs past the window at each side."
+  outer_sill_projection:
+    type: "length"
+    default: 0.04
+    label: "Outer sill: projection beyond the wall face"
+    group: "Sills"
+    visible: "exterior_sill"
+    limits:
+      min: 0.0
+      max: 0.15
+    description: "How far the outer sill projects beyond the outer face of the wall (the +y face)."
+  outer_sill_thickness:
+    type: "length"
+    default: 0.03
+    label: "Outer sill: thickness"
+    group: "Sills"
+    visible: "exterior_sill"
+    limits:
+      min: 0.0
+      max: 0.1
+    description: "Thickness of the outer sill, down from the bottom of the opening."
+  outer_sill_overhang:
+    type: "length"
+    default: 0.03
+    label: "Outer sill: length past the opening"
+    group: "Sills"
+    visible: "exterior_sill"
+    limits:
+      min: 0.0
+      max: 0.3
+    description: "How far the outer sill runs past the window at each side."
+  stop_width:
+    type: "length"
+    default: 0.0
+    label: "Stop width"
+    group: "Frame"
+    limits:
+      min: 0.0
+      max: 0.05
+    description: "A strip on the frame that an opening sash closes against, around the sash: how far it projects into the opening of the panel. 0 (the default) leaves the stop out."
+  stop_depth:
+    type: "length"
+    default: 0.015
+    label: "Stop depth"
+    group: "Frame"
+    visible: "stop_width > 0"
+    limits:
+      min: 0.005
+      max: 0.05
+    description: "Depth of the stop through the frame, behind the sash. Illustrative working default, not a maker or norm value."
   handle_height:
     type: "length"
     default: 0.0
@@ -982,6 +1053,19 @@ rules:
     sash_hx: "for i in 1..n return if hinge_left[i] then px[i] else px[i] + pws[i]"
     sash_mv: "for i in 1..n return [if sliding[i] then slide_dir[i] * min(slide_distance, pws[i]) else 0, 0, 0]"
     opens: "for o in ops return o != \"fixed\""
+    stop_on:
+      expr: "for i in 1..n return stop_width > 0 and opens[i] and not(sliding[i])"
+      note: "Panels with a stop: the opening sashes that close against the frame (sliding sashes run on tracks)."
+    stop_y0:
+      expr: "if opening_direction = \"in\" then fy - fd2 + sash_depth else fy + fd2 - sash_depth - stop_depth"
+      note: "Back of the stop's depth range: it sits right behind the sash, so the closed sash touches it and shares no space."
+    stop_y1: "stop_y0 + stop_depth"
+    panel_clear_height:
+      expr: "zi1 - (z0 + frame_width)"
+      note: "Clear height of a panel inside the frame."
+    stop_clear:
+      expr: "[min(pws) - 2 * stop_width, panel_clear_height - 2 * stop_width]"
+      note: "Clear size inside the stop of the narrowest panel (width, height)."
     sash_inner_w: "min(pws) - 2 * sash_width"
     sash_inner_h: "zi1 - (z0 + frame_width) - 2 * sash_width"
     net_area:
@@ -1008,6 +1092,14 @@ rules:
       expr: "panel_width_mode != \"size\" or not(rect) or abs(sizes_sum - (x1 - x0)) < 0.001"
       severity: "error"
       message: "The panel widths do not add up to the width of the frame: change a width, or use shares."
+    stop_fits_frame:
+      expr: "stop_width = 0 or frame_depth >= sash_depth + stop_depth"
+      severity: "error"
+      message: "The sash and the stop together are deeper than the frame."
+    stop_fits_panel:
+      expr: "stop_width = 0 or 2 * stop_width < min(pws) - 2 * sash_width"
+      severity: "error"
+      message: "The stop is too wide for the panel."
     panels_fit:
       expr: "min(pws) > 2 * sash_width + 0.05"
       severity: "error"
@@ -1057,14 +1149,14 @@ recipe:
     op: "box"
     when: "interior_sill"
     args:
-      min: "[x0 - 0.02, y_from, sill_z - 0.02]"
-      max: "[x1 + 0.02, fy - fd2, sill_z]"
+      min: "[x0 - inner_sill_overhang, y_from, sill_z - inner_sill_thickness]"
+      max: "[x1 + inner_sill_overhang, fy - fd2, sill_z]"
   void_sill_outside:
     op: "box"
     when: "exterior_sill"
     args:
-      min: "[x0 - 0.03, fy + fd2, sill_z - 0.03]"
-      max: "[x1 + 0.03, y_to, sill_z]"
+      min: "[x0 - outer_sill_overhang, fy + fd2, sill_z - outer_sill_thickness]"
+      max: "[x1 + outer_sill_overhang, y_to, sill_z]"
   void:
     op: "union"
     args:
@@ -1106,6 +1198,14 @@ recipe:
       items: "for i in 1..n return i"
       as: "i"
       do: "if opens[i] then rotate(move(union([box([px[i], sy_p[i] - sash_depth / 2, z0 + frame_width], [px[i] + sash_width, sy_p[i] + sash_depth / 2, zi1]), box([px[i] + pws[i] - sash_width, sy_p[i] - sash_depth / 2, z0 + frame_width], [px[i] + pws[i], sy_p[i] + sash_depth / 2, zi1]), box([px[i] + sash_width, sy_p[i] - sash_depth / 2, zi1 - sash_width], [px[i] + pws[i] - sash_width, sy_p[i] + sash_depth / 2, zi1]), box([px[i] + sash_width, sy_p[i] - sash_depth / 2, z0 + frame_width], [px[i] + pws[i] - sash_width, sy_p[i] + sash_depth / 2, z0 + frame_width + sash_width])]), sash_mv[i]), [sash_hx[i], sy_p[i], 0], sash_rot[i]) else null"
+  stops:
+    op: "for_each"
+    when: "rect and stop_width > 0"
+    args:
+      items: "for i in 1..n return i"
+      as: "i"
+      do: "if stop_on[i] then union([box([px[i], stop_y0, z0 + frame_width], [px[i] + stop_width, stop_y1, zi1]), box([px[i] + pws[i] - stop_width, stop_y0, z0 + frame_width], [px[i] + pws[i], stop_y1, zi1]), box([px[i] + stop_width, stop_y0, zi1 - stop_width], [px[i] + pws[i] - stop_width, stop_y1, zi1]), box([px[i] + stop_width, stop_y0, z0 + frame_width], [px[i] + pws[i] - stop_width, stop_y1, z0 + frame_width + stop_width])]) else null"
+    note: "The stop: a strip round each opening sash, projecting stop_width into the opening, just behind the sash."
   panes:
     op: "for_each"
     when: "rect"
@@ -1163,14 +1263,14 @@ recipe:
     op: "box"
     when: "interior_sill"
     args:
-      min: "[x0 - 0.02, host.y_min - sill_projection, sill_z - 0.02]"
-      max: "[x1 + 0.02, fy - fd2, sill_z]"
+      min: "[x0 - inner_sill_overhang, host.y_min - inner_sill_projection, sill_z - inner_sill_thickness]"
+      max: "[x1 + inner_sill_overhang, fy - fd2, sill_z]"
   sill_outside:
     op: "box"
     when: "exterior_sill"
     args:
-      min: "[x0 - 0.03, fy + fd2, sill_z - 0.03]"
-      max: "[x1 + 0.03, host.y_max + sill_projection, sill_z]"
+      min: "[x0 - outer_sill_overhang, fy + fd2, sill_z - outer_sill_thickness]"
+      max: "[x1 + outer_sill_overhang, host.y_max + outer_sill_projection, sill_z]"
   plan_frame:
     op: "union"
     plane: "xy"
@@ -1195,7 +1295,7 @@ recipe:
     op: "union"
     plane: "xy"
     args:
-      items: "[if interior_sill then rectangle([x0 - 0.02, host.y_min - sill_projection], [x1 + 0.02, fy - fd2]) else null, if exterior_sill then rectangle([x0 - 0.03, fy + fd2], [x1 + 0.03, host.y_max + sill_projection]) else null]"
+      items: "[if interior_sill then rectangle([x0 - inner_sill_overhang, host.y_min - inner_sill_projection], [x1 + inner_sill_overhang, fy - fd2]) else null, if exterior_sill then rectangle([x0 - outer_sill_overhang, fy + fd2], [x1 + outer_sill_overhang, host.y_max + outer_sill_projection]) else null]"
   elev_symbols:
     op: "for_each"
     plane: "xz"
@@ -1316,6 +1416,9 @@ representations:
       - geometry: "mullions"
         material: "frame_material"
         part: "Frame"
+      - geometry: "stops"
+        material: "frame_material"
+        part: "Frame"
       - geometry: "transom_bar"
         material: "frame_material"
         part: "Frame"
@@ -1367,6 +1470,9 @@ representations:
         material: "frame_material"
         part: "Frame"
       - geometry: "mullions"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "stops"
         material: "frame_material"
         part: "Frame"
       - geometry: "transom_bar"
