@@ -20,9 +20,9 @@ references:
     role: "rules"
     used: "Escape window and guard checks through the shared rule sets."
 sheet:
-  scope: "The reference rectangular window: 1–3 vertical panels, optional transom with top light, each panel fixed, side-hung (casement) or tilt-turn; frame, sash, glazing unit, glazing bars, sill, handles. Inward (EU) or outward (UK/US casement) opening."
+  scope: "A round, arched or other custom outline of lines and arcs (a closed curve or a circle): the hole in the wall, the frame (the same width all round, measured square to the outline), the glass and the surround follow it as true curves; one fixed pane. The reference rectangular window: 1–3 vertical panels, optional transom with top light, each panel fixed, side-hung (casement) or tilt-turn; frame, sash, glazing unit, glazing bars, sill, handles. Inward (EU) or outward (UK/US casement) opening."
   not_in_scope:
-    - "shaped outlines (O-13)"
+    - "free-curve (spline) outlines, and sashes that open in a shaped outline (later)"
     - "shutters and blinds (later accessory objects)"
   ifc: "IfcWindow · WINDOW · PartitioningType SINGLE_PANEL / DOUBLE_PANEL_VERTICAL / TRIPLE_PANEL_VERTICAL / … (with transom: …_HORIZONTAL variants) · panel OperationType SIDEHUNGLEFTHAND/RIGHTHAND, TILTANDTURNLEFTHAND/RIGHTHAND, FIXEDCASEMENT"
   based_on: "FreeCAD window presets Fixed / Open 1-pane / Open 2-pane (LGPL, reference: frame + panel wires, opening modes \"Arc 90\", \"Triangle\" symbols) · IFC window psets · sizes per market."
@@ -648,14 +648,15 @@ parameters:
     optional: false
 slots:
   outline:
-    type: "polygon"
+    type: "curve_loop"
     plane: "xz"
     default: null
     optional: true
     rules:
       closed: true
+      non_self_intersecting: true
       fits_host: true
-    description: "Custom outline in the host plane (custom outline mode)."
+    description: "Custom outline in the host plane (custom outline mode): a closed curve of lines and arcs, or a circle (proposal 0012), also a round or arched opening. The frame, the glass and the surround follow it as true curves."
 rules:
   derived:
     ow:
@@ -674,12 +675,29 @@ rules:
     z_from: "host.bottom - 0.01"
     z_to: "host.top + 0.01"
     depth: "host.thickness"
-    profile_points: "if outline_mode = \"custom\" and outline != null then outline else [[-ow / 2, sill_height], [ow / 2, sill_height], [ow / 2, sill_height + oh], [-ow / 2, sill_height + oh]]"
-    open_width: "max(for p in profile_points return p[1]) - min(for p in profile_points return p[1])"
-    open_height: "max(for p in profile_points return p[2]) - min(for p in profile_points return p[2])"
-    area: "abs(sum(for i in 1..count(profile_points) return profile_points[i][1] * profile_points[modulo(i, count(profile_points)) + 1][2] - profile_points[modulo(i, count(profile_points)) + 1][1] * profile_points[i][2])) / 2"
+    outline_curve:
+      expr: "if outline_mode = \"custom\" and outline != null then outline else [[-ow / 2, sill_height], [ow / 2, sill_height], [ow / 2, sill_height + oh], [-ow / 2, sill_height + oh]]"
+      note: "The outline of the opening as a curve value: the drawn outline, or the rectangle."
+    opening_box:
+      expr: "bounds(outline_curve)"
+      note: "The box around the true outline (proposal 0016): an arch is as high as its arc, not its listed points."
+    open_width: "opening_box.size[1]"
+    open_height: "opening_box.size[2]"
+    area:
+      expr: "area(outline_curve)"
+      note: "Area of the opening from the true curve."
+    inner_outline:
+      expr: "offset(outline_curve, -frame_width)"
+      note: "The edge of the glass: the outline moved in by the frame width, square to itself, so the frame is the same width all round (proposal 0016)."
+    glass_area: "area(inner_outline)"
+    outline_length:
+      expr: "perimeter(outline_curve)"
+      note: "Length of the outline along the true curve."
+    taken_from_host:
+      expr: "area * host.thickness"
+      note: "Volume taken out of the host: the area of the true outline times its thickness."
     above_cut:
-      expr: "min(for p in profile_points return p[2]) > view.cut_height"
+      expr: "opening_box.min[2] > view.cut_height"
       note: "Opening starts above the plan cut: drawn dashed."
     top: "sill_height + oh"
     rect: "outline_mode = \"rectangle\""
@@ -689,10 +707,15 @@ rules:
       note: "A custom outline has one fixed panel: sashes need straight hinge edges."
     fy: "reveal_offset"
     fd2: "frame_depth / 2"
-    x0: "-ow / 2 + fitting_gap"
-    x1: "ow / 2 - fitting_gap"
-    z0: "sill_height + fitting_gap"
-    z1: "sill_height + oh - fitting_gap"
+    x0:
+      expr: "if rect then -ow / 2 + fitting_gap else opening_box.min[1]"
+      note: "Left side of the frame zone: the width in rectangle mode, the box around the drawn outline in custom mode."
+    x1: "if rect then ow / 2 - fitting_gap else opening_box.max[1]"
+    z0: "if rect then sill_height + fitting_gap else opening_box.min[2]"
+    z1: "if rect then sill_height + oh - fitting_gap else opening_box.max[2]"
+    sill_z:
+      expr: "if rect then sill_height else opening_box.min[2]"
+      note: "Height of the lowest point of the opening: where the sill boards sit."
     zi1: "if transom then z1 - frame_width - top_light_height - frame_width else z1 - frame_width"
     pw:
       expr: "(x1 - x0 - 2 * frame_width - (n - 1) * frame_width) / n"
@@ -731,13 +754,6 @@ rules:
     net_area:
       expr: "if count(index_of(opens, true)) > 0 then sash_inner_w * sash_inner_h else 0"
       note: "Net clear opening of one opening sash (for escape windows)."
-    outline_closed: "append(profile_points, profile_points[1])"
-    band_path:
-      expr: "concatenate([[(profile_points[1][1] + profile_points[2][1]) / 2, (profile_points[1][2] + profile_points[2][2]) / 2]], sublist(outline_closed, 2, count(outline_closed) - 1), [[(profile_points[1][1] + profile_points[2][1]) / 2, (profile_points[1][2] + profile_points[2][2]) / 2]])"
-      note: "The outline as a path starting mid-edge, so the band closes without a corner at its ends."
-    outline_ccw:
-      expr: "sum(for i in 1..count(profile_points) return profile_points[i][1] * profile_points[modulo(i, count(profile_points)) + 1][2] - profile_points[modulo(i, count(profile_points)) + 1][1] * profile_points[i][2]) > 0"
-      note: "Counter-clockwise outlines have their inside on the left."
   checks:
     outline_given:
       expr: "outline_mode = \"rectangle\" or outline != null"
@@ -748,9 +764,13 @@ rules:
       severity: "warning"
       message: "The cut depth is shallower than the frame: the frame stands in the wall."
     glass_positive:
-      expr: "ow > 2 * frame_width and oh > 2 * frame_width"
+      expr: "if rect then ow > 2 * frame_width and oh > 2 * frame_width else glass_area != null and glass_area > 0"
       severity: "error"
       message: "The frame is wider than the opening."
+    outline_fits_host:
+      expr: "rect or (opening_box.min[2] >= host.bottom and opening_box.max[2] <= host.top)"
+      severity: "error"
+      message: "The outline is higher or lower than the host."
     panels_fit:
       expr: "pw > 2 * sash_width + 0.05"
       severity: "error"
@@ -764,11 +784,11 @@ rules:
       severity: "warning"
       message: "No sash gives the net clear opening the active escape window rule set requires."
     escape_sill:
-      expr: "rules.escape_windows = null or sill_height <= rules.escape_windows.sill_max"
+      expr: "rules.escape_windows = null or sill_z <= rules.escape_windows.sill_max"
       severity: "warning"
       message: "The sill is higher than the active escape window rule set allows."
     guard_needed:
-      expr: "rules.guards = null or rules.guards.height_min = null or sill_height >= rules.guards.height_min"
+      expr: "rules.guards = null or rules.guards.height_min = null or sill_z >= rules.guards.height_min"
       severity: "warning"
       message: "The sill is below the guard height: a guard or safety glazing is needed."
   rulesets:
@@ -785,10 +805,10 @@ rules:
         height_min: "length"
 recipe:
   profile:
-    op: "polygon"
+    op: "region"
     plane: "xz"
     args:
-      points: "profile_points"
+      curve: "outline_curve"
   void_wall:
     op: "extrude"
     plane: "xz"
@@ -800,14 +820,14 @@ recipe:
     op: "box"
     when: "interior_sill"
     args:
-      min: "[x0 - 0.02, y_from, sill_height - 0.02]"
-      max: "[x1 + 0.02, fy - fd2, sill_height]"
+      min: "[x0 - 0.02, y_from, sill_z - 0.02]"
+      max: "[x1 + 0.02, fy - fd2, sill_z]"
   void_sill_outside:
     op: "box"
     when: "exterior_sill"
     args:
-      min: "[x0 - 0.03, fy + fd2, sill_height - 0.03]"
-      max: "[x1 + 0.03, y_to, sill_height]"
+      min: "[x0 - 0.03, fy + fd2, sill_z - 0.03]"
+      max: "[x1 + 0.03, y_to, sill_z]"
   void:
     op: "union"
     args:
@@ -871,21 +891,21 @@ recipe:
       items: "for i in 1..n return i"
       as: "i"
       do: "if opens[i] then rotate(move(box([(if not(side_hung[i] or sliding[i]) then px[i] + pw / 2 else if hinge_left[i] then px[i] + pw - sash_width / 2 else px[i] + sash_width / 2) - 0.015, (if opening_direction = \"in\" then sy_p[i] - sash_depth / 2 - 0.05 else sy_p[i] + sash_depth / 2), (if ops[i] = \"tilt\" then zi1 - sash_width / 2 else if ops[i] = \"top_hung\" then z0 + frame_width + sash_width / 2 else if handle_height > 0 then z0 + frame_width + handle_height else zm) - 0.07], [(if not(side_hung[i] or sliding[i]) then px[i] + pw / 2 else if hinge_left[i] then px[i] + pw - sash_width / 2 else px[i] + sash_width / 2) + 0.015, (if opening_direction = \"in\" then sy_p[i] - sash_depth / 2 else sy_p[i] + sash_depth / 2 + 0.05), (if ops[i] = \"tilt\" then zi1 - sash_width / 2 else if ops[i] = \"top_hung\" then z0 + frame_width + sash_width / 2 else if handle_height > 0 then z0 + frame_width + handle_height else zm) + 0.07]), sash_mv[i]), [sash_hx[i], sy_p[i], 0], sash_rot[i]) else null"
-  frame_ring_2d:
-    op: "band"
+  pane_2d:
+    op: "region"
     plane: "xz"
     when: "not(rect)"
     args:
-      path: "band_path"
-      left: "if outline_ccw then frame_width else 0"
-      right: "if outline_ccw then 0 else -frame_width"
-  pane_2d:
+      curve: "inner_outline"
+    note: "The glass: the outline moved in by the frame width, as true lines and arcs."
+  frame_ring_2d:
     op: "difference"
     plane: "xz"
     when: "not(rect)"
     args:
       a: "profile"
-      b: "frame_ring_2d"
+      b: "pane_2d"
+    note: "The frame: the same width all round, measured square to the outline."
   frame_custom:
     op: "extrude"
     plane: "xz"
@@ -906,14 +926,14 @@ recipe:
     op: "box"
     when: "interior_sill"
     args:
-      min: "[x0 - 0.02, host.y_min - sill_projection, sill_height - 0.02]"
-      max: "[x1 + 0.02, fy - fd2, sill_height]"
+      min: "[x0 - 0.02, host.y_min - sill_projection, sill_z - 0.02]"
+      max: "[x1 + 0.02, fy - fd2, sill_z]"
   sill_outside:
     op: "box"
     when: "exterior_sill"
     args:
-      min: "[x0 - 0.03, fy + fd2, sill_height - 0.03]"
-      max: "[x1 + 0.03, host.y_max + sill_projection, sill_height]"
+      min: "[x0 - 0.03, fy + fd2, sill_z - 0.03]"
+      max: "[x1 + 0.03, host.y_max + sill_projection, sill_z]"
   plan_frame:
     op: "union"
     plane: "xy"
@@ -965,22 +985,32 @@ recipe:
       items: "for i in 1..n return i"
       as: "i"
       do: "if not(sliding[i]) then null else union([line([slide_from[i], sy_p[i] - 0.06], [slide_to[i], sy_p[i] - 0.06]), polyline([[slide_to[i] - slide_dir[i] * 0.06, sy_p[i] - 0.03], [slide_to[i], sy_p[i] - 0.06], [slide_to[i] - slide_dir[i] * 0.06, sy_p[i] - 0.09]])])"
-  surround_2d:
-    op: "band"
+  surround_out_2d:
+    op: "region"
     plane: "xz"
     when: "surround"
     args:
-      path: "band_path"
-      left: "if outline_ccw then 0 else surround_width"
-      right: "if outline_ccw then -surround_width else 0"
-  surround_outer_2d:
-    op: "band"
+      curve: "offset(outline_curve, surround_width)"
+  surround_2d:
+    op: "difference"
+    plane: "xz"
+    when: "surround"
+    args:
+      a: "surround_out_2d"
+      b: "profile"
+  surround_mid_2d:
+    op: "region"
     plane: "xz"
     when: "surround and surround_profile = \"stepped\""
     args:
-      path: "band_path"
-      left: "if outline_ccw then -surround_width / 2 else surround_width"
-      right: "if outline_ccw then -surround_width else surround_width / 2"
+      curve: "offset(outline_curve, surround_width / 2)"
+  surround_outer_2d:
+    op: "difference"
+    plane: "xz"
+    when: "surround and surround_profile = \"stepped\""
+    args:
+      a: "surround_out_2d"
+      b: "surround_mid_2d"
   surround_body:
     op: "extrude"
     plane: "xz"
