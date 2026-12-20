@@ -740,10 +740,23 @@ recipe:
       profile: "profile"
       from: "y_from"
       to: "y_to"
+  void_sill_inside:
+    op: "box"
+    when: "interior_sill"
+    args:
+      min: "[x0 - 0.02, y_from, sill_height - 0.02]"
+      max: "[x1 + 0.02, fy - fd2, sill_height]"
+  void_sill_outside:
+    op: "box"
+    when: "exterior_sill"
+    args:
+      min: "[x0 - 0.03, fy + fd2, sill_height - 0.03]"
+      max: "[x1 + 0.03, y_to, sill_height]"
   void:
     op: "union"
     args:
-      items: "[void_wall]"
+      items: "[void_wall, if interior_sill then void_sill_inside else null, if exterior_sill then void_sill_outside else null]"
+    note: "The opening, plus the notches the sill boards sit in, so the boards and the wall never share space."
   elev_outline:
     op: "boundary_curves"
     plane: "xz"
