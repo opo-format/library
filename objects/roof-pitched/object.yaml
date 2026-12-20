@@ -1,0 +1,406 @@
+id: "roof-pitched"
+name: "Pitched roof (shed, gable, hip)"
+version: "0.1.0"
+status: "draft"
+priority: "P1"
+description: "Pitched roof on a rectangular plan boundary: shed (one slope), gable (two slopes, ridge along the longer or a chosen side) or hip (four slopes, ridge along the longer side). One slope angle, or the height of the ridge. Layers are measured square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Edges are cut plumb (upright). Slice of issue 136: rectangles only; other boundaries, a slope per edge, level and square edge cuts, a flat cut-off for hips and curved edges are not done yet."
+tags:
+- "roof"
+- "pitched"
+- "shed"
+- "gable"
+- "hip"
+template: "IfcRoof"
+references:
+- ref: "ifc-4.3-add2-ifcroof"
+  role: "IFC parameters"
+  used: "Class and predefined types SHED_ROOF, GABLE_ROOF and HIP_ROOF."
+sheet:
+  scope: "Shed, gable and hip roofs on a rectangular boundary, with layers, reference face, ridge and hip lines in plan and the area of each slope."
+  not_in_scope:
+  - "boundaries that are not a rectangle (needs a straight skeleton)"
+  - "a slope for each edge, flat cut-off of a hip, curved edges"
+  - "level and square edge cuts"
+  - "holes cut out of the 3D model (counted in the quantities)"
+  - "roofs that cut each other"
+  test_values: "Boundary 10 × 6 m, 30°: gable ridge 10 m long and 1.732 m above the boundary, slopes together 69.282 m²; hip ridge 4 m long, 1.732 m high, slopes together 69.282 m²; shed 10° rising across the short side: high side 1.058 m above the low side, slope 60.926 m² (issue 136)."
+  rules: "The boundary must be an axis-aligned rectangle (error). Holes are counted in the net area and volume but not cut out of the 3D model (warning)."
+parameters:
+  layers:
+    type: "layers"
+    default:
+    - material: "bituminous_membrane"
+      thickness: 0.005
+      function: "membrane"
+    - material: "rigid_insulation"
+      thickness: 0.16
+      function: "insulation"
+    - material: "reinforced_concrete"
+      thickness: 0.2
+      function: "structure"
+      core: true
+    label: "Layers (top to bottom)"
+    group: "Construction"
+    description: "Layer build-up: list of {material, thickness, function, core}. Each material carries its cut hatch (opo::materials, opo::hatches), so the type keeps its look when shared."
+    limits:
+      thickness:
+        min: 0.001
+        max: 3.0
+  reference:
+    type: "choice"
+    default: "top"
+    label: "Reference face at the boundary"
+    group: "Construction"
+    options:
+    - "top"
+    - "core_top"
+    - "centre"
+    - "bottom"
+  elevation_offset:
+    type: "length"
+    default: 0.0
+    label: "Offset from storey"
+    group: "Construction"
+    limits:
+      min: -20
+      max: 20
+  load_bearing:
+    type: "boolean"
+    default: true
+    label: "Load bearing"
+    group: "Data"
+  is_external:
+    type: "boolean"
+    default: true
+    label: "External"
+    group: "Data"
+  form:
+    type: "choice"
+    default: "gable"
+    label: "Form"
+    group: "Roof"
+    options:
+    - "shed"
+    - "gable"
+    - "hip"
+    option_labels:
+      shed: "Shed"
+      gable: "Gable"
+      hip: "Hip"
+  slope_mode:
+    type: "choice"
+    default: "angle"
+    label: "Slope given by"
+    group: "Roof"
+    options:
+    - "angle"
+    - "height"
+    option_labels:
+      angle: "Angle"
+      height: "Height of the ridge (or of the high side)"
+  slope:
+    type: "angle"
+    default: 30.0
+    label: "Slope"
+    group: "Roof"
+    visible: "slope_mode = \"angle\""
+    limits:
+      min: 1
+      max: 80
+  ridge_height:
+    type: "length"
+    default: 1.732
+    label: "Ridge height above the boundary"
+    group: "Roof"
+    visible: "slope_mode = \"height\""
+    description: "Gable and hip: height of the ridge above the eaves. Shed: height of the high side above the low side."
+    limits:
+      min: 0.05
+      max: 20
+  ridge_along:
+    type: "choice"
+    default: "auto"
+    label: "Ridge along"
+    group: "Roof"
+    visible: "form = \"gable\""
+    options:
+    - "auto"
+    - "x"
+    - "y"
+    option_labels:
+      auto: "The longer side"
+      x: "x"
+      y: "y"
+  shed_direction:
+    type: "angle"
+    default: 90.0
+    label: "Direction the shed roof rises"
+    group: "Roof"
+    visible: "form = \"shed\""
+    description: "In plan, degrees counter-clockwise from +x."
+    limits:
+      min: -360
+      max: 360
+slots:
+  boundary:
+    type: "polygon"
+    plane: "xy"
+    default:
+    - - 0.0
+      - 0.0
+    - - 6.0
+      - 0.0
+    - - 6.0
+      - 4.0
+    - - 0.0
+      - 4.0
+    rules:
+      closed: true
+      non_self_intersecting: true
+  holes:
+    type: "polygon_list"
+    plane: "xy"
+    default: []
+    rules:
+      inside: "boundary"
+rules:
+  derived:
+    total_thickness: "sum(layers.thickness)"
+    layer_start:
+      expr: "for i in 1..count(layers) return sum(sublist(layers.thickness, 1, i)) - layers[i].thickness"
+      note: "Depth of each layer's top face below the slab top."
+    core_index: "if count(index_of(layers.core, true)) > 0 then index_of(layers.core, true)[1] else ceiling(count(layers) / 2)"
+    gross_area: "abs(sum(for i in 1..count(boundary) return boundary[i][1] * boundary[modulo(i, count(boundary)) + 1][2] - boundary[modulo(i, count(boundary)) + 1][1] * boundary[i][2])) / 2"
+    holes_area: "sum(append(for h in holes return abs(sum(for i in 1..count(h) return h[i][1] * h[modulo(i, count(h)) + 1][2] - h[modulo(i, count(h)) + 1][1] * h[i][2])) / 2, 0))"
+    net_area: "gross_area - holes_area"
+    closed_boundary: "append(boundary, boundary[1])"
+    perimeter: "sum(for i in 1..count(closed_boundary) - 1 return sqrt((closed_boundary[i + 1][1] - closed_boundary[i][1]) ** 2 + (closed_boundary[i + 1][2] - closed_boundary[i][2]) ** 2))"
+    x0: "min(for p in boundary return p[1])"
+    x1: "max(for p in boundary return p[1])"
+    y0: "min(for p in boundary return p[2])"
+    y1: "max(for p in boundary return p[2])"
+    size_x: "x1 - x0"
+    size_y: "y1 - y0"
+    along_x:
+      expr: "if form = \"gable\" then (if ridge_along = \"x\" then true else if ridge_along = \"y\" then false else size_x >= size_y) else size_x >= size_y"
+      note: "True when the ridge runs along x."
+    len_u: "if along_x then size_x else size_y"
+    span_v: "if along_x then size_y else size_x"
+    dir_x: "cos(shed_direction)"
+    dir_y: "sin(shed_direction)"
+    shed_run: "abs(dir_x) * size_x + abs(dir_y) * size_y"
+    run: "if form = \"shed\" then shed_run else span_v / 2"
+    pitch:
+      expr: "if slope_mode = \"angle\" then slope else atan2(ridge_height, run)"
+      note: "Slope angle in degrees."
+    rise: "run * tan(pitch)"
+    cos_pitch: "cos(pitch)"
+    half: "span_v / 2"
+    pieces_uv:
+      expr: "if form = \"gable\" then [{pts: [[0, 0], [len_u, 0], [len_u, half], [0, half]], hz: [0, 0, rise, rise]}, {pts: [[len_u, span_v], [0, span_v], [0, half], [len_u, half]], hz: [0, 0, rise, rise]}] else if form = \"hip\" then [{pts: [[0, 0], [len_u, 0], [len_u - half, half], [half, half]], hz: [0, 0, rise, rise]}, {pts: [[len_u, span_v], [0, span_v], [half, half], [len_u - half, half]], hz: [0, 0, rise, rise]}, {pts: [[0, span_v], [0, 0], [half, half]], hz: [0, 0, rise]}, {pts: [[len_u, 0], [len_u, span_v], [len_u - half, half]], hz: [0, 0, rise]}] else []"
+      note: "Slopes of a gable or hip in a frame u along the ridge, v across it; hz is the height of each corner above the eaves."
+    pieces:
+      expr: "if form = \"shed\" then [{pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], hz: for p in [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] return tan(pitch) * ((p[1] - (if dir_x >= 0 then x0 else x1)) * dir_x + (p[2] - (if dir_y >= 0 then y0 else y1)) * dir_y)}] else for q in pieces_uv return {pts: for p in q.pts return (if along_x then [x0 + p[1], y0 + p[2]] else [x0 + p[2], y0 + p[1]]), hz: q.hz}"
+      note: "Each slope as a plan polygon with the height of its corners."
+    slope_areas:
+      expr: "for q in pieces return abs(sum(for i in 1..count(q.pts) return q.pts[i][1] * q.pts[modulo(i, count(q.pts)) + 1][2] - q.pts[modulo(i, count(q.pts)) + 1][1] * q.pts[i][2])) / 2 / cos_pitch"
+      note: "Area of each slope, measured on the slope."
+    slopes_area: "sum(slope_areas)"
+    ridge_length: "if form = \"gable\" then len_u else if form = \"hip\" then len_u - span_v else 0"
+    ridge_rise: "if form = \"shed\" then 0 else rise"
+    top_z: "elevation_offset + (if reference = \"top\" then 0 else if reference = \"core_top\" then layer_start[core_index] else if reference = \"centre\" then total_thickness / 2 else total_thickness) / cos_pitch"
+    bottom_z: "top_z - total_thickness / cos_pitch"
+    roof_volume: "net_area * total_thickness / cos_pitch"
+  checks:
+    has_layers:
+      expr: "count(layers) >= 1"
+      severity: "error"
+      message: "A slab needs at least one layer."
+    layer_thickness:
+      expr: "min(layers.thickness) > 0"
+      severity: "error"
+      message: "Every layer needs a thickness above zero."
+    boundary_points:
+      expr: "count(boundary) >= 3"
+      severity: "error"
+      message: "The boundary needs at least three points."
+    rectangle_boundary:
+      expr: "abs(gross_area - size_x * size_y) < 0.000001 * max(1, gross_area)"
+      severity: "error"
+      message: "This slice of the pitched roof needs an axis-aligned rectangular boundary."
+    sloped_holes:
+      expr: "count(holes) = 0"
+      severity: "warning"
+      message: "Holes are counted in the net area and volume, but not cut out of the 3D model (needs a solid difference). Plan and quantities are right."
+  rulesets: {}
+recipe:
+  region:
+    op: "difference"
+    plane: "xy"
+    args:
+      a: "polygon(boundary)"
+      b: "for h in holes return polygon(h)"
+  layer_solids:
+    op: "for_each"
+    args:
+      items: "layers"
+      as: "layer"
+      index: "i"
+      do: "for q in pieces return loft([for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], top_z + q.hz[k] - layer_start[i] / cos_pitch], for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], top_z + q.hz[k] - (layer_start[i] + layer.thickness) / cos_pitch]])"
+    note: "Each layer, slope by slope. Slopes meet exactly along ridges and hips because the edges are cut plumb."
+  body:
+    op: "for_each"
+    args:
+      items: "pieces"
+      as: "q"
+      do: "loft([for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], top_z + q.hz[k]], for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], top_z + q.hz[k] - total_thickness / cos_pitch]])"
+  edges:
+    op: "for_each"
+    args:
+      items: "pieces"
+      as: "q"
+      do: "polyline(append(q.pts, q.pts[1]))"
+    note: "Outline of every slope: eaves, ridge, hips."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "body"
+      material: "layers[core_index].material"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "layer_solids"
+      material: "each.material"
+      part: "Layer"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "layer_solids"
+      material: "each.material"
+      part: "Layer"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "edges"
+      class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "edges"
+      class: "projected"
+    note: "A floor slab lies below the plan cut: its edges and holes are drawn as projected lines. Cut slabs (e.g. in a section or a split-level plan) take the derived cut with layer hatches."
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "edges"
+      class: "projected"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+    note: "Each cut layer hatched with its material's cut hatch."
+host:
+  is_host: true
+  accepts:
+  - "IfcOpeningElement"
+  - "IfcVoidingFeature"
+  - "IfcStair"
+  - "IfcRamp"
+  provides:
+    thickness: "total_thickness"
+    top: "top_z"
+    bottom: "bottom_z"
+  joins:
+    by: "material"
+    rule: "Layers of the same material join with walls and other slabs without a line."
+  level: "Placed on a storey; z = 0 is the storey elevation."
+handles:
+- slot: "boundary"
+  kind: "points"
+  view:
+  - "plan"
+- slot: "holes"
+  kind: "points"
+  view:
+  - "plan"
+materials:
+- "cement_screed"
+- "ceramic_tile"
+- "plaster"
+- "plasterboard"
+- "reinforced_concrete"
+- "rigid_insulation"
+- "timber"
+- "bituminous_membrane"
+ifc:
+  properties:
+    Pset_RoofCommon.LoadBearing: "load_bearing"
+    Pset_RoofCommon.IsExternal: "is_external"
+  quantities:
+    Qto_RoofBaseQuantities:
+      values:
+        GrossArea: "slopes_area"
+        NetArea: "slopes_area - holes_area / cos_pitch"
+      from_geometry:
+      - "ProjectedArea"
+  material_layer_set:
+    layers: "layers"
+    LayerSetDirection: "\"AXIS3\""
+    DirectionSense: "\"NEGATIVE\""
+    OffsetFromReferenceLine: "top_z"
+    note: "First layer = top."
+  class: "IfcRoof"
+  predefinedType: "if form = \"shed\" then \"SHED_ROOF\" else if form = \"hip\" then \"HIP_ROOF\" else \"GABLE_ROOF\""
+  property_sets: "all parameters of type property_set, with the values set by `value` formulas"
+  parameter_pset: "OPO_Parameters"
