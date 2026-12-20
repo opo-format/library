@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-04"
-description: "Stair along a drawn walkline with any number of straight segments; each corner is a landing or a set of winders. Treads are shared out between flights by length, so every flight has an even going. Winders are not balanced in this version. Defaults are illustrative; the stairs rule sets add regional limits."
+description: "Stair along a drawn walkline with any number of straight segments; each corner is a landing or a set of winders, and a point in a straight line is a landing. The structure is a concrete waist slab or boards for treads and risers. Treads are shared out between flights by length, so every flight has an even going. Winders are not balanced in this version. A landing goes down to the waist line unless it has a thickness of its own. Defaults are illustrative; the stairs rule sets add regional limits."
 tags:
   - "stair"
   - "walkline"
@@ -29,10 +29,10 @@ sheet:
   scope: "Stair defined by a drawn walkline (straight segments) whose corners are landings or winders. Winders are split evenly along the outer edge (no balancing yet; balanced winders wait for a script step proposal, maintainer decision 25 Nov 2026). Free-form stairs, any number of turns."
   ifc: "IfcStair · CURVED_RUN_STAIR or matching …_WINDING_STAIR type (derived from the walkline)"
   based_on: "— · spec §4.14 script step · `stairs` rule set (winder rules)."
-  inputs: "Slot `walkline` (flat curve; per-segment flags flight | landing; per-corner flags landing | winders) · width either side of the walkline (`inner_width`, `outer_width`) · levels."
-  parameters: "Rise, maximum riser, width left and right of the walkline, corners (landings | winders), winders per corner, nosing, waist, material, handrails left and right. Each of the first four corners can be set on its own. Planned: `balancing`, `min_inner_going`."
+  inputs: "Slot `walkline` (flat curve; per-segment flags flight | landing; per-corner flags landing | winders; a point in a straight line is a landing) · width either side of the walkline (`inner_width`, `outer_width`) · levels."
+  parameters: "Rise, maximum riser, width left and right of the walkline, corners (landings | winders), winders per corner, nosing, structure (waist slab | boards), waist, tread and riser boards, landing thickness and depth, material, handrails left and right. Each of the first four corners can be set on its own. Planned: `balancing`, `min_inner_going`."
   rules: "All C-01 rules at the walkline; winder going at narrow end ≥ min; even tread depth along the walkline."
-  lod: "Plan: treads below the cut, treads above dashed, walkline and arrow. 3D: solid blocks per step (all LODs). Nested handrails. Planned: waist slab, timber treads."
+  lod: "Plan: treads below the cut, treads above dashed, walkline and arrow. 3D: solid blocks per step (all LODs). Nested handrails. Waist slab or boards for treads and risers."
 parameters:
   rise_mode:
     type: "choice"
@@ -220,7 +220,80 @@ parameters:
     limits:
       min: 0.04
       max: 0.5
-    description: "Slab thickness under the flights and winders, square to the pitch; landings are this much deeper than one riser."
+    visible: "structure = \"waist\" or landing_underside = \"structure\""
+    description: "Slab thickness under the flights and winders, square to the pitch; unless a landing has a thickness of its own it is this much deeper than one riser."
+  structure:
+    type: "choice"
+    default: "waist"
+    label: "Structure"
+    group: "Structure"
+    options:
+      - "waist"
+      - "boards"
+    option_labels:
+      waist: "Slab under the steps"
+      boards: "Treads and risers as boards (no slab)"
+    description: "Boards stand for stringers or a wall that this object does not draw; the host or the application supplies them."
+  landing_underside:
+    type: "choice"
+    default: "structure"
+    label: "Landing thickness"
+    group: "Landings"
+    options:
+      - "structure"
+      - "thickness"
+    option_labels:
+      structure: "As the structure: down to the waist line (slab) or one tread board (boards)"
+      thickness: "Own thickness"
+  landing_thickness:
+    type: "length"
+    default: 0.15
+    label: "Landing thickness"
+    group: "Landings"
+    visible: "landing_underside = \"thickness\""
+    limits:
+      min: 0.02
+      max: 0.6
+    description: "Thickness of every landing, measured upright down from the top of the landing."
+  landing_depth:
+    type: "length"
+    default: 1.0
+    label: "Depth of a landing in a straight line"
+    group: "Landings"
+    limits:
+      min: 0.3
+      max: 3.0
+    description: "A walkline point where the line does not turn is a landing of this depth along the walkline (the width is the width of the stair). Corners that turn get their depth from the width."
+  tread_thickness:
+    type: "length"
+    default: 0.04
+    label: "Tread thickness"
+    group: "Treads"
+    visible: "structure = \"boards\""
+    limits:
+      min: 0.02
+      max: 0.1
+  riser_type:
+    type: "choice"
+    default: "closed"
+    label: "Risers"
+    group: "Treads"
+    visible: "structure = \"boards\""
+    options:
+      - "closed"
+      - "open"
+    option_labels:
+      closed: "Closed"
+      open: "Open"
+  riser_thickness:
+    type: "length"
+    default: 0.02
+    label: "Riser board thickness"
+    group: "Treads"
+    visible: "structure = \"boards\" and riser_type = \"closed\""
+    limits:
+      min: 0.01
+      max: 0.05
   material:
     type: "material"
     default: "reinforced_concrete"
@@ -431,11 +504,14 @@ rules:
       note: "Left normals."
     cidx: "if nc > 0 then for c in 1..nc return c else []"
     ccos: "for c in cidx return sd[c][1] * sd[c + 1][1] + sd[c][2] * sd[c + 1][2]"
+    cstraight:
+      expr: "for c in cidx return ccos[c] > 0.999999"
+      note: "The walkline does not turn at this point: a landing in a straight line."
     cleft:
       expr: "for c in cidx return sd[c][1] * sd[c + 1][2] - sd[c][2] * sd[c + 1][1] > 0"
       note: "The stair turns left at this corner (the inner side is the left)."
     ce:
-      expr: "for c in cidx return max(left_width, right_width) * sqrt(max(0, (1 - ccos[c]) / (1 + ccos[c])))"
+      expr: "for c in cidx return if cstraight[c] then landing_depth / 2 else max(left_width, right_width) * sqrt(max(0, (1 - ccos[c]) / (1 + ccos[c])))"
       note: "How far each flight stops short of the corner point."
     cbis: "for c in cidx return [(sn[c][1] + sn[c + 1][1]) / (1 + ccos[c]), (sn[c][2] + sn[c + 1][2]) / (1 + ccos[c])]"
     c_left: "for c in cidx return [(walkline[c + 1][1]) + (left_width * cbis[c][1]), (walkline[c + 1][2]) + (left_width * cbis[c][2])]"
@@ -458,8 +534,14 @@ rules:
       expr: "for i in 1..nseg return sl[i] - fe0[i] - fe1[i]"
       note: "Flight lengths along the walkline, between the corners."
     ckind:
-      expr: "for c in cidx return if c <= 4 and [corner_1, corner_2, corner_3, corner_4][c] != \"same\" then [corner_1, corner_2, corner_3, corner_4][c] else (if corners = \"landings\" then \"landing\" else \"winders\")"
-      note: "Landing or winders at each corner."
+      expr: "for c in cidx return if cstraight[c] then \"landing\" else if c <= 4 and [corner_1, corner_2, corner_3, corner_4][c] != \"same\" then [corner_1, corner_2, corner_3, corner_4][c] else (if corners = \"landings\" then \"landing\" else \"winders\")"
+      note: "Landing or winders at each corner; a point in a straight line is always a landing."
+    kturn:
+      expr: "flatten(for c in cidx return if cstraight[c] then [] else [ckind[c]])"
+      note: "Landing or winders at each corner that turns (points in a straight line left out)."
+    nturn:
+      expr: "count(kturn)"
+      note: "Number of corners that turn."
     cu:
       expr: "for c in cidx return if ckind[c] = \"landing\" then 1 else winders"
       note: "Treads used by each corner (a landing counts as one)."
@@ -492,19 +574,39 @@ rules:
     tread_list:
       expr: "for s in all_treads return {n: s.n, pts: flatten(for p in s.pts return if p = null then [] else [{x: p[1], y: p[2]}])}"
       note: "Null points removed."
-    treads_xy: "for s in tread_list return {n: s.n, z: s.n * riser, poly: for p in s.pts return [p.x, p.y]}"
     waist_v:
       expr: "waist_thickness / cos(atan2(riser, going))"
       note: "Waist measured vertically, from the mean pitch."
+    landing_ns:
+      expr: "flatten(for c in cidx return if ckind[c] = \"landing\" then [cbase[c] + 1] else [])"
+      note: "Numbers of the landings."
+    land_t:
+      expr: "if landing_underside = \"thickness\" then landing_thickness else (if structure = \"boards\" then tread_thickness else riser + waist_v)"
+      note: "How far a landing goes down from its top."
+    treads_xy:
+      expr: "for s in tread_list return {n: s.n, z: s.n * riser, t: (if count(index_of(landing_ns, s.n)) > 0 then land_t else if structure = \"boards\" then tread_thickness else riser), poly: for p in s.pts return [p.x, p.y]}"
+      note: "Every tread with its number, top height, thickness (a winder step is one riser in a slab structure) and plan outline."
     corner_ns: "for s in corner_treads return s.n"
     flight_slabs:
-      expr: "for i in 1..nseg return if nf[i] < 1 then null else {pts: concatenate([{x: 0, z: fbase[i] * riser}], flatten(for t in 1..nf[i] return [{x: (t - 1) * fg[i], z: (fbase[i] + t) * riser}, {x: t * fg[i], z: (fbase[i] + t) * riser}]), [{x: fl[i], z: (fbase[i] + nf[i]) * riser - waist_v}], if i = 1 then [{x: waist_v * fg[i] / riser, z: 0}] else [{x: 0, z: fbase[i] * riser - waist_v}]), a: [walkline[i][1] + sd[i][1] * fe0[i] + sn[i][1] * left_width, walkline[i][2] + sd[i][2] * fe0[i] + sn[i][2] * left_width, 0], b: [walkline[i][1] + sd[i][1] * fe0[i] - sn[i][1] * right_width, walkline[i][2] + sd[i][2] * fe0[i] - sn[i][2] * right_width, 0]}"
-      note: "Each straight flight as one sloping slab: the steps on top, the underside parallel to the pitch, waist_thickness below the inner corners."
+      expr: "for i in 1..nseg return if nf[i] < 1 then null else {pts: concatenate([{x: 0, z: fbase[i] * riser}], flatten(for t in 1..nf[i] return [{x: (t - 1) * fg[i], z: (fbase[i] + t) * riser}, {x: t * fg[i], z: (fbase[i] + t) * riser}]), (if (fbase[i] + nf[i]) * riser - waist_v <= 0 then concatenate([{x: fl[i], z: 0}], if fbase[i] > 0 then [{x: 0, z: 0}] else []) else if fbase[i] * riser - waist_v < 0 then concatenate([{x: fl[i], z: (fbase[i] + nf[i]) * riser - waist_v}, {x: (waist_v - fbase[i] * riser) * fg[i] / riser, z: 0}], if fbase[i] > 0 then [{x: 0, z: 0}] else []) else [{x: fl[i], z: (fbase[i] + nf[i]) * riser - waist_v}, {x: 0, z: fbase[i] * riser - waist_v}])), a: [walkline[i][1] + sd[i][1] * fe0[i] + sn[i][1] * left_width, walkline[i][2] + sd[i][2] * fe0[i] + sn[i][2] * left_width, 0], b: [walkline[i][1] + sd[i][1] * fe0[i] - sn[i][1] * right_width, walkline[i][2] + sd[i][2] * fe0[i] - sn[i][2] * right_width, 0]}"
+      note: "Each straight flight as one sloping slab: the steps on top, the underside parallel to the pitch, waist_thickness below the inner corners. Where the underside would go below the floor line the slab is cut at the floor."
     winder_ns:
       expr: "flatten(for c in cidx return if ckind[c] = \"winders\" then for j in 1..winders return cbase[c] + j else [])"
       note: "Numbers of the winder treads."
+    wfirst_ns:
+      expr: "flatten(for c in cidx return if ckind[c] = \"winders\" then [cbase[c] + 1] else [])"
+      note: "Numbers of the first winder of each corner."
+    riser_boards_xy:
+      expr: "for s in treads_xy return {z0: (s.n - 1) * riser, z1: s.z - s.t, a: (if count(index_of(winder_ns, s.n)) > 0 and count(index_of(wfirst_ns, s.n)) = 0 then s.poly[count(s.poly)] else s.poly[1]), b: (if count(index_of(winder_ns, s.n)) > 0 and count(index_of(wfirst_ns, s.n)) = 0 then s.poly[1] else s.poly[2]), mid: [sum(for p in s.poly return p[1]) / count(s.poly), sum(for p in s.poly return p[2]) / count(s.poly)]}"
+      note: "The riser board under every tread: the front edge of the tread, the heights it spans and the middle of the tread."
+    riser_m:
+      expr: "for r in riser_boards_xy return [(-(r.b[2] - r.a[2])) * (if (-(r.b[2] - r.a[2])) * (r.mid[1] - r.a[1]) + (r.b[1] - r.a[1]) * (r.mid[2] - r.a[2]) < 0 then -1 else 1) * riser_thickness / sqrt((r.b[1] - r.a[1]) ** 2 + (r.b[2] - r.a[2]) ** 2), (r.b[1] - r.a[1]) * (if (-(r.b[2] - r.a[2])) * (r.mid[1] - r.a[1]) + (r.b[1] - r.a[1]) * (r.mid[2] - r.a[2]) < 0 then -1 else 1) * riser_thickness / sqrt((r.b[1] - r.a[1]) ** 2 + (r.b[2] - r.a[2]) ** 2)]"
+      note: "Offset from the front edge of a tread to the back of its riser board, towards the middle of the tread."
+    riser_polys:
+      expr: "for k in 1..count(riser_boards_xy) return {z0: riser_boards_xy[k].z0, z1: riser_boards_xy[k].z1, poly: [riser_boards_xy[k].a, riser_boards_xy[k].b, [riser_boards_xy[k].b[1] + riser_m[k][1], riser_boards_xy[k].b[2] + riser_m[k][2]], [riser_boards_xy[k].a[1] + riser_m[k][1], riser_boards_xy[k].a[2] + riser_m[k][2]]]}"
+      note: "Plan outline of each riser board, as thick as `riser_thickness`, standing under the front of its tread."
     winder_slabs:
-      expr: "for c in cidx return if ckind[c] != \"winders\" then null else for j in 0..winders return [[(if j = 0 then c_end_inner[c][1] else if j = winders then c_start_inner[c][1] else c_inner[c][1]), (if j = 0 then c_end_inner[c][2] else if j = winders then c_start_inner[c][2] else c_inner[c][2]), (cbase[c] + j) * riser], [(if (j * (cl1[c] + cl2[c]) / winders) <= cl1[c] then c_end_outer[c][1] + (c_outer[c][1] - c_end_outer[c][1]) * (j * (cl1[c] + cl2[c]) / winders) / max(cl1[c], 1e-9) else c_outer[c][1] + (c_start_outer[c][1] - c_outer[c][1]) * ((j * (cl1[c] + cl2[c]) / winders) - cl1[c]) / max(cl2[c], 1e-9)), (if (j * (cl1[c] + cl2[c]) / winders) <= cl1[c] then c_end_outer[c][2] + (c_outer[c][2] - c_end_outer[c][2]) * (j * (cl1[c] + cl2[c]) / winders) / max(cl1[c], 1e-9) else c_outer[c][2] + (c_start_outer[c][2] - c_outer[c][2]) * ((j * (cl1[c] + cl2[c]) / winders) - cl1[c]) / max(cl2[c], 1e-9)), (cbase[c] + j) * riser], [(if (j * (cl1[c] + cl2[c]) / winders) <= cl1[c] then c_end_outer[c][1] + (c_outer[c][1] - c_end_outer[c][1]) * (j * (cl1[c] + cl2[c]) / winders) / max(cl1[c], 1e-9) else c_outer[c][1] + (c_start_outer[c][1] - c_outer[c][1]) * ((j * (cl1[c] + cl2[c]) / winders) - cl1[c]) / max(cl2[c], 1e-9)), (if (j * (cl1[c] + cl2[c]) / winders) <= cl1[c] then c_end_outer[c][2] + (c_outer[c][2] - c_end_outer[c][2]) * (j * (cl1[c] + cl2[c]) / winders) / max(cl1[c], 1e-9) else c_outer[c][2] + (c_start_outer[c][2] - c_outer[c][2]) * ((j * (cl1[c] + cl2[c]) / winders) - cl1[c]) / max(cl2[c], 1e-9)), (cbase[c] + j) * riser - waist_v], [(if j = 0 then c_end_inner[c][1] else if j = winders then c_start_inner[c][1] else c_inner[c][1]), (if j = 0 then c_end_inner[c][2] else if j = winders then c_start_inner[c][2] else c_inner[c][2]), (cbase[c] + j) * riser - waist_v]]"
+      expr: "for c in cidx return if ckind[c] != \"winders\" then null else for j in 0..winders return [[(if j = 0 then c_end_inner[c][1] else if j = winders then c_start_inner[c][1] else c_inner[c][1]), (if j = 0 then c_end_inner[c][2] else if j = winders then c_start_inner[c][2] else c_inner[c][2]), (cbase[c] + j) * riser], [(if (j * (cl1[c] + cl2[c]) / winders) <= cl1[c] then c_end_outer[c][1] + (c_outer[c][1] - c_end_outer[c][1]) * (j * (cl1[c] + cl2[c]) / winders) / max(cl1[c], 1e-9) else c_outer[c][1] + (c_start_outer[c][1] - c_outer[c][1]) * ((j * (cl1[c] + cl2[c]) / winders) - cl1[c]) / max(cl2[c], 1e-9)), (if (j * (cl1[c] + cl2[c]) / winders) <= cl1[c] then c_end_outer[c][2] + (c_outer[c][2] - c_end_outer[c][2]) * (j * (cl1[c] + cl2[c]) / winders) / max(cl1[c], 1e-9) else c_outer[c][2] + (c_start_outer[c][2] - c_outer[c][2]) * ((j * (cl1[c] + cl2[c]) / winders) - cl1[c]) / max(cl2[c], 1e-9)), (cbase[c] + j) * riser], [(if (j * (cl1[c] + cl2[c]) / winders) <= cl1[c] then c_end_outer[c][1] + (c_outer[c][1] - c_end_outer[c][1]) * (j * (cl1[c] + cl2[c]) / winders) / max(cl1[c], 1e-9) else c_outer[c][1] + (c_start_outer[c][1] - c_outer[c][1]) * ((j * (cl1[c] + cl2[c]) / winders) - cl1[c]) / max(cl2[c], 1e-9)), (if (j * (cl1[c] + cl2[c]) / winders) <= cl1[c] then c_end_outer[c][2] + (c_outer[c][2] - c_end_outer[c][2]) * (j * (cl1[c] + cl2[c]) / winders) / max(cl1[c], 1e-9) else c_outer[c][2] + (c_start_outer[c][2] - c_outer[c][2]) * ((j * (cl1[c] + cl2[c]) / winders) - cl1[c]) / max(cl2[c], 1e-9)), max(0, (cbase[c] + j) * riser - waist_v)], [(if j = 0 then c_end_inner[c][1] else if j = winders then c_start_inner[c][1] else c_inner[c][1]), (if j = 0 then c_end_inner[c][2] else if j = winders then c_start_inner[c][2] else c_inner[c][2]), max(0, (cbase[c] + j) * riser - waist_v)]]"
       note: "Cross-sections of the slab under each run of winders, one on every winder line (from the inner corner to the outer edge), rising one riser per winder; the first and last match the ends of the flights."
     j_cut: "floor(view.cut_height / riser)"
     rail_path_right:
@@ -588,10 +690,30 @@ recipe:
     args:
       items: "treads_xy"
       as: "s"
-      do: "if count(index_of(winder_ns, s.n)) > 0 then extrude(polygon(s.poly), s.z - riser, s.z) else if count(index_of(corner_ns, s.n)) > 0 then extrude(polygon(s.poly), max(0, s.z - riser - waist_v), s.z) else null"
-    note: "Winders as one-riser steps on the winder slab; landings as blocks down to the waist line."
+      do: "if count(index_of(corner_ns, s.n)) > 0 then extrude(polygon(s.poly), max(0, s.z - s.t), s.z) else null"
+    when: "structure = \"waist\""
+    note: "Winders as one-riser steps on the winder slab; landings as blocks down to the waist line, or as thick as `landing_thickness`."
+  tread_boards:
+    op: "for_each"
+    plane: "xy"
+    when: "structure = \"boards\""
+    args:
+      items: "treads_xy"
+      as: "s"
+      do: "extrude(polygon(s.poly), max(0, s.z - s.t), s.z)"
+    note: "Every tread, winder and landing as a board; a landing is as thick as `landing_thickness` or one tread board."
+  riser_boards:
+    op: "for_each"
+    plane: "xy"
+    when: "structure = \"boards\" and riser_type = \"closed\""
+    args:
+      items: "riser_polys"
+      as: "r"
+      do: "if r.z1 - r.z0 > 0.001 then extrude(polygon(r.poly), r.z0, r.z1) else null"
+    note: "A riser board under the front of every tread, from the tread below to the underside of this tread."
   winder_soffits:
     op: "for_each"
+    when: "structure = \"waist\""
     args:
       items: "winder_slabs"
       as: "w"
@@ -600,6 +722,7 @@ recipe:
   flights:
     op: "for_each"
     plane: "profile"
+    when: "structure = \"waist\""
     args:
       items: "flight_slabs"
       as: "f"
@@ -705,6 +828,12 @@ representations:
       - geometry: "steps"
         material: "material"
         part: "Corner steps"
+      - geometry: "tread_boards"
+        material: "material"
+        part: "Treads"
+      - geometry: "riser_boards"
+        material: "material"
+        part: "Risers"
       - geometry: "winder_soffits"
         material: "material"
         part: "Flights"
@@ -725,6 +854,12 @@ representations:
       - geometry: "steps"
         material: "material"
         part: "Corner steps"
+      - geometry: "tread_boards"
+        material: "material"
+        part: "Treads"
+      - geometry: "riser_boards"
+        material: "material"
+        part: "Risers"
       - geometry: "winder_soffits"
         material: "material"
         part: "Flights"
@@ -748,6 +883,12 @@ representations:
       - geometry: "steps"
         material: "material"
         part: "Corner steps"
+      - geometry: "tread_boards"
+        material: "material"
+        part: "Treads"
+      - geometry: "riser_boards"
+        material: "material"
+        part: "Risers"
       - geometry: "winder_soffits"
         material: "material"
         part: "Flights"
@@ -869,7 +1010,7 @@ materials:
   - "steel"
 ifc:
   class: "IfcStair"
-  predefinedType: "if nc = 0 then \"STRAIGHT_RUN_STAIR\" else if count(index_of(ckind, \"landing\")) = 0 then (if nc = 1 then \"QUARTER_WINDING_STAIR\" else if nc = 2 then \"TWO_QUARTER_WINDING_STAIR\" else if nc = 3 then \"THREE_QUARTER_WINDING_STAIR\" else \"CURVED_RUN_STAIR\") else if count(index_of(ckind, \"winders\")) = 0 then (if nc = 1 then \"QUARTER_TURN_STAIR\" else if nc = 2 then \"TWO_QUARTER_TURN_STAIR\" else if nc = 3 then \"THREE_QUARTER_TURN_STAIR\" else \"CURVED_RUN_STAIR\") else \"USERDEFINED\""
+  predefinedType: "if nturn = 0 then \"STRAIGHT_RUN_STAIR\" else if count(index_of(kturn, \"landing\")) = 0 then (if nturn = 1 then \"QUARTER_WINDING_STAIR\" else if nturn = 2 then \"TWO_QUARTER_WINDING_STAIR\" else if nturn = 3 then \"THREE_QUARTER_WINDING_STAIR\" else \"CURVED_RUN_STAIR\") else if count(index_of(kturn, \"winders\")) = 0 then (if nturn = 1 then \"QUARTER_TURN_STAIR\" else if nturn = 2 then \"TWO_QUARTER_TURN_STAIR\" else if nturn = 3 then \"THREE_QUARTER_TURN_STAIR\" else \"CURVED_RUN_STAIR\") else \"USERDEFINED\""
   property_sets: "all parameters of type property_set, with the values set by `value` formulas"
   properties:
     Pset_StairCommon.NumberOfRiser: "risers"
@@ -880,4 +1021,4 @@ ifc:
     Pset_StairCommon.WalkingLineOffset: "min(left_width, right_width)"
   quantities: {}
   parameter_pset: "OPO_Parameters"
-  decomposition: "IfcStair aggregating one IfcStairFlight per flight and per run of winders, and each landing as IfcSlab LANDING."
+  decomposition: "IfcStair aggregating one IfcStairFlight per flight and per run of winders, and each landing as IfcSlab LANDING. With boards: treads and risers as boards, no slab."

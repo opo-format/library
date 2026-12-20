@@ -11,6 +11,91 @@ IfcWall:
   name: "Wall (class template)"
   description: "Layered wall along a path: build-up of materials with hatches, location line, base and top constraints. Hosts doors, windows and openings."
   default_type: "STANDARD"
+  slots:
+    top_line:
+      type: "polyline"
+      plane: "xz"
+      optional: true
+      default: []
+      description: "Optional top of the wall as points (s, h): s is the distance along a straight wall path from its start, h the height above the wall base. Straight lines join the points; two points at the same s make a step. The first point is at s = 0 and the last at the end of the path. Empty: flat top at the wall height. An application works the line out from what is above the wall."
+  rules:
+    derived:
+      has_top_line: "count(top_line) >= 2"
+      dir_len: "sqrt((path[2][1] - path[1][1]) ** 2 + (path[2][2] - path[1][2]) ** 2)"
+      dir_x: "(path[2][1] - path[1][1]) / dir_len"
+      dir_y: "(path[2][2] - path[1][2]) / dir_len"
+      top_segments:
+        expr: "if has_top_line then for k in 1..count(top_line) - 1 return {a: top_line[k], b: top_line[k + 1]} else []"
+        note: "Pieces of the wall between neighbouring top-line points."
+      side_area:
+        expr: "if has_top_line then sum(for q in top_segments return (q.a[2] + q.b[2]) / 2 * (q.b[1] - q.a[1])) else path_length * height"
+        note: "Side area of the true shape (one face), above the wall base."
+      wall_volume: "side_area * total_thickness"
+      max_height:
+        expr: "if has_top_line then max(for q in top_line return q[2]) else height"
+        note: "Height quantity: the highest point of the wall."
+    checks:
+      top_line_straight:
+        expr: "not(has_top_line) or count(path) = 2"
+        severity: "warning"
+        message: "A top line is drawn for a straight wall path (two points); a bent path is drawn with a flat top."
+      top_line_ends:
+        expr: "not(has_top_line) or (abs(top_line[1][1]) < 0.0001 and abs(top_line[count(top_line)][1] - path_length) < 0.0001)"
+        severity: "warning"
+        message: "The top line should start at the wall start (s = 0) and end at the wall end."
+      top_line_order:
+        expr: "not(has_top_line) or min(for k in 1..count(top_line) - 1 return top_line[k + 1][1] - top_line[k][1]) >= 0"
+        severity: "error"
+        message: "The points of the top line must follow along the wall."
+  recipe:
+    body:
+      when: "not(has_top_line)"
+    layer_solids:
+      when: "not(has_top_line)"
+    top_line_body:
+      op: "for_each"
+      when: "has_top_line"
+      args:
+        items: "top_segments"
+        as: "q"
+        do: "if q.b[1] - q.a[1] > 0.000001 then loft([[[path[1][1] + q.a[1] * dir_x - left_face * dir_y, path[1][2] + q.a[1] * dir_y + left_face * dir_x, bottom], [path[1][1] + q.a[1] * dir_x - (left_face - total_thickness) * dir_y, path[1][2] + q.a[1] * dir_y + (left_face - total_thickness) * dir_x, bottom], [path[1][1] + q.a[1] * dir_x - (left_face - total_thickness) * dir_y, path[1][2] + q.a[1] * dir_y + (left_face - total_thickness) * dir_x, bottom + q.a[2]], [path[1][1] + q.a[1] * dir_x - left_face * dir_y, path[1][2] + q.a[1] * dir_y + left_face * dir_x, bottom + q.a[2]]], [[path[1][1] + q.b[1] * dir_x - left_face * dir_y, path[1][2] + q.b[1] * dir_y + left_face * dir_x, bottom], [path[1][1] + q.b[1] * dir_x - (left_face - total_thickness) * dir_y, path[1][2] + q.b[1] * dir_y + (left_face - total_thickness) * dir_x, bottom], [path[1][1] + q.b[1] * dir_x - (left_face - total_thickness) * dir_y, path[1][2] + q.b[1] * dir_y + (left_face - total_thickness) * dir_x, bottom + q.b[2]], [path[1][1] + q.b[1] * dir_x - left_face * dir_y, path[1][2] + q.b[1] * dir_y + left_face * dir_x, bottom + q.b[2]]]]) else []"
+      note: "One prism per piece of the top line; steps (two points at one s) have no length and make the face step."
+  representations:
+    model.low:
+      items:
+        - geometry: "body"
+          material: "layers[core_index].material"
+          part: "Wall"
+          category: "structure"
+        - geometry: "top_line_body"
+          material: "layers[core_index].material"
+          part: "Wall"
+          category: "structure"
+    model.medium:
+      items:
+        - geometry: "body"
+          material: "layers[core_index].material"
+          part: "Wall"
+          category: "structure"
+        - geometry: "top_line_body"
+          material: "layers[core_index].material"
+          part: "Wall"
+          category: "structure"
+    model.high:
+      items:
+        - geometry: "body"
+          material: "layers[core_index].material"
+          part: "Wall"
+          category: "structure"
+        - geometry: "top_line_body"
+          material: "layers[core_index].material"
+          part: "Wall"
+          category: "structure"
+  ifc:
+    quantities:
+      Height: "max_height"
+      GrossSideArea: "side_area"
+      GrossVolume: "wall_volume"
   layers:
     types-examples:
       kind: "types"
@@ -98,8 +183,113 @@ IfcWall:
 IfcSlab:
   archetype: "area"
   name: "Slab (class template)"
-  description: "Layered slab from a boundary with holes: build-up from the top down with materials and hatches, reference face, offset from the storey."
+  description: "Layered slab from a boundary with holes: build-up from the top down with materials and hatches, reference face, offset from the storey. Optionally sloped (angle and direction), with plumb or square edges."
   default_type: "FLOOR"
+  parameters:
+    slope_angle:
+      type: "angle"
+      default: 0.0
+      label: "Slope"
+      group: "Construction"
+      description: "Slope of the top face in degrees from level. 0 is a level slab. The layers and the reference face are measured square to the slope. The boundary is the plan outline (seen from above)."
+      limits:
+        min: 0
+        max: 60
+    slope_direction:
+      type: "angle"
+      default: 90.0
+      label: "Slope direction"
+      group: "Construction"
+      description: "Direction in plan in which the slab rises, in degrees counter-clockwise from +x. The sloped plane passes through the object origin at the reference height."
+      visible: "slope_angle > 0"
+      limits:
+        min: -360
+        max: 360
+    edge:
+      type: "choice"
+      default: "plumb"
+      label: "Edge cut"
+      group: "Construction"
+      description: "Cut of the slab edge: plumb (upright) or square to the slope. Level edges are not modelled yet."
+      visible: "slope_angle > 0"
+      options:
+        - "plumb"
+        - "square"
+  rules:
+    derived:
+      cos_slope: "cos(slope_angle)"
+      sin_slope: "sin(slope_angle)"
+      tan_slope: "tan(slope_angle)"
+      dir_x: "cos(slope_direction)"
+      dir_y: "sin(slope_direction)"
+      top_z:
+        expr: "if reference = \"top\" then elevation_offset / cos(slope_angle) else if reference = \"core_top\" then (elevation_offset + layer_start[core_index]) / cos(slope_angle) else if reference = \"centre\" then (elevation_offset + total_thickness / 2) / cos(slope_angle) else (elevation_offset + total_thickness) / cos(slope_angle)"
+        note: "Height of the top face at the object origin. Distances from the reference face are measured square to the slope, so the vertical distance is that divided by cos(slope)."
+      bottom_z:
+        expr: "top_z - total_thickness / cos(slope_angle)"
+        note: "Height of the bottom face at the object origin (vertical distance for a plumb edge)."
+      down_h:
+        expr: "if edge = \"square\" then sin_slope else 0"
+        note: "Horizontal shift of the bottom edge per metre of thickness, towards the high side (square edge)."
+      down_v:
+        expr: "if edge = \"square\" then cos_slope else 1 / cos_slope"
+        note: "Vertical drop of the bottom edge per metre of thickness."
+      plan_to_slope: "1 / cos_slope"
+      top_face_area: "net_area / cos_slope"
+      slope_gross_area: "gross_area / cos_slope"
+      slope_volume: "net_area * total_thickness / cos_slope"
+    checks:
+      sloped_holes:
+        expr: "slope_angle = 0 or count(holes) = 0"
+        severity: "warning"
+        message: "Holes of a sloped slab are counted in the net area and volume, but not yet cut out of the 3D model (needs a solid difference). Plan and quantities are right."
+  recipe:
+    layer_solids:
+      when: "slope_angle = 0"
+    body:
+      when: "slope_angle = 0"
+    sloped_layer_solids:
+      op: "for_each"
+      when: "slope_angle > 0"
+      args:
+        items: "layers"
+        as: "layer"
+        index: "i"
+        do: "loft([for p in boundary return [p[1] + layer_start[i] * down_h * dir_x, p[2] + layer_start[i] * down_h * dir_y, top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y) - layer_start[i] * down_v], for p in boundary return [p[1] + (layer_start[i] + layer.thickness) * down_h * dir_x, p[2] + (layer_start[i] + layer.thickness) * down_h * dir_y, top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y) - (layer_start[i] + layer.thickness) * down_v]])"
+    sloped_body:
+      op: "loft"
+      when: "slope_angle > 0"
+      args:
+        sections: "[for p in boundary return [p[1], p[2], top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y)], for p in boundary return [p[1] + total_thickness * down_h * dir_x, p[2] + total_thickness * down_h * dir_y, top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y) - total_thickness * down_v]]"
+  ifc:
+    quantities:
+      GrossArea: "gross_area / cos_slope"
+      NetArea: "net_area / cos_slope"
+      GrossVolume: "gross_area * total_thickness / cos_slope"
+      NetVolume: "net_area * total_thickness / cos_slope"
+  representations:
+    model.low:
+      items:
+        - geometry: "body"
+          material: "layers[core_index].material"
+        - geometry: "sloped_body"
+          material: "layers[core_index].material"
+    model.medium:
+      items:
+        - geometry: "layer_solids"
+          material: "each.material"
+          part: "Layer"
+        - geometry: "sloped_layer_solids"
+          material: "each.material"
+          part: "Layer"
+    model.high:
+      items:
+        - geometry: "layer_solids"
+          material: "each.material"
+          part: "Layer"
+        - geometry: "sloped_layer_solids"
+          material: "each.material"
+          part: "Layer"
   layers:
     types-examples:
       kind: "types"
@@ -132,6 +322,26 @@ IfcSlab:
               - material: "plaster"
                 thickness: 0.01
                 function: "finish"
+        - name: "Sloped terrace slab, concrete 300, plumb edge, 30 degrees"
+          values:
+            layers:
+              - material: "reinforced_concrete"
+                thickness: 0.3
+                function: "structure"
+                core: true
+            slope_angle: 30.0
+            edge: "plumb"
+          note: "Test values from issue 145: on a boundary of 6 m by 3.464102 m (4 m measured on the slope) the top face is 24 m2, 20.784610 m2 seen from above, the volume 7.2 m3 and the bottom edge 0.346410 m below the top edge."
+        - name: "Sloped terrace slab, concrete 300, edge square to the slope, 30 degrees"
+          values:
+            layers:
+              - material: "reinforced_concrete"
+                thickness: 0.3
+                function: "structure"
+                core: true
+            slope_angle: 30.0
+            edge: "square"
+          note: "Test values from issue 145: the low bottom edge is 0.259808 m lower and 0.15 m to the side of the top edge; volume 7.2 m3 on the boundary above."
         - name: "Timber floor, boards 22 on structure 200"
           values:
             layers:
@@ -4108,6 +4318,14 @@ IfcFlowSegment:
   parameters:
     profile_kind:
       default: "circ_hollow"
+      options:
+        - "rectangle"
+        - "i_section"
+        - "circle"
+        - "rect_hollow"
+        - "circ_hollow"
+        - "channel"
+        - "angle"
     width:
       default: 0.05
     depth:
@@ -4938,6 +5156,9 @@ IfcColumn:
         - "i_section"
         - "rect_hollow"
         - "circ_hollow"
+        - "channel"
+        - "angle"
+        - "drawn"
     width:
       default: 0.3
     depth:
@@ -4953,8 +5174,8 @@ IfcColumn:
       op: "union"
       plane: "xy"
       args:
-        items: "[if profile_kind = \"circle\" or profile_kind = \"circ_hollow\" then circle([0, 0], width / 2) else rectangle([-width / 2, -depth / 2], [width / 2, depth / 2])]"
-      note: "Plan symbol of a vertical member at its axis: the circle or the bounding rectangle of the profile."
+        items: "[rotate(if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else if profile_kind = \"drawn\" then difference(polygon(drawn_outline), for h in drawn_holes return polygon(h)) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])]), [0, 0], roll - 90)]"
+      note: "Plan symbol of a vertical member at its axis: the outline of its own profile, at the justification point."
   representations:
     plan.low:
       items:
@@ -4970,6 +5191,44 @@ IfcColumn:
       default: [[0.0, 0.0, 0.0], [0.0, 0.0, 3.0]]
   materials:
     - "reinforced_concrete"
+  layers:
+    profiles-examples:
+      kind: "types"
+      system:
+        name: "Example profiles (generic sizes, not norm or maker values)"
+      variants:
+        - name: "Steel channel 100 × 200"
+          values:
+            profile_kind: "channel"
+            width: 0.1
+            depth: 0.2
+            web_thickness: 0.008
+            flange_thickness: 0.012
+            material: "steel"
+          note: "Generic size; the area is 0.003808 m² (fillets ignored). Section tables: not part of the library."
+        - name: "Steel angle 100 × 100 × 10"
+          values:
+            profile_kind: "angle"
+            width: 0.1
+            depth: 0.1
+            wall_thickness: 0.01
+            material: "steel"
+          note: "Generic size; the area is 0.0019 m² (fillets ignored). Section tables: not part of the library."
+        - name: "Drawn outline 0.4 × 0.3 (trapezoid)"
+          values:
+            profile_kind: "drawn"
+            outline: [[0.0, 0.0], [0.4, 0.0], [0.3, 0.3], [0.1, 0.3]]
+            holes: []
+            material: "reinforced_concrete"
+          note: "Example outline with straight sides; the area is 0.09 m²."
+        - name: "Drawn outline 0.4 × 0.3 with a 0.1 × 0.1 hole"
+          values:
+            profile_kind: "drawn"
+            outline: [[0.0, 0.0], [0.4, 0.0], [0.3, 0.3], [0.1, 0.3]]
+            holes:
+              - [[0.15, 0.1], [0.25, 0.1], [0.25, 0.2], [0.15, 0.2]]
+            material: "reinforced_concrete"
+          note: "Same outline with a hole inside it; the area is 0.08 m²."
 IfcDeepFoundation:
   archetype: "linear"
   name: "Deep foundation (class template)"

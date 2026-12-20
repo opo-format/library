@@ -1,22 +1,1373 @@
 id: "door-double-swing"
 name: "Double swing door"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "O-02"
+type_name: "Double swing door 1800 × 2100 opening"
+description: "Double swing door: two equal leaves, or an active leaf with a standing leaf of a given width, in one frame. Frame, casings, rebated or flush leaves, levers, an opening angle for each leaf in 3D and in plan, three levels of detail."
+tags:
+  - "door"
+  - "double swing"
+  - "generic"
+references:
+  - ref: "bim-all-doors-dormakaba"
+    role: "parametric basis"
+    used: "Dimension chain with selectable nominal reference (opening, frame outside, clear passage); two-leaf configuration with a standing leaf of given width; frame types; rebate and leaf lap logic; frame system defaults (lining, stop, lap, gaps); default 115 mm wall."
+  - ref: "ifc-4.3-pset-doorliningproperties-pset-doorpanelproperties"
+    role: "IFC parameters"
+    used: "Names and meaning of LiningDepth, LiningThickness, CasingThickness, CasingDepth, ThresholdThickness, ThresholdDepth, PanelDepth."
+  - ref: "osarch-door-window-generator-discussion-door-frame-set"
+    role: "frame variants"
+    used: "Hollow metal and lining-with-stop frame types."
+  - ref: "generic-metric-openings-no-eu-door-size-norm-exists"
+    role: "sizes"
+    used: "Openings 700-1100 x 2100 mm, default 900 x 2100. Not a norm."
+  - ref: "iso-21542-2021-eu-en-17210-functional-requirements-ada-2010"
+    role: "rules"
+    used: "Accessibility rule set layers."
+  - ref: "us-ada-2010-standards"
+    role: "rules"
+    used: "404.2.3 clear width and 404.2.7 hardware heights in the US ADA rule set layer."
+parameters:
+  nominal_reference:
+    type: "choice"
+    default: "opening"
+    label: "Nominal size refers to"
+    group: "Size"
+    options:
+      - "opening"
+      - "frame_outside"
+      - "clear_passage"
+    option_labels:
+      opening: "Wall opening"
+      frame_outside: "Frame outside"
+      clear_passage: "Clear passage (frame)"
+    description: "Which measure the nominal width/height describe: the whole double opening, the outside of the frame, or the clear passage of the frame with both leaves closed."
+  nominal_width:
+    type: "length"
+    default: 1.8
+    label: "Nominal width"
+    group: "Size"
+    limits:
+      min: 0.8
+      max: 3.0
+      step:
+        metric: 0.005
+        imperial: 0.0127
+  nominal_height:
+    type: "length"
+    default: 2.1
+    label: "Nominal height"
+    group: "Size"
+    limits:
+      min: 1.8
+      max: 3.0
+      step:
+        metric: 0.005
+        imperial: 0.0127
+  frame_type:
+    type: "choice"
+    default: "wrap_around"
+    label: "Frame type"
+    group: "Frame"
+    options:
+      - "wrap_around"
+      - "block"
+      - "lining"
+      - "hollow_metal"
+    option_labels:
+      wrap_around: "Wrap-around frame (Umfassungszarge)"
+      block: "Block frame (Blockzarge)"
+      lining: "Lining with applied stop and architraves"
+      hollow_metal: "Hollow metal frame"
+  block_depth:
+    type: "length"
+    default: 0.1
+    label: "Block frame depth"
+    group: "Frame"
+    visible: "frame_type = \"block\""
+    limits:
+      min: 0.04
+      max: 0.3
+  lining_thickness:
+    type: "length"
+    default: 0.017
+    label: "Lining thickness"
+    group: "Frame"
+    limits:
+      min: 0.01
+      max: 0.1
+    description: "Frame member width in the plane of the leaf, opening side (IFC LiningThickness)."
+  casing_width:
+    type: "length"
+    default: 0.06
+    label: "Casing / architrave width"
+    group: "Frame"
+    visible: "frame_type != \"block\""
+    limits:
+      min: 0.0
+      max: 0.15
+    description: "IFC CasingThickness (dimension in the plane of the leaf)."
+  casing_depth:
+    type: "length"
+    default: 0.01
+    label: "Casing / architrave depth"
+    group: "Frame"
+    visible: "frame_type != \"block\""
+    limits:
+      min: 0.0
+      max: 0.03
+    description: "IFC CasingDepth (dimension perpendicular to the leaf)."
+  stop_width:
+    type: "length"
+    default: 0.015
+    label: "Stop / rebate width"
+    group: "Frame"
+    limits:
+      min: 0.0
+      max: 0.03
+    description: "How far the stop projects into the opening, per side: frame rebate minus clear passage."
+  stop_depth:
+    type: "length"
+    default: 0.038
+    label: "Applied stop depth"
+    group: "Frame"
+    visible: "frame_type = \"lining\""
+    limits:
+      min: 0.01
+      max: 0.06
+  fit_gap:
+    type: "length"
+    default: 0.005
+    label: "Fitting gap, sides"
+    group: "Frame system"
+    limits:
+      min: 0.0
+      max: 0.03
+    description: "Wall opening to frame outside, per side."
+  fit_gap_top:
+    type: "length"
+    default: 0.005
+    label: "Fitting gap, top"
+    group: "Frame system"
+    limits:
+      min: 0.0
+      max: 0.05
+  leaf_type:
+    type: "choice"
+    default: "rebated"
+    label: "Leaf edge"
+    group: "Leaf"
+    options:
+      - "rebated"
+      - "flush"
+    option_labels:
+      rebated: "Rebated (gefälzt)"
+      flush: "Flush (stumpf)"
+  leaf_thickness:
+    type: "length"
+    default: 0.04
+    label: "Leaf thickness"
+    group: "Leaf"
+    limits:
+      min: 0.025
+      max: 0.08
+      step:
+        metric: 0.001
+        imperial: 0.0015875
+    description: "IFC PanelDepth."
+  leaf_lap:
+    type: "length"
+    default: 0.0095
+    label: "Leaf lap, sides"
+    group: "Leaf"
+    visible: "leaf_type = \"rebated\""
+    limits:
+      min: 0.0
+      max: 0.02
+    description: "How far a rebated leaf overlaps the frame rebate at each side."
+  leaf_lap_top:
+    type: "length"
+    default: 0.009
+    label: "Leaf lap, top"
+    group: "Leaf"
+    visible: "leaf_type = \"rebated\""
+    limits:
+      min: 0.0
+      max: 0.02
+  leaf_lap_thickness:
+    type: "length"
+    default: 0.013
+    label: "Leaf lap thickness"
+    group: "Leaf"
+    visible: "leaf_type = \"rebated\""
+    limits:
+      min: 0.005
+      max: 0.03
+  leaf_gap:
+    type: "length"
+    default: 0.003
+    label: "Leaf gap to frame"
+    group: "Leaf"
+    limits:
+      min: 0.0
+      max: 0.01
+  leaf_split:
+    type: "choice"
+    default: "equal"
+    label: "Leaves"
+    group: "Leaf"
+    options:
+      - "equal"
+      - "unequal"
+    option_labels:
+      equal: "Two equal leaves"
+      unequal: "Active leaf and standing leaf"
+    description: "Unequal: the standing leaf has the width standing_leaf_width and the active leaf takes the rest."
+  standing_leaf_width:
+    type: "length"
+    default: 0.375
+    label: "Standing leaf width"
+    group: "Leaf"
+    visible: "leaf_split = \"unequal\""
+    limits:
+      min: 0.2
+      max: 1.0
+    description: "Working default taken from the object sheet (12 in is 0.3048 m); not a norm."
+  standing_leaf_handle:
+    type: "boolean"
+    default: false
+    label: "Lever on the standing leaf"
+    group: "Hardware"
+    visible: "leaf_split = \"unequal\""
+    description: "Two equal leaves always have a lever each."
+  floor_gap:
+    type: "length"
+    default: 0.007
+    label: "Gap under leaf"
+    group: "Leaf"
+    limits:
+      min: 0.0
+      max: 0.03
+  threshold:
+    type: "boolean"
+    default: false
+    label: "Threshold"
+    group: "Threshold"
+  threshold_thickness:
+    type: "length"
+    default: 0.015
+    label: "Threshold thickness"
+    group: "Threshold"
+    visible: "threshold"
+    limits:
+      min: 0.003
+      max: 0.05
+    description: "IFC ThresholdThickness."
+  handle_height:
+    type: "length"
+    default: 1.0
+    label: "Handle height"
+    group: "Hardware"
+    limits:
+      min: 0.8
+      max: 1.25
+      step:
+        metric: 0.005
+        imperial: 0.0127
+    description: "Finished floor to centre of the lever."
+  backset:
+    type: "length"
+    default: 0.055
+    label: "Backset"
+    group: "Hardware"
+    limits:
+      min: 0.04
+      max: 0.1
+    description: "Leaf edge (lock side) to centre of the handle."
+  key_rose:
+    type: "boolean"
+    default: true
+    label: "Key rose below handle"
+    group: "Hardware"
+  key_distance:
+    type: "length"
+    default: 0.072
+    label: "Handle to key distance"
+    group: "Hardware"
+    visible: "key_rose"
+    limits:
+      min: 0.05
+      max: 0.1
+  opening_angle:
+    type: "angle"
+    default: 90.0
+    label: "Active leaf: plan opening angle"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 180.0
+      step:
+        metric: 15.0
+        imperial: 15.0
+  leaf_angle:
+    type: "angle"
+    default: 0.0
+    label: "Active leaf: opening angle in 3D"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 180.0
+      step:
+        metric: 15.0
+        imperial: 15.0
+  second_opening_angle:
+    type: "angle"
+    default: 90.0
+    label: "Second leaf: plan opening angle"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 180.0
+      step:
+        metric: 15.0
+        imperial: 15.0
+  second_leaf_angle:
+    type: "angle"
+    default: 0.0
+    label: "Second leaf: opening angle in 3D"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 180.0
+      step:
+        metric: 15.0
+        imperial: 15.0
+  reveal_offset:
+    type: "length"
+    default: 0.0
+    label: "Frame offset from the wall centre"
+    group: "Opening"
+    limits:
+      min: -0.3
+      max: 0.3
+    description: "Moves the frame across the wall, positive towards the swing side (+y), like the window's reveal offset. 0 keeps the earlier placement; any other value measures from the wall centre, so a 0.08 m block frame in a 0.23 m wall is flush with the swing-side face at 0.075 and with the other face at -0.075."
+  cut_depth:
+    type: "length"
+    default: 0.0
+    label: "Opening cut depth"
+    group: "Opening"
+    limits:
+      min: 0.0
+      max: 1.0
+  frame_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Frame material"
+    group: "Materials"
+    options: "materials"
+  leaf_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Leaf material"
+    group: "Materials"
+    options: "materials"
+  hardware_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Hardware material"
+    group: "Materials"
+    options: "materials"
+slots: {}
+rules:
+  derived:
+    bottom_gap:
+      expr: "floor_gap + (if threshold then threshold_thickness else 0)"
+      note: "Finished floor to underside of leaf."
+    opening_width: "if nominal_reference = \"opening\" then nominal_width else if nominal_reference = \"frame_outside\" then nominal_width + 2 * fit_gap else nominal_width + 2 * stop_width + 2 * lining_thickness + 2 * fit_gap"
+    opening_height: "if nominal_reference = \"opening\" then nominal_height else if nominal_reference = \"frame_outside\" then nominal_height + fit_gap_top else nominal_height + stop_width + lining_thickness + fit_gap_top"
+    frame_width: "opening_width - 2 * fit_gap"
+    frame_height: "opening_height - fit_gap_top"
+    rebate_width: "frame_width - 2 * lining_thickness"
+    rebate_height: "frame_height - lining_thickness"
+    clear_width:
+      expr: "rebate_width - 2 * stop_width"
+      note: "Clear passage of the frame, door closed."
+    clear_height: "rebate_height - stop_width"
+    leaves_width:
+      expr: "if leaf_type = \"rebated\" then rebate_width + 2 * leaf_lap else rebate_width - 2 * leaf_gap"
+      note: "Both leaves and the gap between them, from the outer edge of one to the outer edge of the other."
+    w1:
+      expr: "if leaf_split = \"equal\" then (leaves_width - leaf_gap) / 2 else leaves_width - leaf_gap - standing_leaf_width"
+      note: "Width of the active leaf. It takes what is left of the leaves width after the gap between the leaves and the standing leaf."
+    w2: "if leaf_split = \"equal\" then w1 else standing_leaf_width"
+    x1_min: "-leaves_width / 2"
+    x1_max: "x1_min + w1"
+    x2_max: "leaves_width / 2"
+    x2_min: "x2_max - w2"
+    leaf_height: "if leaf_type = \"rebated\" then rebate_height + leaf_lap_top - bottom_gap else rebate_height - leaf_gap - bottom_gap"
+    active_clear_width:
+      expr: "x2_min + clear_width / 2"
+      note: "Clear passage through the active leaf alone, door closed: from the frame stop at the hinge side to the standing leaf."
+    usable_clear_width:
+      expr: "active_clear_width - leaf_thickness"
+      note: "Clear width with the active leaf open at 90°: the open leaf takes its thickness off the hinge side."
+    wall_centre:
+      expr: "(host.face_front - host.face_back) / 2"
+      note: "Centre of the wall thickness, from the wall's location line (proposal 0004)."
+    seat_y:
+      expr: "if reveal_offset != 0 then wall_centre + reveal_offset else if frame_type = \"block\" then host.core_front - block_depth / 2 else wall_centre"
+      note: "Where the door's centre plane sits in the wall. With a reveal offset: the wall centre moved by it. Without: block frames against the front of the core, frames that span the wall on its centre."
+    lining_depth:
+      expr: "if frame_type = \"block\" then block_depth else host.thickness"
+      note: "IFC LiningDepth; wrap-around, lining and hollow metal frames span the wall."
+    has_casing: "frame_type != \"block\""
+    casing_d: "if has_casing then casing_depth else 0"
+    frame_front:
+      expr: "lining_depth / 2"
+      note: "Swing-side face of the lining (y)."
+    leaf_front: "if leaf_type = \"rebated\" then frame_front + leaf_lap_thickness else frame_front"
+    leaf_back: "leaf_front - leaf_thickness"
+    stop_back: "if frame_type = \"lining\" then leaf_back - stop_depth else -lining_depth / 2"
+    front_casing_inset:
+      expr: "if leaf_type = \"rebated\" then leaf_lap + mm(2) else 0"
+      note: "Front casing steps back so the rebated leaf lap sits beside it."
+    void_from:
+      expr: "if cut_depth > 0 and cut_depth < host.thickness then host.face_front - seat_y - cut_depth else -host.face_back - seat_y - mm(10)"
+      note: "Back end of the opening (y). A cut depth of 0, or one at least the host's thickness, cuts through; a smaller one cuts that deep from the swing-side face."
+    hinge1: "[x1_min, leaf_front]"
+    hinge2: "[x2_max, leaf_front]"
+    leaf_tip1: "[hinge1[1] + w1 * cos(opening_angle), hinge1[2] + w1 * sin(opening_angle)]"
+    leaf_tip2: "[hinge2[1] - w2 * cos(second_opening_angle), hinge2[2] + w2 * sin(second_opening_angle)]"
+    hinge_sym1:
+      expr: "[hinge1[1], frame_front]"
+      note: "Hinge of the plan symbols, on the frame face, so the drawn leaf touches the frame."
+    hinge_sym2: "[hinge2[1], frame_front]"
+    has_handle2: "leaf_split = \"equal\" or standing_leaf_handle"
+    handle_x1: "x1_max - backset"
+    handle_x2: "x2_min + backset"
+    hinge_count: "if leaf_height > mm(2300) then 3 else 2"
+    hinge_z:
+      expr: "[bottom_gap + mm(250), bottom_gap + leaf_height - mm(250), bottom_gap + leaf_height / 2]"
+      note: "Typical hinge positions (250 mm from leaf ends, third hinge centred). Not a norm value."
+  checks:
+    leaf_min:
+      expr: "w1 >= mm(400)"
+      severity: "error"
+      message: "The active leaf is narrower than 400 mm."
+    active_leaf_min:
+      expr: "w1 >= mm(600)"
+      severity: "warning"
+      message: "Active leaf narrower than 600 mm (value from the object sheet; to verify)."
+    leaf_max:
+      expr: "w1 <= mm(1250) and w2 <= mm(1250)"
+      severity: "warning"
+      message: "A leaf wider than 1250 mm: consider more or wider leaves, or a heavier-duty hinge set."
+    leaf_fits_frame:
+      expr: "leaf_thickness + (if frame_type = \"lining\" then stop_depth else mm(5)) <= lining_depth"
+      severity: "error"
+      message: "Leaf and stop do not fit in the frame depth."
+    handle_on_leaf:
+      expr: "handle_height + mm(30) < bottom_gap + leaf_height and backset < w1 / 2 and (has_handle2 = false or backset < w2 / 2)"
+      severity: "error"
+      message: "Handle lies outside the leaf."
+    clear_width:
+      expr: "rules.accessibility = null or (if rules.accessibility.measure = \"clear_passage\" then active_clear_width else usable_clear_width) >= rules.accessibility.min_clear_width"
+      severity: "warning"
+      message: "Clear width is below the accessibility minimum of the active rule set."
+    handle_range:
+      expr: "rules.accessibility = null or rules.accessibility.handle_min = null or (handle_height >= rules.accessibility.handle_min and handle_height <= rules.accessibility.handle_max)"
+      severity: "warning"
+      message: "Handle height is outside the range of the active accessibility rule set."
+  rulesets:
+    accessibility:
+      default: null
+      note: "Measured on the active leaf only. No accessibility requirement by default. Layers activate one, e.g. layers/ruleset-iso-21542.ifcx or layers/ruleset-us-ada.ifcx."
+      fields:
+        min_clear_width: "length"
+        measure: "choice: clear_passage | usable_clear_width"
+        handle_min: "length"
+        handle_max: "length"
+recipe:
+  opening:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-opening_width / 2, 0]"
+      max: "[opening_width / 2, opening_height]"
+  frame_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-frame_width / 2, 0]"
+      max: "[frame_width / 2, frame_height]"
+  rebate_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-rebate_width / 2, -mm(1)]"
+      max: "[rebate_width / 2, rebate_height]"
+  stop_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-rebate_width / 2, 0]"
+      max: "[rebate_width / 2, rebate_height]"
+  clear_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-clear_width / 2, -mm(1)]"
+      max: "[clear_width / 2, clear_height]"
+  casing_outline:
+    op: "rectangle"
+    plane: "xz"
+    when: "has_casing"
+    args:
+      min: "[-frame_width / 2 - casing_width, 0]"
+      max: "[frame_width / 2 + casing_width, frame_height + casing_width]"
+  front_casing_hole:
+    op: "rectangle"
+    plane: "xz"
+    when: "has_casing"
+    args:
+      min: "[-rebate_width / 2 - front_casing_inset, -mm(1)]"
+      max: "[rebate_width / 2 + front_casing_inset, rebate_height + front_casing_inset]"
+  lining_profile:
+    op: "difference"
+    args:
+      a: "frame_outline"
+      b: "rebate_outline"
+  lining:
+    op: "extrude"
+    args:
+      profile: "lining_profile"
+      from: "-lining_depth / 2"
+      to: "lining_depth / 2"
+  stop_profile:
+    op: "difference"
+    args:
+      a: "stop_outline"
+      b: "clear_outline"
+  stop:
+    op: "extrude"
+    args:
+      profile: "stop_profile"
+      from: "stop_back"
+      to: "leaf_back"
+  front_casing:
+    op: "extrude"
+    when: "has_casing"
+    args:
+      profile: "difference(casing_outline, front_casing_hole)"
+      from: "frame_front"
+      to: "frame_front + casing_d"
+  back_casing:
+    op: "extrude"
+    when: "has_casing"
+    args:
+      profile: "difference(casing_outline, rebate_outline)"
+      from: "-frame_front - casing_d"
+      to: "-frame_front"
+  threshold_body:
+    op: "extrude"
+    plane: "xz"
+    when: "threshold"
+    args:
+      profile: "rectangle([-rebate_width / 2, 0], [rebate_width / 2, threshold_thickness])"
+      from: "-lining_depth / 2"
+      to: "lining_depth / 2"
+  void:
+    op: "extrude"
+    args:
+      profile: "opening"
+      from: "void_from"
+      to: "host.face_front - seat_y + mm(10)"
+  jamb_left_plan:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[rectangle([-frame_width / 2, -lining_depth / 2], [-rebate_width / 2, lining_depth / 2]), rectangle([-rebate_width / 2, stop_back], [-clear_width / 2, leaf_back]), if has_casing then rectangle([-frame_width / 2 - casing_width, frame_front], [-rebate_width / 2 - front_casing_inset, frame_front + casing_d]) else null, if has_casing then rectangle([-frame_width / 2 - casing_width, -frame_front - casing_d], [-rebate_width / 2, -frame_front]) else null]"
+  jamb_right_plan:
+    op: "mirror"
+    args:
+      geometry: "jamb_left_plan"
+      axis: "\"x\""
+  frame_low:
+    op: "union"
+    args:
+      items: "[box([-frame_width / 2, -lining_depth / 2, 0], [-rebate_width / 2, lining_depth / 2, rebate_height]), box([rebate_width / 2, -lining_depth / 2, 0], [frame_width / 2, lining_depth / 2, rebate_height])]"
+    note: "Low detail: the frame as two jambs."
+  leaf_outline_1:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[x1_min, bottom_gap]"
+      max: "[x1_max, bottom_gap + leaf_height]"
+  leaf_core_outline_1:
+    op: "rectangle"
+    plane: "xz"
+    when: "leaf_type = \"rebated\""
+    args:
+      min: "[-rebate_width / 2 + leaf_gap, bottom_gap]"
+      max: "[x1_max, rebate_height - leaf_gap]"
+  leaf_flush_1:
+    op: "extrude"
+    when: "leaf_type = \"flush\""
+    args:
+      profile: "leaf_outline_1"
+      from: "leaf_back"
+      to: "leaf_front"
+  leaf_lap_part_1:
+    op: "extrude"
+    when: "leaf_type = \"rebated\""
+    args:
+      profile: "leaf_outline_1"
+      from: "leaf_front - leaf_lap_thickness"
+      to: "leaf_front"
+  leaf_core_1:
+    op: "extrude"
+    when: "leaf_type = \"rebated\""
+    args:
+      profile: "leaf_core_outline_1"
+      from: "leaf_back"
+      to: "leaf_front - leaf_lap_thickness"
+  leaf_closed_1:
+    op: "union"
+    args:
+      items: "[leaf_flush_1, leaf_lap_part_1, leaf_core_1]"
+    note: "Union skips steps whose 'when' is false."
+  leaf_1:
+    op: "rotate"
+    args:
+      geometry: "leaf_closed_1"
+      center: "[hinge1[1], hinge1[2], 0]"
+      angle: "leaf_angle"
+    note: "The leaf turned about its hinge line by the 3D opening angle (0: closed)."
+  panel_low_1:
+    op: "extrude"
+    args:
+      profile: "leaf_outline_1"
+      from: "leaf_back"
+      to: "leaf_front"
+  rose_front_1:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "circle([handle_x1, handle_height], mm(26))"
+      from: "leaf_front"
+      to: "leaf_front + mm(8)"
+  neck_front_1:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "circle([handle_x1, handle_height], mm(9.5))"
+      from: "leaf_front + mm(8)"
+      to: "leaf_front + mm(55)"
+  lever_front_1:
+    op: "extrude"
+    plane: "yz"
+    args:
+      profile: "circle([leaf_front + mm(45.5), handle_height], mm(9.5))"
+      from: "handle_x1 - mm(130)"
+      to: "handle_x1 + mm(9.5)"
+  rose_back_1:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "circle([handle_x1, handle_height], mm(26))"
+      from: "leaf_back - mm(8)"
+      to: "leaf_back"
+  neck_back_1:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "circle([handle_x1, handle_height], mm(9.5))"
+      from: "leaf_back - mm(55)"
+      to: "leaf_back - mm(8)"
+  lever_back_1:
+    op: "extrude"
+    plane: "yz"
+    args:
+      profile: "circle([leaf_back - mm(45.5), handle_height], mm(9.5))"
+      from: "handle_x1 - mm(130)"
+      to: "handle_x1 + mm(9.5)"
+  key_rose_front_1:
+    op: "extrude"
+    plane: "xz"
+    when: "key_rose"
+    args:
+      profile: "circle([handle_x1, handle_height - key_distance], mm(20))"
+      from: "leaf_front"
+      to: "leaf_front + mm(8)"
+  key_rose_back_1:
+    op: "extrude"
+    plane: "xz"
+    when: "key_rose"
+    args:
+      profile: "circle([handle_x1, handle_height - key_distance], mm(20))"
+      from: "leaf_back - mm(8)"
+      to: "leaf_back"
+  handle_closed_1:
+    op: "union"
+    args:
+      items: "[rose_front_1, neck_front_1, lever_front_1, rose_back_1, neck_back_1, lever_back_1, key_rose_front_1, key_rose_back_1]"
+  handle_1:
+    op: "rotate"
+    args:
+      geometry: "handle_closed_1"
+      center: "[hinge1[1], hinge1[2], 0]"
+      angle: "leaf_angle"
+  lever_simple_profile_1:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[handle_x1 - mm(10), handle_height - mm(10)]"
+      max: "[handle_x1 + mm(10), handle_height + mm(10)]"
+  handle_simple_closed_1:
+    op: "union"
+    args:
+      items: "[extrude(lever_simple_profile_1, leaf_front, leaf_front + mm(55)), extrude(lever_simple_profile_1, leaf_back - mm(55), leaf_back)]"
+  handle_simple_1:
+    op: "rotate"
+    args:
+      geometry: "handle_simple_closed_1"
+      center: "[hinge1[1], hinge1[2], 0]"
+      angle: "leaf_angle"
+  leaf_closed_plan_1:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[x1_min, leaf_back]"
+      max: "[x1_max, leaf_front]"
+  leaf_open_plan_1:
+    op: "rotate"
+    args:
+      geometry: "leaf_closed_plan_1"
+      center: "hinge1"
+      angle: "opening_angle"
+  leaf_line_sym_1:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "hinge_sym1"
+      end: "[hinge_sym1[1] + w1 * cos(opening_angle), hinge_sym1[2] + w1 * sin(opening_angle)]"
+    note: "Low detail: the open leaf as a line from the frame face."
+  leaf_open_sym_1:
+    op: "rotate"
+    args:
+      geometry: "move(leaf_closed_plan_1, [0, frame_front - leaf_front])"
+      center: "hinge_sym1"
+      angle: "opening_angle"
+    note: "Medium detail: the open leaf, touching the frame face."
+  swing_arc_sym_1:
+    op: "arc"
+    plane: "xy"
+    args:
+      center: "hinge_sym1"
+      radius: "w1"
+      start_angle: "0"
+      end_angle: "opening_angle"
+    note: "Swing of the plan symbols, from the frame face."
+  swing_arc_plan_1:
+    op: "arc"
+    plane: "xy"
+    args:
+      center: "hinge1"
+      radius: "w1"
+      start_angle: "0"
+      end_angle: "opening_angle"
+  swing_indicator_1:
+    op: "polyline"
+    plane: "xz"
+    args:
+      points: "[[x1_min, bottom_gap], [x1_max, bottom_gap + leaf_height / 2], [x1_min, bottom_gap + leaf_height]]"
+    note: "Two corners on the hinge side, the point on the opening (handle) side."
+  hinges_1:
+    op: "union"
+    args:
+      items: "[extrude(circle(hinge1, mm(7)), hinge_z[1] - mm(50), hinge_z[1] + mm(50)), extrude(circle(hinge1, mm(7)), hinge_z[2] - mm(50), hinge_z[2] + mm(50)), if hinge_count = 3 then extrude(circle(hinge1, mm(7)), hinge_z[3] - mm(50), hinge_z[3] + mm(50)) else null]"
+  leaf_outline_2:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[x2_min, bottom_gap]"
+      max: "[x2_max, bottom_gap + leaf_height]"
+  leaf_core_outline_2:
+    op: "rectangle"
+    plane: "xz"
+    when: "leaf_type = \"rebated\""
+    args:
+      min: "[x2_min, bottom_gap]"
+      max: "[rebate_width / 2 - leaf_gap, rebate_height - leaf_gap]"
+  leaf_flush_2:
+    op: "extrude"
+    when: "leaf_type = \"flush\""
+    args:
+      profile: "leaf_outline_2"
+      from: "leaf_back"
+      to: "leaf_front"
+  leaf_lap_part_2:
+    op: "extrude"
+    when: "leaf_type = \"rebated\""
+    args:
+      profile: "leaf_outline_2"
+      from: "leaf_front - leaf_lap_thickness"
+      to: "leaf_front"
+  leaf_core_2:
+    op: "extrude"
+    when: "leaf_type = \"rebated\""
+    args:
+      profile: "leaf_core_outline_2"
+      from: "leaf_back"
+      to: "leaf_front - leaf_lap_thickness"
+  leaf_closed_2:
+    op: "union"
+    args:
+      items: "[leaf_flush_2, leaf_lap_part_2, leaf_core_2]"
+    note: "Union skips steps whose 'when' is false."
+  leaf_2:
+    op: "rotate"
+    args:
+      geometry: "leaf_closed_2"
+      center: "[hinge2[1], hinge2[2], 0]"
+      angle: "-second_leaf_angle"
+    note: "The leaf turned about its hinge line by the 3D opening angle (0: closed)."
+  panel_low_2:
+    op: "extrude"
+    args:
+      profile: "leaf_outline_2"
+      from: "leaf_back"
+      to: "leaf_front"
+  rose_front_2:
+    op: "extrude"
+    plane: "xz"
+    when: "has_handle2"
+    args:
+      profile: "circle([handle_x2, handle_height], mm(26))"
+      from: "leaf_front"
+      to: "leaf_front + mm(8)"
+  neck_front_2:
+    op: "extrude"
+    plane: "xz"
+    when: "has_handle2"
+    args:
+      profile: "circle([handle_x2, handle_height], mm(9.5))"
+      from: "leaf_front + mm(8)"
+      to: "leaf_front + mm(55)"
+  lever_front_2:
+    op: "extrude"
+    plane: "yz"
+    when: "has_handle2"
+    args:
+      profile: "circle([leaf_front + mm(45.5), handle_height], mm(9.5))"
+      from: "handle_x2 - mm(9.5)"
+      to: "handle_x2 + mm(130)"
+  rose_back_2:
+    op: "extrude"
+    plane: "xz"
+    when: "has_handle2"
+    args:
+      profile: "circle([handle_x2, handle_height], mm(26))"
+      from: "leaf_back - mm(8)"
+      to: "leaf_back"
+  neck_back_2:
+    op: "extrude"
+    plane: "xz"
+    when: "has_handle2"
+    args:
+      profile: "circle([handle_x2, handle_height], mm(9.5))"
+      from: "leaf_back - mm(55)"
+      to: "leaf_back - mm(8)"
+  lever_back_2:
+    op: "extrude"
+    plane: "yz"
+    when: "has_handle2"
+    args:
+      profile: "circle([leaf_back - mm(45.5), handle_height], mm(9.5))"
+      from: "handle_x2 - mm(9.5)"
+      to: "handle_x2 + mm(130)"
+  handle_closed_2:
+    op: "union"
+    args:
+      items: "[rose_front_2, neck_front_2, lever_front_2, rose_back_2, neck_back_2, lever_back_2]"
+  handle_2:
+    op: "rotate"
+    when: "has_handle2"
+    args:
+      geometry: "handle_closed_2"
+      center: "[hinge2[1], hinge2[2], 0]"
+      angle: "-second_leaf_angle"
+  lever_simple_profile_2:
+    op: "rectangle"
+    plane: "xz"
+    when: "has_handle2"
+    args:
+      min: "[handle_x2 - mm(10), handle_height - mm(10)]"
+      max: "[handle_x2 + mm(130), handle_height + mm(10)]"
+  handle_simple_closed_2:
+    op: "union"
+    when: "has_handle2"
+    args:
+      items: "[extrude(lever_simple_profile_2, leaf_front, leaf_front + mm(55)), extrude(lever_simple_profile_2, leaf_back - mm(55), leaf_back)]"
+  handle_simple_2:
+    op: "rotate"
+    when: "has_handle2"
+    args:
+      geometry: "handle_simple_closed_2"
+      center: "[hinge2[1], hinge2[2], 0]"
+      angle: "-second_leaf_angle"
+  leaf_closed_plan_2:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[x2_min, leaf_back]"
+      max: "[x2_max, leaf_front]"
+  leaf_open_plan_2:
+    op: "rotate"
+    args:
+      geometry: "leaf_closed_plan_2"
+      center: "hinge2"
+      angle: "-second_opening_angle"
+  leaf_line_sym_2:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "hinge_sym2"
+      end: "[hinge_sym2[1] - w2 * cos(second_opening_angle), hinge_sym2[2] + w2 * sin(second_opening_angle)]"
+    note: "Low detail: the open leaf as a line from the frame face."
+  leaf_open_sym_2:
+    op: "rotate"
+    args:
+      geometry: "move(leaf_closed_plan_2, [0, frame_front - leaf_front])"
+      center: "hinge_sym2"
+      angle: "-second_opening_angle"
+    note: "Medium detail: the open leaf, touching the frame face."
+  swing_arc_sym_2:
+    op: "arc"
+    plane: "xy"
+    args:
+      center: "hinge_sym2"
+      radius: "w2"
+      start_angle: "180 - second_opening_angle"
+      end_angle: "180"
+    note: "Swing of the plan symbols, from the frame face."
+  swing_arc_plan_2:
+    op: "arc"
+    plane: "xy"
+    args:
+      center: "hinge2"
+      radius: "w2"
+      start_angle: "180 - second_opening_angle"
+      end_angle: "180"
+  swing_indicator_2:
+    op: "polyline"
+    plane: "xz"
+    args:
+      points: "[[x2_max, bottom_gap], [x2_min, bottom_gap + leaf_height / 2], [x2_max, bottom_gap + leaf_height]]"
+    note: "Two corners on the hinge side, the point on the opening (handle) side."
+  hinges_2:
+    op: "union"
+    args:
+      items: "[extrude(circle(hinge2, mm(7)), hinge_z[1] - mm(50), hinge_z[1] + mm(50)), extrude(circle(hinge2, mm(7)), hinge_z[2] - mm(50), hinge_z[2] + mm(50)), if hinge_count = 3 then extrude(circle(hinge2, mm(7)), hinge_z[3] - mm(50), hinge_z[3] + mm(50)) else null]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panel_low_1"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+      - geometry: "panel_low_2"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+      - geometry: "frame_low"
+        material: "frame_material"
+        part: "Frame"
+        category: "frame"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "lining"
+        material: "frame_material"
+        part: "Frame"
+        category: "frame"
+      - geometry: "stop"
+        material: "frame_material"
+        part: "Stop"
+        category: "trim"
+      - geometry: "front_casing"
+        material: "frame_material"
+        part: "Casing"
+        category: "trim"
+      - geometry: "back_casing"
+        material: "frame_material"
+        part: "Casing"
+        category: "trim"
+      - geometry: "threshold_body"
+        material: "frame_material"
+        part: "Threshold"
+        category: "sill"
+      - geometry: "leaf_1"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+      - geometry: "leaf_2"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+      - geometry: "handle_simple_1"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "handle_simple_2"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "lining"
+        material: "frame_material"
+        part: "Frame"
+        category: "frame"
+      - geometry: "stop"
+        material: "frame_material"
+        part: "Stop"
+        category: "trim"
+      - geometry: "front_casing"
+        material: "frame_material"
+        part: "Casing"
+        category: "trim"
+      - geometry: "back_casing"
+        material: "frame_material"
+        part: "Casing"
+        category: "trim"
+      - geometry: "threshold_body"
+        material: "frame_material"
+        part: "Threshold"
+        category: "sill"
+      - geometry: "leaf_1"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+      - geometry: "leaf_2"
+        material: "leaf_material"
+        part: "Leaf"
+        category: "leaf"
+      - geometry: "handle_1"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "handle_2"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "hinges_1"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "hinges_2"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "cut"
+    overlay:
+      - geometry: "leaf_line_sym_1"
+        class: "cut"
+        category: "leaf"
+      - geometry: "leaf_line_sym_2"
+        class: "cut"
+        category: "leaf"
+      - geometry: "swing_arc_sym_1"
+        class: "annotation"
+        role: "opening"
+        category: "leaf"
+      - geometry: "swing_arc_sym_2"
+        class: "annotation"
+        role: "opening"
+        category: "leaf"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "cut_or_project"
+    overlay:
+      - geometry: "leaf_open_sym_1"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "leaf_open_sym_2"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "swing_arc_sym_1"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
+      - geometry: "swing_arc_sym_2"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "Frame, casings and stop are cut from the 3D at the view's cut height; the leaves are drawn open with their swing."
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "cut_or_project"
+    overlay:
+      - geometry: "leaf_open_plan_1"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "leaf_open_plan_2"
+        class: "cut"
+        hatch: "leaf_material"
+        category: "leaf"
+      - geometry: "swing_arc_plan_1"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
+      - geometry: "swing_arc_plan_2"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
+  elevation.low:
+    context: "elevation"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "frame_outline"
+        class: "projected"
+  elevation.medium:
+    context: "elevation"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "casing_outline"
+        class: "projected"
+      - geometry: "frame_outline"
+        class: "projected"
+      - geometry: "leaf_outline_1"
+        class: "projected"
+      - geometry: "leaf_outline_2"
+        class: "projected"
+      - geometry: "lever_simple_profile_1"
+        class: "projected"
+      - geometry: "lever_simple_profile_2"
+        class: "projected"
+      - geometry: "swing_indicator_1"
+        class: "annotation"
+        role: "swing"
+      - geometry: "swing_indicator_2"
+        class: "annotation"
+        role: "swing"
+  elevation.high:
+    context: "elevation"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.high"
+      method: "project"
+    overlay:
+      - geometry: "swing_indicator_1"
+        class: "annotation"
+        role: "swing"
+      - geometry: "swing_indicator_2"
+        class: "annotation"
+        role: "swing"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  hosts:
+    - "IfcWall"
+  inputs:
+    thickness:
+      type: "length"
+      from: "thickness"
+      default: 0.115
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+    face_back:
+      type: "length"
+      from: "face_back"
+      default: 0.0575
+    core_front:
+      type: "length"
+      from: "core_front"
+      default: 0.0575
+    core_back:
+      type: "length"
+      from: "core_back"
+      default: 0.0575
+  seat:
+    to: "axis"
+    offset: "seat_y"
+  head: "[[-opening_width / 2, 0, opening_height], [opening_width / 2, 0, opening_height]]"
+  void:
+    geometry: "void"
+    ifc: "IfcOpeningElement"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the opening width, at finished floor level, on the host's axis. x along the wall, y through it (front = swing side), z up."
+  flip:
+    x:
+      label: "Hinge side"
+      values:
+        - "left"
+        - "right"
+    "y":
+      label: "Swing side"
+      values:
+        - "front"
+        - "back"
+  snap_points:
+    - name: "opening_left"
+      point: "[-opening_width / 2, 0, 0]"
+    - name: "opening_right"
+      point: "[opening_width / 2, 0, 0]"
+    - name: "opening_head"
+      point: "[0, 0, opening_height]"
+handles:
+  - parameter: "nominal_width"
+    view:
+      - "elevation"
+      - "model"
+    at: "[opening_width / 2, 0, opening_height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "nominal_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, opening_height]"
+    axis: "z"
+  - parameter: "handle_height"
+    view:
+      - "elevation"
+    at: "[handle_x1, 0, handle_height]"
+    axis: "z"
+  - parameter: "opening_angle"
+    view:
+      - "plan"
+    at: "leaf_tip1"
+    kind: "angle"
+    center: "hinge1"
+  - parameter: "second_opening_angle"
+    view:
+      - "plan"
+    at: "leaf_tip2"
+    kind: "angle"
+    center: "hinge2"
+materials:
+  - "painted_timber"
+  - "stainless_steel"
 ifc:
   class: "IfcDoor"
   predefinedType: "DOOR"
-sheet:
-  scope: "Two leaves in one frame: equal pair, or unequal (active leaf + fixed/standing leaf). Rebated meeting stiles, flush bolts on the standing leaf (medium/high), handle on the active leaf, optional pull handle or second lever on the standing leaf."
-  not_in_scope:
-    - "panic hardware details"
-    - "automatic operators"
-  ifc: "IfcDoor · DOOR · OperationType DOUBLE_DOOR_SINGLE_SWING (DOUBLE_DOOR_DOUBLE_SWING if double-acting) · two `Pset_DoorPanelProperties` (PanelPosition LEFT / RIGHT, PanelWidth ratio)"
-  based_on: "bim-all-doors (two-leaf configuration, standing-leaf width `gs_SecondLeaf_w`, meeting-stile rebate) · IFC as above · generic metric pair openings, UK and US pair sizes."
-  inputs: "Host wall. No drawn input."
-  parameters: "(beyond O-01) `leaf_split`: equal | unequal · `standing_leaf_width` (unequal; default 0.375 m / 12\") · `meeting_rebate` · `double_acting` (bool; no stop, both swings drawn) · `standing_leaf_bolts` (bool)."
-  rules: "Active leaf ≥ 0.6 m (check) · `accessibility` measures the active leaf only (ADA, ISO 21542 practice)."
-  sizes: "Generic metric pair openings 1250–2000 × 2100 mm (not a norm) · UK pairs 1981 × 1067 / 1168 / 1220 mm (6'6\" × 3'6\" / 3'10\" / 4'0\") · US pairs from two standard leaves, e.g. 2 × 24\", 2 × 30\", 2 × 36\" × 80\" *(typical, to verify)*."
-  lod: "3D: low slab · medium frame, two leaves, levers · high + bolts, hinges, meeting stile rebate. Plan: low two lines + two arcs · medium jambs + leaves + arcs · high cut. Elevation: swing indicators on both leaves."
-  open_questions:
-    - "Standing leaf as a separate panel object or a parameter? (Parameter for now.)"
+  properties:
+    bsi::ifc::prop::OverallWidth: "frame_width"
+    bsi::ifc::prop::OverallHeight: "frame_height"
+    bsi::ifc::prop::OperationType: "\"DOUBLE_DOOR_SINGLE_SWING\""
+    bsi::ifc::prop::LiningDepth: "lining_depth"
+    bsi::ifc::prop::LiningThickness: "lining_thickness"
+    bsi::ifc::prop::CasingThickness: "if has_casing then casing_width else null"
+    bsi::ifc::prop::CasingDepth: "if has_casing then casing_depth else null"
+    bsi::ifc::prop::ThresholdThickness: "if threshold then threshold_thickness else 0"
+    bsi::ifc::prop::ThresholdDepth: "if threshold then lining_depth else null"
+    bsi::ifc::prop::PanelDepth: "leaf_thickness"
+    bsi::ifc::prop::PanelWidth: "w1 / (w1 + w2)"
+    bsi::ifc::prop::PanelOperation: "\"SWINGING\""
+    bsi::ifc::prop::PanelPosition: "\"LEFT\""
+  property_sets:
+    Pset_DoorLiningProperties:
+      - "LiningDepth"
+      - "LiningThickness"
+      - "CasingThickness"
+      - "CasingDepth"
+      - "ThresholdThickness"
+      - "ThresholdDepth"
+    Pset_DoorPanelProperties:
+      - "PanelDepth"
+      - "PanelWidth"
+      - "PanelOperation"
+      - "PanelPosition"
+  parameter_pset: "OPO_Parameters"
+  note: "Panel properties describe the active leaf (position LEFT, width as a share of the door); the second panel is not written yet. IFC4.3 deprecates IfcDoorLiningProperties/IfcDoorPanelProperties in favour of these property sets. All parameters are also written to OPO_Parameters."
+

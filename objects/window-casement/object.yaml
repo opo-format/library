@@ -268,6 +268,39 @@ parameters:
     limits:
       min: 0.01
       max: 0.06
+  sash_angle:
+    type: "angle"
+    default: 0.0
+    label: "Sash opening angle in 3D"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 120.0
+      step:
+        metric: 15.0
+        imperial: 15.0
+    description: "How far the side-hung and tilt-turn sashes are turned open about their hinge line in 3D (0: closed). Bottom-hung and top-hung sashes stay closed until the spec has a rotate about a horizontal axis."
+  slide_distance:
+    type: "length"
+    default: 0.0
+    label: "Sliding sash travel in 3D"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 3.0
+    description: "How far sliding sashes are pushed open in the direction of their arrow (0: closed). Never more than one panel width."
+  opening_angle:
+    type: "angle"
+    default: 90.0
+    label: "Plan opening angle"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 120.0
+      step:
+        metric: 15.0
+        imperial: 15.0
+    description: "The angle the open sash and its swing arc are drawn at in plan."
   cut_depth:
     type: "length"
     default: 0.0
@@ -686,6 +719,12 @@ rules:
       expr: "for i in 1..n return if ops[i] = \"sliding_left\" then px[i] + pw * 0.2 else px[i] + pw * 0.8"
       note: "Head of each sliding arrow: the way the sash slides, the same in plan and elevation."
     slide_dir: "for i in 1..n return if slide_to[i] > slide_from[i] then 1 else -1"
+    sash_sign:
+      expr: "for i in 1..n return (if hinge_left[i] then 1 else -1) * (if opening_direction = \"out\" then 1 else -1)"
+      note: "Turning direction of each side-hung sash: counter-clockwise from above is positive."
+    sash_rot: "for i in 1..n return if side_hung[i] then sash_sign[i] * sash_angle else 0"
+    sash_hx: "for i in 1..n return if hinge_left[i] then px[i] else px[i] + pw"
+    sash_mv: "for i in 1..n return [if sliding[i] then slide_dir[i] * min(slide_distance, pw) else 0, 0, 0]"
     opens: "for o in ops return o != \"fixed\""
     sash_inner_w: "pw - 2 * sash_width"
     sash_inner_h: "zi1 - (z0 + frame_width) - 2 * sash_width"
@@ -809,21 +848,21 @@ recipe:
     args:
       items: "for i in 1..n return i"
       as: "i"
-      do: "if opens[i] then union([box([px[i], sy_p[i] - sash_depth / 2, z0 + frame_width], [px[i] + sash_width, sy_p[i] + sash_depth / 2, zi1]), box([px[i] + pw - sash_width, sy_p[i] - sash_depth / 2, z0 + frame_width], [px[i] + pw, sy_p[i] + sash_depth / 2, zi1]), box([px[i] + sash_width, sy_p[i] - sash_depth / 2, zi1 - sash_width], [px[i] + pw - sash_width, sy_p[i] + sash_depth / 2, zi1]), box([px[i] + sash_width, sy_p[i] - sash_depth / 2, z0 + frame_width], [px[i] + pw - sash_width, sy_p[i] + sash_depth / 2, z0 + frame_width + sash_width])]) else null"
+      do: "if opens[i] then rotate(move(union([box([px[i], sy_p[i] - sash_depth / 2, z0 + frame_width], [px[i] + sash_width, sy_p[i] + sash_depth / 2, zi1]), box([px[i] + pw - sash_width, sy_p[i] - sash_depth / 2, z0 + frame_width], [px[i] + pw, sy_p[i] + sash_depth / 2, zi1]), box([px[i] + sash_width, sy_p[i] - sash_depth / 2, zi1 - sash_width], [px[i] + pw - sash_width, sy_p[i] + sash_depth / 2, zi1]), box([px[i] + sash_width, sy_p[i] - sash_depth / 2, z0 + frame_width], [px[i] + pw - sash_width, sy_p[i] + sash_depth / 2, z0 + frame_width + sash_width])]), sash_mv[i]), [sash_hx[i], sy_p[i], 0], sash_rot[i]) else null"
   panes:
     op: "for_each"
     when: "rect"
     args:
       items: "for i in 1..n return i"
       as: "i"
-      do: "if opens[i] then box([px[i] + sash_width, sy_p[i] - glass_thickness / 2, z0 + frame_width + sash_width], [px[i] + pw - sash_width, sy_p[i] + glass_thickness / 2, zi1 - sash_width]) else box([px[i], fy - glass_thickness / 2, z0 + frame_width], [px[i] + pw, fy + glass_thickness / 2, zi1])"
+      do: "if opens[i] then rotate(move(box([px[i] + sash_width, sy_p[i] - glass_thickness / 2, z0 + frame_width + sash_width], [px[i] + pw - sash_width, sy_p[i] + glass_thickness / 2, zi1 - sash_width]), sash_mv[i]), [sash_hx[i], sy_p[i], 0], sash_rot[i]) else box([px[i], fy - glass_thickness / 2, z0 + frame_width], [px[i] + pw, fy + glass_thickness / 2, zi1])"
   bars:
     op: "for_each"
     when: "rect and (bar_rows > 0 or bar_columns > 0)"
     args:
       items: "for i in 1..n return i"
       as: "i"
-      do: "union(concatenate(for r in 1..max(bar_rows, 1) return if bar_rows > 0 then box([(px[i] + (if opens[i] then sash_width else 0)), (if opens[i] then sy_p[i] else fy) - glass_thickness, (z0 + frame_width + (if opens[i] then sash_width else 0)) + r * ((zi1 - (if opens[i] then sash_width else 0)) - (z0 + frame_width + (if opens[i] then sash_width else 0))) / (bar_rows + 1) - bar_width / 2], [(px[i] + pw - (if opens[i] then sash_width else 0)), (if opens[i] then sy_p[i] else fy) + glass_thickness, (z0 + frame_width + (if opens[i] then sash_width else 0)) + r * ((zi1 - (if opens[i] then sash_width else 0)) - (z0 + frame_width + (if opens[i] then sash_width else 0))) / (bar_rows + 1) + bar_width / 2]) else null, for c in 1..max(bar_columns, 1) return if bar_columns > 0 then box([(px[i] + (if opens[i] then sash_width else 0)) + c * ((px[i] + pw - (if opens[i] then sash_width else 0)) - (px[i] + (if opens[i] then sash_width else 0))) / (bar_columns + 1) - bar_width / 2, (if opens[i] then sy_p[i] else fy) - glass_thickness, (z0 + frame_width + (if opens[i] then sash_width else 0))], [(px[i] + (if opens[i] then sash_width else 0)) + c * ((px[i] + pw - (if opens[i] then sash_width else 0)) - (px[i] + (if opens[i] then sash_width else 0))) / (bar_columns + 1) + bar_width / 2, (if opens[i] then sy_p[i] else fy) + glass_thickness, (zi1 - (if opens[i] then sash_width else 0))]) else null))"
+      do: "rotate(move(union(concatenate(for r in 1..max(bar_rows, 1) return if bar_rows > 0 then box([(px[i] + (if opens[i] then sash_width else 0)), (if opens[i] then sy_p[i] else fy) - glass_thickness, (z0 + frame_width + (if opens[i] then sash_width else 0)) + r * ((zi1 - (if opens[i] then sash_width else 0)) - (z0 + frame_width + (if opens[i] then sash_width else 0))) / (bar_rows + 1) - bar_width / 2], [(px[i] + pw - (if opens[i] then sash_width else 0)), (if opens[i] then sy_p[i] else fy) + glass_thickness, (z0 + frame_width + (if opens[i] then sash_width else 0)) + r * ((zi1 - (if opens[i] then sash_width else 0)) - (z0 + frame_width + (if opens[i] then sash_width else 0))) / (bar_rows + 1) + bar_width / 2]) else null, for c in 1..max(bar_columns, 1) return if bar_columns > 0 then box([(px[i] + (if opens[i] then sash_width else 0)) + c * ((px[i] + pw - (if opens[i] then sash_width else 0)) - (px[i] + (if opens[i] then sash_width else 0))) / (bar_columns + 1) - bar_width / 2, (if opens[i] then sy_p[i] else fy) - glass_thickness, (z0 + frame_width + (if opens[i] then sash_width else 0))], [(px[i] + (if opens[i] then sash_width else 0)) + c * ((px[i] + pw - (if opens[i] then sash_width else 0)) - (px[i] + (if opens[i] then sash_width else 0))) / (bar_columns + 1) + bar_width / 2, (if opens[i] then sy_p[i] else fy) + glass_thickness, (zi1 - (if opens[i] then sash_width else 0))]) else null)), sash_mv[i]), [sash_hx[i], sy_p[i], 0], sash_rot[i])"
     note: "Glazing bars across each panel, over the glass on both faces. They stop at the glass edge: the sash on an opening panel, the frame on a fixed one, and sit on the glass of the sash."
   handles:
     op: "for_each"
@@ -831,7 +870,7 @@ recipe:
     args:
       items: "for i in 1..n return i"
       as: "i"
-      do: "if opens[i] then box([(if not(side_hung[i] or sliding[i]) then px[i] + pw / 2 else if hinge_left[i] then px[i] + pw - sash_width / 2 else px[i] + sash_width / 2) - 0.015, (if opening_direction = \"in\" then sy_p[i] - sash_depth / 2 - 0.05 else sy_p[i] + sash_depth / 2), (if ops[i] = \"tilt\" then zi1 - sash_width / 2 else if ops[i] = \"top_hung\" then z0 + frame_width + sash_width / 2 else if handle_height > 0 then z0 + frame_width + handle_height else zm) - 0.07], [(if not(side_hung[i] or sliding[i]) then px[i] + pw / 2 else if hinge_left[i] then px[i] + pw - sash_width / 2 else px[i] + sash_width / 2) + 0.015, (if opening_direction = \"in\" then sy_p[i] - sash_depth / 2 else sy_p[i] + sash_depth / 2 + 0.05), (if ops[i] = \"tilt\" then zi1 - sash_width / 2 else if ops[i] = \"top_hung\" then z0 + frame_width + sash_width / 2 else if handle_height > 0 then z0 + frame_width + handle_height else zm) + 0.07]) else null"
+      do: "if opens[i] then rotate(move(box([(if not(side_hung[i] or sliding[i]) then px[i] + pw / 2 else if hinge_left[i] then px[i] + pw - sash_width / 2 else px[i] + sash_width / 2) - 0.015, (if opening_direction = \"in\" then sy_p[i] - sash_depth / 2 - 0.05 else sy_p[i] + sash_depth / 2), (if ops[i] = \"tilt\" then zi1 - sash_width / 2 else if ops[i] = \"top_hung\" then z0 + frame_width + sash_width / 2 else if handle_height > 0 then z0 + frame_width + handle_height else zm) - 0.07], [(if not(side_hung[i] or sliding[i]) then px[i] + pw / 2 else if hinge_left[i] then px[i] + pw - sash_width / 2 else px[i] + sash_width / 2) + 0.015, (if opening_direction = \"in\" then sy_p[i] - sash_depth / 2 else sy_p[i] + sash_depth / 2 + 0.05), (if ops[i] = \"tilt\" then zi1 - sash_width / 2 else if ops[i] = \"top_hung\" then z0 + frame_width + sash_width / 2 else if handle_height > 0 then z0 + frame_width + handle_height else zm) + 0.07]), sash_mv[i]), [sash_hx[i], sy_p[i], 0], sash_rot[i]) else null"
   frame_ring_2d:
     op: "band"
     plane: "xz"
@@ -916,8 +955,8 @@ recipe:
     args:
       items: "for i in 1..n return i"
       as: "i"
-      do: "if not(side_hung[i]) then null else union([line([if hinge_left[i] then px[i] else px[i] + pw, sy_p[i]], [if hinge_left[i] then px[i] else px[i] + pw, sy_p[i] + (if opening_direction = \"in\" then -pw else pw)]), polyline(for a in 0..9 return [(if hinge_left[i] then px[i] + pw * cos(a * 10) else px[i] + pw - pw * cos(a * 10)), sy_p[i] + (if opening_direction = \"in\" then -1 else 1) * pw * sin(a * 10)])])"
-    note: "The open sash and its swing, dashed in drawings (role opening)."
+      do: "if not(side_hung[i]) then null else union([line([if hinge_left[i] then px[i] else px[i] + pw, sy_p[i]], [(if hinge_left[i] then px[i] + pw * cos(opening_angle) else px[i] + pw - pw * cos(opening_angle)), sy_p[i] + (if opening_direction = \"in\" then -1 else 1) * pw * sin(opening_angle)]), if opening_angle > 0 then arc([if hinge_left[i] then px[i] else px[i] + pw, sy_p[i]], pw, (if hinge_left[i] then (if opening_direction = \"in\" then -opening_angle else 0) else (if opening_direction = \"in\" then 180 else 180 - opening_angle)), (if hinge_left[i] then (if opening_direction = \"in\" then 0 else opening_angle) else (if opening_direction = \"in\" then 180 + opening_angle else 180))) else null])"
+    note: "The open sash at the plan opening angle and its swing as a true arc, dashed in drawings (role opening)."
   plan_slides:
     op: "for_each"
     plane: "xy"
