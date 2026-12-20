@@ -268,6 +268,15 @@ parameters:
     limits:
       min: 0.01
       max: 0.06
+  cut_depth:
+    type: "length"
+    default: 0.0
+    label: "Opening cut depth"
+    group: "Opening"
+    limits:
+      min: 0.0
+      max: 1.0
+    description: "How deep the opening is cut into the host from its +y face. 0, or a depth of at least the host's thickness, cuts through (the same meaning as door-single-swing)."
   reveal_offset:
     type: "length"
     default: 0.0
@@ -622,8 +631,12 @@ rules:
     oh:
       expr: "if nominal_reference = \"frame_outside\" then height + 2 * fitting_gap else height"
       note: "Height of the wall opening."
-    is_recess: "false"
-    y_from: "host.y_min - 0.01"
+    is_recess:
+      expr: "cut_depth > 0 and cut_depth < host.thickness"
+      note: "A cut depth smaller than the host's thickness leaves the far face whole."
+    y_from:
+      expr: "if is_recess then host.y_max - cut_depth else host.y_min - 0.01"
+      note: "Back end of the opening (y): through the host, or cut_depth in from its +y face."
     y_to: "host.y_max + 0.01"
     z_from: "host.bottom - 0.01"
     z_to: "host.top + 0.01"
@@ -691,6 +704,10 @@ rules:
       expr: "outline_mode = \"rectangle\" or outline != null"
       severity: "error"
       message: "Custom outline mode needs an outline."
+    frame_in_cut:
+      expr: "not(is_recess) or fy - fd2 >= y_from"
+      severity: "warning"
+      message: "The cut depth is shallower than the frame: the frame stands in the wall."
     glass_positive:
       expr: "ow > 2 * frame_width and oh > 2 * frame_width"
       severity: "error"
