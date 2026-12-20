@@ -1,14 +1,335 @@
 id: "opening-niche"
 name: "Opening / niche"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "O-15"
-ifc:
-  class: "IfcOpeningElement"
+description: "Rectangular void in a wall or slab with no frame, sash or glass: a through opening, or a recess (niche) cut from one face to a set depth. Width, height and sill_height place it; type says through or recess, depth is the depth of a recess and recess_side the face it is cut from. Defaults are illustrative design values."
+tags:
+  - "opening"
+  - "niche"
+  - "recess"
+  - "void"
+template: "IfcOpeningElement"
+references:
+  - ref: "ifc-4.3-add2-ifcopeningelement"
+    role: "IFC parameters"
+    used: "Class and the OPENING and RECESS predefined types."
 sheet:
-  scope: "Void in a wall or slab without a filling: rectangular, arched, or custom outline; through or recess with depth. Optional reveal/lintel lines in plan."
+  scope: "Void in a wall or slab without a filling: rectangular, through or recess with depth. Arched and custom outlines wait for the shaped-openings work (issue 153)."
+  not_in_scope:
+    - "frame, sash and glass (windows and doors)"
+    - "arched and custom outlines (issue 153)"
   ifc: "IfcOpeningElement · OPENING (through) / RECESS (niche)"
   based_on: "— · IFC."
-  inputs: "Optional `outline` slot (as O-13) · host wall or slab."
-  parameters: "`width`, `height`, `sill_height` · `type` through | recess · `depth` (recess) · `shape` rectangle | arch | custom."
-  lod: "Plan: low gap lines · medium + lintel line above (overhead) · elevation outline."
+  inputs: "Host wall or slab."
+  parameters: "`width`, `height`, `sill_height` · `type` through | recess · `depth` and `recess_side` (recess)."
+  rules: "A recess must be shallower than its host (check, error). Void volume = width × height × host thickness (through) or × depth (recess)."
+  lod: "Plan: gap in the host's cut, or dashed with a cross above the cut. Elevation: outline."
+parameters:
+  type:
+    type: "choice"
+    default: "through"
+    label: "Type"
+    group: "Size"
+    options:
+      - "through"
+      - "recess"
+    option_labels:
+      through: "Through opening (IFC OPENING)"
+      recess: "Recess / niche (IFC RECESS)"
+  width:
+    type: "length"
+    default: 0.6
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 50
+  height:
+    type: "length"
+    default: 1.2
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 50
+  sill_height:
+    type: "length"
+    default: 0.9
+    label: "Bottom above host base"
+    group: "Placement"
+    limits:
+      min: -5
+      max: 50
+  depth:
+    type: "length"
+    default: 0.1
+    label: "Recess depth"
+    group: "Size"
+    visible: "type = \"recess\""
+    limits:
+      min: 0.001
+      max: 5
+    description: "How deep a recess is cut into the host. Not used by a through opening."
+  recess_side:
+    type: "choice"
+    default: "front"
+    label: "Recess from"
+    group: "Size"
+    visible: "type = \"recess\""
+    options:
+      - "front"
+      - "back"
+  host_kind:
+    type: "choice"
+    default: "wall"
+    label: "Host"
+    group: "Placement"
+    options:
+      - "wall"
+      - "slab"
+    description: "Set by the application from the host; slab openings use the plan plane."
+rules:
+  derived:
+    profile_points: "[[-width / 2, sill_height], [width / 2, sill_height], [width / 2, sill_height + height], [-width / 2, sill_height + height]]"
+    is_recess: "type = \"recess\""
+    y_from: "if is_recess and recess_side = \"front\" then host.y_max - depth else host.y_min - 0.01"
+    y_to: "if is_recess and recess_side = \"back\" then host.y_min + depth else host.y_max + 0.01"
+    z_from: "if is_recess and recess_side = \"front\" then host.top - depth else host.bottom - 0.01"
+    z_to: "if is_recess and recess_side = \"back\" then host.bottom + depth else host.top + 0.01"
+    open_width: "max(for p in profile_points return p[1]) - min(for p in profile_points return p[1])"
+    open_height: "max(for p in profile_points return p[2]) - min(for p in profile_points return p[2])"
+    void_depth: "if is_recess then depth else host.thickness"
+    area: "abs(sum(for i in 1..count(profile_points) return profile_points[i][1] * profile_points[modulo(i, count(profile_points)) + 1][2] - profile_points[modulo(i, count(profile_points)) + 1][1] * profile_points[i][2])) / 2"
+    above_cut:
+      expr: "min(for p in profile_points return p[2]) > view.cut_height"
+      note: "Opening starts above the plan cut: drawn dashed."
+  checks:
+    recess_fits:
+      expr: "not(is_recess) or depth < host.thickness"
+      severity: "error"
+      message: "A recess must be shallower than its host."
+  rulesets: {}
+recipe:
+  profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "profile_points"
+  void_wall:
+    op: "extrude"
+    plane: "xz"
+    when: "host_kind = \"wall\""
+    args:
+      profile: "profile"
+      from: "y_from"
+      to: "y_to"
+  profile_plan:
+    op: "polygon"
+    plane: "xy"
+    args:
+      points: "profile_points"
+  void_slab:
+    op: "extrude"
+    plane: "xy"
+    when: "host_kind = \"slab\""
+    args:
+      profile: "profile_plan"
+      from: "z_from"
+      to: "z_to"
+  void:
+    op: "union"
+    args:
+      items: "[void_wall, void_slab]"
+  plan_wall:
+    op: "rectangle"
+    plane: "xy"
+    when: "host_kind = \"wall\" and above_cut"
+    args:
+      min: "[min(for p in profile_points return p[1]), host.y_min]"
+      max: "[max(for p in profile_points return p[1]), host.y_max]"
+  plan_wall_cross:
+    op: "union"
+    plane: "xy"
+    when: "host_kind = \"wall\" and above_cut"
+    args:
+      items: "[line([min(for p in profile_points return p[1]), host.y_min], [max(for p in profile_points return p[1]), host.y_max]), line([min(for p in profile_points return p[1]), host.y_max], [max(for p in profile_points return p[1]), host.y_min])]"
+  plan_slab_cross:
+    op: "union"
+    plane: "xy"
+    when: "host_kind = \"slab\""
+    args:
+      items: "[boundary_curves(profile_plan), line(profile_points[1], profile_points[3]), line(profile_points[2], profile_points[4])]"
+  elev_outline:
+    op: "boundary_curves"
+    plane: "xz"
+    args:
+      region: "profile"
+  elev_cross:
+    op: "union"
+    plane: "xz"
+    args:
+      items: "[line(profile_points[1], profile_points[3]), line(profile_points[2], profile_points[4])]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "void"
+        role: "void"
+    note: "The void is not drawn; it cuts the host."
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "void"
+        role: "void"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "void"
+        role: "void"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_wall"
+        class: "overhead"
+      - geometry: "plan_slab_cross"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_wall"
+        class: "overhead"
+      - geometry: "plan_wall_cross"
+        class: "overhead"
+      - geometry: "plan_slab_cross"
+        class: "projected"
+    note: "Wall openings below the cut show as a gap in the host's cut; openings above the cut are drawn dashed with a cross. Slab openings: outline with a cross."
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_wall"
+        class: "overhead"
+      - geometry: "plan_wall_cross"
+        class: "overhead"
+      - geometry: "plan_slab_cross"
+        class: "projected"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "elev_outline"
+        class: "projected"
+      - geometry: "elev_cross"
+        class: "annotation"
+host:
+  hosts:
+    - "IfcWall"
+    - "IfcSlab"
+    - "IfcRoof"
+    - "IfcCovering"
+    - "IfcPlate"
+    - "IfcCurtainWall"
+    - "IfcBeam"
+    - "IfcColumn"
+    - "IfcMember"
+  inputs:
+    thickness:
+      type: "length"
+      default: 0.2
+    y_min:
+      type: "length"
+      default: -0.1
+    y_max:
+      type: "length"
+      default: 0.1
+    bottom:
+      type: "length"
+      default: 0.0
+    top:
+      type: "length"
+      default: 3.0
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to the host)"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Wall: centre of the width on the host axis at the host base. Slab: the outline's own coordinates on the slab."
+handles:
+  - parameter: "width"
+    view:
+      - "elevation"
+      - "model"
+    at: "[width / 2, 0, sill_height + height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, sill_height + height]"
+    axis: "z"
+materials: []
+ifc:
+  class: "IfcOpeningElement"
+  predefinedType: "if is_recess then \"RECESS\" else \"OPENING\""
+  property_sets: "all parameters of type property_set, with the values set by `value` formulas"
+  properties: {}
+  quantities:
+    Qto_OpeningElementBaseQuantities:
+      values:
+        Width: "open_width"
+        Height: "open_height"
+        Depth: "void_depth"
+        Area: "area"
+        Volume: "area * void_depth"
+      from_geometry: []
+  parameter_pset: "OPO_Parameters"
