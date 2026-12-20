@@ -183,7 +183,7 @@ IfcWall:
 IfcSlab:
   archetype: "area"
   name: "Slab (class template)"
-  description: "Layered slab from a boundary with holes: build-up from the top down with materials and hatches, reference face, offset from the storey. Optionally sloped (angle and direction), with plumb or square edges."
+  description: "Layered slab from a boundary with holes: build-up from the top down with materials and hatches, reference face, offset from the storey. Optionally sloped (angle and direction), with plumb, square or level edges; holes are cut straight down."
   default_type: "FLOOR"
   parameters:
     slope_angle:
@@ -210,11 +210,12 @@ IfcSlab:
       default: "plumb"
       label: "Edge cut"
       group: "Construction"
-      description: "Cut of the slab edge: plumb (upright) or square to the slope. Level edges are not modelled yet."
+      description: "Cut of the slab edge: plumb (upright), square to the slope, or level (the underside at a low edge is cut horizontal and ends at the top edge; only an edge that faces down the slope and runs level can be level, every other edge stays plumb). Level needs a slope of about 10 degrees or more to give a face of reasonable width."
       visible: "slope_angle > 0"
       options:
         - "plumb"
         - "square"
+        - "level"
   rules:
     derived:
       cos_slope: "cos(slope_angle)"
@@ -238,16 +239,51 @@ IfcSlab:
       top_face_area: "net_area / cos_slope"
       slope_gross_area: "gross_area / cos_slope"
       slope_volume: "net_area * total_thickness / cos_slope"
+      edge_dx: "for i in 1..count(boundary) return boundary[modulo(i, count(boundary)) + 1][1] - boundary[i][1]"
+      edge_dy: "for i in 1..count(boundary) return boundary[modulo(i, count(boundary)) + 1][2] - boundary[i][2]"
+      edge_len: "for i in 1..count(boundary) return sqrt(edge_dx[i] * edge_dx[i] + edge_dy[i] * edge_dy[i])"
+      boundary_turn:
+        expr: "if sum(for i in 1..count(boundary) return boundary[i][1] * boundary[modulo(i, count(boundary)) + 1][2] - boundary[modulo(i, count(boundary)) + 1][1] * boundary[i][2]) >= 0 then 1 else -1"
+        note: "+1 if the boundary runs counter-clockwise in plan, -1 if clockwise: the interior is to the left (right) of each edge."
+      level_edge:
+        expr: "for i in 1..count(boundary) return slope_angle > 0 and edge = \"level\" and edge_len[i] > 0 and abs(edge_dx[i] * dir_x + edge_dy[i] * dir_y) <= sin(0.1) * edge_len[i] and boundary_turn * (edge_dy[i] * dir_x - edge_dx[i] * dir_y) < 0"
+        note: "Per edge of the boundary: true if the edge is cut level (proposal 0017). Only a low edge, whose outward normal points down the slope, that runs level (square to the slope direction within 0.1 degrees). Every other edge of a slab with edge level stays plumb."
+      level_edge_length: "sum(append(for i in 1..count(boundary) return if level_edge[i] then edge_len[i] else 0, 0))"
+      level_face_width: "if slope_angle > 0 then total_thickness / sin_slope else 0"
+      level_drop: "total_thickness / cos_slope"
+      level_cut_volume:
+        expr: "level_edge_length * level_face_width * level_drop / 2"
+        note: "Volume of the wedges taken off the level edges: a triangle of face width and plumb drop along the edge. Exact where no hole reaches a wedge."
+      cut_low: "bottom_z + min(for p in boundary return tan_slope * (p[1] * dir_x + p[2] * dir_y)) - 1"
+      cut_high: "top_z + max(for p in boundary return tan_slope * (p[1] * dir_x + p[2] * dir_y)) + 1"
     checks:
-      sloped_holes:
-        expr: "slope_angle = 0 or count(holes) = 0"
+      level_edge_found:
+        expr: "edge != \"level\" or slope_angle = 0 or count(index_of(level_edge, true)) > 0"
         severity: "warning"
-        message: "Holes of a sloped slab are counted in the net area and volume, but not yet cut out of the 3D model (needs a solid difference). Plan and quantities are right."
+        message: "No edge of the boundary is a low edge square to the slope direction, so every edge of this slab stays plumb."
+      level_edge_wide:
+        expr: "edge != \"level\" or slope_angle = 0 or slope_angle >= 10"
+        severity: "warning"
+        message: "A level edge on a shallow slope gives a very wide level face and a sharp point at the top edge."
   recipe:
     layer_solids:
       when: "slope_angle = 0"
     body:
       when: "slope_angle = 0"
+    hole_cutters:
+      op: "for_each"
+      when: "slope_angle > 0 and count(holes) > 0"
+      args:
+        items: "holes"
+        as: "hole"
+        do: "extrude(region(hole), cut_low, cut_high)"
+    level_wedges:
+      op: "for_each"
+      when: "slope_angle > 0 and count(index_of(level_edge, true)) > 0"
+      args:
+        items: "for i in 1..count(boundary) return i"
+        as: "k"
+        do: "if level_edge[k] then loft([[[boundary[k][1], boundary[k][2], top_z + tan_slope * (boundary[k][1] * dir_x + boundary[k][2] * dir_y)], [boundary[k][1], boundary[k][2], top_z + tan_slope * (boundary[k][1] * dir_x + boundary[k][2] * dir_y) - level_drop], [boundary[k][1] - boundary_turn * edge_dy[k] / edge_len[k] * level_face_width, boundary[k][2] + boundary_turn * edge_dx[k] / edge_len[k] * level_face_width, top_z + tan_slope * (boundary[k][1] * dir_x + boundary[k][2] * dir_y)]], [[boundary[modulo(k, count(boundary)) + 1][1], boundary[modulo(k, count(boundary)) + 1][2], top_z + tan_slope * (boundary[modulo(k, count(boundary)) + 1][1] * dir_x + boundary[modulo(k, count(boundary)) + 1][2] * dir_y)], [boundary[modulo(k, count(boundary)) + 1][1], boundary[modulo(k, count(boundary)) + 1][2], top_z + tan_slope * (boundary[modulo(k, count(boundary)) + 1][1] * dir_x + boundary[modulo(k, count(boundary)) + 1][2] * dir_y) - level_drop], [boundary[modulo(k, count(boundary)) + 1][1] - boundary_turn * edge_dy[k] / edge_len[k] * level_face_width, boundary[modulo(k, count(boundary)) + 1][2] + boundary_turn * edge_dx[k] / edge_len[k] * level_face_width, top_z + tan_slope * (boundary[modulo(k, count(boundary)) + 1][1] * dir_x + boundary[modulo(k, count(boundary)) + 1][2] * dir_y)]]]) else null"
     sloped_layer_solids:
       op: "for_each"
       when: "slope_angle > 0"
@@ -255,18 +291,19 @@ IfcSlab:
         items: "layers"
         as: "layer"
         index: "i"
-        do: "loft([for p in boundary return [p[1] + layer_start[i] * down_h * dir_x, p[2] + layer_start[i] * down_h * dir_y, top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y) - layer_start[i] * down_v], for p in boundary return [p[1] + (layer_start[i] + layer.thickness) * down_h * dir_x, p[2] + (layer_start[i] + layer.thickness) * down_h * dir_y, top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y) - (layer_start[i] + layer.thickness) * down_v]])"
+        do: "difference(loft([for p in boundary return [p[1] + layer_start[i] * down_h * dir_x, p[2] + layer_start[i] * down_h * dir_y, top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y) - layer_start[i] * down_v], for p in boundary return [p[1] + (layer_start[i] + layer.thickness) * down_h * dir_x, p[2] + (layer_start[i] + layer.thickness) * down_h * dir_y, top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y) - (layer_start[i] + layer.thickness) * down_v]]), [if count(holes) > 0 then hole_cutters else [], if count(index_of(level_edge, true)) > 0 then level_wedges else []])"
     sloped_body:
-      op: "loft"
+      op: "difference"
       when: "slope_angle > 0"
       args:
-        sections: "[for p in boundary return [p[1], p[2], top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y)], for p in boundary return [p[1] + total_thickness * down_h * dir_x, p[2] + total_thickness * down_h * dir_y, top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y) - total_thickness * down_v]]"
+        a: "loft([for p in boundary return [p[1], p[2], top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y)], for p in boundary return [p[1] + total_thickness * down_h * dir_x, p[2] + total_thickness * down_h * dir_y, top_z + tan_slope * (p[1] * dir_x + p[2] * dir_y) - total_thickness * down_v]])"
+        b: "[if count(holes) > 0 then hole_cutters else [], if count(index_of(level_edge, true)) > 0 then level_wedges else []]"
   ifc:
     quantities:
       GrossArea: "gross_area / cos_slope"
       NetArea: "net_area / cos_slope"
-      GrossVolume: "gross_area * total_thickness / cos_slope"
-      NetVolume: "net_area * total_thickness / cos_slope"
+      GrossVolume: "gross_area * total_thickness / cos_slope - level_cut_volume"
+      NetVolume: "net_area * total_thickness / cos_slope - level_cut_volume"
   representations:
     model.low:
       items:
@@ -342,6 +379,16 @@ IfcSlab:
             slope_angle: 30.0
             edge: "square"
           note: "Test values from issue 145: the low bottom edge is 0.259808 m lower and 0.15 m to the side of the top edge; volume 7.2 m3 on the boundary above."
+        - name: "Sloped terrace slab, concrete 300, level low edge, 30 degrees"
+          values:
+            layers:
+              - material: "reinforced_concrete"
+                thickness: 0.3
+                function: "structure"
+                core: true
+            slope_angle: 30.0
+            edge: "level"
+          note: "Test values from issue 145 (opo proposal 0017): on the boundary above the underside at the low edge is a horizontal face 0.6 m wide (0.3 / sin 30) and the volume is 6.576462 m3. The high edge stays plumb (0.346410 m drop). A hole of 1 x 1 m is cut straight down and removes 0.346410 m3 (0.3 / cos 30 per square metre of plan)."
         - name: "Timber floor, boards 22 on structure 200"
           values:
             layers:
