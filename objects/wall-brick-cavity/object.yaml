@@ -1,0 +1,514 @@
+id: "wall-brick-cavity"
+name: "Brick cavity wall"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+description: "External cavity wall: brick outer leaf, mineral wool in the cavity, concrete block inner leaf, plaster inside. A set of values for the IfcWall template. Thicknesses are illustrative design values, not norm or maker values; the cavity is drawn as its insulation."
+tags:
+  - "wall"
+  - "brick"
+  - "cavity"
+  - "external"
+  - "generic"
+template: "IfcWall"
+references:
+  - ref: "ifc-4.3-add2-ifcwall"
+    role: "IFC parameters"
+    used: "Class, predefined types, Pset_WallCommon property names and Qto_WallBaseQuantities."
+parameters:
+  predefined_type:
+    type: "choice"
+    default: "STANDARD"
+    label: "Predefined type"
+    group: "IFC"
+    options:
+      - "ELEMENTEDWALL"
+      - "MOVABLE"
+      - "PARAPET"
+      - "PARTITIONING"
+      - "PLUMBINGWALL"
+      - "POLYGONAL"
+      - "RETAININGWALL"
+      - "SHEAR"
+      - "SOLIDWALL"
+      - "STANDARD"
+      - "WAVEWALL"
+      - "USERDEFINED"
+      - "NOTDEFINED"
+    description: "IFC 4.3 IfcWallTypeEnum. Property sets that apply only to some types follow this choice."
+  object_type:
+    type: "text"
+    default: ""
+    label: "Object type (user-defined)"
+    group: "IFC"
+    visible: "predefined_type = \"USERDEFINED\""
+  layers:
+    type: "layers"
+    default:
+      - material: "brick_masonry"
+        thickness: 0.1
+        function: "finish"
+      - material: "mineral_wool"
+        thickness: 0.1
+        function: "insulation"
+      - material: "concrete_block"
+        thickness: 0.1
+        function: "structure"
+        core: true
+      - material: "plaster"
+        thickness: 0.013
+        function: "finish"
+    label: "Layers (left to right)"
+    group: "Construction"
+    description: "Layer build-up from the front (left of the path) to the back: list of {material, thickness, function, core}. Each material carries its cut hatch (opo::materials, opo::hatches), so the type keeps its look when shared."
+    limits:
+      thickness:
+        min: 0.001
+        max: 2.0
+  location_line:
+    type: "choice"
+    default: "core_centre"
+    label: "Location line"
+    group: "Construction"
+    options:
+      - "wall_centre"
+      - "core_centre"
+      - "finish_left"
+      - "finish_right"
+      - "core_left"
+      - "core_right"
+    description: "Which line of the build-up sits on the path."
+  top_mode:
+    type: "choice"
+    default: "storey"
+    label: "Top constraint"
+    group: "Height"
+    options:
+      - "storey"
+      - "unconnected"
+    option_labels:
+      storey: "Up to the next storey (+ top offset)"
+      unconnected: "Unconnected height"
+  unconnected_height:
+    type: "length"
+    default: 2.7
+    label: "Unconnected height"
+    group: "Height"
+    visible: "top_mode = \"unconnected\""
+    limits:
+      min: 0.05
+      max: 50
+  base_offset:
+    type: "length"
+    default: 0.0
+    label: "Base offset"
+    group: "Height"
+    limits:
+      min: -10
+      max: 10
+  top_offset:
+    type: "length"
+    default: 0.0
+    label: "Top offset"
+    group: "Height"
+    visible: "top_mode = \"storey\""
+    limits:
+      min: -10
+      max: 10
+  load_bearing:
+    type: "boolean"
+    default: true
+    label: "Load bearing"
+    group: "Data"
+  is_external:
+    type: "boolean"
+    default: true
+    label: "External"
+    group: "Data"
+  exterior_face:
+    type: "choice"
+    default: "front"
+    label: "Outside face"
+    group: "Data"
+    options:
+      - "front"
+      - "back"
+    option_labels:
+      front: "Left of the path (front)"
+      back: "Right of the path (back)"
+    visible: "is_external"
+    description: "Which face is outside, for hosted objects and elevations (proposal 0004, decision 0024)."
+  Pset_WallCommon:
+    type: "property_set"
+    default: {}
+    label: "Pset_WallCommon"
+    group: "IFC data"
+    properties:
+      - name: "Reference"
+        measure: "IfcIdentifier"
+      - name: "Status"
+        measure: "IfcLabel"
+        enum:
+          - "DEMOLISH"
+          - "EXISTING"
+          - "NEW"
+          - "TEMPORARY"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "AcousticRating"
+        measure: "IfcLabel"
+      - name: "FireRating"
+        measure: "IfcLabel"
+      - name: "Combustible"
+        measure: "IfcBoolean"
+      - name: "SurfaceSpreadOfFlame"
+        measure: "IfcLabel"
+      - name: "ThermalTransmittance"
+        measure: "IfcThermalTransmittanceMeasure"
+      - name: "IsExternal"
+        measure: "IfcBoolean"
+        value: "is_external"
+      - name: "LoadBearing"
+        measure: "IfcBoolean"
+        value: "load_bearing"
+      - name: "ExtendToStructure"
+        measure: "IfcBoolean"
+      - name: "Compartmentation"
+        measure: "IfcBoolean"
+    optional: false
+slots:
+  path:
+    type: "polyline"
+    plane: "xy"
+    default: [[0.0, 0.0], [5.0, 0.0]]
+    rules:
+      open: true
+      min_segment_length: 0.01
+    description: "Wall path in plan. Layers are listed from the left of the direction of travel to the right."
+  top_line:
+    type: "polyline"
+    plane: "xz"
+    optional: true
+    default: []
+    description: "Optional top of the wall as points (s, h): s is the distance along a straight wall path from its start, h the height above the wall base. Straight lines join the points; two points at the same s make a step. The first point is at s = 0 and the last at the end of the path. Empty: flat top at the wall height. An application works the line out from what is above the wall."
+rules:
+  derived:
+    total_thickness: "sum(layers.thickness)"
+    layer_start:
+      expr: "for i in 1..count(layers) return sum(sublist(layers.thickness, 1, i)) - layers[i].thickness"
+      note: "Distance of each layer's left face from the wall's left face."
+    core_index:
+      expr: "if count(index_of(layers.core, true)) > 0 then index_of(layers.core, true)[1] else ceiling(count(layers) / 2)"
+      note: "First layer marked core, else the middle layer."
+    core_start: "layer_start[core_index]"
+    core_end: "core_start + layers[core_index].thickness"
+    left_face:
+      expr: "if location_line = \"wall_centre\" then total_thickness / 2 else if location_line = \"core_centre\" then (core_start + core_end) / 2 else if location_line = \"finish_left\" then 0 else if location_line = \"finish_right\" then total_thickness else if location_line = \"core_left\" then core_start else core_end"
+      note: "Offset of the left face from the path (positive = left)."
+    height: "if top_mode = \"storey\" then level.height + top_offset - base_offset else unconnected_height"
+    bottom: "base_offset"
+    top: "base_offset + height"
+    path_length: "sum(for i in 1..count(path) - 1 return sqrt((path[i + 1][1] - path[i][1]) ** 2 + (path[i + 1][2] - path[i][2]) ** 2))"
+    has_top_line: "count(top_line) >= 2"
+    dir_len: "sqrt((path[2][1] - path[1][1]) ** 2 + (path[2][2] - path[1][2]) ** 2)"
+    dir_x: "(path[2][1] - path[1][1]) / dir_len"
+    dir_y: "(path[2][2] - path[1][2]) / dir_len"
+    top_segments:
+      expr: "if has_top_line then for k in 1..count(top_line) - 1 return {a: top_line[k], b: top_line[k + 1]} else []"
+      note: "Pieces of the wall between neighbouring top-line points."
+    side_area:
+      expr: "if has_top_line then sum(for q in top_segments return (q.a[2] + q.b[2]) / 2 * (q.b[1] - q.a[1])) else path_length * height"
+      note: "Side area of the true shape (one face), above the wall base."
+    wall_volume: "side_area * total_thickness"
+    max_height:
+      expr: "if has_top_line then max(for q in top_line return q[2]) else height"
+      note: "Height quantity: the highest point of the wall."
+  checks:
+    has_layers:
+      expr: "count(layers) >= 1"
+      severity: "error"
+      message: "A wall needs at least one layer."
+    layer_thickness:
+      expr: "min(layers.thickness) > 0"
+      severity: "error"
+      message: "Every layer needs a thickness above zero."
+    height_positive:
+      expr: "height > 0"
+      severity: "error"
+      message: "The wall top is below its base."
+    top_line_straight:
+      expr: "not(has_top_line) or count(path) = 2"
+      severity: "warning"
+      message: "A top line is drawn for a straight wall path (two points); a bent path is drawn with a flat top."
+    top_line_ends:
+      expr: "not(has_top_line) or (abs(top_line[1][1]) < 0.0001 and abs(top_line[count(top_line)][1] - path_length) < 0.0001)"
+      severity: "warning"
+      message: "The top line should start at the wall start (s = 0) and end at the wall end."
+    top_line_order:
+      expr: "not(has_top_line) or min(for k in 1..count(top_line) - 1 return top_line[k + 1][1] - top_line[k][1]) >= 0"
+      severity: "error"
+      message: "The points of the top line must follow along the wall."
+  rulesets: {}
+recipe:
+  layer_bands:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "layers"
+      as: "layer"
+      index: "i"
+      do: "band(path, left_face - layer_start[i], left_face - layer_start[i] - layer.thickness)"
+  layer_solids:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "layer_bands"
+      as: "b"
+      index: "i"
+      do: "extrude(b, bottom, top)"
+    note: "Each layer as a solid, for applications that hatch a cut by layer; the wall's 3D is the body (decision 0028)."
+    when: "not(has_top_line)"
+  outline:
+    op: "band"
+    plane: "xy"
+    args:
+      path: "path"
+      left: "left_face"
+      right: "left_face - total_thickness"
+  body:
+    op: "extrude"
+    plane: "xy"
+    args:
+      profile: "outline"
+      from: "bottom"
+      to: "top"
+    when: "not(has_top_line)"
+  axis:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "path"
+  top_line_body:
+    op: "for_each"
+    when: "has_top_line"
+    args:
+      items: "top_segments"
+      as: "q"
+      do: "if q.b[1] - q.a[1] > 0.000001 then loft([[[path[1][1] + q.a[1] * dir_x - left_face * dir_y, path[1][2] + q.a[1] * dir_y + left_face * dir_x, bottom], [path[1][1] + q.a[1] * dir_x - (left_face - total_thickness) * dir_y, path[1][2] + q.a[1] * dir_y + (left_face - total_thickness) * dir_x, bottom], [path[1][1] + q.a[1] * dir_x - (left_face - total_thickness) * dir_y, path[1][2] + q.a[1] * dir_y + (left_face - total_thickness) * dir_x, bottom + q.a[2]], [path[1][1] + q.a[1] * dir_x - left_face * dir_y, path[1][2] + q.a[1] * dir_y + left_face * dir_x, bottom + q.a[2]]], [[path[1][1] + q.b[1] * dir_x - left_face * dir_y, path[1][2] + q.b[1] * dir_y + left_face * dir_x, bottom], [path[1][1] + q.b[1] * dir_x - (left_face - total_thickness) * dir_y, path[1][2] + q.b[1] * dir_y + (left_face - total_thickness) * dir_x, bottom], [path[1][1] + q.b[1] * dir_x - (left_face - total_thickness) * dir_y, path[1][2] + q.b[1] * dir_y + (left_face - total_thickness) * dir_x, bottom + q.b[2]], [path[1][1] + q.b[1] * dir_x - left_face * dir_y, path[1][2] + q.b[1] * dir_y + left_face * dir_x, bottom + q.b[2]]]]) else []"
+    note: "One prism per piece of the top line; steps (two points at one s) have no length and make the face step."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "layers[core_index].material"
+        part: "Wall"
+        category: "structure"
+      - geometry: "top_line_body"
+        material: "layers[core_index].material"
+        part: "Wall"
+        category: "structure"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "layers[core_index].material"
+        part: "Wall"
+        category: "structure"
+      - geometry: "top_line_body"
+        material: "layers[core_index].material"
+        part: "Wall"
+        category: "structure"
+    note: "One closed solid; layers are hatched where the wall is cut (decision 0028)."
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "layers[core_index].material"
+        part: "Wall"
+        category: "structure"
+      - geometry: "top_line_body"
+        material: "layers[core_index].material"
+        part: "Wall"
+        category: "structure"
+    note: "One closed solid; layers are hatched where the wall is cut (decision 0028)."
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "outline"
+        class: "cut"
+        hatch: "layers[core_index].material"
+        role: "outline"
+    note: "Whole wall in one outline, hatched with the core material."
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "layer_bands"
+        class: "cut"
+        hatch: "each.material"
+        role: "layer"
+      - geometry: "outline"
+        class: "cut"
+        role: "outline"
+    note: "Each layer hatched with its material's cut hatch; layer lines thin, outline heavy (weights from the drawing style)."
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "layer_bands"
+        class: "cut"
+        hatch: "each.material"
+        role: "layer"
+      - geometry: "outline"
+        class: "cut"
+        role: "outline"
+    note: "Each layer hatched with its material (decision 0028: layers are drawn, the wall is one solid)."
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+    surface: "each layer's material surface pattern on visible faces (e.g. brick coursing)"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+  axis:
+    context: "axis"
+    lod: "all"
+    source: "authored"
+    ifc:
+      context: "Axis"
+      targetView: "GRAPH_VIEW"
+    items:
+      - geometry: "axis"
+        class: "annotation"
+host:
+  is_host: true
+  accepts:
+    - "IfcDoor"
+    - "IfcWindow"
+    - "IfcOpeningElement"
+    - "IfcVoidingFeature"
+    - "IfcProjectionElement"
+    - "IfcShadingDevice"
+  provides:
+    thickness: "total_thickness"
+    face_front: "left_face"
+    face_back: "total_thickness - left_face"
+    exterior: "if is_external then exterior_face else \"none\""
+    layers: "layers"
+    core_front: "left_face - core_start"
+    core_back: "core_end - left_face"
+    base: "bottom"
+    height: "height"
+    y_max: "left_face"
+    y_min: "left_face - total_thickness"
+    bottom: "bottom"
+    top: "top"
+  joins:
+    by: "layer"
+    rule: "Where walls meet, the application finds the meeting and the OPO engine trims the layers (decision 0026): core joins core, finishes wrap; layers of the same material join without a line."
+  level: "Placed on a storey; z = 0 is the storey elevation."
+handles:
+  - slot: "path"
+    kind: "points"
+    view:
+      - "plan"
+  - parameter: "unconnected_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[path[1][1], path[1][2], top]"
+    axis: "z"
+    visible: "top_mode = \"unconnected\""
+materials:
+  - "brick_masonry"
+  - "concrete_block"
+  - "mineral_wool"
+  - "plaster"
+ifc:
+  class: "IfcWall"
+  predefinedType: "if predefined_type = \"USERDEFINED\" or predefined_type = \"NOTDEFINED\" then predefined_type else predefined_type"
+  objectType: "if predefined_type = \"USERDEFINED\" then object_type else null"
+  property_sets: "all parameters of type property_set, with the values set by `value` formulas"
+  properties:
+    Pset_WallCommon.LoadBearing: "load_bearing"
+    Pset_WallCommon.IsExternal: "is_external"
+  quantities:
+    Qto_WallBaseQuantities:
+      values:
+        Length: "path_length"
+        Width: "total_thickness"
+        Height: "max_height"
+        GrossSideArea: "side_area"
+        GrossVolume: "wall_volume"
+      from_geometry:
+        - "GrossFootPrintArea"
+        - "NetFootPrintArea"
+        - "NetSideArea"
+        - "NetVolume"
+        - "GrossWeight"
+        - "NetWeight"
+  parameter_pset: "OPO_Parameters"
+  material_layer_set:
+    layers: "layers"
+    LayerSetDirection: "\"AXIS2\""
+    DirectionSense: "\"NEGATIVE\""
+    OffsetFromReferenceLine: "left_face"
+    note: "First layer = left of the path; IfcMaterialLayer.Material from each layer's material."
