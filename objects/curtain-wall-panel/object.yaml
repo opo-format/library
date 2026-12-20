@@ -96,6 +96,7 @@ interface:
   reports:
     - "thickness"
     - "offset"
+    - "rear"
 rules:
   derived:
     width: "sqrt((outline[2][1] - outline[1][1]) * (outline[2][1] - outline[1][1]) + (outline[2][2] - outline[1][2]) * (outline[2][2] - outline[1][2]) + (outline[2][3] - outline[1][3]) * (outline[2][3] - outline[1][3]))"
@@ -114,6 +115,9 @@ rules:
     offset:
       expr: "glass_shift + glass_thickness / 2"
       note: "Reported: from the grid line to the front face."
+    rear:
+      expr: "glass_thickness / 2 + (if kind = \"spandrel\" then back_panel_gap + back_panel_thickness else 0)"
+      note: "Reported: how far the panel reaches behind the centre of the glass (the back panel of a spandrel included)."
     area: "width * height"
   checks:
     size_positive:
