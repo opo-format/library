@@ -1,19 +1,632 @@
 id: "stair-spiral"
 name: "Spiral stair"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "C-05"
+description: "Spiral stair around a centre column: risers from the rise and the largest riser, fan-shaped open treads of one angle each with a thickness, a landing at the top with its own angle, turning left or right, and a helical handrail on the outer side. The treads are exact sectors with true arcs and the handrail is a round bar swept along a true helix (a revolve with a rise). Risers boards, an outer stringer and balusters are not modelled yet. Defaults are illustrative design values, not norm values; the shared stairs rule sets give UK and US limits."
+tags:
+  - "stair"
+  - "spiral"
+  - "column"
+  - "helical"
+  - "circulation"
+template: "IfcStair"
+references:
+  - ref: "ifc-4.3-add2-ifcstair"
+    role: "IFC parameters"
+    used: "Class, predefined type SPIRAL_STAIR, Pset_StairCommon property names."
+sheet:
+  scope: "Centre column with fan-shaped open treads around it, a landing at the top, and a helical handrail on the outer side. Risers, an outer stringer and balusters are not modelled yet."
+  not_in_scope:
+    - "helical stairs without a column (later)"
+    - "closed risers, outer stringer and balusters (later)"
+  ifc: "IfcStair · SPIRAL_STAIR"
+  based_on: "— · IFC `Pset_StairCommon`. No EN/ISO stair geometry norm exists; no spiral stair limits are entered (decision 0017)."
+  inputs: "Levels (or `rise_value`) · placement at the centre of the column."
+  parameters: "`rise_mode` and `rise_value` · `max_riser` (default 0.2 m, a design value) · `outer_diameter` (default 1.6 m) and `column_diameter` (default 0.1 m) · `direction` ccw | cw · `tread_angle` (default 24°) and `landing_angle` (default 24°) · `tread_thickness` · `handrail`, `handrail_height`, `handrail_radius`, `handrail_inset`."
+  rules: "Risers from the rise (ceiling of rise over the largest riser) · the stairs rule sets check riser and clear width where they have limits · the outer radius must exceed the column radius."
+  sizes: "Makers' standard diameters *(to collect, metric and imperial)*."
+  lod: "3D: treads, landing, column, handrail. Plan: outline, column, tread lines, walkline."
+parameters:
+  rise_mode:
+    type: "choice"
+    default: "storey"
+    label: "Total rise"
+    group: "Rise"
+    options:
+      - "storey"
+      - "value"
+    option_labels:
+      storey: "Storey height"
+      value: "Value"
+  rise_value:
+    type: "length"
+    default: 3.0
+    label: "Total rise"
+    group: "Rise"
+    visible: "rise_mode = \"value\""
+    limits:
+      min: 0.1
+      max: 10
+  max_riser:
+    type: "length"
+    default: 0.2
+    label: "Maximum riser"
+    group: "Steps"
+    limits:
+      min: 0.05
+      max: 0.3
+    description: "Generic design default (no EN/ISO stair geometry norm); the stairs rule sets set regional limits."
+  outer_diameter:
+    type: "length"
+    default: 1.6
+    label: "Outer diameter"
+    group: "Size"
+    limits:
+      min: 0.6
+      max: 6
+  column_diameter:
+    type: "length"
+    default: 0.1
+    label: "Column diameter"
+    group: "Size"
+    limits:
+      min: 0.02
+      max: 1.0
+  direction:
+    type: "choice"
+    default: "ccw"
+    label: "Turning"
+    group: "Geometry"
+    options:
+      - "ccw"
+      - "cw"
+    option_labels:
+      ccw: "Up to the left (counter-clockwise)"
+      cw: "Up to the right (clockwise)"
+  tread_angle:
+    type: "angle"
+    default: 24.0
+    label: "Angle of one tread"
+    group: "Geometry"
+    limits:
+      min: 5
+      max: 60
+  landing_angle:
+    type: "angle"
+    default: 24.0
+    label: "Angle of the landing"
+    group: "Geometry"
+    limits:
+      min: 5
+      max: 180
+  tread_thickness:
+    type: "length"
+    default: 0.04
+    label: "Tread thickness"
+    group: "Treads"
+    limits:
+      min: 0.01
+      max: 0.2
+  tread_material:
+    type: "material"
+    default: "timber"
+    label: "Treads and landing"
+    group: "Materials"
+    options: "materials"
+  column_material:
+    type: "material"
+    default: "steel"
+    label: "Column"
+    group: "Materials"
+    options: "materials"
+  handrail:
+    type: "boolean"
+    default: true
+    label: "Handrail on the outer side"
+    group: "Railings"
+  handrail_height:
+    type: "length"
+    default: 0.9
+    label: "Handrail height above the treads"
+    group: "Railings"
+    limits:
+      min: 0.6
+      max: 1.2
+    description: "Measured vertically above the middle of the tread; the handrails rule sets check it."
+  handrail_radius:
+    type: "length"
+    default: 0.02
+    label: "Handrail radius"
+    group: "Railings"
+    limits:
+      min: 0.01
+      max: 0.05
+  handrail_inset:
+    type: "length"
+    default: 0.05
+    label: "Handrail distance from the outer edge"
+    group: "Railings"
+    limits:
+      min: 0.0
+      max: 0.3
+  Pset_ConcreteElementGeneral:
+    type: "property_set"
+    default: {}
+    label: "Pset_ConcreteElementGeneral"
+    group: "IFC data"
+    properties:
+      - name: "AssemblyPlace"
+        measure: "IfcLabel"
+        enum:
+          - "FACTORY"
+          - "OFFSITE"
+          - "SITE"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "CastingMethod"
+        measure: "IfcLabel"
+        enum:
+          - "INSITU"
+          - "MIXED"
+          - "PRECAST"
+          - "PRINTED"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "StructuralClass"
+        measure: "IfcLabel"
+      - name: "StrengthClass"
+        measure: "IfcLabel"
+      - name: "ExposureClass"
+        measure: "IfcLabel"
+      - name: "ReinforcementVolumeRatio"
+        measure: "IfcMassDensityMeasure"
+      - name: "ReinforcementAreaRatio"
+        measure: "IfcAreaDensityMeasure"
+      - name: "DimensionalAccuracyClass"
+        measure: "IfcLabel"
+      - name: "ConstructionToleranceClass"
+        measure: "IfcLabel"
+      - name: "ConcreteCover"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ConcreteCoverAtMainBars"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ConcreteCoverAtLinks"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ReinforcementStrengthClass"
+        measure: "IfcLabel"
+    optional: true
+  Pset_PrecastConcreteElementFabrication:
+    type: "property_set"
+    default: {}
+    label: "Pset_PrecastConcreteElementFabrication"
+    group: "IFC data"
+    properties:
+      - name: "TypeDesignation"
+        measure: "IfcLabel"
+      - name: "ProductionLotId"
+        measure: "IfcIdentifier"
+      - name: "SerialNumber"
+        measure: "IfcIdentifier"
+      - name: "PieceMark"
+        measure: "IfcLabel"
+      - name: "AsBuiltLocationNumber"
+        measure: "IfcLabel"
+      - name: "ActualProductionDate"
+        measure: "IfcDateTime"
+      - name: "ActualErectionDate"
+        measure: "IfcDateTime"
+    optional: true
+  Pset_PrecastConcreteElementGeneral:
+    type: "property_set"
+    default: {}
+    label: "Pset_PrecastConcreteElementGeneral"
+    group: "IFC data"
+    properties:
+      - name: "TypeDesignation"
+        measure: "IfcLabel"
+      - name: "CornerChamfer"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ManufacturingToleranceClass"
+        measure: "IfcLabel"
+      - name: "FormStrippingStrength"
+        measure: "IfcPressureMeasure"
+      - name: "LiftingStrength"
+        measure: "IfcPressureMeasure"
+      - name: "ReleaseStrength"
+        measure: "IfcPressureMeasure"
+      - name: "MinimumAllowableSupportLength"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "InitialTension"
+        measure: "IfcPressureMeasure"
+      - name: "TendonRelaxation"
+        measure: "IfcPositiveRatioMeasure"
+      - name: "TransportationStrength"
+        measure: "IfcPressureMeasure"
+      - name: "SupportDuringTransportDescription"
+        measure: "IfcText"
+      - name: "SupportDuringTransportDocReference"
+        measure: "IfcExternalReference"
+      - name: "HollowCorePlugging"
+        measure: "IfcLabel"
+      - name: "CamberAtMidspan"
+        measure: "IfcRatioMeasure"
+      - name: "BatterAtStart"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "BatterAtEnd"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "Twisting"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "Shortening"
+        measure: "IfcRatioMeasure"
+      - name: "PieceMark"
+        measure: "IfcLabel"
+      - name: "DesignLocationNumber"
+        measure: "IfcLabel"
+    optional: true
+  Pset_StairCommon:
+    type: "property_set"
+    default: {}
+    label: "Pset_StairCommon"
+    group: "IFC data"
+    properties:
+      - name: "Reference"
+        measure: "IfcIdentifier"
+      - name: "Status"
+        measure: "IfcLabel"
+        enum:
+          - "DEMOLISH"
+          - "EXISTING"
+          - "NEW"
+          - "TEMPORARY"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "NumberOfRiser"
+        measure: "IfcCountMeasure"
+        value: "risers"
+      - name: "NumberOfTreads"
+        measure: "IfcCountMeasure"
+        value: "treads"
+      - name: "RiserHeight"
+        measure: "IfcPositiveLengthMeasure"
+        value: "riser"
+      - name: "TreadLength"
+        measure: "IfcPositiveLengthMeasure"
+        value: "tread_going"
+      - name: "NosingLength"
+        measure: "IfcLengthMeasure"
+      - name: "WalkingLineOffset"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "TreadLengthAtOffset"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "TreadLengthAtInnerSide"
+        measure: "IfcPositiveLengthMeasure"
+        value: "inner_going"
+      - name: "WaistThickness"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "RequiredHeadroom"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "HandicapAccessible"
+        measure: "IfcBoolean"
+      - name: "HasNonSkidSurface"
+        measure: "IfcBoolean"
+      - name: "IsExternal"
+        measure: "IfcBoolean"
+      - name: "ThermalTransmittance"
+        measure: "IfcThermalTransmittanceMeasure"
+      - name: "LoadBearing"
+        measure: "IfcBoolean"
+      - name: "FireRating"
+        measure: "IfcLabel"
+      - name: "FireExit"
+        measure: "IfcBoolean"
+    optional: false
+slots: {}
+rules:
+  derived:
+    total_rise: "if rise_mode = \"storey\" then level.height else rise_value"
+    risers: "ceiling(total_rise / max_riser)"
+    riser: "total_rise / risers"
+    treads:
+      expr: "risers - 1"
+      note: "The upper floor level is reached by the landing, which takes the place of the last tread."
+    turn_sign: "if direction = \"ccw\" then 1 else -1"
+    r_out: "outer_diameter / 2"
+    r_in: "column_diameter / 2"
+    r_walk:
+      expr: "(r_in + r_out) / 2"
+      note: "The walkline runs in the middle of the clear width."
+    clear_width:
+      expr: "r_out - r_in"
+      note: "Between the column and the outer edge of the treads."
+    turn:
+      expr: "treads * tread_angle"
+      note: "Total angle of the treads."
+    tread_going:
+      expr: "r_walk * tread_angle * 3.141592653589793 / 180"
+      note: "Depth of a tread along the walkline."
+    inner_going:
+      expr: "r_in * tread_angle * 3.141592653589793 / 180"
+      note: "Depth of a tread at the column."
+    outer_going: "r_out * tread_angle * 3.141592653589793 / 180"
+    a0:
+      expr: "for j in 1..treads return turn_sign * (j - 1) * tread_angle"
+      note: "Angle where each tread starts."
+    a1: "for j in 1..treads return turn_sign * j * tread_angle"
+    landing_a0: "turn_sign * turn"
+    landing_a1: "turn_sign * (turn + landing_angle)"
+    rail_r: "r_out - handrail_inset"
+  checks:
+    min_risers:
+      expr: "risers >= 2"
+      severity: "error"
+      message: "A stair needs at least two risers."
+    column_fits:
+      expr: "r_out > r_in"
+      severity: "error"
+      message: "The outer diameter must be larger than the column diameter."
+    riser_range:
+      expr: "rules.stairs = null or (riser >= rules.stairs.riser_min and riser <= rules.stairs.riser_max)"
+      severity: "warning"
+      message: "Riser is outside the active rule set."
+    width_min:
+      expr: "rules.stairs = null or rules.stairs.width_min = null or clear_width >= rules.stairs.width_min"
+      severity: "warning"
+      message: "The clear width is below the active rule set."
+    handrail_range:
+      expr: "rules.handrails = null or not(handrail) or (handrail_height >= rules.handrails.height_min and handrail_height <= rules.handrails.height_max)"
+      severity: "warning"
+      message: "The handrail height is outside the active rule set."
+  rulesets:
+    stairs:
+      default: null
+      note: "Off by default. Shared variants (library rulesets/stairs) give UK and US limits; there is no EN/ISO stair geometry norm."
+      fields:
+        riser_min: "length"
+        riser_max: "length"
+        going_min: "length"
+        going_max: "length"
+        rule_min: "length"
+        rule_max: "length"
+        width_min: "length"
+        pitch_max: "number"
+    handrails:
+      default: null
+      note: "Off by default. Shared variants (library rulesets/handrails)."
+      fields:
+        height_min: "length"
+        height_max: "length"
+recipe:
+  treads_body:
+    op: "for_each"
+    args:
+      items: "for j in 1..treads return j"
+      as: "j"
+      do: "extrude(region({start: [r_out * cos(a0[j]), r_out * sin(a0[j])], segments: [{arc: {through: [r_out * cos((a0[j] + a1[j]) / 2), r_out * sin((a0[j] + a1[j]) / 2)], to: [r_out * cos(a1[j]), r_out * sin(a1[j])]}}, {line: {to: [r_in * cos(a1[j]), r_in * sin(a1[j])]}}, {arc: {through: [r_in * cos((a0[j] + a1[j]) / 2), r_in * sin((a0[j] + a1[j]) / 2)], to: [r_in * cos(a0[j]), r_in * sin(a0[j])]}}], closed: true}), j * riser - tread_thickness, j * riser)"
+    note: "One exact extrusion of a sector with true arcs per tread."
+  tread_plans:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "for j in 1..treads return j"
+      as: "j"
+      do: "region({start: [r_out * cos(a0[j]), r_out * sin(a0[j])], segments: [{arc: {through: [r_out * cos((a0[j] + a1[j]) / 2), r_out * sin((a0[j] + a1[j]) / 2)], to: [r_out * cos(a1[j]), r_out * sin(a1[j])]}}, {line: {to: [r_in * cos(a1[j]), r_in * sin(a1[j])]}}, {arc: {through: [r_in * cos((a0[j] + a1[j]) / 2), r_in * sin((a0[j] + a1[j]) / 2)], to: [r_in * cos(a0[j]), r_in * sin(a0[j])]}}], closed: true})"
+  landing_body:
+    op: "extrude"
+    args:
+      profile: "region({start: [r_out * cos(landing_a0), r_out * sin(landing_a0)], segments: [{arc: {through: [r_out * cos((landing_a0 + landing_a1) / 2), r_out * sin((landing_a0 + landing_a1) / 2)], to: [r_out * cos(landing_a1), r_out * sin(landing_a1)]}}, {line: {to: [r_in * cos(landing_a1), r_in * sin(landing_a1)]}}, {arc: {through: [r_in * cos((landing_a0 + landing_a1) / 2), r_in * sin((landing_a0 + landing_a1) / 2)], to: [r_in * cos(landing_a0), r_in * sin(landing_a0)]}}], closed: true})"
+      from: "total_rise - tread_thickness"
+      to: "total_rise"
+  column:
+    op: "cylinder"
+    args:
+      start: "[0, 0, 0]"
+      end: "[0, 0, total_rise]"
+      radius: "r_in"
+  rail_profile:
+    op: "circle"
+    plane: "xz"
+    when: "handrail"
+    args:
+      center: "[rail_r, riser / 2 + handrail_height]"
+      radius: "handrail_radius"
+  handrail_body:
+    op: "revolve"
+    when: "handrail"
+    args:
+      profile: "rail_profile"
+      center: "[0, 0, 0]"
+      axis: "[0, 0, 1]"
+      angle: "turn_sign * turn"
+      rise: "treads * riser"
+    note: "A round bar along a true helix: the profile turns about the column axis and climbs with the treads."
+  outline:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[0, 0]"
+      radius: "r_out"
+  column_plan:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[0, 0]"
+      radius: "r_in"
+  tread_lines:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "for j in 1..treads + 1 return j"
+      as: "j"
+      do: "line([r_in * cos(turn_sign * (j - 1) * tread_angle), r_in * sin(turn_sign * (j - 1) * tread_angle)], [r_out * cos(turn_sign * (j - 1) * tread_angle), r_out * sin(turn_sign * (j - 1) * tread_angle)])"
+  walk_line:
+    op: "arc"
+    plane: "xy"
+    args:
+      center: "[0, 0]"
+      radius: "r_walk"
+      start_angle: "tread_angle * turn_sign / 2"
+      end_angle: "turn_sign * (turn + landing_angle / 2)"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "treads_body"
+        material: "tread_material"
+      - geometry: "landing_body"
+        material: "tread_material"
+      - geometry: "column"
+        material: "column_material"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "treads_body"
+        material: "tread_material"
+        part: "Treads"
+      - geometry: "landing_body"
+        material: "tread_material"
+        part: "Landing"
+      - geometry: "column"
+        material: "column_material"
+        part: "Column"
+      - geometry: "handrail_body"
+        material: "column_material"
+        part: "Handrail"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "treads_body"
+        material: "tread_material"
+        part: "Treads"
+      - geometry: "landing_body"
+        material: "tread_material"
+        part: "Landing"
+      - geometry: "column"
+        material: "column_material"
+        part: "Column"
+      - geometry: "handrail_body"
+        material: "column_material"
+        part: "Handrail"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "project"
+    overlay:
+      - geometry: "tread_lines"
+        class: "annotation"
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "project"
+    overlay:
+      - geometry: "tread_lines"
+        class: "annotation"
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "project"
+    overlay:
+      - geometry: "tread_lines"
+        class: "annotation"
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+host:
+  is_host: false
+  level: "Base on a storey, top at the next storey (or a set rise)."
+  slab_opening:
+    note: "The application cuts the upper slab over the outer circle plus headroom."
+materials:
+  - "timber"
+  - "steel"
+  - "reinforced_concrete"
 ifc:
   class: "IfcStair"
   predefinedType: "SPIRAL_STAIR"
-sheet:
-  scope: "Centre column with fan-shaped treads around it, optional outer stringer, helical handrail, landing at top."
-  not_in_scope:
-    - "helical stairs without a column (later)"
-  ifc: "IfcStair · SPIRAL_STAIR"
-  based_on: "— · IRC spiral rules."
-  inputs: "Levels · centre point."
-  parameters: "`outer_diameter` (default 1.6 m / 5'), `column_diameter` (default 0.1 m / 4\") · `rotation` (total angle, derived from risers × tread angle) · `direction` cw | ccw · `tread_angle` · `top_landing` (angle) · balusters per tread."
-  rules: "IRC: clear width ≥ 26\", rise ≤ 9½\", tread ≥ 7½\" at 12\" from the narrow edge, headroom ≥ 6'6\" · EU: no EN/ISO rule; project values."
-  sizes: "Makers' standard diameters *(to collect, metric and imperial)*."
-  lod: "Plan: circle, tread radials, walkline arc, cut line, UP arrow."
+  property_sets: "all parameters of type property_set, with the values set by `value` formulas"
+  properties:
+    Pset_StairCommon.NumberOfRiser: "risers"
+    Pset_StairCommon.NumberOfTreads: "treads"
+    Pset_StairCommon.RiserHeight: "riser"
+    Pset_StairCommon.TreadLength: "tread_going"
+    Pset_StairCommon.TreadLengthAtInnerSide: "inner_going"
+  quantities: {}
+  parameter_pset: "OPO_Parameters"
+  decomposition: "IfcStair aggregating one IfcStairFlight for the treads and the landing."
