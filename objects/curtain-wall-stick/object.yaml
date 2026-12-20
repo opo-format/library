@@ -24,15 +24,112 @@ sheet:
   parameters: "grid U/V (see shared rules) · `mullion_profile` (face width × depth, default 0.05 × 0.15 m / 2\" × 6\") · `transom_profile` · `joint_vertical`, `joint_horizontal` captured | butt_joint | ssg · `cap_profile` (captured: depth, shape) · `butt_joint_width` (default 0.015–0.02 m) · `glass_thickness` (IGU, default 0.032 m) · `glass_offset` (glass plane vs. mullion face) · `spandrel_zone` per floor (height from slab) · `slab_edge` (fire stop line, bracket type)."
   rules: "Shared rules + mullion span between anchors (floor-to-floor) vs. depth."
 parameters:
+  columns_mode:
+    type: "choice"
+    default: "module"
+    label: "Columns"
+    group: "Grid"
+    options:
+      - "module"
+      - "count"
+      - "size"
+    option_labels:
+      module: "On a module (best division of each run)"
+      count: "A fixed number in each run (1 is a single cell)"
+      size: "Cells of a fixed width, the rest in a cell at one end"
+    description: "How each straight run of the baseline is divided between the mullions."
   module:
     type: "length"
     default: 1.5
     label: "Module (mullion spacing)"
     group: "Grid"
+    visible: "columns_mode = \"module\""
     limits:
       min: 0.6
       max: 4.0
     description: "Target spacing; the bays are scaled to fit each straight run (best division)."
+  columns_count:
+    type: "integer"
+    default: 3
+    label: "Columns in each run"
+    group: "Grid"
+    visible: "columns_mode = \"count\""
+    limits:
+      min: 1
+      max: 40
+    description: "Equal columns in every straight run of the baseline; 1 gives a single cell between the corner posts or wall ends."
+  column_size:
+    type: "length"
+    default: 1.5
+    label: "Column width"
+    group: "Grid"
+    visible: "columns_mode = \"size\""
+    limits:
+      min: 0.3
+      max: 6.0
+    description: "Width of each full column; what is left over of a run is a narrower column at the end the columns do not start from (both ends when from the middle)."
+  columns_anchor:
+    type: "choice"
+    default: "start"
+    label: "Columns start from"
+    group: "Grid"
+    visible: "columns_mode = \"size\""
+    options:
+      - "start"
+      - "center"
+      - "end"
+    option_labels:
+      start: "The start of each run"
+      center: "The middle of each run"
+      end: "The end of each run"
+  rows_mode:
+    type: "choice"
+    default: "storeys"
+    label: "Rows"
+    group: "Grid"
+    options:
+      - "storeys"
+      - "count"
+      - "size"
+    option_labels:
+      storeys: "A spandrel and a vision zone in every storey"
+      count: "A fixed number over the whole height (1 is a single cell)"
+      size: "Cells of a fixed height, the rest in a cell at one end"
+    description: "How the height is divided between the transoms."
+  rows_count:
+    type: "integer"
+    default: 3
+    label: "Rows"
+    group: "Grid"
+    visible: "rows_mode = \"count\""
+    limits:
+      min: 1
+      max: 40
+    description: "Equal rows over the whole height of the wall."
+  row_size:
+    type: "length"
+    default: 1.2
+    label: "Row height"
+    group: "Grid"
+    visible: "rows_mode = \"size\""
+    limits:
+      min: 0.3
+      max: 6.0
+    description: "Height of each full row; what is left over is a lower row at the end the rows do not start from (both ends when from the middle)."
+  rows_anchor:
+    type: "choice"
+    default: "start"
+    label: "Rows start from"
+    group: "Grid"
+    visible: "rows_mode = \"size\""
+    options:
+      - "start"
+      - "center"
+      - "end"
+    option_labels:
+      start: "The bottom"
+      center: "The middle"
+      end: "The top"
   storey_height:
     type: "length"
     default: 3.3
@@ -47,6 +144,7 @@ parameters:
     default: 0.9
     label: "Spandrel zone height"
     group: "Grid"
+    visible: "rows_mode = \"storeys\""
     limits:
       min: 0.0
       max: 2.0
@@ -242,41 +340,111 @@ rules:
       expr: "(if glass_plane = \"outer\" then -glass_thickness / 2 else if glass_plane = \"inner\" then glass_thickness / 2 else 0) + glass_plane_offset"
       note: "Centre of the glass in front of the baseline (+ is the outside)."
     corner_turns:
-      expr: "if count(surface.baseline) < 3 then [] else for k in 2..count(surface.baseline) - 1 return {x: surface.baseline[k][1], y: surface.baseline[k][2], left: (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) > 0}"
-      note: "Each baseline corner and whether the baseline turns left there (an outside corner, the front being to the right)."
+      expr: "if count(surface.baseline) < 3 then [] else for k in 2..count(surface.baseline) - 1 return {x: surface.baseline[k][1], y: surface.baseline[k][2], left: (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) > 0, turn: atan2((surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]), (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))}"
+      note: "Each baseline corner, whether the baseline turns left there (an outside corner, the front being to the right) and by how many degrees (positive to the left)."
+    outside_turn:
+      expr: "if count(flatten(for t in corner_turns return if t.left then [t.turn] else [])) = 0 then 90 else max(flatten(for t in corner_turns return if t.left then [t.turn] else []))"
+      note: "The sharpest turn to the outside; every outside corner post of the wall reaches as far along its faces as this one needs, so no post runs into a transom or a pane."
+    inside_turn:
+      expr: "if count(flatten(for t in corner_turns return if t.left then [] else [-t.turn])) = 0 then 90 else max(flatten(for t in corner_turns return if t.left then [] else [-t.turn]))"
+      note: "The sharpest turn to the inside (to the right), in degrees."
+    post_leg:
+      expr: "mullion_depth + glass_offset + glass_thickness / 2"
+      note: "How far an outside corner post of the default frame member reaches at a corner that turns by 90 degrees or less."
+    reach_outside:
+      expr: "post_leg * max(1, tan(outside_turn / 2)) + max(0, -glass_shift) * tan(outside_turn / 2)"
+      note: "Clear length an outside corner takes from each run (default frame members; other members report their own)."
+    reach_inside:
+      expr: "mullion_width + max(0, glass_shift) * tan(inside_turn / 2)"
+      note: "Clear length an inside corner takes from each run (default frame members)."
+    run_lengths:
+      expr: "for k in 1..count(surface.baseline) - 1 return sqrt((surface.baseline[k + 1][1] - surface.baseline[k][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k + 1][2] - surface.baseline[k][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))"
+      note: "Length of each straight run of the baseline."
+    run_room:
+      expr: "for k in 1..count(surface.baseline) - 1 return run_lengths[k] - (if k = 1 then mullion_width / 2 else if corner_turns[k - 1].left then reach_outside else reach_inside) - (if k = count(surface.baseline) - 1 then mullion_width / 2 else if corner_turns[k].left then reach_outside else reach_inside)"
+      note: "Length left in each straight run of the baseline once the members at its two ends have taken their share."
+    min_column:
+      expr: "mullion_width + 0.01"
+      note: "The narrowest column that still has glass between its mullions."
+    min_row:
+      expr: "transom_width + 0.01"
+      note: "The lowest row that still has glass between its transoms."
+    column_leftovers:
+      expr: "if columns_mode != \"size\" then [] else flatten(for len in run_lengths return if columns_anchor = \"center\" then [modulo(len / 2 - column_size / 2 + 0.0001, column_size) - 0.0001, modulo(len / 2 + column_size / 2 + 0.0001, column_size) - 0.0001] else [modulo(len + 0.0001, column_size) - 0.0001])"
+      note: "Width of the partial column at each end of each run (about 0 where the columns fit exactly)."
+    row_leftovers:
+      expr: "if rows_mode != \"size\" then [] else if rows_anchor = \"center\" then [modulo(height / 2 - row_size / 2 + 0.0001, row_size) - 0.0001, modulo(height / 2 + row_size / 2 + 0.0001, row_size) - 0.0001] else [modulo(height + 0.0001, row_size) - 0.0001]"
+      note: "Height of the partial row at each end of the wall (about 0 where the rows fit exactly)."
     floors:
       expr: "for k in 1..max(1, ceiling(height / storey_height - 0.001)) return (k - 1) * storey_height"
       note: "Floor levels above the base inside the wall."
     levels_within:
       expr: "for f in floors return if f > 0 then f else null"
       note: "Break points of the vertical layout."
+    top_storey:
+      expr: "height - max(floors)"
+      note: "Height of the top storey, which can be lower than the others."
     v_pattern:
       expr: "if spandrel_height > 0 then [{size: spandrel_height, cls: \"spandrel\"}, {size: storey_height - spandrel_height, flexible: true, cls: \"vision\"}] else [{size: storey_height, flexible: true, cls: \"vision\"}]"
       note: "Per storey: a spandrel zone, then vision."
   checks:
     spandrel_fits:
-      expr: "spandrel_height < storey_height - 0.3"
+      expr: "rows_mode != \"storeys\" or spandrel_height < storey_height - 0.3"
       severity: "error"
       message: "The spandrel zone leaves no vision zone."
+    top_storey_fits:
+      expr: "rows_mode != \"storeys\" or top_storey > spandrel_height + transom_width + 0.01"
+      severity: "error"
+      message: "The top storey is too low for the spandrel zone: it must be higher than the spandrel zone plus the transom width, or the glass is gone. Lower the spandrel zone or make the wall higher."
+    runs_long_enough:
+      expr: "min(run_room) > 0.001"
+      severity: "error"
+      message: "A straight run of the baseline is too short for the members at its ends (a corner post takes its depth and more on each side, a wall end half a mullion width). Lengthen the run or remove the corner."
+    columns_wide_enough:
+      expr: "(columns_mode != \"count\" or min(run_room) / columns_count > min_column) and (columns_mode != \"size\" or (column_size > min_column and count(flatten(for r in column_leftovers return if r > 0.002 and r < min_column then [r] else [])) = 0))"
+      severity: "error"
+      message: "A column is too narrow for its mullions. Use fewer columns, a wider column, or a width that leaves the end column wider than a mullion (or nothing)."
+    rows_high_enough:
+      expr: "(rows_mode != \"count\" or height / rows_count > min_row) and (rows_mode != \"size\" or (row_size > min_row and count(flatten(for r in row_leftovers return if r > 0.002 and r < min_row then [r] else [])) = 0))"
+      severity: "error"
+      message: "A row is too low for its transoms. Use fewer rows, a higher row, or a height that leaves the end row higher than a transom (or nothing)."
+    corner_turn_limit:
+      expr: "outside_turn <= 150"
+      severity: "error"
+      message: "An outside corner turns by more than 150 degrees; the corner post would reach too far along the faces."
 recipe:
+  corner_out_width:
+    op: "reported"
+    args:
+      object: "component_for(frame_classes, \"corner\")"
+      name: "\"face_width\""
+      values: "{profile_width: mullion_width, profile_depth: mullion_depth, glass_offset: glass_offset, glass_thickness: glass_thickness, glass_shift: glass_shift, shape: \"corner_outside\", corner_turn: outside_turn}"
+    note: "Face width of the outside corner member: what an outside corner takes from each run, twice over."
+  corner_in_width:
+    op: "reported"
+    args:
+      object: "component_for(frame_classes, \"corner_inside\")"
+      name: "\"face_width\""
+      values: "{profile_width: mullion_width, glass_shift: glass_shift, shape: \"corner_inside\", corner_turn: inside_turn}"
+    note: "Face width of the inside corner member."
   g:
     op: "grid"
     args:
       surface: "surface"
-      u: "{pattern: [{size: module, flexible: true}], distribution: \"best_division\"}"
-      v: "{pattern: v_pattern, distribution: \"best_division\", within: flatten(for f in levels_within return if f = null then [] else [f])}"
+      u: "if columns_mode = \"count\" then {pattern: [{size: columns_count}], distribution: \"count\"} else if columns_mode = \"size\" then {pattern: [{size: column_size}], distribution: \"fixed\", origin: columns_anchor, infill: \"partial\"} else {pattern: [{size: module, flexible: true}], distribution: \"best_division\"}"
+      v: "if rows_mode = \"count\" then {pattern: [{size: rows_count, cls: \"vision\"}], distribution: \"count\"} else if rows_mode = \"size\" then {pattern: [{size: row_size, cls: \"vision\"}], distribution: \"fixed\", origin: rows_anchor, infill: \"partial\"} else {pattern: v_pattern, distribution: \"best_division\", within: flatten(for f in levels_within return if f = null then [] else [f])}"
       join: "join"
       overrides: "overrides"
       classes:
         segment: "if segment.line_cls = \"corner\" then (if flatten(for t in corner_turns return if abs(t.x - segment.start[1]) + abs(t.y - segment.start[2]) < 0.001 then [t.left] else [])[1] = false then \"corner_inside\" else \"corner\") else if segment.line_cls = \"border\" then (if segment.direction = \"v\" then \"jamb\" else if segment.start[3] < surface.base + 0.001 then \"sill\" else \"head\") else if segment.direction = \"v\" then \"mullion\" else \"transom\""
-      widths: "{mullion: reported(component_for(frame_classes, \"mullion\"), \"face_width\", {profile_width: mullion_width}), jamb: reported(component_for(frame_classes, \"jamb\"), \"face_width\", {profile_width: mullion_width}), head: reported(component_for(frame_classes, \"head\"), \"face_width\", {profile_width: transom_width}), sill: reported(component_for(frame_classes, \"sill\"), \"face_width\", {profile_width: transom_width}), corner: reported(component_for(frame_classes, \"corner\"), \"face_width\", {profile_width: mullion_width, profile_depth: mullion_depth, glass_offset: glass_offset, glass_thickness: glass_thickness, shape: \"corner_outside\"}), corner_inside: reported(component_for(frame_classes, \"corner_inside\"), \"face_width\", {profile_width: mullion_width, shape: \"corner_inside\"}), transom: reported(component_for(frame_classes, \"transom\"), \"face_width\", {profile_width: transom_width})}"
+      widths: "{mullion: reported(component_for(frame_classes, \"mullion\"), \"face_width\", {profile_width: mullion_width}), jamb: reported(component_for(frame_classes, \"jamb\"), \"face_width\", {profile_width: mullion_width}), head: reported(component_for(frame_classes, \"head\"), \"face_width\", {profile_width: transom_width}), sill: reported(component_for(frame_classes, \"sill\"), \"face_width\", {profile_width: transom_width}), corner: corner_out_width, corner_inside: corner_in_width, transom: reported(component_for(frame_classes, \"transom\"), \"face_width\", {profile_width: transom_width})}"
     note: "Mullions on the module, a spandrel and a vision zone in every storey."
   frames:
     op: "for_each"
     args:
       items: "g.segments"
       as: "s"
-      do: "instance(if s.component != null then s.component else component_for(frame_classes, s.cls), if s.values != null then s.values else {profile_width: if s.direction = \"v\" then mullion_width else transom_width, profile_depth: if s.direction = \"v\" then mullion_depth else transom_depth, joint: if s.direction = \"v\" then joint_vertical else joint_horizontal, cap_depth: cap_depth, glass_thickness: glass_thickness, glass_offset: glass_offset, shape: if s.cls = \"corner\" then \"corner_outside\" else if s.cls = \"corner_inside\" then \"corner_inside\" else \"straight\", glass_shift: glass_shift}, {path: s.path, normal: s.normal, trim_start: s.trim_start, trim_end: s.trim_end, left_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[1] then [c] else [])[1] else null), right_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[2] then [c] else [])[1] else null)})"
+      do: "instance(if s.component != null then s.component else component_for(frame_classes, s.cls), if s.values != null then s.values else {profile_width: if s.direction = \"v\" then mullion_width else transom_width, profile_depth: if s.direction = \"v\" then mullion_depth else transom_depth, joint: if s.direction = \"v\" then joint_vertical else joint_horizontal, cap_depth: cap_depth, glass_thickness: glass_thickness, glass_offset: glass_offset, shape: if s.cls = \"corner\" then \"corner_outside\" else if s.cls = \"corner_inside\" then \"corner_inside\" else \"straight\", glass_shift: glass_shift, corner_turn: outside_turn}, {path: s.path, normal: s.normal, trim_start: s.trim_start + (if join = \"v_continuous\" and s.direction = \"u\" then sum(append(flatten(for t in corner_turns return if abs(t.x - s.start[1]) + abs(t.y - s.start[2]) < 0.001 then [(if t.left then corner_out_width else corner_in_width) / 2] else []), 0)) else 0), trim_end: s.trim_end + (if join = \"v_continuous\" and s.direction = \"u\" then sum(append(flatten(for t in corner_turns return if abs(t.x - s.end[1]) + abs(t.y - s.end[2]) < 0.001 then [(if t.left then corner_out_width else corner_in_width) / 2] else []), 0)) else 0), left_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[1] then [c] else [])[1] else null), right_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[2] then [c] else [])[1] else null)})"
   panels:
     op: "for_each"
     args:
@@ -298,7 +466,7 @@ recipe:
     args:
       items: "for s in g.segments return if s.direction = \"v\" and s.start[3] < base + 0.001 then s else null"
       as: "s"
-      do: "if s = null then null else instance(component_for(frame_classes, s.cls), {profile_width: if s.direction = \"v\" then mullion_width else transom_width, profile_depth: if s.direction = \"v\" then mullion_depth else transom_depth, joint: if s.direction = \"v\" then joint_vertical else joint_horizontal, cap_depth: cap_depth, glass_thickness: glass_thickness, glass_offset: glass_offset, shape: if s.cls = \"corner\" then \"corner_outside\" else if s.cls = \"corner_inside\" then \"corner_inside\" else \"straight\", glass_shift: glass_shift}, {path: s.path, normal: s.normal, trim_start: 0, trim_end: 0, left_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[1] then [c] else [])[1] else null), right_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[2] then [c] else [])[1] else null)}, \"plan.medium\")"
+      do: "if s = null then null else instance(component_for(frame_classes, s.cls), {profile_width: if s.direction = \"v\" then mullion_width else transom_width, profile_depth: if s.direction = \"v\" then mullion_depth else transom_depth, joint: if s.direction = \"v\" then joint_vertical else joint_horizontal, cap_depth: cap_depth, glass_thickness: glass_thickness, glass_offset: glass_offset, shape: if s.cls = \"corner\" then \"corner_outside\" else if s.cls = \"corner_inside\" then \"corner_inside\" else \"straight\", glass_shift: glass_shift, corner_turn: outside_turn}, {path: s.path, normal: s.normal, trim_start: 0, trim_end: 0, left_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[1] then [c] else [])[1] else null), right_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[2] then [c] else [])[1] else null)}, \"plan.medium\")"
   plan_glass:
     op: "for_each"
     plane: "xy"
