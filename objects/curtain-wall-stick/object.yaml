@@ -369,15 +369,31 @@ slots:
       baseline: [[0.0, 0.0], [6.0, 0.0], [6.0, 3.0]]
       base: 0.0
       top: 6.6
-    description: "Baseline in plan (the glass plane, front to the right) with base and top heights."
+    description: "Either a baseline in plan (the glass plane, front to the right) with base and top heights, and an optional lean in degrees (one straight segment: positive leans towards the front), or a flat convex face of three or more corners, counter-clockwise from the front (a gable, a sloping or leaning front)."
   overrides:
     type: "overrides"
     default: []
     description: "Edits of this placed wall: remove a transom or mullion to merge cells, change a class, put another object in a cell or on a segment."
 rules:
   derived:
-    base: "surface.base"
-    top: "surface.top"
+    is_face:
+      expr: "surface.face != null"
+      note: "The surface is a flat polygon (a gable, a sloping or leaning front), not a baseline with heights."
+    lean:
+      expr: "if surface.lean = null then 0 else surface.lean"
+      note: "Degrees the baseline surface leans about its base line (positive towards the front)."
+    base: "if is_face then min(for p in surface.face return p[3]) else surface.base"
+    top: "if is_face then max(for p in surface.face return p[3]) else surface.top"
+    face_next: "if is_face then (for k in 1..count(surface.face) return if k = count(surface.face) then 1 else k + 1) else []"
+    face_normal:
+      expr: "if is_face then [sum(for k in 1..count(surface.face) return (surface.face[k][2] - surface.face[face_next[k]][2]) * (surface.face[k][3] + surface.face[face_next[k]][3])), sum(for k in 1..count(surface.face) return (surface.face[k][3] - surface.face[face_next[k]][3]) * (surface.face[k][1] + surface.face[face_next[k]][1])), sum(for k in 1..count(surface.face) return (surface.face[k][1] - surface.face[face_next[k]][1]) * (surface.face[k][2] + surface.face[face_next[k]][2]))] else []"
+      note: "Normal of the face from its corners (counter-clockwise from the front); only its direction matters here."
+    face_across:
+      expr: "if is_face = false then [] else if sqrt(face_normal[1] * face_normal[1] + face_normal[2] * face_normal[2]) < 0.000001 * sqrt(face_normal[1] * face_normal[1] + face_normal[2] * face_normal[2] + face_normal[3] * face_normal[3]) then (for k in 1..3 return (surface.face[2][k] - surface.face[1][k]) / sqrt((surface.face[2][1] - surface.face[1][1]) * (surface.face[2][1] - surface.face[1][1]) + (surface.face[2][2] - surface.face[1][2]) * (surface.face[2][2] - surface.face[1][2]) + (surface.face[2][3] - surface.face[1][3]) * (surface.face[2][3] - surface.face[1][3]))) else [-face_normal[2] / sqrt(face_normal[1] * face_normal[1] + face_normal[2] * face_normal[2]), face_normal[1] / sqrt(face_normal[1] * face_normal[1] + face_normal[2] * face_normal[2]), 0]"
+      note: "The grid's u direction on the face: horizontal in the plane of the face (along the first edge of a horizontal face)."
+    face_width:
+      expr: "if is_face then max(for p in surface.face return p[1] * face_across[1] + p[2] * face_across[2] + p[3] * face_across[3]) - min(for p in surface.face return p[1] * face_across[1] + p[2] * face_across[2] + p[3] * face_across[3]) else 0"
+      note: "Extent of the face along u: the length of the one straight run of a face."
     height: "top - base"
     glass_shift:
       expr: "(if glass_plane = \"outer\" then -glass_thickness / 2 else if glass_plane = \"inner\" then glass_thickness / 2 else 0) + glass_plane_offset"
@@ -398,7 +414,7 @@ rules:
       expr: "max(glass_offset + glass_thickness / 2 + mullion_depth / 2 + mullion_box_depth / 2, glass_offset + glass_thickness / 2 + transom_depth / 2 + transom_box_depth / 2, glass_offset + glass_thickness / 2 + mullion_depth) - glass_shift"
       note: "How far the back of the frame (corner posts included, which are not turned) is behind the baseline."
     corner_turns:
-      expr: "if count(surface.baseline) < 3 then [] else for k in 2..count(surface.baseline) - 1 return {x: surface.baseline[k][1], y: surface.baseline[k][2], left: (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) > 0, turn: atan2((surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]), (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))}"
+      expr: "if is_face or count(surface.baseline) < 3 then [] else for k in 2..count(surface.baseline) - 1 return {x: surface.baseline[k][1], y: surface.baseline[k][2], left: (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) > 0, turn: atan2((surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]), (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))}"
       note: "Each baseline corner, whether the baseline turns left there (an outside corner, the front being to the right) and by how many degrees (positive to the left)."
     outside_turn:
       expr: "if count(flatten(for t in corner_turns return if t.left then [t.turn] else [])) = 0 then 90 else max(flatten(for t in corner_turns return if t.left then [t.turn] else []))"
@@ -416,10 +432,10 @@ rules:
       expr: "mullion_width + max(0, glass_shift, panel_shift) * tan(inside_turn / 2)"
       note: "Clear length an inside corner takes from each run (default frame members)."
     run_lengths:
-      expr: "for k in 1..count(surface.baseline) - 1 return sqrt((surface.baseline[k + 1][1] - surface.baseline[k][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k + 1][2] - surface.baseline[k][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))"
+      expr: "if is_face then [face_width] else for k in 1..count(surface.baseline) - 1 return sqrt((surface.baseline[k + 1][1] - surface.baseline[k][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k + 1][2] - surface.baseline[k][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))"
       note: "Length of each straight run of the baseline."
     run_room:
-      expr: "for k in 1..count(surface.baseline) - 1 return run_lengths[k] - (if k = 1 then mullion_width / 2 else if corner_turns[k - 1].left then reach_outside else reach_inside) - (if k = count(surface.baseline) - 1 then mullion_width / 2 else if corner_turns[k].left then reach_outside else reach_inside)"
+      expr: "for k in 1..count(run_lengths) return run_lengths[k] - (if k = 1 then mullion_width / 2 else if corner_turns[k - 1].left then reach_outside else reach_inside) - (if k = count(run_lengths) then mullion_width / 2 else if corner_turns[k].left then reach_outside else reach_inside)"
       note: "Length left in each straight run of the baseline once the members at its two ends have taken their share."
     min_column:
       expr: "mullion_width + 0.01"
@@ -454,6 +470,10 @@ rules:
       expr: "rows_mode != \"storeys\" or top_storey > spandrel_height + transom_width + 0.01"
       severity: "error"
       message: "The top storey is too low for the spandrel zone: it must be higher than the spandrel zone plus the transom width, or the glass is gone. Lower the spandrel zone or make the wall higher."
+    lean_fits:
+      expr: "is_face or lean = 0 or (count(surface.baseline) = 2 and abs(lean) < 80)"
+      severity: "error"
+      message: "A lean needs a baseline of one straight segment and an angle under 80 degrees. Build a leaning corner from one face per wall."
     runs_long_enough:
       expr: "min(run_room) > 0.001"
       severity: "error"
@@ -523,7 +543,7 @@ recipe:
   fire_stops_3d:
     op: "for_each"
     plane: "xy"
-    when: "fire_stops and slab_edge_gap > 0"
+    when: "fire_stops and slab_edge_gap > 0 and is_face = false"
     args:
       items: "flatten(for f in levels_within return if f = null then [] else [f])"
       as: "f"
