@@ -1,9 +1,9 @@
 id: "roof-pitched"
 name: "Pitched roof (shed, gable, hip)"
-version: "0.1.0"
+version: "0.2.0"
 status: "draft"
 priority: "P1"
-description: "Pitched roof on a rectangular plan boundary: shed (one slope), gable (two slopes, ridge along the longer or a chosen side) or hip (four slopes, ridge along the longer side). One slope angle, or the height of the ridge. Layers are measured square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Edges are cut plumb (upright). Slice of issue 136: rectangles only; other boundaries, a slope per edge, level and square edge cuts, a flat cut-off for hips and curved edges are not done yet."
+description: "Pitched roof on a rectangular plan boundary: shed (one slope), gable (two slopes, ridge along the longer or a chosen side) or hip (four slopes, ridge along the longer side). One slope angle, or the height of the ridge. Layers are measured square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Edges are cut plumb (upright). Slice of issue 136: rectangles only; holes are cut straight down through every layer (exact solid difference, proposal 0017); other boundaries, a slope per edge, level and square edge cuts, a flat cut-off for hips and curved edges are not done yet."
 tags:
 - "roof"
 - "pitched"
@@ -21,10 +21,9 @@ sheet:
   - "boundaries that are not a rectangle (needs a straight skeleton)"
   - "a slope for each edge, flat cut-off of a hip, curved edges"
   - "level and square edge cuts"
-  - "holes cut out of the 3D model (counted in the quantities)"
   - "roofs that cut each other"
   test_values: "Boundary 10 × 6 m, 30°: gable ridge 10 m long and 1.732 m above the boundary, slopes together 69.282 m²; hip ridge 4 m long, 1.732 m high, slopes together 69.282 m²; shed 10° rising across the short side: high side 1.058 m above the low side, slope 60.926 m² (issue 136)."
-  rules: "The boundary must be an axis-aligned rectangle (error). Holes are counted in the net area and volume but not cut out of the 3D model (warning)."
+  rules: "The boundary must be an axis-aligned rectangle (error)."
 parameters:
   layers:
     type: "layers"
@@ -211,6 +210,8 @@ rules:
     top_z: "elevation_offset + (if reference = \"top\" then 0 else if reference = \"core_top\" then layer_start[core_index] else if reference = \"centre\" then total_thickness / 2 else total_thickness) / cos_pitch"
     bottom_z: "top_z - total_thickness / cos_pitch"
     roof_volume: "net_area * total_thickness / cos_pitch"
+    cut_low: "top_z - total_thickness / cos_pitch - 1"
+    cut_high: "top_z + rise + 1"
   checks:
     has_layers:
       expr: "count(layers) >= 1"
@@ -228,10 +229,6 @@ rules:
       expr: "abs(gross_area - size_x * size_y) < 0.000001 * max(1, gross_area)"
       severity: "error"
       message: "This slice of the pitched roof needs an axis-aligned rectangular boundary."
-    sloped_holes:
-      expr: "count(holes) = 0"
-      severity: "warning"
-      message: "Holes are counted in the net area and volume, but not cut out of the 3D model (needs a solid difference). Plan and quantities are right."
   rulesets: {}
 recipe:
   region:
@@ -240,20 +237,27 @@ recipe:
     args:
       a: "polygon(boundary)"
       b: "for h in holes return polygon(h)"
+  hole_cutters:
+    op: "for_each"
+    args:
+      items: "holes"
+      as: "hole"
+      do: "extrude(region(hole), cut_low, cut_high)"
+    note: "Each hole as a vertical prism from below the lowest face to above the highest."
   layer_solids:
     op: "for_each"
     args:
       items: "layers"
       as: "layer"
       index: "i"
-      do: "for q in pieces return loft([for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], top_z + q.hz[k] - layer_start[i] / cos_pitch], for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], top_z + q.hz[k] - (layer_start[i] + layer.thickness) / cos_pitch]])"
+      do: "for q in pieces return difference(loft([for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], top_z + q.hz[k] - layer_start[i] / cos_pitch], for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], top_z + q.hz[k] - (layer_start[i] + layer.thickness) / cos_pitch]]), hole_cutters)"
     note: "Each layer, slope by slope. Slopes meet exactly along ridges and hips because the edges are cut plumb."
   body:
     op: "for_each"
     args:
       items: "pieces"
       as: "q"
-      do: "loft([for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], top_z + q.hz[k]], for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], top_z + q.hz[k] - total_thickness / cos_pitch]])"
+      do: "difference(loft([for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], top_z + q.hz[k]], for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], top_z + q.hz[k] - total_thickness / cos_pitch]]), hole_cutters)"
   edges:
     op: "for_each"
     args:
