@@ -1,6 +1,6 @@
 id: "door-single-swing"
 name: "Single swing door"
-version: "0.3.0"
+version: "0.4.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-01"
@@ -304,6 +304,15 @@ parameters:
       step:
         metric: 15.0
         imperial: 15.0
+  reveal_offset:
+    type: "length"
+    default: 0.0
+    label: "Frame offset from the wall centre"
+    group: "Opening"
+    limits:
+      min: -0.3
+      max: 0.3
+    description: "Moves the frame across the wall, positive towards the swing side (+y), like the window's reveal offset. 0 keeps the earlier placement; any other value measures from the wall centre, so a 0.08 m block frame in a 0.23 m wall is flush with the swing-side face at 0.075 and with the other face at -0.075."
   cut_depth:
     type: "length"
     default: 0.0
@@ -355,8 +364,8 @@ rules:
       expr: "(host.face_front - host.face_back) / 2"
       note: "Centre of the wall thickness, from the wall's location line (proposal 0004)."
     seat_y:
-      expr: "if frame_type = \"block\" then host.core_front - block_depth / 2 else wall_centre"
-      note: "Where the door's centre plane sits in the wall: block frames against the front of the core, frames that span the wall on its centre."
+      expr: "if reveal_offset != 0 then wall_centre + reveal_offset else if frame_type = \"block\" then host.core_front - block_depth / 2 else wall_centre"
+      note: "Where the door's centre plane sits in the wall. With a reveal offset: the wall centre moved by it. Without: block frames against the front of the core, frames that span the wall on its centre."
     lining_depth:
       expr: "if frame_type = \"block\" then block_depth else host.thickness"
       note: "IFC LiningDepth; wrap-around, lining and hollow metal frames span the wall."
