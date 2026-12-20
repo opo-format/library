@@ -4938,6 +4938,8 @@ IfcColumn:
         - "i_section"
         - "rect_hollow"
         - "circ_hollow"
+        - "channel"
+        - "angle"
     width:
       default: 0.3
     depth:
@@ -4953,8 +4955,8 @@ IfcColumn:
       op: "union"
       plane: "xy"
       args:
-        items: "[if profile_kind = \"circle\" or profile_kind = \"circ_hollow\" then circle([0, 0], width / 2) else rectangle([-width / 2, -depth / 2], [width / 2, depth / 2])]"
-      note: "Plan symbol of a vertical member at its axis: the circle or the bounding rectangle of the profile."
+        items: "[rotate(if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])]), [0, 0], roll - 90)]"
+      note: "Plan symbol of a vertical member at its axis: the outline of its own profile, at the justification point."
   representations:
     plan.low:
       items:
@@ -4970,6 +4972,30 @@ IfcColumn:
       default: [[0.0, 0.0, 0.0], [0.0, 0.0, 3.0]]
   materials:
     - "reinforced_concrete"
+  layers:
+    profiles-examples:
+      kind: "types"
+      system:
+        name: "Example profiles (generic sizes, not norm or maker values)"
+      variants:
+        - name: "Steel channel 100 × 200"
+          values:
+            profile_kind: "channel"
+            width: 0.1
+            depth: 0.2
+            web_thickness: 0.008
+            flange_thickness: 0.012
+            material: "steel"
+          note: "Generic size; the area is 0.003808 m² (fillets ignored). Section tables: not part of the library."
+        - name: "Steel angle 100 × 100 × 10"
+          values:
+            profile_kind: "angle"
+            width: 0.1
+            depth: 0.1
+            wall_thickness: 0.01
+            material: "steel"
+          note: "Generic size; the area is 0.0019 m² (fillets ignored). Section tables: not part of the library."
+
 IfcDeepFoundation:
   archetype: "linear"
   name: "Deep foundation (class template)"
