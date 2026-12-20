@@ -11,6 +11,91 @@ IfcWall:
   name: "Wall (class template)"
   description: "Layered wall along a path: build-up of materials with hatches, location line, base and top constraints. Hosts doors, windows and openings."
   default_type: "STANDARD"
+  slots:
+    top_line:
+      type: "polyline"
+      plane: "xz"
+      optional: true
+      default: []
+      description: "Optional top of the wall as points (s, h): s is the distance along a straight wall path from its start, h the height above the wall base. Straight lines join the points; two points at the same s make a step. The first point is at s = 0 and the last at the end of the path. Empty: flat top at the wall height. An application works the line out from what is above the wall."
+  rules:
+    derived:
+      has_top_line: "count(top_line) >= 2"
+      dir_len: "sqrt((path[2][1] - path[1][1]) ** 2 + (path[2][2] - path[1][2]) ** 2)"
+      dir_x: "(path[2][1] - path[1][1]) / dir_len"
+      dir_y: "(path[2][2] - path[1][2]) / dir_len"
+      top_segments:
+        expr: "if has_top_line then for k in 1..count(top_line) - 1 return {a: top_line[k], b: top_line[k + 1]} else []"
+        note: "Pieces of the wall between neighbouring top-line points."
+      side_area:
+        expr: "if has_top_line then sum(for q in top_segments return (q.a[2] + q.b[2]) / 2 * (q.b[1] - q.a[1])) else path_length * height"
+        note: "Side area of the true shape (one face), above the wall base."
+      wall_volume: "side_area * total_thickness"
+      max_height:
+        expr: "if has_top_line then max(for q in top_line return q[2]) else height"
+        note: "Height quantity: the highest point of the wall."
+    checks:
+      top_line_straight:
+        expr: "not(has_top_line) or count(path) = 2"
+        severity: "warning"
+        message: "A top line is drawn for a straight wall path (two points); a bent path is drawn with a flat top."
+      top_line_ends:
+        expr: "not(has_top_line) or (abs(top_line[1][1]) < 0.0001 and abs(top_line[count(top_line)][1] - path_length) < 0.0001)"
+        severity: "warning"
+        message: "The top line should start at the wall start (s = 0) and end at the wall end."
+      top_line_order:
+        expr: "not(has_top_line) or min(for k in 1..count(top_line) - 1 return top_line[k + 1][1] - top_line[k][1]) >= 0"
+        severity: "error"
+        message: "The points of the top line must follow along the wall."
+  recipe:
+    body:
+      when: "not(has_top_line)"
+    layer_solids:
+      when: "not(has_top_line)"
+    top_line_body:
+      op: "for_each"
+      when: "has_top_line"
+      args:
+        items: "top_segments"
+        as: "q"
+        do: "if q.b[1] - q.a[1] > 0.000001 then loft([[[path[1][1] + q.a[1] * dir_x - left_face * dir_y, path[1][2] + q.a[1] * dir_y + left_face * dir_x, bottom], [path[1][1] + q.a[1] * dir_x - (left_face - total_thickness) * dir_y, path[1][2] + q.a[1] * dir_y + (left_face - total_thickness) * dir_x, bottom], [path[1][1] + q.a[1] * dir_x - (left_face - total_thickness) * dir_y, path[1][2] + q.a[1] * dir_y + (left_face - total_thickness) * dir_x, bottom + q.a[2]], [path[1][1] + q.a[1] * dir_x - left_face * dir_y, path[1][2] + q.a[1] * dir_y + left_face * dir_x, bottom + q.a[2]]], [[path[1][1] + q.b[1] * dir_x - left_face * dir_y, path[1][2] + q.b[1] * dir_y + left_face * dir_x, bottom], [path[1][1] + q.b[1] * dir_x - (left_face - total_thickness) * dir_y, path[1][2] + q.b[1] * dir_y + (left_face - total_thickness) * dir_x, bottom], [path[1][1] + q.b[1] * dir_x - (left_face - total_thickness) * dir_y, path[1][2] + q.b[1] * dir_y + (left_face - total_thickness) * dir_x, bottom + q.b[2]], [path[1][1] + q.b[1] * dir_x - left_face * dir_y, path[1][2] + q.b[1] * dir_y + left_face * dir_x, bottom + q.b[2]]]]) else []"
+      note: "One prism per piece of the top line; steps (two points at one s) have no length and make the face step."
+  representations:
+    model.low:
+      items:
+        - geometry: "body"
+          material: "layers[core_index].material"
+          part: "Wall"
+          category: "structure"
+        - geometry: "top_line_body"
+          material: "layers[core_index].material"
+          part: "Wall"
+          category: "structure"
+    model.medium:
+      items:
+        - geometry: "body"
+          material: "layers[core_index].material"
+          part: "Wall"
+          category: "structure"
+        - geometry: "top_line_body"
+          material: "layers[core_index].material"
+          part: "Wall"
+          category: "structure"
+    model.high:
+      items:
+        - geometry: "body"
+          material: "layers[core_index].material"
+          part: "Wall"
+          category: "structure"
+        - geometry: "top_line_body"
+          material: "layers[core_index].material"
+          part: "Wall"
+          category: "structure"
+  ifc:
+    quantities:
+      Height: "max_height"
+      GrossSideArea: "side_area"
+      GrossVolume: "wall_volume"
   layers:
     types-examples:
       kind: "types"
