@@ -1,0 +1,541 @@
+id: "stair-curved"
+name: "Curved stair"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+description: "Stair along a curved walkline (lines and arcs in one curve, no centre column): equal treads along the walkline with edges square to it, sides at a fixed distance left and right as true arcs, open treads or a solid block under each tread down to a stepped underside, and the going on the inner and outer side reported with a check for treads that get too narrow inside. Built with exact sweeps (band of sub_curve of the walkline, proposal 0015). Defaults are illustrative design values, not norm values; the shared stairs rule sets give UK and US limits."
+tags:
+  - "stair"
+  - "curved"
+  - "walkline"
+  - "helical"
+  - "circulation"
+template: "IfcStair"
+references:
+  - ref: "ifc-4.3-add2-ifcstair"
+    role: "IFC parameters"
+    used: "Class, predefined type CURVED_RUN_STAIR, Pset_StairCommon property names."
+sheet:
+  scope: "Stair along a drawn curve of lines and arcs: treads of equal depth along the walkline, sides at a fixed distance left and right as true curves, risers from the rise. Handrails, a smooth soffit, balanced winders and landings are not modelled yet (use stair-walkline for landings and winders, stair-spiral for a stair around a column)."
+  not_in_scope:
+    - "handrails that follow the curve (later)"
+    - "a smooth sloping underside (the underside of the blocks is stepped)"
+    - "landings and winders (stair-walkline)"
+  ifc: "IfcStair · CURVED_RUN_STAIR"
+  based_on: "— · spec §4.3 curves, `sub_curve`, `band` and exact extrusions (proposal 0015). No EN/ISO stair geometry norm exists; no limits are entered (decision 0017)."
+  inputs: "Slot `walkline` (curve of lines and arcs, drawn up the stair from the first riser) · levels."
+  parameters: "`rise_mode` and `rise_value` · `max_riser` · `left_width` and `right_width` of the stair beside the walkline · `first_tread_offset` · `structure` treads | blocks · `tread_thickness` · `waist_thickness` · `min_inner_going`."
+  rules: "Risers from the rise (ceiling of rise over the largest riser) · treads share the walkline length equally · going on the inner and outer side from the radius at each tread · the stairs rule sets check riser, width and going where they have limits."
+  sizes: "Makers' standard sizes *(to collect)*."
+  lod: "3D: exact treads (and blocks). Plan: tread outlines and the walkline."
+parameters:
+  rise_mode:
+    type: "choice"
+    default: "storey"
+    label: "Total rise"
+    group: "Rise"
+    options:
+      - "storey"
+      - "value"
+    option_labels:
+      storey: "Storey height"
+      value: "Value"
+  rise_value:
+    type: "length"
+    default: 3.0
+    label: "Total rise"
+    group: "Rise"
+    visible: "rise_mode = \"value\""
+    limits:
+      min: 0.1
+      max: 10
+  max_riser:
+    type: "length"
+    default: 0.18
+    label: "Maximum riser"
+    group: "Steps"
+    limits:
+      min: 0.05
+      max: 0.3
+    description: "Generic design default (no EN/ISO stair geometry norm); the stairs rule sets set regional limits."
+  left_width:
+    type: "length"
+    default: 0.5
+    label: "Width left of the walkline"
+    group: "Size"
+    limits:
+      min: 0.1
+      max: 3
+  right_width:
+    type: "length"
+    default: 0.5
+    label: "Width right of the walkline"
+    group: "Size"
+    limits:
+      min: 0.1
+      max: 3
+  first_tread_offset:
+    type: "length"
+    default: 0.0
+    label: "Start of the first tread along the walkline"
+    group: "Geometry"
+    limits:
+      min: 0.0
+      max: 20
+  min_inner_going:
+    type: "length"
+    default: 0.1
+    label: "Smallest going on the inner side"
+    group: "Geometry"
+    limits:
+      min: 0.0
+      max: 0.4
+    description: "Illustrative design value (no EN/ISO stair geometry norm): treads narrower than this on the inner side are reported."
+  structure:
+    type: "choice"
+    default: "treads"
+    label: "Structure"
+    group: "Treads"
+    options:
+      - "treads"
+      - "blocks"
+    option_labels:
+      treads: "Open treads"
+      blocks: "Block under each tread"
+  tread_thickness:
+    type: "length"
+    default: 0.04
+    label: "Tread thickness"
+    group: "Treads"
+    limits:
+      min: 0.01
+      max: 0.2
+  waist_thickness:
+    type: "length"
+    default: 0.15
+    label: "Thickness below the steps (blocks)"
+    group: "Treads"
+    visible: "structure = \"blocks\""
+    limits:
+      min: 0.05
+      max: 0.5
+    description: "Measured below the nosing line of the step under it; the underside of the blocks is stepped."
+  tread_material:
+    type: "material"
+    default: "timber"
+    label: "Treads"
+    group: "Materials"
+    options: "materials"
+  Pset_ConcreteElementGeneral:
+    type: "property_set"
+    default: {}
+    label: "Pset_ConcreteElementGeneral"
+    group: "IFC data"
+    properties:
+      - name: "AssemblyPlace"
+        measure: "IfcLabel"
+        enum:
+          - "FACTORY"
+          - "OFFSITE"
+          - "SITE"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "CastingMethod"
+        measure: "IfcLabel"
+        enum:
+          - "INSITU"
+          - "MIXED"
+          - "PRECAST"
+          - "PRINTED"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "StructuralClass"
+        measure: "IfcLabel"
+      - name: "StrengthClass"
+        measure: "IfcLabel"
+      - name: "ExposureClass"
+        measure: "IfcLabel"
+      - name: "ReinforcementVolumeRatio"
+        measure: "IfcMassDensityMeasure"
+      - name: "ReinforcementAreaRatio"
+        measure: "IfcAreaDensityMeasure"
+      - name: "DimensionalAccuracyClass"
+        measure: "IfcLabel"
+      - name: "ConstructionToleranceClass"
+        measure: "IfcLabel"
+      - name: "ConcreteCover"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ConcreteCoverAtMainBars"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ConcreteCoverAtLinks"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ReinforcementStrengthClass"
+        measure: "IfcLabel"
+    optional: true
+  Pset_PrecastConcreteElementFabrication:
+    type: "property_set"
+    default: {}
+    label: "Pset_PrecastConcreteElementFabrication"
+    group: "IFC data"
+    properties:
+      - name: "TypeDesignation"
+        measure: "IfcLabel"
+      - name: "ProductionLotId"
+        measure: "IfcIdentifier"
+      - name: "SerialNumber"
+        measure: "IfcIdentifier"
+      - name: "PieceMark"
+        measure: "IfcLabel"
+      - name: "AsBuiltLocationNumber"
+        measure: "IfcLabel"
+      - name: "ActualProductionDate"
+        measure: "IfcDateTime"
+      - name: "ActualErectionDate"
+        measure: "IfcDateTime"
+    optional: true
+  Pset_PrecastConcreteElementGeneral:
+    type: "property_set"
+    default: {}
+    label: "Pset_PrecastConcreteElementGeneral"
+    group: "IFC data"
+    properties:
+      - name: "TypeDesignation"
+        measure: "IfcLabel"
+      - name: "CornerChamfer"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ManufacturingToleranceClass"
+        measure: "IfcLabel"
+      - name: "FormStrippingStrength"
+        measure: "IfcPressureMeasure"
+      - name: "LiftingStrength"
+        measure: "IfcPressureMeasure"
+      - name: "ReleaseStrength"
+        measure: "IfcPressureMeasure"
+      - name: "MinimumAllowableSupportLength"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "InitialTension"
+        measure: "IfcPressureMeasure"
+      - name: "TendonRelaxation"
+        measure: "IfcPositiveRatioMeasure"
+      - name: "TransportationStrength"
+        measure: "IfcPressureMeasure"
+      - name: "SupportDuringTransportDescription"
+        measure: "IfcText"
+      - name: "SupportDuringTransportDocReference"
+        measure: "IfcExternalReference"
+      - name: "HollowCorePlugging"
+        measure: "IfcLabel"
+      - name: "CamberAtMidspan"
+        measure: "IfcRatioMeasure"
+      - name: "BatterAtStart"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "BatterAtEnd"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "Twisting"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "Shortening"
+        measure: "IfcRatioMeasure"
+      - name: "PieceMark"
+        measure: "IfcLabel"
+      - name: "DesignLocationNumber"
+        measure: "IfcLabel"
+    optional: true
+  Pset_StairCommon:
+    type: "property_set"
+    default: {}
+    label: "Pset_StairCommon"
+    group: "IFC data"
+    properties:
+      - name: "Reference"
+        measure: "IfcIdentifier"
+      - name: "Status"
+        measure: "IfcLabel"
+        enum:
+          - "DEMOLISH"
+          - "EXISTING"
+          - "NEW"
+          - "TEMPORARY"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "NumberOfRiser"
+        measure: "IfcCountMeasure"
+        value: "risers"
+      - name: "NumberOfTreads"
+        measure: "IfcCountMeasure"
+        value: "treads"
+      - name: "RiserHeight"
+        measure: "IfcPositiveLengthMeasure"
+        value: "riser"
+      - name: "TreadLength"
+        measure: "IfcPositiveLengthMeasure"
+        value: "going"
+      - name: "NosingLength"
+        measure: "IfcLengthMeasure"
+      - name: "WalkingLineOffset"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "TreadLengthAtOffset"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "TreadLengthAtInnerSide"
+        measure: "IfcPositiveLengthMeasure"
+        value: "inner_going"
+      - name: "WaistThickness"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "RequiredHeadroom"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "HandicapAccessible"
+        measure: "IfcBoolean"
+      - name: "HasNonSkidSurface"
+        measure: "IfcBoolean"
+      - name: "IsExternal"
+        measure: "IfcBoolean"
+      - name: "ThermalTransmittance"
+        measure: "IfcThermalTransmittanceMeasure"
+      - name: "LoadBearing"
+        measure: "IfcBoolean"
+      - name: "FireRating"
+        measure: "IfcLabel"
+      - name: "FireExit"
+        measure: "IfcBoolean"
+    optional: false
+slots:
+  walkline:
+    type: "curve"
+    default:
+      start: [3.0, 0.0]
+      segments:
+        - arc:
+            through: [2.1213203435596424, 2.1213203435596424]
+            to: [0.0, 3.0]
+    rules:
+      open: true
+      min_segment_length: 0.01
+    description: "The walkline, drawn up the stair from the first riser to the top: lines and arcs, straight and curved pieces in one curve. Default: a quarter circle of radius 3 m."
+rules:
+  derived:
+    total_rise: "if rise_mode = \"storey\" then level.height else rise_value"
+    risers: "ceiling(total_rise / max_riser)"
+    riser: "total_rise / risers"
+    treads:
+      expr: "risers - 1"
+      note: "The upper floor level is the top of the last riser, so one tread fewer than risers."
+    walkline_length: "length(walkline)"
+    going:
+      expr: "(walkline_length - first_tread_offset) / treads"
+      note: "Depth of a tread along the walkline; the treads share the rest of the walkline equally."
+    tread_pts:
+      expr: "for j in 1..treads return {a: point_at(walkline, first_tread_offset + (j - 1) * going), b: point_at(walkline, first_tread_offset + (j - 0.5) * going), c: point_at(walkline, first_tread_offset + j * going)}"
+      note: "Start, middle and end of each tread on the walkline."
+    tread_cross: "for t in tread_pts return (t.b[1] - t.a[1]) * (t.c[2] - t.b[2]) - (t.b[2] - t.a[2]) * (t.c[1] - t.b[1])"
+    tread_radius:
+      expr: "for k in 1..treads return if abs(tread_cross[k]) < 1e-9 then null else sqrt((tread_pts[k].b[1] - tread_pts[k].a[1]) ** 2 + (tread_pts[k].b[2] - tread_pts[k].a[2]) ** 2) * sqrt((tread_pts[k].c[1] - tread_pts[k].b[1]) ** 2 + (tread_pts[k].c[2] - tread_pts[k].b[2]) ** 2) * sqrt((tread_pts[k].c[1] - tread_pts[k].a[1]) ** 2 + (tread_pts[k].c[2] - tread_pts[k].a[2]) ** 2) / (2 * abs(tread_cross[k]))"
+      note: "Radius of the walkline at each tread (through its start, middle and end; empty where the walkline is straight)."
+    inner_ratio:
+      expr: "for k in 1..treads return if tread_radius[k] = null then 1 else max(0, 1 - (if tread_cross[k] > 0 then left_width else right_width) / tread_radius[k])"
+      note: "Going on the inner side as a share of the going on the walkline (the inner side is the left where the walkline turns left)."
+    outer_ratio:
+      expr: "for k in 1..treads return if tread_radius[k] = null then 1 else 1 + (if tread_cross[k] > 0 then right_width else left_width) / tread_radius[k]"
+      note: "Going on the outer side as a share of the going on the walkline."
+    inner_going:
+      expr: "going * min(inner_ratio)"
+      note: "Smallest going on the inner side."
+    outer_going: "going * max(outer_ratio)"
+    block_bottom: "for n in 1..treads return max(0, n * riser - riser - waist_thickness)"
+  checks:
+    min_risers:
+      expr: "risers >= 2"
+      severity: "error"
+      message: "A stair needs at least two risers."
+    walkline_long_enough:
+      expr: "going > 0.05"
+      severity: "error"
+      message: "The walkline is too short for the number of treads, or the first tread starts too far along it."
+    inner_going_min:
+      expr: "inner_going >= min_inner_going"
+      severity: "warning"
+      message: "A tread is narrower than the smallest going on the inner side: widen the curve or make the stair narrower."
+    riser_range:
+      expr: "rules.stairs = null or (riser >= rules.stairs.riser_min and riser <= rules.stairs.riser_max)"
+      severity: "warning"
+      message: "Riser is outside the active rule set."
+    going_range:
+      expr: "rules.stairs = null or (going >= rules.stairs.going_min and going <= rules.stairs.going_max)"
+      severity: "warning"
+      message: "The going is outside the active rule set."
+    width_min:
+      expr: "rules.stairs = null or rules.stairs.width_min = null or left_width + right_width >= rules.stairs.width_min"
+      severity: "warning"
+      message: "Width is below the active rule set."
+  rulesets:
+    stairs:
+      default: null
+      note: "Off by default. Shared variants (library rulesets/stairs) give UK and US limits; there is no EN/ISO stair geometry norm."
+      fields:
+        riser_min: "length"
+        riser_max: "length"
+        going_min: "length"
+        going_max: "length"
+        rule_min: "length"
+        rule_max: "length"
+        width_min: "length"
+        pitch_max: "number"
+recipe:
+  treads_body:
+    op: "for_each"
+    args:
+      items: "for k in 1..treads return k"
+      as: "n"
+      do: "extrude(band(sub_curve(walkline, first_tread_offset + (n - 1) * going, first_tread_offset + n * going), left_width, -right_width), if structure = \"blocks\" then block_bottom[n] else n * riser - tread_thickness, n * riser)"
+    note: "One exact extrusion per tread: the band between the left and the right side of that piece of the walkline, with true arcs."
+  tread_plans:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "for k in 1..treads return k"
+      as: "n"
+      do: "band(sub_curve(walkline, first_tread_offset + (n - 1) * going, first_tread_offset + n * going), left_width, -right_width)"
+    note: "Plan outline of each tread."
+  walk_line:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "walkline"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "treads_body"
+        material: "tread_material"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "treads_body"
+        material: "tread_material"
+        part: "Treads"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "treads_body"
+        material: "tread_material"
+        part: "Treads"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "project"
+    overlay:
+      - geometry: "tread_plans"
+        class: "annotation"
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "project"
+    overlay:
+      - geometry: "tread_plans"
+        class: "annotation"
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "project"
+    overlay:
+      - geometry: "tread_plans"
+        class: "annotation"
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+host:
+  is_host: false
+  level: "Base on a storey, top at the next storey (or a set rise)."
+  slab_opening:
+    note: "The application cuts the upper slab over the plan of the stair plus headroom."
+materials:
+  - "timber"
+  - "steel"
+  - "reinforced_concrete"
+ifc:
+  class: "IfcStair"
+  predefinedType: "CURVED_RUN_STAIR"
+  property_sets: "all parameters of type property_set, with the values set by `value` formulas"
+  properties:
+    Pset_StairCommon.NumberOfRiser: "risers"
+    Pset_StairCommon.NumberOfTreads: "treads"
+    Pset_StairCommon.RiserHeight: "riser"
+    Pset_StairCommon.TreadLength: "going"
+    Pset_StairCommon.TreadLengthAtInnerSide: "inner_going"
+  quantities: {}
+  parameter_pset: "OPO_Parameters"
+  decomposition: "IfcStair aggregating one IfcStairFlight for the treads."
