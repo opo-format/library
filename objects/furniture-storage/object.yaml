@@ -1,13 +1,303 @@
 id: "furniture-storage"
 name: "Freestanding storage (sideboard, chest)"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "E-07"
+description: "Freestanding storage unit such as a sideboard or a chest: a box with a row of door or drawer fronts, on legs, on a plinth or hung on the wall. Plan shows the outline and the front divisions. Sizes are illustrative design values, not maker or norm values; none is cited, so none is marked as from a source."
+tags:
+  - "furniture"
+  - "storage"
+  - "sideboard"
+template: "IfcFurniture"
+sheet:
+  scope: "Box furniture with a row of equal fronts, on legs, on a plinth or wall hung. Simple solids; the plan symbol is the outline with the front divisions."
+  not_in_scope:
+    - "handles, shelves and drawer interiors (later)"
+    - "re-use of the kitchen unit components"
+    - "maker catalogue sizes (to_verify: no source entered)"
+  ifc: "IfcFurniture · USERDEFINED (SIDEBOARD, CHEST_OF_DRAWERS, CABINET); IFC has no predefined type for them"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the middle of the front face of the carcass; rotation."
+  parameters: "`width`, `depth`, `height` · `base` legs | plinth | wall_hung · `base_height` · `fronts` · `front_thickness`, `front_gap` · materials of carcass, fronts and legs."
+  sizes: "Defaults 1.6 × 0.45 m, 0.8 m high including the base: illustrative, to_verify against maker sizes before the object is stable. Limits are design limits, not norm values."
+  lod: "Plan: outline (low); with the front divisions and the base hidden (medium, high) · model: carcass, fronts, legs or plinth."
+parameters:
+  width:
+    type: "length"
+    default: 1.6
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.4
+      max: 3.0
+    description: "Illustrative default, to_verify."
+  depth:
+    type: "length"
+    default: 0.45
+    label: "Depth"
+    group: "Size"
+    limits:
+      min: 0.25
+      max: 0.8
+    description: "Illustrative default, to_verify."
+  height:
+    type: "length"
+    default: 0.8
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 2.0
+    description: "Overall, including the base. Illustrative default, to_verify."
+  base:
+    type: "choice"
+    default: "legs"
+    label: "Base"
+    group: "Base"
+    options:
+      - "legs"
+      - "plinth"
+      - "wall_hung"
+    option_labels:
+      legs: "On legs"
+      plinth: "On a plinth"
+      wall_hung: "Hung on the wall"
+  base_height:
+    type: "length"
+    default: 0.15
+    label: "Base height"
+    group: "Base"
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Height of the legs or plinth, or of the underside above the floor when wall hung."
+  fronts:
+    type: "integer"
+    default: 3
+    label: "Fronts"
+    group: "Fronts"
+    limits:
+      min: 1
+      max: 8
+    description: "Equal doors or drawers in a row."
+  front_thickness:
+    type: "length"
+    default: 0.02
+    label: "Front thickness"
+    group: "Fronts"
+    limits:
+      min: 0.01
+      max: 0.05
+  front_gap:
+    type: "length"
+    default: 0.004
+    label: "Gap between fronts"
+    group: "Fronts"
+    limits:
+      min: 0.001
+      max: 0.02
+  carcass_material:
+    type: "material"
+    default: "timber"
+    label: "Carcass"
+    group: "Materials"
+    options: "materials"
+  front_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Fronts"
+    group: "Materials"
+    options: "materials"
+  leg_material:
+    type: "material"
+    default: "timber"
+    label: "Legs and plinth"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    carcass_height: "height - base_height"
+    front_width: "width / fronts"
+    front_xs: "for i in 1..fronts return -width / 2 + (i - 0.5) * front_width"
+    divider_xs: "for i in 2..fronts return -width / 2 + (i - 1) * front_width"
+  checks:
+    base_lower_than_unit:
+      expr: "base_height < height - 0.2"
+      severity: "error"
+      message: "The base leaves less than 20 cm for the carcass."
+recipe:
+  carcass_body:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, base_height]"
+      max: "[width / 2, depth, height]"
+  fronts_row:
+    op: "for_each"
+    args:
+      items: "front_xs"
+      as: "c"
+      do: "box([c - front_width / 2 + front_gap / 2, -front_thickness, base_height + front_gap / 2], [c + front_width / 2 - front_gap / 2, 0, height - front_gap / 2])"
+  legs_four:
+    op: "for_each"
+    when: "base = \"legs\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "box([if c[1] < 0 then -width / 2 + 0.03 else width / 2 - 0.03 - 0.05, if c[2] < 0 then 0.03 else depth - 0.03 - 0.05, 0], [if c[1] < 0 then -width / 2 + 0.03 + 0.05 else width / 2 - 0.03, if c[2] < 0 then 0.03 + 0.05 else depth - 0.03, base_height])"
+  plinth_body:
+    op: "box"
+    when: "base = \"plinth\""
+    args:
+      min: "[-width / 2 + 0.05, 0.05, 0]"
+      max: "[width / 2 - 0.05, depth - 0.05, base_height]"
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, -front_thickness]"
+      max: "[width / 2, depth]"
+  plan_dividers:
+    op: "for_each"
+    args:
+      items: "front_xs"
+      as: "c"
+      do: "line([c - front_width / 2, -front_thickness], [c - front_width / 2, 0])"
+  plan_legs_four:
+    op: "for_each"
+    when: "base = \"legs\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "rectangle([if c[1] < 0 then -width / 2 + 0.03 else width / 2 - 0.03 - 0.05, if c[2] < 0 then 0.03 else depth - 0.03 - 0.05], [if c[1] < 0 then -width / 2 + 0.03 + 0.05 else width / 2 - 0.03, if c[2] < 0 then 0.03 + 0.05 else depth - 0.03])"
+  plan_plinth:
+    op: "rectangle"
+    plane: "xy"
+    when: "base = \"plinth\""
+    args:
+      min: "[-width / 2 + 0.05, 0.05]"
+      max: "[width / 2 - 0.05, depth - 0.05]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcass_body"
+        material: "carcass_material"
+        part: "Carcass"
+      - geometry: "fronts_row"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "legs_four"
+        material: "leg_material"
+        part: "Legs"
+      - geometry: "plinth_body"
+        material: "leg_material"
+        part: "Plinth"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcass_body"
+        material: "carcass_material"
+        part: "Carcass"
+      - geometry: "fronts_row"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "legs_four"
+        material: "leg_material"
+        part: "Legs"
+      - geometry: "plinth_body"
+        material: "leg_material"
+        part: "Plinth"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcass_body"
+        material: "carcass_material"
+        part: "Carcass"
+      - geometry: "fronts_row"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "legs_four"
+        material: "leg_material"
+        part: "Legs"
+      - geometry: "plinth_body"
+        material: "leg_material"
+        part: "Plinth"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_dividers"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+      - geometry: "plan_plinth"
+        class: "hidden"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_dividers"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+      - geometry: "plan_plinth"
+        class: "hidden"
+materials:
+  - "timber"
+  - "painted_timber"
 ifc:
   class: "IfcFurniture"
-  predefinedType: "USERDEFINED"
-sheet:
-  scope: "Box furniture on legs or plinth with doors and/or drawers; reuses the F-08 front/handle components."
-  ifc: "IfcFurniture · USERDEFINED (SIDEBOARD, CHEST_OF_DRAWERS, CABINET) · FILECABINET for office pedestals"
-  parameters: "`width`, `height`, `depth` · `fronts` layout · `base` legs | plinth | wall_hung · `handle`."
-  lod: "As F-08."
+  predefinedType: "\"USERDEFINED\""
+  parameter_pset: "OPO_Parameters"
