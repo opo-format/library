@@ -121,6 +121,80 @@ parameters:
     limits:
       min: -2
       max: 2
+  start_cut:
+    type: "choice"
+    default: "square"
+    label: "Start cut"
+    group: "Ends"
+    options:
+      - "square"
+      - "vertical"
+      - "horizontal"
+      - "plane"
+    option_labels:
+      square: "Square to the axis"
+      vertical: "Plumb (vertical plane)"
+      horizontal: "Level (horizontal plane)"
+      plane: "By a plane (normal below)"
+    description: "Cut of the start of the member (proposal 0008). A mitre is a plane: give each of two members the plane through their shared end point whose normal is the bisector of their directions."
+  start_cut_nx:
+    type: "number"
+    default: -1.0
+    label: "Start cut normal x"
+    group: "Ends"
+    visible: "start_cut = \"plane\""
+    description: "x of the normal of the cut plane, in the member's coordinates; it points out of the member. Used only when the cut is a plane."
+  start_cut_ny:
+    type: "number"
+    default: 0.0
+    label: "Start cut normal y"
+    group: "Ends"
+    visible: "start_cut = \"plane\""
+    description: "y of the normal of the cut plane, in the member's coordinates; it points out of the member. Used only when the cut is a plane."
+  start_cut_nz:
+    type: "number"
+    default: 0.0
+    label: "Start cut normal z"
+    group: "Ends"
+    visible: "start_cut = \"plane\""
+    description: "z of the normal of the cut plane, in the member's coordinates; it points out of the member. Used only when the cut is a plane."
+  end_cut:
+    type: "choice"
+    default: "square"
+    label: "End cut"
+    group: "Ends"
+    options:
+      - "square"
+      - "vertical"
+      - "horizontal"
+      - "plane"
+    option_labels:
+      square: "Square to the axis"
+      vertical: "Plumb (vertical plane)"
+      horizontal: "Level (horizontal plane)"
+      plane: "By a plane (normal below)"
+    description: "Cut of the end of the member (proposal 0008). A mitre is a plane: give each of two members the plane through their shared end point whose normal is the bisector of their directions."
+  end_cut_nx:
+    type: "number"
+    default: 1.0
+    label: "End cut normal x"
+    group: "Ends"
+    visible: "end_cut = \"plane\""
+    description: "x of the normal of the cut plane, in the member's coordinates; it points out of the member. Used only when the cut is a plane."
+  end_cut_ny:
+    type: "number"
+    default: 0.0
+    label: "End cut normal y"
+    group: "Ends"
+    visible: "end_cut = \"plane\""
+    description: "y of the normal of the cut plane, in the member's coordinates; it points out of the member. Used only when the cut is a plane."
+  end_cut_nz:
+    type: "number"
+    default: 0.0
+    label: "End cut normal z"
+    group: "Ends"
+    visible: "end_cut = \"plane\""
+    description: "z of the normal of the cut plane, in the member's coordinates; it points out of the member. Used only when the cut is a plane."
   material:
     type: "material"
     default: "steel"
@@ -181,6 +255,14 @@ rules:
     len_end: "sqrt(seg_end[1] ** 2 + seg_end[2] ** 2 + seg_end[3] ** 2)"
     p_start: "for k in 1..3 return path[1][k] - seg_start[k] / len_start * start_extension"
     p_end: "for k in 1..3 return path[count(path)][k] + seg_end[k] / len_end * end_extension"
+    start_cut_ok:
+      expr: "if start_cut = \"vertical\" then sqrt(seg_start[1] ** 2 + seg_start[2] ** 2) > 0.000001 * len_start else if start_cut = \"horizontal\" then abs(seg_start[3]) > 0.000001 * len_start else if start_cut = \"plane\" then sqrt(start_cut_nx ** 2 + start_cut_ny ** 2 + start_cut_nz ** 2) > 0 and (-(start_cut_nx * seg_start[1] + start_cut_ny * seg_start[2] + start_cut_nz * seg_start[3])) / len_start / sqrt(start_cut_nx ** 2 + start_cut_ny ** 2 + start_cut_nz ** 2) >= 0.17364817766693041 else true"
+      note: "False where the start cut cannot be made on this path (proposal 0008): a vertical cut on a vertical path, a horizontal cut on a path with no rise, a plane whose normal is more than 80 degrees from the outward direction of the axis, or a zero normal."
+    start_cut_used: "if start_cut_ok then start_cut else \"square\""
+    end_cut_ok:
+      expr: "if end_cut = \"vertical\" then sqrt(seg_end[1] ** 2 + seg_end[2] ** 2) > 0.000001 * len_end else if end_cut = \"horizontal\" then abs(seg_end[3]) > 0.000001 * len_end else if end_cut = \"plane\" then sqrt(end_cut_nx ** 2 + end_cut_ny ** 2 + end_cut_nz ** 2) > 0 and ((end_cut_nx * seg_end[1] + end_cut_ny * seg_end[2] + end_cut_nz * seg_end[3])) / len_end / sqrt(end_cut_nx ** 2 + end_cut_ny ** 2 + end_cut_nz ** 2) >= 0.17364817766693041 else true"
+      note: "False where the end cut cannot be made on this path (proposal 0008): a vertical cut on a vertical path, a horizontal cut on a path with no rise, a plane whose normal is more than 80 degrees from the outward direction of the axis, or a zero normal."
+    end_cut_used: "if end_cut_ok then end_cut else \"square\""
     axis_path:
       expr: "concatenate([p_start], sublist(path, 2, count(path) - 2), [p_end])"
       note: "Axis with the end extensions applied."
@@ -205,6 +287,14 @@ rules:
       expr: "profile_kind != \"drawn\" or (area(outline) != null and area(outline) - sum(concatenate([0], for h in holes return area(h))) > 0)"
       severity: "error"
       message: "The holes of the drawn profile leave no area (the input rule `inside` checks that each lies in the outline)."
+    start_cut_fits:
+      expr: "start_cut_ok"
+      severity: "warning"
+      message: "The start cut cannot be made on this path: a vertical cut needs a path that is not vertical, a horizontal cut a path that rises, a plane a normal within 80 degrees of the outward direction of the axis. The start is cut square until it is fixed."
+    end_cut_fits:
+      expr: "end_cut_ok"
+      severity: "warning"
+      message: "The end cut cannot be made on this path: a vertical cut needs a path that is not vertical, a horizontal cut a path that rises, a plane a normal within 80 degrees of the outward direction of the axis. The end is cut square until it is fixed."
     walls_fit:
       expr: "not((profile_kind = \"rect_hollow\" or profile_kind = \"circ_hollow\") and 2 * wall_thickness >= min(width, profile_height))"
       severity: "error"
@@ -227,6 +317,10 @@ recipe:
       profile: "profile"
       path: "axis_path"
       roll: "roll"
+      start_cut: "start_cut_used"
+      end_cut: "end_cut_used"
+      start_cut_normal: "[start_cut_nx, start_cut_ny, start_cut_nz]"
+      end_cut_normal: "[end_cut_nx, end_cut_ny, end_cut_nz]"
   axis:
     op: "path3"
     args:
