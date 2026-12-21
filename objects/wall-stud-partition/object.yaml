@@ -230,7 +230,7 @@ slots:
     plane: "xz"
     optional: true
     default: []
-    description: "Optional top of the wall as points (s, h): s is the distance along a straight wall path from its start, h the height above the wall base. Straight lines join the points; two points at the same s make a step. The first point is at s = 0 and the last at the end of the path. Empty: flat top at the wall height. An application works the line out from what is above the wall."
+    description: "Optional top of the wall as points (s, h): s is the distance along the wall path from its start, through its bends, h the height above the wall base. Straight lines join the points; two points at the same s make a step. The first point is at s = 0 and the last at the end of the path. Over each bend of a bent path the line must be level (see the check top_line_level_at_bends). Empty: flat top at the wall height. An application works the line out from what is above the wall."
   bottom_line:
     type: "polyline"
     plane: "xz"
@@ -319,6 +319,27 @@ rules:
     lined_pieces:
       expr: "for q in line_pieces return if q = null then null else {s0: q.s0, s1: q.s1, t0: max(for g in top_eff_segments return if g.b[1] - g.a[1] > 0.000001 and g.a[1] <= q.s0 + 0.000001 and q.s1 <= g.b[1] + 0.000001 then g.a[2] + (g.b[2] - g.a[2]) * (q.s0 - g.a[1]) / (g.b[1] - g.a[1]) else -1000000), t1: max(for g in top_eff_segments return if g.b[1] - g.a[1] > 0.000001 and g.a[1] <= q.s0 + 0.000001 and q.s1 <= g.b[1] + 0.000001 then g.a[2] + (g.b[2] - g.a[2]) * (q.s1 - g.a[1]) / (g.b[1] - g.a[1]) else -1000000), b0: min(for g in bottom_eff_segments return if g.b[1] - g.a[1] > 0.000001 and g.a[1] <= q.s0 + 0.000001 and q.s1 <= g.b[1] + 0.000001 then g.a[2] + (g.b[2] - g.a[2]) * (q.s0 - g.a[1]) / (g.b[1] - g.a[1]) else 1000000), b1: min(for g in bottom_eff_segments return if g.b[1] - g.a[1] > 0.000001 and g.a[1] <= q.s0 + 0.000001 and q.s1 <= g.b[1] + 0.000001 then g.a[2] + (g.b[2] - g.a[2]) * (q.s1 - g.a[1]) / (g.b[1] - g.a[1]) else 1000000)}"
       note: "Each stretch with its top and bottom heights (above the wall base) at both ends; the lines are straight inside it."
+    path_seg:
+      expr: "for k in 1..count(path) - 1 return sqrt((path[k + 1][1] - path[k][1]) ** 2 + (path[k + 1][2] - path[k][2]) ** 2)"
+      note: "Length of each straight segment of the path."
+    path_s:
+      expr: "for k in 1..count(path) return if k = 1 then 0 else sum(sublist(path_seg, 1, k - 1))"
+      note: "Distance along the path of each of its points."
+    bend_zones:
+      expr: "if count(path) < 3 then [] else for k in 2..count(path) - 1 return {a: path_s[k] - (if path_seg[k - 1] * path_seg[k] + (path[k][1] - path[k - 1][1]) * (path[k + 1][1] - path[k][1]) + (path[k][2] - path[k - 1][2]) * (path[k + 1][2] - path[k][2]) < 0.000000001 then 1000000 else max(left_face, total_thickness - left_face) * abs((path[k][1] - path[k - 1][1]) * (path[k + 1][2] - path[k][2]) - (path[k][2] - path[k - 1][2]) * (path[k + 1][1] - path[k][1])) / (path_seg[k - 1] * path_seg[k] + (path[k][1] - path[k - 1][1]) * (path[k + 1][1] - path[k][1]) + (path[k][2] - path[k - 1][2]) * (path[k + 1][2] - path[k][2]))), b: path_s[k] + (if path_seg[k - 1] * path_seg[k] + (path[k][1] - path[k - 1][1]) * (path[k + 1][1] - path[k][1]) + (path[k][2] - path[k - 1][2]) * (path[k + 1][2] - path[k][2]) < 0.000000001 then 1000000 else max(left_face, total_thickness - left_face) * abs((path[k][1] - path[k - 1][1]) * (path[k + 1][2] - path[k][2]) - (path[k][2] - path[k - 1][2]) * (path[k + 1][1] - path[k][1])) / (path_seg[k - 1] * path_seg[k] + (path[k][1] - path[k - 1][1]) * (path[k + 1][1] - path[k][1]) + (path[k][2] - path[k - 1][2]) * (path[k + 1][2] - path[k][2])))}"
+      note: "For each bend of the path (proposal 0024): the distances from d - e to d + e, e = f * tan(turn / 2), f the distance from the path to the farthest face. The top line must be level over them."
+    top_level_at_bends:
+      expr: "sum(for z in bend_zones return sum(for q in top_segments return if abs(q.b[2] - q.a[2]) > 0.000000001 and q.a[1] < z.b - 0.000000001 and q.b[1] > z.a + 0.000000001 then 1 else 0)) = 0"
+      note: "True where no step or slope of the top line lies over a bend zone."
+    bent:
+      expr: "has_top_line and count(path) > 2 and top_level_at_bends"
+      note: "A bent path under a top line that is level over its bends: drawn by cutting each leg."
+    line_top:
+      expr: "if has_top_line then max(for p in top_line return p[2]) else height"
+      note: "The highest point of the top line above the base."
+    bent_pieces:
+      expr: "if bent then flatten(for k in 1..count(path) - 1 return for r in [{lo: max(0, if k = 1 then 0 else bend_zones[k - 1].a), hi: min(path_length, if k = count(path) - 1 then path_length else bend_zones[k].b)}] return for q in top_segments return if q.b[1] - q.a[1] > 0.000001 and min(q.b[1], r.hi) - max(q.a[1], r.lo) > 0.000001 then {x: path[k][1], y: path[k][2], ux: (path[k + 1][1] - path[k][1]) / path_seg[k], uy: (path[k + 1][2] - path[k][2]) / path_seg[k], a: max(q.a[1], r.lo) - path_s[k], b: min(q.b[1], r.hi) - path_s[k], h0: q.a[2] + (q.b[2] - q.a[2]) * (max(q.a[1], r.lo) - q.a[1]) / (q.b[1] - q.a[1]), h1: q.a[2] + (q.b[2] - q.a[2]) * (min(q.b[1], r.hi) - q.a[1]) / (q.b[1] - q.a[1])} else []) else []"
+      note: "Per leg and per stretch of the top line: the leg's start (x, y) and direction (ux, uy), the stretch from a to b along the leg (reaching over the corner zones, where the line is level) and the line's height h0, h1 at both ends."
   checks:
     has_layers:
       expr: "count(layers) >= 1"
@@ -332,10 +353,10 @@ rules:
       expr: "height > 0"
       severity: "error"
       message: "The wall top is below its base."
-    top_line_straight:
-      expr: "not(has_top_line) or count(path) = 2"
+    top_line_level_at_bends:
+      expr: "not(has_top_line) or count(path) = 2 or top_level_at_bends"
       severity: "warning"
-      message: "A top line is drawn for a straight wall path (two points); a bent path is drawn with a flat top."
+      message: "Over each bend of a bent path the top line must be level, from the bend's distance less to plus the half-width of its mitre; otherwise the wall keeps its flat top."
     top_line_ends:
       expr: "not(has_top_line) or (abs(top_line[1][1]) < 0.0001 and abs(top_line[count(top_line)][1] - path_length) < 0.0001)"
       severity: "warning"
@@ -387,7 +408,7 @@ recipe:
       index: "i"
       do: "extrude(b, bottom, top)"
     note: "Each layer as a solid, for applications that hatch a cut by layer; the wall's 3D is the body (decision 0028)."
-    when: "not(lined) and not(faced)"
+    when: "not(lined) and not(faced) and not(bent)"
   outline:
     op: "band"
     plane: "xy"
@@ -402,7 +423,7 @@ recipe:
       profile: "outline"
       from: "bottom"
       to: "top"
-    when: "not(lined) and not(faced)"
+    when: "not(lined) and not(faced) and not(bent)"
   axis:
     op: "polyline"
     plane: "xy"
@@ -423,6 +444,13 @@ recipe:
       a: "if lined then [for q in lined_pieces return if q = null then [] else loft([[[path[1][1] + (q.s0) * dir_x - (left_face) * dir_y, path[1][2] + (q.s0) * dir_y + (left_face) * dir_x, bottom + q.b0], [path[1][1] + (q.s0) * dir_x - ((left_face - total_thickness)) * dir_y, path[1][2] + (q.s0) * dir_y + ((left_face - total_thickness)) * dir_x, bottom + q.b0], [path[1][1] + (q.s0) * dir_x - ((left_face - total_thickness)) * dir_y, path[1][2] + (q.s0) * dir_y + ((left_face - total_thickness)) * dir_x, bottom + q.t0], [path[1][1] + (q.s0) * dir_x - (left_face) * dir_y, path[1][2] + (q.s0) * dir_y + (left_face) * dir_x, bottom + q.t0]], [[path[1][1] + (q.s1) * dir_x - (left_face) * dir_y, path[1][2] + (q.s1) * dir_y + (left_face) * dir_x, bottom + q.b1], [path[1][1] + (q.s1) * dir_x - ((left_face - total_thickness)) * dir_y, path[1][2] + (q.s1) * dir_y + ((left_face - total_thickness)) * dir_x, bottom + q.b1], [path[1][1] + (q.s1) * dir_x - ((left_face - total_thickness)) * dir_y, path[1][2] + (q.s1) * dir_y + ((left_face - total_thickness)) * dir_x, bottom + q.t1], [path[1][1] + (q.s1) * dir_x - (left_face) * dir_y, path[1][2] + (q.s1) * dir_y + (left_face) * dir_x, bottom + q.t1]]])] else [extrude(outline, bottom, top)]"
       b: "loft([[[path[1][1] + (-0.1) * dir_x - (left_face + 0.1) * dir_y, path[1][2] + (-0.1) * dir_y + (left_face + 0.1) * dir_x, bottom + top_face_height + (-0.1) * tan(top_face_slope_along) + (left_face + 0.1) * tan(top_face_slope_across)], [path[1][1] + (-0.1) * dir_x - ((left_face - total_thickness - 0.1)) * dir_y, path[1][2] + (-0.1) * dir_y + ((left_face - total_thickness - 0.1)) * dir_x, bottom + top_face_height + (-0.1) * tan(top_face_slope_along) + ((left_face - total_thickness - 0.1)) * tan(top_face_slope_across)], [path[1][1] + (-0.1) * dir_x - ((left_face - total_thickness - 0.1)) * dir_y, path[1][2] + (-0.1) * dir_y + ((left_face - total_thickness - 0.1)) * dir_x, bottom + top_face_height + (-0.1) * tan(top_face_slope_along) + ((left_face - total_thickness - 0.1)) * tan(top_face_slope_across) + 100], [path[1][1] + (-0.1) * dir_x - (left_face + 0.1) * dir_y, path[1][2] + (-0.1) * dir_y + (left_face + 0.1) * dir_x, bottom + top_face_height + (-0.1) * tan(top_face_slope_along) + (left_face + 0.1) * tan(top_face_slope_across) + 100]], [[path[1][1] + (path_length + 0.1) * dir_x - (left_face + 0.1) * dir_y, path[1][2] + (path_length + 0.1) * dir_y + (left_face + 0.1) * dir_x, bottom + top_face_height + (path_length + 0.1) * tan(top_face_slope_along) + (left_face + 0.1) * tan(top_face_slope_across)], [path[1][1] + (path_length + 0.1) * dir_x - ((left_face - total_thickness - 0.1)) * dir_y, path[1][2] + (path_length + 0.1) * dir_y + ((left_face - total_thickness - 0.1)) * dir_x, bottom + top_face_height + (path_length + 0.1) * tan(top_face_slope_along) + ((left_face - total_thickness - 0.1)) * tan(top_face_slope_across)], [path[1][1] + (path_length + 0.1) * dir_x - ((left_face - total_thickness - 0.1)) * dir_y, path[1][2] + (path_length + 0.1) * dir_y + ((left_face - total_thickness - 0.1)) * dir_x, bottom + top_face_height + (path_length + 0.1) * tan(top_face_slope_along) + ((left_face - total_thickness - 0.1)) * tan(top_face_slope_across) + 100], [path[1][1] + (path_length + 0.1) * dir_x - (left_face + 0.1) * dir_y, path[1][2] + (path_length + 0.1) * dir_y + (left_face + 0.1) * dir_x, bottom + top_face_height + (path_length + 0.1) * tan(top_face_slope_along) + (left_face + 0.1) * tan(top_face_slope_across) + 100]]])"
     note: "The wall (flat top, or between the lines) less everything above the face; the cutter is the face plane with 0.1 m to spare on every side and 100 m of height."
+  bent_body:
+    op: "difference"
+    when: "bent"
+    args:
+      a: "[extrude(outline, bottom, bottom + line_top)]"
+      b: "for c in bent_pieces return loft([[[c.x + (c.a) * c.ux - (left_face) * c.uy, c.y + (c.a) * c.uy + (left_face) * c.ux, bottom + c.h0], [c.x + (c.b) * c.ux - (left_face) * c.uy, c.y + (c.b) * c.uy + (left_face) * c.ux, bottom + c.h1], [c.x + (c.b) * c.ux - (left_face) * c.uy, c.y + (c.b) * c.uy + (left_face) * c.ux, bottom + line_top + 1], [c.x + (c.a) * c.ux - (left_face) * c.uy, c.y + (c.a) * c.uy + (left_face) * c.ux, bottom + line_top + 1]], [[c.x + (c.a) * c.ux - ((left_face - total_thickness)) * c.uy, c.y + (c.a) * c.uy + ((left_face - total_thickness)) * c.ux, bottom + c.h0], [c.x + (c.b) * c.ux - ((left_face - total_thickness)) * c.uy, c.y + (c.b) * c.uy + ((left_face - total_thickness)) * c.ux, bottom + c.h1], [c.x + (c.b) * c.ux - ((left_face - total_thickness)) * c.uy, c.y + (c.b) * c.uy + ((left_face - total_thickness)) * c.ux, bottom + line_top + 1], [c.x + (c.a) * c.ux - ((left_face - total_thickness)) * c.uy, c.y + (c.a) * c.uy + ((left_face - total_thickness)) * c.ux, bottom + line_top + 1]]])"
+    note: "A bent wall under a top line: the plan shape up to the highest point, less what lies above the line on each leg (the line is level over the bends, so the legs meet)."
 representations:
   model.low:
     context: "model"
@@ -439,6 +467,10 @@ representations:
         part: "Wall"
         category: "structure"
       - geometry: "lined_body"
+        material: "layers[core_index].material"
+        part: "Wall"
+        category: "structure"
+      - geometry: "bent_body"
         material: "layers[core_index].material"
         part: "Wall"
         category: "structure"
@@ -465,6 +497,10 @@ representations:
         material: "layers[core_index].material"
         part: "Wall"
         category: "structure"
+      - geometry: "bent_body"
+        material: "layers[core_index].material"
+        part: "Wall"
+        category: "structure"
       - geometry: "face_body"
         material: "layers[core_index].material"
         part: "Wall"
@@ -485,6 +521,10 @@ representations:
         part: "Wall"
         category: "structure"
       - geometry: "lined_body"
+        material: "layers[core_index].material"
+        part: "Wall"
+        category: "structure"
+      - geometry: "bent_body"
         material: "layers[core_index].material"
         part: "Wall"
         category: "structure"
