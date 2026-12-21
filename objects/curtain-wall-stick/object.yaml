@@ -1,10 +1,10 @@
 id: "curtain-wall-stick"
 name: "Stick curtain wall"
-version: "0.2.0"
+version: "0.3.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-16"
-description: "Mullion-and-transom curtain wall on a drawn baseline: mullions on a module (best division per straight run), a spandrel and a vision zone in every storey, captured, butt-jointed or SSG joints, corners. Members and panels are swappable component objects; per-wall edits (merged cells, a door in a cell) are instance overrides. Defaults are illustrative design values."
+description: "Mullion-and-transom curtain wall on a drawn baseline: mullions on a module (best division per straight run), a spandrel and a vision zone in every storey, captured, butt-jointed or SSG joints, corners. Members and panels are swappable component objects; per-wall edits (merged cells, a door in a cell) are instance overrides (a cell given the class `empty` has no panel: an open cell). Defaults are illustrative design values."
 tags:
   - "curtain wall"
   - "facade"
@@ -436,7 +436,7 @@ slots:
   overrides:
     type: "overrides"
     default: []
-    description: "Edits of this placed wall: remove a transom or mullion to merge cells, change a class, put another object in a cell or on a segment."
+    description: "Edits of this placed wall: remove a transom or mullion to merge cells, change a class, put another object in a cell or on a segment. A cell with the class `empty` gets no panel (an opening in the glazing, frame members stay)."
 rules:
   derived:
     is_face:
@@ -608,7 +608,7 @@ recipe:
     args:
       items: "g.cells"
       as: "c"
-      do: "instance(if c.component != null then c.component else component_for(panel_classes, c.cls), if c.values != null then c.values else {kind: if c.cls = \"spandrel\" then \"spandrel\" else \"vision\", glass_thickness: glass_thickness, glass_shift: panel_shift, glass_material: glass_material, back_material: back_material}, {outline: c.panel_outline, normal: c.normal, insets: c.insets})"
+      do: "if c.cls = \"empty\" then null else instance(if c.component != null then c.component else component_for(panel_classes, c.cls), if c.values != null then c.values else {kind: if c.cls = \"spandrel\" then \"spandrel\" else \"vision\", glass_thickness: glass_thickness, glass_shift: panel_shift, glass_material: glass_material, back_material: back_material}, {outline: c.panel_outline, normal: c.normal, insets: c.insets})"
   fire_stops_3d:
     op: "for_each"
     plane: "xy"
@@ -631,7 +631,7 @@ recipe:
     args:
       items: "for c in g.cells return if c.row = 0 then c else null"
       as: "c"
-      do: "if c = null then null else line([c.panel_outline[1][1], c.panel_outline[1][2]], [c.panel_outline[2][1], c.panel_outline[2][2]])"
+      do: "if c = null or c.cls = \"empty\" then null else line([c.panel_outline[1][1], c.panel_outline[1][2]], [c.panel_outline[2][1], c.panel_outline[2][2]])"
 representations:
   model.low:
     context: "model"
