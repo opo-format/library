@@ -1,0 +1,56 @@
+kind: "types"
+system:
+  name: "Example profiles (generic sizes, not norm or maker values)"
+variants:
+  - name: "Steel channel 100 × 200"
+    values:
+      profile_kind: "channel"
+      width: 0.1
+      depth: 0.2
+      web_thickness: 0.008
+      flange_thickness: 0.012
+      material: "steel"
+    note: "Generic size; the area is 0.003808 m² (fillets ignored). Section tables: not part of the library."
+  - name: "Steel angle 100 × 100 × 10"
+    values:
+      profile_kind: "angle"
+      width: 0.1
+      depth: 0.1
+      wall_thickness: 0.01
+      material: "steel"
+    note: "Generic size; the area is 0.0019 m² (fillets ignored). Section tables: not part of the library."
+  - name: "Drawn outline 0.4 × 0.3 (trapezoid)"
+    values:
+      profile_kind: "drawn"
+      outline: [[0.0, 0.0], [0.4, 0.0], [0.3, 0.3], [0.1, 0.3]]
+      holes: []
+      material: "reinforced_concrete"
+    note: "Example outline with straight sides; the area is 0.09 m²."
+  - name: "Drawn stadium 0.6 × 0.2 (lines and arcs)"
+    values:
+      profile_kind: "drawn"
+      outline:
+        start: [0.0, 0.0]
+        segments:
+          - line:
+              to: [0.4, 0.0]
+          - arc:
+              through: [0.5, 0.1]
+              to: [0.4, 0.2]
+          - line:
+              to: [0.0, 0.2]
+          - arc:
+              through: [-0.1, 0.1]
+              to: [0.0, 0.0]
+        closed: true
+      holes: []
+      material: "reinforced_concrete"
+    note: "Straight sides 0.4 m long, end caps of radius 0.1 m; the box is 0.6 × 0.2 m and the area 0.111416 m² (the volume of a 3 m column 0.334248 m³)."
+  - name: "Drawn outline 0.4 × 0.3 with a 0.1 × 0.1 hole"
+    values:
+      profile_kind: "drawn"
+      outline: [[0.0, 0.0], [0.4, 0.0], [0.3, 0.3], [0.1, 0.3]]
+      holes:
+        - [[0.15, 0.1], [0.25, 0.1], [0.25, 0.2], [0.15, 0.2]]
+      material: "reinforced_concrete"
+    note: "Same outline with a hole inside it; the area is 0.08 m²."
