@@ -309,6 +309,22 @@ IfcWall:
       Height: "max_height"
       GrossSideArea: "side_area"
       GrossVolume: "wall_volume"
+    # Set rules (opo-rs#175, library#125): the concrete and precast sets are for concrete walls
+    # only. They are shown where a layer is reinforced concrete and are optional, so a block or
+    # stud wall carries none of them.
+    sets:
+      Pset_ConcreteElementGeneral:
+        visible: 'list_contains(layers.material, "reinforced_concrete")'
+        optional: true
+      Pset_PrecastConcreteElementFabrication:
+        visible: 'list_contains(layers.material, "reinforced_concrete")'
+        optional: true
+      Pset_PrecastConcreteElementGeneral:
+        visible: 'list_contains(layers.material, "reinforced_concrete")'
+        optional: true
+      Pset_ReinforcementBarPitchOfWall:
+        visible: 'list_contains(layers.material, "reinforced_concrete")'
+        optional: true
   layers:
     types-examples:
       kind: "types"
