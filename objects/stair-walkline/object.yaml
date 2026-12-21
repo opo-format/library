@@ -222,6 +222,26 @@ parameters:
       max: 0.5
     visible: "structure = \"waist\" or landing_underside = \"structure\""
     description: "Slab thickness under the flights and winders, square to the pitch; unless a landing has a thickness of its own it is this much deeper than one riser."
+  top_thickness:
+    type: "length"
+    default: 0
+    label: "Slab depth at the top floor"
+    group: "Structure"
+    visible: "structure = \"waist\""
+    limits:
+      min: 0
+      max: 0.6
+    description: "Vertical depth of the slab at its top end, where the last flight meets the upper floor, so that it meets the floor slab. 0 keeps the waist thickness."
+  bottom_thickness:
+    type: "length"
+    default: 0
+    label: "Slab depth at the lower floor"
+    group: "Structure"
+    visible: "structure = \"waist\""
+    limits:
+      min: 0
+      max: 0.6
+    description: "Vertical depth of the slab under the inner corner of the first step, where the first flight meets the lower floor. 0 keeps the waist thickness."
   structure:
     type: "choice"
     default: "waist"
@@ -614,9 +634,15 @@ rules:
       expr: "for s in tread_list return {n: s.n, z: s.n * riser, t: (if count(index_of(landing_ns, s.n)) > 0 then land_t else if structure = \"boards\" then tread_thickness else riser), poly: for p in s.pts return [p.x, p.y]}"
       note: "Every tread with its number, top height, thickness (a winder step is one riser in a slab structure) and plan outline."
     corner_ns: "for s in corner_treads return s.n"
+    slab_top_v:
+      expr: "for i in 1..nseg return if i = nseg and top_thickness > 0 then top_thickness else waist_v"
+      note: "Vertical depth of each flight slab at its upper end: top_thickness at the top floor when it is set, else the waist."
+    slab_bot_v:
+      expr: "for i in 1..nseg return if i = 1 and bottom_thickness > 0 then bottom_thickness else waist_v"
+      note: "Vertical depth of each flight slab under the inner corner of its first step: bottom_thickness at the lower floor when it is set, else the waist."
     flight_slabs:
-      expr: "for i in 1..nseg return if nf[i] < 1 then null else {pts: concatenate([{x: 0, z: fbase[i] * riser}], flatten(for t in 1..nf[i] return [{x: (t - 1) * fg[i], z: (fbase[i] + t) * riser}, {x: t * fg[i], z: (fbase[i] + t) * riser}]), (if (fbase[i] + nf[i]) * riser - waist_v <= 0 then concatenate([{x: fl[i], z: 0}], if fbase[i] > 0 then [{x: 0, z: 0}] else []) else if fbase[i] * riser - waist_v < 0 then concatenate([{x: fl[i], z: (fbase[i] + nf[i]) * riser - waist_v}, {x: (waist_v - fbase[i] * riser) * fg[i] / riser, z: 0}], if fbase[i] > 0 then [{x: 0, z: 0}] else []) else [{x: fl[i], z: (fbase[i] + nf[i]) * riser - waist_v}, {x: 0, z: fbase[i] * riser - waist_v}])), a: [walkline[i][1] + sd[i][1] * fe0[i] + sn[i][1] * left_width, walkline[i][2] + sd[i][2] * fe0[i] + sn[i][2] * left_width, 0], b: [walkline[i][1] + sd[i][1] * fe0[i] - sn[i][1] * right_width, walkline[i][2] + sd[i][2] * fe0[i] - sn[i][2] * right_width, 0]}"
-      note: "Each straight flight as one sloping slab: the steps on top, the underside parallel to the pitch, waist_thickness below the inner corners. Where the underside would go below the floor line the slab is cut at the floor."
+      expr: "for i in 1..nseg return if nf[i] < 1 then null else {pts: concatenate([{x: 0, z: fbase[i] * riser}], flatten(for t in 1..nf[i] return [{x: (t - 1) * fg[i], z: (fbase[i] + t) * riser}, {x: t * fg[i], z: (fbase[i] + t) * riser}]), (if (fbase[i] + nf[i]) * riser - slab_top_v[i] <= 0 then concatenate([{x: fl[i], z: 0}], if fbase[i] > 0 then [{x: 0, z: 0}] else []) else if fbase[i] * riser - slab_bot_v[i] < 0 then concatenate([{x: fl[i], z: (fbase[i] + nf[i]) * riser - slab_top_v[i]}, {x: (slab_bot_v[i] - fbase[i] * riser) * fg[i] / riser, z: 0}], if fbase[i] > 0 then [{x: 0, z: 0}] else []) else [{x: fl[i], z: (fbase[i] + nf[i]) * riser - slab_top_v[i]}, {x: 0, z: fbase[i] * riser - slab_bot_v[i]}])), a: [walkline[i][1] + sd[i][1] * fe0[i] + sn[i][1] * left_width, walkline[i][2] + sd[i][2] * fe0[i] + sn[i][2] * left_width, 0], b: [walkline[i][1] + sd[i][1] * fe0[i] - sn[i][1] * right_width, walkline[i][2] + sd[i][2] * fe0[i] - sn[i][2] * right_width, 0]}"
+      note: "Each straight flight as one sloping slab: the steps on top, the underside parallel to the pitch, waist_thickness below the inner corners. Where the underside would go below the floor line the slab is cut at the floor. The end depths are slab_top_v and slab_bot_v."
     winder_ns:
       expr: "flatten(for c in cidx return if ckind[c] = \"winders\" then for j in 1..winders return cbase[c] + j else [])"
       note: "Numbers of the winder treads."
