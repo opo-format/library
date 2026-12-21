@@ -1,16 +1,310 @@
 id: "furniture-table"
 name: "Table"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "E-01"
+description: "Table with a rectangular or round top and four legs or a central pedestal. Plan shows the top outline with the legs dashed beneath; the model has a top and legs with their own materials. Sizes and heights are illustrative design values, not maker or norm values; none is cited, so none is marked as from a source."
+tags:
+  - "furniture"
+  - "table"
+template: "IfcFurniture"
+sheet:
+  scope: "Rectangular or round table with four legs or a pedestal, a top of a set thickness and a use zone in front. Simple solids; the plan symbol is the top outline with the legs hidden."
+  not_in_scope:
+    - "oval and other shapes, an extension leaf and nested chairs (later)"
+    - "maker catalogue sizes (to_verify: no source entered)"
+  ifc: "IfcFurniture · TABLE"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the middle of the front edge; rotation."
+  parameters: "`shape` rectangle | round · `width` (length of a rectangular top, diameter of a round one) · `depth` (rectangular only) · `height` · `top_thickness` · `legs` four | pedestal · `leg_size` · `leg_inset` · materials of top and legs."
+  sizes: "Defaults 1.6 × 0.8 m, 0.75 m high: illustrative, to_verify against market or norm sizes before the object is stable. Limits are design limits, not norm values."
+  lod: "Plan: top outline (low); with hidden legs (medium, high) · model: top and legs."
+parameters:
+  shape:
+    type: "choice"
+    default: "rectangle"
+    label: "Shape"
+    group: "Size"
+    options:
+      - "rectangle"
+      - "round"
+    option_labels:
+      rectangle: "Rectangular"
+      round: "Round"
+  width:
+    type: "length"
+    default: 1.6
+    label: "Length / diameter"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 5
+    description: "Illustrative default, to_verify. The diameter of a round top."
+  depth:
+    type: "length"
+    default: 0.8
+    label: "Width"
+    group: "Size"
+    visible: "shape = \"rectangle\""
+    limits:
+      min: 0.3
+      max: 3
+    description: "Illustrative default, to_verify."
+  height:
+    type: "length"
+    default: 0.75
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 1.3
+    description: "Illustrative default, to_verify."
+  top_thickness:
+    type: "length"
+    default: 0.03
+    label: "Top thickness"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.15
+  legs:
+    type: "choice"
+    default: "four"
+    label: "Legs"
+    group: "Legs"
+    options:
+      - "four"
+      - "pedestal"
+    option_labels:
+      four: "Four legs"
+      pedestal: "Central pedestal"
+  leg_size:
+    type: "length"
+    default: 0.06
+    label: "Leg size"
+    group: "Legs"
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Side of a square leg, or the diameter of the pedestal."
+  leg_inset:
+    type: "length"
+    default: 0.05
+    label: "Leg inset from the edge"
+    group: "Legs"
+    visible: "legs = \"four\""
+    limits:
+      min: 0
+      max: 0.5
+  top_material:
+    type: "material"
+    default: "timber"
+    label: "Top"
+    group: "Materials"
+    options: "materials"
+  leg_material:
+    type: "material"
+    default: "timber"
+    label: "Legs"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    table_depth:
+      expr: "if shape = \"round\" then width else depth"
+      note: "A round top is as deep as it is wide."
+    leg_height: "height - top_thickness"
+    seats:
+      expr: "floor((2 * (width + table_depth)) / 1.2)"
+      note: "Rough count of places for a rectangular top (one every 0.6 m of perimeter, to_verify); not drawn."
+  checks:
+    legs_fit:
+      expr: "legs = \"pedestal\" or 2 * (leg_inset + leg_size) < min(width, table_depth)"
+      severity: "error"
+      message: "The legs do not fit under the top."
+    top_thinner_than_table:
+      expr: "top_thickness < height"
+      severity: "error"
+      message: "The top is as thick as the table is high."
+recipe:
+  body:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, leg_height]"
+      max: "[width / 2, table_depth, height]"
+    when: "shape = \"rectangle\""
+  body_round:
+    op: "cylinder"
+    when: "shape = \"round\""
+    args:
+      start: "[0, table_depth / 2, leg_height]"
+      end: "[0, table_depth / 2, height]"
+      radius: "width / 2"
+  legs_four:
+    op: "for_each"
+    when: "legs = \"four\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "box([if c[1] < 0 then -width / 2 + leg_inset else width / 2 - leg_inset - leg_size, if c[2] < 0 then leg_inset else table_depth - leg_inset - leg_size, 0], [if c[1] < 0 then -width / 2 + leg_inset + leg_size else width / 2 - leg_inset, if c[2] < 0 then leg_inset + leg_size else table_depth - leg_inset, leg_height])"
+  pedestal:
+    op: "cylinder"
+    when: "legs = \"pedestal\""
+    args:
+      start: "[0, table_depth / 2, 0]"
+      end: "[0, table_depth / 2, leg_height]"
+      radius: "leg_size / 2"
+  plan_top:
+    op: "rectangle"
+    plane: "xy"
+    when: "shape = \"rectangle\""
+    args:
+      min: "[-width / 2, 0]"
+      max: "[width / 2, table_depth]"
+  plan_top_round:
+    op: "circle"
+    plane: "xy"
+    when: "shape = \"round\""
+    args:
+      center: "[0, table_depth / 2]"
+      radius: "width / 2"
+  plan_legs_four:
+    op: "for_each"
+    when: "legs = \"four\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "rectangle([if c[1] < 0 then -width / 2 + leg_inset else width / 2 - leg_inset - leg_size, if c[2] < 0 then leg_inset else table_depth - leg_inset - leg_size], [if c[1] < 0 then -width / 2 + leg_inset + leg_size else width / 2 - leg_inset, if c[2] < 0 then leg_inset + leg_size else table_depth - leg_inset])"
+  plan_pedestal:
+    op: "circle"
+    plane: "xy"
+    when: "legs = \"pedestal\""
+    args:
+      center: "[0, table_depth / 2]"
+      radius: "leg_size / 2"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "top_material"
+        part: "Top"
+      - geometry: "body_round"
+        material: "top_material"
+        part: "Top"
+      - geometry: "legs_four"
+        material: "leg_material"
+        part: "Legs"
+      - geometry: "pedestal"
+        material: "leg_material"
+        part: "Legs"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "top_material"
+        part: "Top"
+      - geometry: "body_round"
+        material: "top_material"
+        part: "Top"
+      - geometry: "legs_four"
+        material: "leg_material"
+        part: "Legs"
+      - geometry: "pedestal"
+        material: "leg_material"
+        part: "Legs"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "top_material"
+        part: "Top"
+      - geometry: "body_round"
+        material: "top_material"
+        part: "Top"
+      - geometry: "legs_four"
+        material: "leg_material"
+        part: "Legs"
+      - geometry: "pedestal"
+        material: "leg_material"
+        part: "Legs"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_top"
+        class: "projected"
+      - geometry: "plan_top_round"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_top"
+        class: "projected"
+      - geometry: "plan_top_round"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+      - geometry: "plan_pedestal"
+        class: "hidden"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_top"
+        class: "projected"
+      - geometry: "plan_top_round"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+      - geometry: "plan_pedestal"
+        class: "hidden"
+materials:
+  - "timber"
 ifc:
   class: "IfcFurniture"
-  predefinedType: "TABLE"
-sheet:
-  scope: "Rectangular, square, round, oval tables; dining, coffee, counter and bar heights; leg types; optional extension leaf (drawn as dashed extent). Nested chairs (E-02) around it as an option."
-  ifc: "IfcFurniture · TABLE"
-  based_on: "— · market sizes."
-  parameters: "`shape` rectangle | square | round | oval · `length`, `width` / `diameter` · `height` preset dining | counter | bar | coffee · `top_thickness` · `legs` four | trestle | pedestal | sled · `seats` (derived from perimeter, ~0.6 m / 24\" per diner) · `chairs` (bool: place E-02 around)."
-  rules: "Dining: chair seat to table top 0.25–0.30 m / 10\"–12\" (warning) · seats derived vs. requested."
-  sizes: "Heights: dining 0.71–0.76 m / 28\"–30\"; counter 0.86–0.91 m / 34\"–36\"; bar 1.02–1.07 m / 40\"–42\" · Rectangular: 4 seats 1.2–1.5 × 0.75–0.9 m (47\"–60\" × 30\"–36\"); 6 seats 1.5–1.8 × 0.9–1.0 m (60\"–72\" × 36\"–40\"); 8 seats 1.8–2.4 × 1.0–1.1 m · Round: 4 seats Ø 0.9–1.2 m (36\"–48\"); 6 seats Ø 1.2–1.5 m (48\"–60\")."
-  lod: "Plan: low outline · medium outline + legs (hidden) + chairs · high from 3D."
+  predefinedType: "\"TABLE\""
+  parameter_pset: "OPO_Parameters"
