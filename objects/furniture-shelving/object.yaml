@@ -1,13 +1,290 @@
 id: "furniture-shelving"
 name: "Shelving / bookcase"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "E-06"
+description: "Open shelving or bookcase: a row of bays between upright sides, a top, a bottom board lifted on a plinth space, evenly spaced shelves in each bay and an optional back panel. Plan shows the outline and the sides. Sizes and board thicknesses are illustrative design values, not maker or norm values; none is cited, so none is marked as from a source."
+tags:
+  - "furniture"
+  - "shelving"
+  - "bookcase"
+template: "IfcFurniture"
+sheet:
+  scope: "Freestanding open shelving: a row of bays with sides, top, bottom, evenly spaced shelves and an optional back panel. Simple solids; the plan symbol is the outline with the sides."
+  not_in_scope:
+    - "wall-mounted shelf rails and adjustable shelves (later)"
+    - "doors and drawers (see storage)"
+    - "maker catalogue sizes (to_verify: no source entered)"
+  ifc: "IfcFurniture · SHELF"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the middle of the front edge; rotation."
+  parameters: "`bays`, `bay_width` · `height`, `depth` · `shelves` in each bay · `board_thickness` · `plinth_height` · `back_panel`, `back_thickness` · materials."
+  sizes: "Defaults: 3 bays of 0.8 m, 1.8 m high, 0.3 m deep, 4 shelves a bay, 0.02 m boards: illustrative, to_verify against maker sizes before the object is stable. Limits are design limits, not norm values."
+  lod: "Plan: outline (low); with the sides marked (medium, high) · model: sides, top, bottom, shelves and back."
+parameters:
+  bays:
+    type: "integer"
+    default: 3
+    label: "Bays"
+    group: "Size"
+    limits:
+      min: 1
+      max: 8
+  bay_width:
+    type: "length"
+    default: 0.8
+    label: "Clear width of a bay"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 1.2
+    description: "Illustrative default, to_verify."
+  height:
+    type: "length"
+    default: 1.8
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.4
+      max: 2.6
+    description: "Illustrative default, to_verify."
+  depth:
+    type: "length"
+    default: 0.3
+    label: "Depth"
+    group: "Size"
+    limits:
+      min: 0.15
+      max: 0.6
+    description: "Illustrative default, to_verify."
+  shelves:
+    type: "integer"
+    default: 4
+    label: "Shelves in each bay"
+    group: "Shelves"
+    limits:
+      min: 1
+      max: 12
+    description: "Between the bottom and the top board, evenly spaced."
+  board_thickness:
+    type: "length"
+    default: 0.02
+    label: "Board thickness"
+    group: "Boards"
+    limits:
+      min: 0.008
+      max: 0.05
+  plinth_height:
+    type: "length"
+    default: 0.08
+    label: "Space below the bottom board"
+    group: "Boards"
+    limits:
+      min: 0
+      max: 0.3
+  back_panel:
+    type: "boolean"
+    default: true
+    label: "Back panel"
+    group: "Boards"
+  back_thickness:
+    type: "length"
+    default: 0.008
+    label: "Back panel thickness"
+    group: "Boards"
+    visible: "back_panel"
+    limits:
+      min: 0.003
+      max: 0.03
+  board_material:
+    type: "material"
+    default: "timber"
+    label: "Boards"
+    group: "Materials"
+    options: "materials"
+  back_material:
+    type: "material"
+    default: "timber"
+    label: "Back panel"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    total_width: "bays * bay_width + (bays + 1) * board_thickness"
+    side_xs: "for i in 0..bays return -total_width / 2 + i * (bay_width + board_thickness)"
+    bay_xs: "for i in 1..bays return -total_width / 2 + board_thickness + (i - 1) * (bay_width + board_thickness)"
+    inner_height: "height - plinth_height - 2 * board_thickness"
+    spacing: "inner_height / (shelves + 1)"
+    shelf_zs: "for k in 1..shelves return plinth_height + board_thickness + k * spacing - board_thickness / 2"
+    shelf_list: "flatten(for x in bay_xs return for z in shelf_zs return [{x: x, z: z}])"
+  checks:
+    shelf_room:
+      expr: "spacing > board_thickness + 0.1"
+      severity: "error"
+      message: "The shelves are too close together: fewer shelves or a taller unit."
+recipe:
+  sides:
+    op: "for_each"
+    args:
+      items: "side_xs"
+      as: "c"
+      do: "box([c, 0, plinth_height], [c + board_thickness, depth, height])"
+  top_body:
+    op: "box"
+    args:
+      min: "[-total_width / 2, 0, height - board_thickness]"
+      max: "[total_width / 2, depth, height]"
+  bottom_body:
+    op: "box"
+    args:
+      min: "[-total_width / 2, 0, plinth_height]"
+      max: "[total_width / 2, depth, plinth_height + board_thickness]"
+  shelves_all:
+    op: "for_each"
+    args:
+      items: "shelf_list"
+      as: "c"
+      do: "box([c.x, 0, c.z], [c.x + bay_width, depth, c.z + board_thickness])"
+  back_body:
+    op: "box"
+    when: "back_panel"
+    args:
+      min: "[-total_width / 2, depth - back_thickness, plinth_height]"
+      max: "[total_width / 2, depth, height]"
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-total_width / 2, 0]"
+      max: "[total_width / 2, depth]"
+  plan_sides:
+    op: "for_each"
+    args:
+      items: "side_xs"
+      as: "c"
+      do: "rectangle([c, 0], [c + board_thickness, depth])"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "sides"
+        material: "board_material"
+        part: "Sides"
+      - geometry: "top_body"
+        material: "board_material"
+        part: "Top"
+      - geometry: "bottom_body"
+        material: "board_material"
+        part: "Bottom"
+      - geometry: "shelves_all"
+        material: "board_material"
+        part: "Shelves"
+      - geometry: "back_body"
+        material: "back_material"
+        part: "Back"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "sides"
+        material: "board_material"
+        part: "Sides"
+      - geometry: "top_body"
+        material: "board_material"
+        part: "Top"
+      - geometry: "bottom_body"
+        material: "board_material"
+        part: "Bottom"
+      - geometry: "shelves_all"
+        material: "board_material"
+        part: "Shelves"
+      - geometry: "back_body"
+        material: "back_material"
+        part: "Back"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "sides"
+        material: "board_material"
+        part: "Sides"
+      - geometry: "top_body"
+        material: "board_material"
+        part: "Top"
+      - geometry: "bottom_body"
+        material: "board_material"
+        part: "Bottom"
+      - geometry: "shelves_all"
+        material: "board_material"
+        part: "Shelves"
+      - geometry: "back_body"
+        material: "back_material"
+        part: "Back"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_sides"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_sides"
+        class: "projected"
+materials:
+  - "timber"
 ifc:
   class: "IfcFurniture"
-  predefinedType: "SHELF"
-sheet:
-  scope: "Freestanding or wall-fixed open shelving: bays, shelves (fixed or evenly spaced), sides, back panel optional, plinth; wall-mounted shelf rails as a variant."
-  ifc: "IfcFurniture · SHELF"
-  parameters: "`bays`, `bay_width` · `height`, `depth` · `shelves` per bay · `back_panel` (bool) · `material_thickness`."
-  lod: "Plan: outline + bay divisions (medium) · elevation: shelves."
+  predefinedType: "\"SHELF\""
+  parameter_pset: "OPO_Parameters"
