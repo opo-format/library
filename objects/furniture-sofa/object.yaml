@@ -1,14 +1,361 @@
 id: "furniture-sofa"
 name: "Sofa / armchair"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "E-03"
+description: "Straight sofa or armchair: one to four seats between two arms, a back, seat cushions and legs. Plan shows the outline with the arms, the back and the seat divisions. Sizes and heights are illustrative design values, not maker or norm values; none is cited, so none is marked as from a source."
+tags:
+  - "furniture"
+  - "sofa"
+template: "IfcFurniture"
+sheet:
+  scope: "Straight sofa or armchair of one to four seats with arms, a back, seat cushions and four legs. Simple solids; the plan symbol is the outline with arms, back and seat divisions."
+  not_in_scope:
+    - "corner sofas and chaises (later)"
+    - "back cushions and sofa beds"
+    - "maker catalogue sizes (to_verify: no source entered; there is no norm)"
+  ifc: "IfcFurniture · SOFA"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the middle of the front edge; the back is at the rear (positive y); rotation."
+  parameters: "`seats` · `seat_width` · `depth` · `seat_height` · `arm_width`, `arm_height` · `back_height`, `back_thickness` · `leg_height`, `leg_size` · materials of frame and cushions."
+  sizes: "Defaults: seat 0.65 m wide, 0.9 m deep, seat 0.45 m high, back 0.85 m high, arms 0.15 m wide: illustrative, to_verify against maker sizes before the object is stable. Limits are design limits, not norm values."
+  lod: "Plan: outline (low); with arms, back and seat divisions, legs dashed (medium, high) · model: base, arms, back, cushions and legs."
+parameters:
+  seats:
+    type: "integer"
+    default: 2
+    label: "Seats"
+    group: "Size"
+    limits:
+      min: 1
+      max: 4
+    description: "One seat is an armchair."
+  seat_width:
+    type: "length"
+    default: 0.65
+    label: "Width of a seat"
+    group: "Size"
+    limits:
+      min: 0.45
+      max: 1.0
+    description: "Illustrative default, to_verify."
+  depth:
+    type: "length"
+    default: 0.9
+    label: "Depth"
+    group: "Size"
+    limits:
+      min: 0.7
+      max: 1.2
+    description: "Illustrative default, to_verify."
+  seat_height:
+    type: "length"
+    default: 0.45
+    label: "Seat height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.6
+    description: "Illustrative default, to_verify."
+  back_height:
+    type: "length"
+    default: 0.85
+    label: "Back height"
+    group: "Size"
+    limits:
+      min: 0.6
+      max: 1.2
+    description: "Illustrative default, to_verify."
+  back_thickness:
+    type: "length"
+    default: 0.2
+    label: "Back thickness"
+    group: "Size"
+    limits:
+      min: 0.08
+      max: 0.4
+  arm_width:
+    type: "length"
+    default: 0.15
+    label: "Arm width"
+    group: "Arms"
+    limits:
+      min: 0.05
+      max: 0.4
+  arm_height:
+    type: "length"
+    default: 0.6
+    label: "Arm height"
+    group: "Arms"
+    limits:
+      min: 0.4
+      max: 0.8
+    description: "Illustrative default, to_verify."
+  leg_height:
+    type: "length"
+    default: 0.12
+    label: "Leg height"
+    group: "Legs"
+    limits:
+      min: 0.03
+      max: 0.3
+  leg_size:
+    type: "length"
+    default: 0.05
+    label: "Leg size"
+    group: "Legs"
+    limits:
+      min: 0.02
+      max: 0.15
+  frame_material:
+    type: "material"
+    default: "timber"
+    label: "Frame and legs"
+    group: "Materials"
+    options: "materials"
+  cushion_material:
+    type: "material"
+    default: "plastic"
+    label: "Cushions"
+    group: "Materials"
+    options: "materials"
+    description: "Placeholder: the library has no textile material yet (to_verify)."
+rules:
+  derived:
+    total_width: "seats * seat_width + 2 * arm_width"
+    base_top: "seat_height - 0.12"
+    seat_x0: "-seats * seat_width / 2"
+    seat_centres: "for i in 1..seats return seat_x0 + (i - 0.5) * seat_width"
+  checks:
+    arms_above_seat:
+      expr: "arm_height > seat_height"
+      severity: "error"
+      message: "The arms are not higher than the seat."
+    back_above_arms:
+      expr: "back_height >= arm_height"
+      severity: "warning"
+      message: "The back is lower than the arms."
+    cushion_fits:
+      expr: "base_top > leg_height + 0.05"
+      severity: "error"
+      message: "The legs are too tall for the seat height: no room for the base."
+recipe:
+  base_body:
+    op: "box"
+    args:
+      min: "[seat_x0, 0, leg_height]"
+      max: "[-seat_x0, depth, base_top]"
+  arm_left:
+    op: "box"
+    args:
+      min: "[seat_x0 - arm_width, 0, leg_height]"
+      max: "[seat_x0, depth, arm_height]"
+  arm_right:
+    op: "box"
+    args:
+      min: "[-seat_x0, 0, leg_height]"
+      max: "[-seat_x0 + arm_width, depth, arm_height]"
+  back_body:
+    op: "box"
+    args:
+      min: "[seat_x0, depth - back_thickness, base_top]"
+      max: "[-seat_x0, depth, back_height]"
+  cushions:
+    op: "for_each"
+    args:
+      items: "seat_centres"
+      as: "c"
+      do: "box([c - seat_width / 2 + 0.005, 0, base_top], [c + seat_width / 2 - 0.005, depth - back_thickness, seat_height])"
+  legs_four:
+    op: "for_each"
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "box([if c[1] < 0 then -total_width / 2 + 0.03 else total_width / 2 - 0.03 - leg_size, if c[2] < 0 then 0.03 else depth - 0.03 - leg_size, 0], [if c[1] < 0 then -total_width / 2 + 0.03 + leg_size else total_width / 2 - 0.03, if c[2] < 0 then 0.03 + leg_size else depth - 0.03, leg_height])"
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[seat_x0 - arm_width, 0]"
+      max: "[-seat_x0 + arm_width, depth]"
+  plan_arm_left:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[seat_x0 - arm_width, 0]"
+      max: "[seat_x0, depth]"
+  plan_arm_right:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-seat_x0, 0]"
+      max: "[-seat_x0 + arm_width, depth]"
+  plan_back:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[seat_x0, depth - back_thickness]"
+      max: "[-seat_x0, depth]"
+  plan_cushions:
+    op: "for_each"
+    args:
+      items: "seat_centres"
+      as: "c"
+      do: "rectangle([c - seat_width / 2 + 0.005, 0.0], [c + seat_width / 2 - 0.005, depth - back_thickness])"
+  plan_legs_four:
+    op: "for_each"
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "rectangle([if c[1] < 0 then -total_width / 2 + 0.03 else total_width / 2 - 0.03 - leg_size, if c[2] < 0 then 0.03 else depth - 0.03 - leg_size], [if c[1] < 0 then -total_width / 2 + 0.03 + leg_size else total_width / 2 - 0.03, if c[2] < 0 then 0.03 + leg_size else depth - 0.03])"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_body"
+        material: "frame_material"
+        part: "Base"
+      - geometry: "arm_left"
+        material: "frame_material"
+        part: "Arms"
+      - geometry: "arm_right"
+        material: "frame_material"
+        part: "Arms"
+      - geometry: "back_body"
+        material: "frame_material"
+        part: "Back"
+      - geometry: "cushions"
+        material: "cushion_material"
+        part: "Cushions"
+      - geometry: "legs_four"
+        material: "frame_material"
+        part: "Legs"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_body"
+        material: "frame_material"
+        part: "Base"
+      - geometry: "arm_left"
+        material: "frame_material"
+        part: "Arms"
+      - geometry: "arm_right"
+        material: "frame_material"
+        part: "Arms"
+      - geometry: "back_body"
+        material: "frame_material"
+        part: "Back"
+      - geometry: "cushions"
+        material: "cushion_material"
+        part: "Cushions"
+      - geometry: "legs_four"
+        material: "frame_material"
+        part: "Legs"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_body"
+        material: "frame_material"
+        part: "Base"
+      - geometry: "arm_left"
+        material: "frame_material"
+        part: "Arms"
+      - geometry: "arm_right"
+        material: "frame_material"
+        part: "Arms"
+      - geometry: "back_body"
+        material: "frame_material"
+        part: "Back"
+      - geometry: "cushions"
+        material: "cushion_material"
+        part: "Cushions"
+      - geometry: "legs_four"
+        material: "frame_material"
+        part: "Legs"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_arm_left"
+        class: "projected"
+      - geometry: "plan_arm_right"
+        class: "projected"
+      - geometry: "plan_back"
+        class: "projected"
+      - geometry: "plan_cushions"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_arm_left"
+        class: "projected"
+      - geometry: "plan_arm_right"
+        class: "projected"
+      - geometry: "plan_back"
+        class: "projected"
+      - geometry: "plan_cushions"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+materials:
+  - "timber"
+  - "plastic"
 ifc:
   class: "IfcFurniture"
-  predefinedType: "SOFA"
-sheet:
-  scope: "Armchair, 2-, 3-seat sofa, corner sofa (L), chaise; base, seat cushions, back cushions, arms."
-  ifc: "IfcFurniture · SOFA"
-  parameters: "`seats` 1–4 · `shape` straight | corner_left | corner_right | chaise · `seat_width` per seat · `depth` · `seat_height` · `arm_width`, `arm_height` · `back_height` · `legs` visible | plinth."
-  sizes: "By maker *(typical ranges to collect; no norm)*."
-  lod: "Plan: outline + cushion divisions (medium)."
+  predefinedType: "\"SOFA\""
+  parameter_pset: "OPO_Parameters"
