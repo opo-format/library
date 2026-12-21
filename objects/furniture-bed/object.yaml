@@ -1,15 +1,371 @@
 id: "furniture-bed"
 name: "Bed"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "E-04"
+description: "Bed: a mattress on a frame with a headboard, an optional footboard, legs or a divan base, and one or two pillows. Plan shows the frame outline, the mattress, the pillows and a fold line of the duvet. Mattress sizes, heights and thicknesses are illustrative design values, not maker or norm values; none is cited, so none is marked as from a source."
+tags:
+  - "furniture"
+  - "bed"
+template: "IfcFurniture"
+sheet:
+  scope: "Bed frame sized from the mattress with a headboard, an optional footboard, a base on legs or a divan, a mattress and pillows. Simple solids; the plan symbol is the frame, the mattress, the pillows and the duvet fold line."
+  not_in_scope:
+    - "storage bases, platform beds with drawers and canopies (later)"
+    - "market catalogue sizes for EU, UK and US (to_verify: no source entered; the defaults are one illustrative size)"
+    - "an access zone beside the bed from the accessibility rule sets (later)"
+  ifc: "IfcFurniture · BED"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the middle of the head end; the bed runs to the front (positive y); rotation."
+  parameters: "`mattress_width`, `mattress_length`, `mattress_height` · `bed_height` (top of the base) · `frame_margin` · `headboard_height`, `headboard_thickness` · `footboard`, `footboard_height` · `base` legs | divan · `leg_height`, `leg_size` · materials of frame, mattress and pillows."
+  sizes: "Defaults: mattress 1.4 × 2.0 m, 0.22 m thick, top of the base 0.35 m above the floor, headboard 1.0 m high: illustrative, to_verify against market sizes (EU, UK and US catalogues differ) before the object is stable. Limits are design limits, not norm values."
+  lod: "Plan: frame outline (low); mattress, pillows and duvet fold line (medium, high) · model: frame, mattress, pillows."
+parameters:
+  mattress_width:
+    type: "length"
+    default: 1.4
+    label: "Mattress width"
+    group: "Size"
+    limits:
+      min: 0.7
+      max: 2.2
+    description: "Illustrative default, to_verify."
+  mattress_length:
+    type: "length"
+    default: 2.0
+    label: "Mattress length"
+    group: "Size"
+    limits:
+      min: 1.8
+      max: 2.3
+    description: "Illustrative default, to_verify."
+  mattress_height:
+    type: "length"
+    default: 0.22
+    label: "Mattress thickness"
+    group: "Size"
+    limits:
+      min: 0.1
+      max: 0.4
+    description: "Illustrative default, to_verify."
+  bed_height:
+    type: "length"
+    default: 0.35
+    label: "Top of the base above the floor"
+    group: "Size"
+    limits:
+      min: 0.1
+      max: 0.8
+    description: "Illustrative default, to_verify."
+  frame_margin:
+    type: "length"
+    default: 0.03
+    label: "Frame beyond the mattress"
+    group: "Frame"
+    limits:
+      min: 0
+      max: 0.2
+    description: "Side and foot margin of the frame round the mattress."
+  headboard_height:
+    type: "length"
+    default: 1.0
+    label: "Headboard height"
+    group: "Frame"
+    limits:
+      min: 0.4
+      max: 1.8
+    description: "Illustrative default, to_verify."
+  headboard_thickness:
+    type: "length"
+    default: 0.05
+    label: "Headboard thickness"
+    group: "Frame"
+    limits:
+      min: 0.01
+      max: 0.2
+  footboard:
+    type: "boolean"
+    default: false
+    label: "Footboard"
+    group: "Frame"
+  footboard_height:
+    type: "length"
+    default: 0.5
+    label: "Footboard height"
+    group: "Frame"
+    visible: "footboard"
+    limits:
+      min: 0.2
+      max: 1.2
+    description: "Illustrative default, to_verify."
+  base:
+    type: "choice"
+    default: "legs"
+    label: "Base"
+    group: "Base"
+    options:
+      - "legs"
+      - "divan"
+    option_labels:
+      legs: "On legs"
+      divan: "Divan"
+  leg_height:
+    type: "length"
+    default: 0.2
+    label: "Leg height"
+    group: "Base"
+    visible: "base = \"legs\""
+    limits:
+      min: 0.05
+      max: 0.5
+    description: "Illustrative default, to_verify."
+  leg_size:
+    type: "length"
+    default: 0.06
+    label: "Leg size"
+    group: "Base"
+    visible: "base = \"legs\""
+    limits:
+      min: 0.02
+      max: 0.15
+    description: "Side of a square leg."
+  frame_material:
+    type: "material"
+    default: "timber"
+    label: "Frame"
+    group: "Materials"
+    options: "materials"
+  mattress_material:
+    type: "material"
+    default: "plastic"
+    label: "Mattress and pillows"
+    group: "Materials"
+    options: "materials"
+    description: "Placeholder: the library has no textile material yet (to_verify)."
+rules:
+  derived:
+    frame_width: "mattress_width + 2 * frame_margin"
+    foot_board_thickness: "if footboard then headboard_thickness else 0"
+    frame_length: "headboard_thickness + mattress_length + frame_margin + foot_board_thickness"
+    mattress_y0: "headboard_thickness"
+    base_bottom: "if base = \"legs\" then leg_height else 0"
+    two_pillows:
+      expr: "mattress_width >= 1.2"
+      note: "Two pillows from 1.2 m wide, else one."
+    pillow_width: "min(0.55, if two_pillows then mattress_width / 2 - 0.1 else mattress_width - 0.2)"
+    pillow_centres: "if two_pillows then [-mattress_width / 4, mattress_width / 4] else [0]"
+  checks:
+    base_thick_enough:
+      expr: "bed_height - base_bottom >= 0.05"
+      severity: "error"
+      message: "The base is less than 5 cm thick: lower the legs or raise the bed."
+    headboard_above_base:
+      expr: "headboard_height > bed_height"
+      severity: "error"
+      message: "The headboard is not higher than the base."
+    footboard_below_headboard:
+      expr: "not(footboard) or footboard_height > bed_height"
+      severity: "error"
+      message: "The footboard is not higher than the base."
+recipe:
+  base_slab:
+    op: "box"
+    args:
+      min: "[-frame_width / 2, 0, base_bottom]"
+      max: "[frame_width / 2, frame_length, bed_height]"
+  legs_four:
+    op: "for_each"
+    when: "base = \"legs\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "box([if c[1] < 0 then -frame_width / 2 + 0 else frame_width / 2 - 0 - leg_size, if c[2] < 0 then 0 else frame_length - 0 - leg_size, 0], [if c[1] < 0 then -frame_width / 2 + 0 + leg_size else frame_width / 2 - 0, if c[2] < 0 then 0 + leg_size else frame_length - 0, base_bottom])"
+  headboard_body:
+    op: "box"
+    args:
+      min: "[-frame_width / 2, 0, 0]"
+      max: "[frame_width / 2, headboard_thickness, headboard_height]"
+  footboard_body:
+    op: "box"
+    when: "footboard"
+    args:
+      min: "[-frame_width / 2, frame_length - headboard_thickness, 0]"
+      max: "[frame_width / 2, frame_length, footboard_height]"
+  mattress_body:
+    op: "box"
+    args:
+      min: "[-mattress_width / 2, mattress_y0, bed_height]"
+      max: "[mattress_width / 2, mattress_y0 + mattress_length, bed_height + mattress_height]"
+  pillows:
+    op: "for_each"
+    args:
+      items: "pillow_centres"
+      as: "c"
+      do: "box([c - pillow_width / 2, mattress_y0 + 0.05, bed_height + mattress_height], [c + pillow_width / 2, mattress_y0 + 0.4, bed_height + mattress_height + 0.1])"
+  plan_frame:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-frame_width / 2, 0]"
+      max: "[frame_width / 2, frame_length]"
+  plan_mattress:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-mattress_width / 2, mattress_y0]"
+      max: "[mattress_width / 2, mattress_y0 + mattress_length]"
+  plan_pillows:
+    op: "for_each"
+    args:
+      items: "pillow_centres"
+      as: "c"
+      do: "rectangle([c - pillow_width / 2, mattress_y0 + 0.05], [c + pillow_width / 2, mattress_y0 + 0.4])"
+  plan_duvet_fold:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[-mattress_width / 2, mattress_y0 + 0.55]"
+      end: "[mattress_width / 2, mattress_y0 + 0.55]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_slab"
+        material: "frame_material"
+        part: "Base"
+      - geometry: "legs_four"
+        material: "frame_material"
+        part: "Legs"
+      - geometry: "headboard_body"
+        material: "frame_material"
+        part: "Headboard"
+      - geometry: "footboard_body"
+        material: "frame_material"
+        part: "Footboard"
+      - geometry: "mattress_body"
+        material: "mattress_material"
+        part: "Mattress"
+      - geometry: "pillows"
+        material: "mattress_material"
+        part: "Pillows"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_slab"
+        material: "frame_material"
+        part: "Base"
+      - geometry: "legs_four"
+        material: "frame_material"
+        part: "Legs"
+      - geometry: "headboard_body"
+        material: "frame_material"
+        part: "Headboard"
+      - geometry: "footboard_body"
+        material: "frame_material"
+        part: "Footboard"
+      - geometry: "mattress_body"
+        material: "mattress_material"
+        part: "Mattress"
+      - geometry: "pillows"
+        material: "mattress_material"
+        part: "Pillows"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_slab"
+        material: "frame_material"
+        part: "Base"
+      - geometry: "legs_four"
+        material: "frame_material"
+        part: "Legs"
+      - geometry: "headboard_body"
+        material: "frame_material"
+        part: "Headboard"
+      - geometry: "footboard_body"
+        material: "frame_material"
+        part: "Footboard"
+      - geometry: "mattress_body"
+        material: "mattress_material"
+        part: "Mattress"
+      - geometry: "pillows"
+        material: "mattress_material"
+        part: "Pillows"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_frame"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_frame"
+        class: "projected"
+      - geometry: "plan_mattress"
+        class: "projected"
+      - geometry: "plan_pillows"
+        class: "projected"
+      - geometry: "plan_duvet_fold"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_frame"
+        class: "projected"
+      - geometry: "plan_mattress"
+        class: "projected"
+      - geometry: "plan_pillows"
+        class: "projected"
+      - geometry: "plan_duvet_fold"
+        class: "projected"
+materials:
+  - "timber"
+  - "plastic"
 ifc:
   class: "IfcFurniture"
-  predefinedType: "BED"
-sheet:
-  scope: "Bed frame sized from the mattress, headboard, optional footboard, base (legs / divan / storage), mattress, pillows and folded duvet in plan at medium."
-  ifc: "IfcFurniture · BED"
-  parameters: "`mattress_size` (catalogue entry) · `frame_margin` (frame beyond mattress) · `mattress_height`, `bed_height` · `headboard` (height, thickness) · `footboard` (bool) · `base` legs | divan | platform."
-  rules: "Access zone beside the bed (annotation; wheelchair space from `accessibility`, ISO 21542 *(to verify)*)."
-  sizes: "(mattress W × L) - EU: 90 × 200, 140 × 200, 160 × 200, 180 × 200, 200 × 200 cm - UK: single 90 × 190, small double 120 × 190, double 135 × 190, king 150 × 200, super king 180 × 200 cm - US: twin 38\" × 75\", twin XL 38\" × 80\", full 54\" × 75\", queen 60\" × 80\", king 76\" × 80\", California king 72\" × 84\""
-  lod: "Plan: low outline · medium + pillows, duvet fold line · high from 3D."
+  predefinedType: "\"BED\""
+  parameter_pset: "OPO_Parameters"
