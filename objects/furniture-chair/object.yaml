@@ -1,14 +1,268 @@
 id: "furniture-chair"
 name: "Chair / stool"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "E-02"
+description: "Chair or stool: a seat on four square legs and, when the back height is above zero, a back on the rear edge. Plan shows the seat and the back, with the legs hidden. Sizes are illustrative design values, not maker or norm values; none is cited."
+tags:
+  - "furniture"
+  - "chair"
+template: "IfcFurniture"
+sheet:
+  scope: "Chair or stool: seat, four legs and an optional back, in simple solids; the plan symbol is the seat outline with the back as a thick line."
+  not_in_scope:
+    - "arms, sled legs and armchairs (later)"
+    - "maker catalogue sizes (to_verify: no source entered)"
+  ifc: "IfcFurniture · CHAIR"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the middle of the front edge of the seat; rotation. The back is at the rear edge."
+  parameters: "`width`, `depth` · `seat_height` · `seat_thickness` · `back_height` (0 for a stool) · `back_thickness` · `leg_size`, `leg_inset` · materials of seat, back and legs."
+  sizes: "Defaults 0.45 × 0.45 m, seat 0.46 m high, back 0.45 m: illustrative, to_verify against market or norm sizes before the object is stable. Limits are design limits."
+  lod: "Plan: seat (low); with back (medium); with hidden legs (high) · model: seat, back and legs."
+parameters:
+  width:
+    type: "length"
+    default: 0.45
+    label: "Seat width"
+    group: "Size"
+    limits:
+      min: 0.25
+      max: 1.2
+    description: "Illustrative default, to_verify."
+  depth:
+    type: "length"
+    default: 0.45
+    label: "Seat depth"
+    group: "Size"
+    limits:
+      min: 0.25
+      max: 1.0
+    description: "Illustrative default, to_verify."
+  seat_height:
+    type: "length"
+    default: 0.46
+    label: "Seat height"
+    group: "Size"
+    limits:
+      min: 0.25
+      max: 0.9
+    description: "Illustrative default, to_verify (dining, counter and bar heights differ)."
+  seat_thickness:
+    type: "length"
+    default: 0.04
+    label: "Seat thickness"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.3
+  back_height:
+    type: "length"
+    default: 0.45
+    label: "Back above the seat"
+    group: "Size"
+    limits:
+      min: 0
+      max: 1.0
+    description: "Zero gives a stool without a back."
+  back_thickness:
+    type: "length"
+    default: 0.03
+    label: "Back thickness"
+    group: "Size"
+    visible: "back_height > 0"
+    limits:
+      min: 0.01
+      max: 0.2
+  leg_size:
+    type: "length"
+    default: 0.04
+    label: "Leg size"
+    group: "Legs"
+    limits:
+      min: 0.02
+      max: 0.15
+    description: "Side of a square leg."
+  leg_inset:
+    type: "length"
+    default: 0.02
+    label: "Leg inset from the edge"
+    group: "Legs"
+    limits:
+      min: 0
+      max: 0.2
+  seat_material:
+    type: "material"
+    default: "timber"
+    label: "Seat"
+    group: "Materials"
+    options: "materials"
+  back_material:
+    type: "material"
+    default: "timber"
+    label: "Back"
+    group: "Materials"
+    options: "materials"
+  leg_material:
+    type: "material"
+    default: "timber"
+    label: "Legs"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    leg_height: "seat_height - seat_thickness"
+  checks:
+    legs_fit:
+      expr: "2 * (leg_inset + leg_size) < min(width, depth)"
+      severity: "error"
+      message: "The legs do not fit under the seat."
+    seat_thinner_than_height:
+      expr: "seat_thickness < seat_height"
+      severity: "error"
+      message: "The seat is as thick as the chair is high."
+recipe:
+  seat:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, leg_height]"
+      max: "[width / 2, depth, seat_height]"
+  back:
+    op: "box"
+    when: "back_height > 0"
+    args:
+      min: "[-width / 2, 0, seat_height]"
+      max: "[width / 2, back_thickness, seat_height + back_height]"
+  legs:
+    op: "for_each"
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "box([if c[1] < 0 then -width / 2 + leg_inset else width / 2 - leg_inset - leg_size, if c[2] < 0 then leg_inset else depth - leg_inset - leg_size, 0], [if c[1] < 0 then -width / 2 + leg_inset + leg_size else width / 2 - leg_inset, if c[2] < 0 then leg_inset + leg_size else depth - leg_inset, leg_height])"
+  plan_seat:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, 0]"
+      max: "[width / 2, depth]"
+  plan_back:
+    op: "rectangle"
+    plane: "xy"
+    when: "back_height > 0"
+    args:
+      min: "[-width / 2, 0]"
+      max: "[width / 2, back_thickness]"
+  plan_legs:
+    op: "for_each"
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "rectangle([if c[1] < 0 then -width / 2 + leg_inset else width / 2 - leg_inset - leg_size, if c[2] < 0 then leg_inset else depth - leg_inset - leg_size], [if c[1] < 0 then -width / 2 + leg_inset + leg_size else width / 2 - leg_inset, if c[2] < 0 then leg_inset + leg_size else depth - leg_inset])"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "seat"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "back"
+        material: "back_material"
+        part: "Back"
+      - geometry: "legs"
+        material: "leg_material"
+        part: "Legs"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "seat"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "back"
+        material: "back_material"
+        part: "Back"
+      - geometry: "legs"
+        material: "leg_material"
+        part: "Legs"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "seat"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "back"
+        material: "back_material"
+        part: "Back"
+      - geometry: "legs"
+        material: "leg_material"
+        part: "Legs"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_seat"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_seat"
+        class: "projected"
+      - geometry: "plan_back"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_seat"
+        class: "projected"
+      - geometry: "plan_back"
+        class: "projected"
+      - geometry: "plan_legs"
+        class: "hidden"
+materials:
+  - "timber"
 ifc:
   class: "IfcFurniture"
-  predefinedType: "CHAIR"
-sheet:
-  scope: "Dining/side chair, armchair (dining), stool (counter/bar); four legs or sled; optional arms."
-  ifc: "IfcFurniture · CHAIR"
-  parameters: "`type` chair | armchair | stool · `seat_height` (dining 0.43–0.48 m / 17\"–19\"; counter stool 0.61–0.66 m / 24\"–26\"; bar stool 0.71–0.76 m / 28\"–30\") · `seat_width`, `seat_depth` · `back_height` · `arms` (bool)."
-  rules: "Arm height clears the table apron when pushed in (warning, with E-01)."
-  lod: "Plan: low square · medium seat + back line · high from 3D."
+  predefinedType: "\"CHAIR\""
+  parameter_pset: "OPO_Parameters"
