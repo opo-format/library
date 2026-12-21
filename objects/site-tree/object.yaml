@@ -1,19 +1,281 @@
 id: "site-tree"
-name: "Tree / planting"
-status: "planned"
+name: "Tree"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "G-01"
+description: "Single tree: a round trunk and a crown that is a sphere, a cone or a cylinder. Plan shows the crown outline, and the trunk at high detail. Sizes are illustrative design values, not norm, species or maker values; none is cited."
+tags:
+  - "site"
+  - "tree"
+  - "vegetation"
+template: "IfcGeographicElement"
+sheet:
+  scope: "A single tree for site plans and scale: trunk and crown as simple exact solids (a sphere, a cone or a cylinder), with crown and trunk diameters and height as parameters."
+  not_in_scope:
+    - "shrubs and planting areas (later)"
+    - "oval crowns (the recipe has no ellipse yet)"
+    - "realistic foliage (apps may swap a visual model)"
+    - "root protection zone and line classes for existing or removed trees (later)"
+    - "species data beyond a name"
+  ifc: "IfcGeographicElement · VEGETATION"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the foot of the trunk; rotation does not change the drawing."
+  parameters: "`crown_shape` round | conical | columnar · `height` · `crown_diameter` · `trunk_diameter` · `crown_base` (clear trunk height, conical and columnar) · `species` (text) · materials of trunk and crown."
+  sizes: "Defaults: 8 m high, crown 5 m wide, trunk 0.3 m, clear trunk 2 m: illustrative, to_verify against species or size classes before the object is stable. Limits are design limits."
+  lod: "Plan: crown circle (low, medium); with the trunk circle (high) · model: trunk and crown."
+parameters:
+  crown_shape:
+    type: "choice"
+    default: "round"
+    label: "Crown shape"
+    group: "Size"
+    options:
+      - "round"
+      - "conical"
+      - "columnar"
+    option_labels:
+      round: "Round (sphere)"
+      conical: "Conical"
+      columnar: "Columnar"
+    description: "A round crown is a sphere that ends at the top of the tree and is as wide as the crown diameter, or as tall as the tree allows above the trunk."
+  height:
+    type: "length"
+    default: 8
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 1
+      max: 40
+    description: "Illustrative default, to_verify."
+  crown_diameter:
+    type: "length"
+    default: 5
+    label: "Crown diameter"
+    group: "Size"
+    limits:
+      min: 0.5
+      max: 30
+    description: "Illustrative default, to_verify."
+  trunk_diameter:
+    type: "length"
+    default: 0.3
+    label: "Trunk diameter"
+    group: "Size"
+    limits:
+      min: 0.02
+      max: 3
+    description: "Illustrative default, to_verify."
+  crown_base:
+    type: "length"
+    default: 2
+    label: "Clear trunk height"
+    group: "Size"
+    visible: "crown_shape != \"round\""
+    limits:
+      min: 0
+      max: 30
+    description: "Height of the lowest part of the crown. A round crown starts at the top of the tree less its diameter."
+  species:
+    type: "text"
+    default: ""
+    label: "Species"
+    group: "Data"
+    description: "Data only; it does not change the drawing."
+  trunk_material:
+    type: "material"
+    default: "timber"
+    label: "Trunk"
+    group: "Materials"
+    options: "materials"
+  crown_material:
+    type: "material"
+    default: "foliage"
+    label: "Crown"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    crown_r:
+      expr: "if crown_shape = \"round\" then min(crown_diameter, height) / 2 else crown_diameter / 2"
+      note: "A round crown is a sphere: it cannot be wider than the tree is high."
+    crown_start:
+      expr: "if crown_shape = \"round\" then height - 2 * crown_r else crown_base"
+      note: "Height where the crown starts and the trunk ends."
+  checks:
+    crown_above_trunk:
+      expr: "crown_start > 0 and crown_start < height"
+      severity: "error"
+      message: "The crown must start above the ground and below the top of the tree."
+    trunk_inside_crown:
+      expr: "trunk_diameter < 2 * crown_r"
+      severity: "warning"
+      message: "The trunk is wider than the crown."
+recipe:
+  trunk:
+    op: "cylinder"
+    args:
+      start: "[0, 0, 0]"
+      end: "[0, 0, crown_start]"
+      radius: "trunk_diameter / 2"
+  crown_profile_round:
+    op: "region"
+    plane: "xz"
+    when: "crown_shape = \"round\""
+    args:
+      curve: "{start: [0, crown_start], segments: [{arc: {through: [crown_r, crown_start + crown_r], to: [0, height]}}], closed: true}"
+  crown_round:
+    op: "revolve"
+    when: "crown_shape = \"round\""
+    args:
+      profile: "crown_profile_round"
+      center: "[0, 0, 0]"
+      axis: "[0, 0, 1]"
+      angle: "360"
+  crown_profile_cone:
+    op: "polygon"
+    plane: "xz"
+    when: "crown_shape = \"conical\""
+    args:
+      points: "[[0, crown_start], [crown_r, crown_start], [0, height]]"
+  crown_cone:
+    op: "revolve"
+    when: "crown_shape = \"conical\""
+    args:
+      profile: "crown_profile_cone"
+      center: "[0, 0, 0]"
+      axis: "[0, 0, 1]"
+      angle: "360"
+  crown_column:
+    op: "cylinder"
+    when: "crown_shape = \"columnar\""
+    args:
+      start: "[0, 0, crown_start]"
+      end: "[0, 0, height]"
+      radius: "crown_r"
+  plan_crown:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[0, 0]"
+      radius: "crown_r"
+  plan_trunk:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[0, 0]"
+      radius: "trunk_diameter / 2"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "trunk"
+        material: "trunk_material"
+        part: "Trunk"
+      - geometry: "crown_round"
+        material: "crown_material"
+        part: "Crown"
+      - geometry: "crown_cone"
+        material: "crown_material"
+        part: "Crown"
+      - geometry: "crown_column"
+        material: "crown_material"
+        part: "Crown"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "trunk"
+        material: "trunk_material"
+        part: "Trunk"
+      - geometry: "crown_round"
+        material: "crown_material"
+        part: "Crown"
+      - geometry: "crown_cone"
+        material: "crown_material"
+        part: "Crown"
+      - geometry: "crown_column"
+        material: "crown_material"
+        part: "Crown"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "trunk"
+        material: "trunk_material"
+        part: "Trunk"
+      - geometry: "crown_round"
+        material: "crown_material"
+        part: "Crown"
+      - geometry: "crown_cone"
+        material: "crown_material"
+        part: "Crown"
+      - geometry: "crown_column"
+        material: "crown_material"
+        part: "Crown"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_crown"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_crown"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_crown"
+        class: "projected"
+      - geometry: "plan_trunk"
+        class: "projected"
+materials:
+  - "timber"
+  - "foliage"
 ifc:
   class: "IfcGeographicElement"
-  predefinedType: "VEGETATION"
-sheet:
-  scope: "Tree, shrub or planting area: trunk, crown as a simple solid (sphere, ellipsoid, cone, column), crown and trunk diameters, height; for areas a boundary with planting height. Species as data. Plan symbol with crown outline."
-  not_in_scope:
-    - "realistic foliage (apps may swap a visual model)"
-  ifc: "IfcGeographicElement · VEGETATION · Priority: every site plan needs it."
-  based_on: "— · IFC."
-  inputs: "Point (tree) or boundary (planting area) on the terrain."
-  parameters: "`kind` tree | shrub | area · `crown_shape` round | oval | conical | columnar · `height` (default 8 m / 26') · `crown_diameter` (default 5 m / 16') · `trunk_diameter` · `crown_base` (clear trunk height) · `species` (data) · `existing` (bool: existing / new / to be removed, drawn with different line classes)."
-  rules: "Crown clear of buildings by a project distance (warning) · root protection zone as an annotation (radius from trunk diameter, project factor)."
-  sizes: "Presets by size class (small / medium / large tree; typical)."
-  lod: "Plan: circle (low), crown outline with trunk (medium), textured symbol (high) · elevation: crown and trunk solid."
+  predefinedType: "\"VEGETATION\""
+  parameter_pset: "OPO_Parameters"
