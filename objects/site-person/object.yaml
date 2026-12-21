@@ -1,0 +1,207 @@
+id: "site-person"
+name: "Standing person (scale figure)"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+description: "Standing person for scale: two legs, a torso and a head, each a cylinder or a sphere. Plan shows the shoulders as a circle and the head at high detail. A scale figure, not a model of a body. Sizes are illustrative design values, not norm or anthropometric values; none is cited."
+tags:
+  - "site"
+  - "person"
+  - "scale"
+template: "IfcBuildingElementProxy"
+sheet:
+  scope: "A standing figure for scale in plans and models: legs, torso and head in simple exact solids; height and shoulder width as parameters."
+  not_in_scope:
+    - "arms, clothing and poses (later)"
+    - "seated or moving figures"
+    - "anthropometric tables (to_verify: no source entered)"
+  ifc: "IfcBuildingElementProxy · NOTDEFINED (IFC has no class for a scale figure)"
+  based_on: "— · IFC."
+  inputs: "Insertion point between the feet; rotation does not change the drawing."
+  parameters: "`height` · `shoulder_width` · `material`."
+  sizes: "Defaults 1.75 m high and 0.45 m across the shoulders, with body proportions fixed in the recipe: illustrative, to_verify against a source before the object is stable. Limits are design limits."
+  lod: "Plan: shoulder circle (low, medium); with the head circle (high) · model: legs, torso and head."
+parameters:
+  height:
+    type: "length"
+    default: 1.75
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.5
+      max: 2.3
+    description: "Illustrative default, to_verify."
+  shoulder_width:
+    type: "length"
+    default: 0.45
+    label: "Shoulder width"
+    group: "Size"
+    limits:
+      min: 0.2
+      max: 0.7
+    description: "Illustrative default, to_verify."
+  material:
+    type: "material"
+    default: "plastic"
+    label: "Figure"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    head_r:
+      expr: "height / 15"
+      note: "Head diameter a fifteenth of the height; illustrative proportion, to_verify."
+    neck_z:
+      expr: "height - 2 * head_r"
+      note: "Top of the torso, where the head starts."
+    hip_z:
+      expr: "height * 0.5"
+      note: "Top of the legs; illustrative proportion, to_verify."
+    leg_r:
+      expr: "shoulder_width / 6"
+  checks:
+    torso_above_hips:
+      expr: "neck_z > hip_z"
+      severity: "error"
+      message: "The torso has no height."
+recipe:
+  legs:
+    op: "for_each"
+    args:
+      items: "[-1, 1]"
+      as: "s"
+      do: "cylinder([s * shoulder_width / 4, 0, 0], [s * shoulder_width / 4, 0, hip_z], leg_r)"
+  torso:
+    op: "cylinder"
+    args:
+      start: "[0, 0, hip_z]"
+      end: "[0, 0, neck_z]"
+      radius: "shoulder_width / 2"
+  head_profile:
+    op: "region"
+    plane: "xz"
+    args:
+      curve: "{start: [0, neck_z], segments: [{arc: {through: [head_r, neck_z + head_r], to: [0, height]}}], closed: true}"
+  head:
+    op: "revolve"
+    args:
+      profile: "head_profile"
+      center: "[0, 0, 0]"
+      axis: "[0, 0, 1]"
+      angle: "360"
+  plan_shoulders:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[0, 0]"
+      radius: "shoulder_width / 2"
+  plan_head:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[0, 0]"
+      radius: "head_r"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "legs"
+        material: "material"
+        part: "Legs"
+      - geometry: "torso"
+        material: "material"
+        part: "Torso"
+      - geometry: "head"
+        material: "material"
+        part: "Head"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "legs"
+        material: "material"
+        part: "Legs"
+      - geometry: "torso"
+        material: "material"
+        part: "Torso"
+      - geometry: "head"
+        material: "material"
+        part: "Head"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "legs"
+        material: "material"
+        part: "Legs"
+      - geometry: "torso"
+        material: "material"
+        part: "Torso"
+      - geometry: "head"
+        material: "material"
+        part: "Head"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_shoulders"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_shoulders"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_shoulders"
+        class: "projected"
+      - geometry: "plan_head"
+        class: "projected"
+materials:
+  - "plastic"
+ifc:
+  class: "IfcBuildingElementProxy"
+  predefinedType: "\"NOTDEFINED\""
+  parameter_pset: "OPO_Parameters"
