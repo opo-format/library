@@ -334,8 +334,8 @@ parameters:
     group: "Landings"
     limits:
       min: 0.3
-      max: 3.0
-    description: "A walkline point where the line does not turn is a landing of this depth along the walkline (the width is the width of the stair). Corners that turn get their depth from the width."
+      max: 12.0
+    description: "A walkline point where the line does not turn is a landing of this depth along the walkline (the width is the width of the stair), unless `landing_depths` gives that point its own depth. Corners that turn get their depth from the width."
   half_landing_gap:
     type: "length"
     default: 0.0
@@ -566,6 +566,10 @@ slots:
     plane: "xy"
     default: [[0.0, 0.0], [2.4, 0.0], [2.4, 1.8], [1.2, 1.8]]
     description: "The walkline, drawn up the stair from the first riser to the top. Straight segments; each corner becomes a landing or winders."
+  landing_depths:
+    type: "points"
+    default: []
+    description: "A depth for single landings in a straight line: one entry [point, depth] for each, where point is the number of the walkline point (the first point is 1) and depth is in metres along the walkline. A straight point not in the list has `landing_depth`. The first entry for a point counts."
 rules:
   derived:
     total_rise: "if rise_mode = \"storey\" then level.height else rise_value"
@@ -594,8 +598,11 @@ rules:
     cleft:
       expr: "for c in cidx return sd[c][1] * sd[c + 1][2] - sd[c][2] * sd[c + 1][1] > 0"
       note: "The stair turns left at this corner (the inner side is the left)."
+    cdepth:
+      expr: "for c in cidx return (for m in [flatten(for e in landing_depths return if e[1] = c + 1 then [e[2]] else [])] return if count(m) > 0 then m[1] else landing_depth)[1]"
+      note: "The depth of the landing at each straight point: its entry in `landing_depths`, or `landing_depth`."
     ce:
-      expr: "for c in cidx return if cstraight[c] then landing_depth / 2 else max(left_width, right_width) * sqrt(max(0, (1 - ccos[c]) / (1 + ccos[c])))"
+      expr: "for c in cidx return if cstraight[c] then cdepth[c] / 2 else max(left_width, right_width) * sqrt(max(0, (1 - ccos[c]) / (1 + ccos[c])))"
       note: "How far each flight stops short of the corner point."
     ckind:
       expr: "for c in cidx return if cstraight[c] or csharp[c] then \"landing\" else if c <= 4 and [corner_1, corner_2, corner_3, corner_4][c] != \"same\" then [corner_1, corner_2, corner_3, corner_4][c] else (if corners = \"landings\" then \"landing\" else \"winders\")"
