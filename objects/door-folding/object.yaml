@@ -140,6 +140,11 @@ rules:
     s: "sin(fold_angle)"
     t: "panel_thickness"
     half: "panels / 2"
+    sym_a:
+      expr: "30"
+      note: "Fold angle of the drawn zig-zag symbol: a fixed drawing convention, independent of fold_angle."
+    sym_n: "if stack_side = \"split\" then half else panels"
+    sym_pw: "opening_width / panels"
     seat_y: "0"
     void_from: "-host.face_back - seat_y - mm(10)"
     p0_left:
@@ -267,6 +272,20 @@ recipe:
       start: "[-opening_width / 2, 0]"
       end: "[opening_width / 2, 0]"
     note: "The track is above the cut: drawn as an overhead line."
+  fold_sym_left:
+    op: "polyline"
+    plane: "xy"
+    when: "stack_side != \"right\""
+    args:
+      points: "for j in 1..sym_n + 1 return [-opening_width / 2 + (j - 1) * sym_pw * cos(sym_a), if modulo(j - 1, 2) = 1 then sym_pw * sin(sym_a) else 0]"
+    note: "Plan symbol: the folded position as a zig-zag from the left jamb, drawn on the front side, as architects draw folding doors."
+  fold_sym_right:
+    op: "polyline"
+    plane: "xy"
+    when: "stack_side != \"left\""
+    args:
+      points: "for j in 1..sym_n + 1 return [opening_width / 2 - (j - 1) * sym_pw * cos(sym_a), if modulo(j - 1, 2) = 1 then sym_pw * sin(sym_a) else 0]"
+    note: "The same from the right jamb."
   p0_closed:
     op: "box"
     when: "panels > 0"
@@ -869,6 +888,14 @@ representations:
       - geometry: "track_line_plan"
         class: "overhead"
         category: "frame"
+      - geometry: "fold_sym_left"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
+      - geometry: "fold_sym_right"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
   plan.high:
     context: "plan"
     lod: "high"
@@ -917,6 +944,14 @@ representations:
       - geometry: "track_line_plan"
         class: "overhead"
         category: "frame"
+      - geometry: "fold_sym_left"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
+      - geometry: "fold_sym_right"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
   elevation.low:
     context: "elevation"
     lod: "low"
