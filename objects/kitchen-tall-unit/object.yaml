@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "F-10"
-description: "Kitchen floor-to-top unit: a tall carcase on a set-back plinth with either one full-height door, two split doors, or a niche for a built-in appliance (oven, oven and microwave, fridge, fridge-freezer) with a door above and below it. Slab or shaker fronts and bar, knob, recessed or no handles. The appliance is drawn as a plain front block in the niche. Plan shows the outline cut at the plan level with the front line. All sizes, niche heights and front layouts are illustrative design values, not norm or maker values; none is cited, so none is marked as from a source (to_verify)."
+description: "Kitchen floor-to-top unit: a tall carcase on a set-back plinth with either one full-height door, two split doors, or a niche for a built-in appliance (oven, oven and microwave, fridge, fridge-freezer) with a door above and below it. Slab or shaker fronts and bar, knob, recessed (a pull slot cut into the front) or no handles. The appliance is drawn as a plain front block in the niche. Plan shows the outline cut at the plan level with the front line. All sizes, niche heights and front layouts are illustrative design values, not norm or maker values; none is cited, so none is marked as from a source (to_verify)."
 tags:
   - "kitchen"
   - "tall unit"
@@ -155,7 +155,7 @@ parameters:
     option_labels:
       bar: "Bar"
       knob: "Knob"
-      recessed: "Recessed"
+      recessed: "Recessed (pull slot)"
       none: "None"
   front_thickness:
     type: "length"
@@ -260,36 +260,74 @@ recipe:
     args:
       min: "[-width / 2 + carcase_thickness, -0.01, niche_z0 + front_gap]"
       max: "[width / 2 - carcase_thickness, 0.02, niche_z1 - front_gap]"
-  front_lower:
+  front_lower_plain:
     op: "box"
     when: "has_lower"
     args:
       min: "[-width / 2 + front_gap / 2, -front_thickness, plinth_height + front_gap / 2]"
       max: "[width / 2 - front_gap / 2, 0, lower_top - front_gap / 2]"
-  front_upper:
+  front_upper_plain:
     op: "box"
     when: "has_upper"
     args:
       min: "[-width / 2 + front_gap / 2, -front_thickness, upper_bottom + front_gap / 2]"
       max: "[width / 2 - front_gap / 2, 0, height - front_gap / 2]"
-  shaker_lower:
+  shaker_lower_plain:
     op: "box"
     when: "has_lower and front_style = \"shaker\""
     args:
       min: "[-width / 2 + 0.06, -front_thickness - 0.004, plinth_height + 0.06]"
       max: "[width / 2 - 0.06, -front_thickness, lower_top - 0.06]"
-  shaker_upper:
+  shaker_upper_plain:
     op: "box"
     when: "has_upper and front_style = \"shaker\""
     args:
       min: "[-width / 2 + 0.06, -front_thickness - 0.004, upper_bottom + 0.06]"
       max: "[width / 2 - 0.06, -front_thickness, height - 0.06]"
+  pull_recess_lower:
+    op: "box"
+    when: "has_lower and handle = \"recessed\""
+    args:
+      min: "[-0.03, -front_thickness - shaker_t - 0.001, lower_hz - handle_h / 2]"
+      max: "[0.03, -front_thickness + 0.012, lower_hz + handle_h / 2]"
+    note: "A vertical pull slot cut into the front face where a bar handle would stand: 60 mm wide, the height of the bar and 12 mm deep (illustrative, to_verify). It does not go through the front."
+  front_lower:
+    op: "difference"
+    when: "has_lower"
+    args:
+      a: "front_lower_plain"
+      b: "if handle = \"recessed\" then pull_recess_lower else null"
+  shaker_lower:
+    op: "difference"
+    when: "has_lower and front_style = \"shaker\""
+    args:
+      a: "shaker_lower_plain"
+      b: "if handle = \"recessed\" then pull_recess_lower else null"
   handle_bar_lower:
     op: "box"
     when: "has_lower and handle = \"bar\""
     args:
       min: "[-0.0075, -front_thickness - shaker_t - 0.03, lower_hz - handle_h / 2]"
       max: "[0.0075, -front_thickness - shaker_t, lower_hz + handle_h / 2]"
+  pull_recess_upper:
+    op: "box"
+    when: "has_upper and handle = \"recessed\""
+    args:
+      min: "[-0.03, -front_thickness - shaker_t - 0.001, upper_hz - handle_h / 2]"
+      max: "[0.03, -front_thickness + 0.012, upper_hz + handle_h / 2]"
+    note: "A vertical pull slot cut into the front face where a bar handle would stand: 60 mm wide, the height of the bar and 12 mm deep (illustrative, to_verify). It does not go through the front."
+  front_upper:
+    op: "difference"
+    when: "has_upper"
+    args:
+      a: "front_upper_plain"
+      b: "if handle = \"recessed\" then pull_recess_upper else null"
+  shaker_upper:
+    op: "difference"
+    when: "has_upper and front_style = \"shaker\""
+    args:
+      a: "shaker_upper_plain"
+      b: "if handle = \"recessed\" then pull_recess_upper else null"
   handle_bar_upper:
     op: "box"
     when: "has_upper and handle = \"bar\""
