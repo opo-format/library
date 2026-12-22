@@ -172,6 +172,17 @@ parameters:
     label: "Flush valve (stand-in for chrome)"
     group: "Materials"
     options: "materials"
+values:
+  screen_min_extra: {value: 0.2, status: illustrative, note: "Least height of the screen above its bottom edge; illustrative check limit."}
+  cavity_top_wall: {value: 0.2, status: illustrative, note: "Height of the solid wall of the bowl body above the cavity; illustrative size."}
+  screen_offset: {value: 0.05, status: illustrative, note: "Distance of the privacy screen from the side of the bowl; illustrative size."}
+  valve_back: {value: 0.01, status: illustrative, note: "How far the flush valve box reaches behind the wall face (negative y); illustrative size."}
+  valve_front: {value: 0.04, status: illustrative, note: "How far the flush valve box reaches out from the wall face; illustrative size."}
+  supply_y: {value: 0.02, status: illustrative, note: "Distance of the supply pipe from the wall face; illustrative size."}
+  supply_radius: {value: 0.011, status: illustrative, note: "Radius of the supply pipe; illustrative size, to check against maker data."}
+  waste_y: {value: 0.04, status: illustrative, note: "Distance of the waste pipe from the wall face; illustrative size."}
+  waste_length: {value: 0.08, status: illustrative, note: "Length of the waste pipe below the bowl body; illustrative size."}
+  waste_radius: {value: 0.02, status: illustrative, note: "Radius of the waste pipe; illustrative size, to check against maker data."}
 rules:
   derived:
     body_bottom: "rim_height - lip_drop"
@@ -195,7 +206,7 @@ rules:
       severity: "warning"
       message: "The screen is not deeper than the bowl, so it gives little privacy."
     screen_above_bottom:
-      expr: "not(screen) or screen_height > screen_bottom + 0.2"
+      expr: "not(screen) or screen_height > screen_bottom + screen_min_extra"
       severity: "error"
       message: "The screen is too short."
     fits_storey:
@@ -222,7 +233,7 @@ recipe:
     op: "box"
     args:
       min: "[-width / 2 + wall_thickness, wall_thickness, body_bottom + wall_thickness]"
-      max: "[width / 2 - wall_thickness, projection + 0.01, body_top - 0.2]"
+      max: "[width / 2 - wall_thickness, projection + 0.01, body_top - cavity_top_wall]"
   bowl:
     op: "difference"
     args:
@@ -232,25 +243,25 @@ recipe:
     op: "box"
     when: "screen"
     args:
-      min: "[width / 2 + 0.05, 0, screen_bottom]"
-      max: "[width / 2 + 0.05 + screen_thickness, screen_depth, screen_height]"
+      min: "[width / 2 + screen_offset, 0, screen_bottom]"
+      max: "[width / 2 + screen_offset + screen_thickness, screen_depth, screen_height]"
   valve_box:
     op: "box"
     args:
-      min: "[-valve_width / 2, -0.01, valve_bottom]"
-      max: "[valve_width / 2, 0.04, valve_bottom + valve_height]"
+      min: "[-valve_width / 2, -valve_back, valve_bottom]"
+      max: "[valve_width / 2, valve_front, valve_bottom + valve_height]"
   supply:
     op: "cylinder"
     args:
-      start: "[0, 0.02, valve_bottom]"
-      end: "[0, 0.02, body_top]"
-      radius: "0.011"
+      start: "[0, supply_y, valve_bottom]"
+      end: "[0, supply_y, body_top]"
+      radius: "supply_radius"
   waste:
     op: "cylinder"
     args:
-      start: "[0, 0.04, body_bottom]"
-      end: "[0, 0.04, body_bottom - 0.08]"
-      radius: "0.02"
+      start: "[0, waste_y, body_bottom]"
+      end: "[0, waste_y, body_bottom - waste_length]"
+      radius: "waste_radius"
   plan_bowl:
     op: "rectangle"
     plane: "xy"
@@ -268,8 +279,8 @@ recipe:
     plane: "xy"
     when: "screen"
     args:
-      min: "[width / 2 + 0.05, 0]"
-      max: "[width / 2 + 0.05 + screen_thickness, screen_depth]"
+      min: "[width / 2 + screen_offset, 0]"
+      max: "[width / 2 + screen_offset + screen_thickness, screen_depth]"
   plan_clearance:
     op: "rectangle"
     plane: "xy"
