@@ -1,12 +1,16 @@
 id: "shading-fins"
 name: "Façade fins"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "S-02"
-ifc:
-  class: "IfcShadingDevice"
-  predefinedType: "USERDEFINED"
-  objectType: "FIN"
+description: "Vertical or horizontal fins projecting from a façade or curtain wall at a set rhythm: deep single blades, straight, tapered or twisted along their length. Each fin is one solid lofted between its two ends, so the angle at each end and the depth at the far end can differ. Fins stand off the wall by a fixing gap and are held by small fixing brackets that fill the gap exactly: the bracket touches the wall face and the root of the fin and nothing else. Vertical fins run the run height and stand at the grid pitch across the run; horizontal fins run the run length and stand at the grid pitch up the run. The run size is a parameter until the object can read its host façade. Positions are every grid line or every n-th one; a free list of positions is not yet possible (no list parameter type) and is to_verify. All sizes are illustrative design values, not maker or norm values; none is cited."
+tags:
+  - "shading"
+  - "fin"
+  - "blade"
+  - "facade"
+template: "IfcShadingDevice"
 sheet:
   scope: "Vertical or horizontal fins projecting from a façade or curtain wall at each grid line or at a set rhythm: deep single blades, often running full height on high-rise towers. Straight, tapered or twisted along their length (angle at bottom and top)."
   not_in_scope:
@@ -18,3 +22,399 @@ sheet:
   rules: "Shared rules + fins clear of opening vents in the host curtain wall (check)."
   sizes: "None."
   lod: "Low: line in plan, rectangle in elevation · medium: fin solid · high: fixing brackets."
+parameters:
+  orientation:
+    type: "choice"
+    default: "vertical"
+    label: "Orientation"
+    group: "Type"
+    options:
+      - "vertical"
+      - "horizontal"
+    option_labels:
+      vertical: "Vertical fins (blades standing, one per position across the run)"
+      horizontal: "Horizontal fins (blades lying, one per position up the run)"
+  run_length:
+    type: "length"
+    default: 6.0
+    label: "Run length"
+    group: "Size"
+    limits:
+      min: 0.5
+      max: 100
+    description: "Length of the façade the fins are set along. Stands in for the host façade until the object can read one. Illustrative default, to_verify."
+  run_height:
+    type: "length"
+    default: 3.0
+    label: "Run height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 50
+    description: "Height of the fins (vertical) or of the zone they are set in (horizontal). Illustrative default, to_verify."
+  base_height:
+    type: "length"
+    default: 0
+    label: "Bottom above host base"
+    group: "Placement"
+    limits:
+      min: -5
+      max: 100
+  depth:
+    type: "length"
+    default: 0.4
+    label: "Depth (projection at the root end)"
+    group: "Size"
+    limits:
+      min: 0.05
+      max: 3
+    description: "How far the fin projects from its root, measured along the blade. Default 0.4 m from the sheet; a project value, not a norm; to_verify."
+  taper:
+    type: "length"
+    default: 0.4
+    label: "Depth at the far end"
+    group: "Size"
+    limits:
+      min: 0.05
+      max: 3
+    description: "Depth at the far end of the fin (top of a vertical fin, the end of a horizontal one). Equal to the depth = not tapered."
+  thickness:
+    type: "length"
+    default: 0.05
+    label: "Thickness"
+    group: "Size"
+    limits:
+      min: 0.005
+      max: 0.5
+    description: "Blade thickness, square to the blade. Default 0.05 m from the sheet; a project value, not a norm; to_verify."
+  angle_start:
+    type: "angle"
+    default: 0
+    label: "Angle at the start"
+    group: "Twist"
+    limits:
+      min: -60
+      max: 60
+    description: "Turn of the blade from square to the façade at the bottom of a vertical fin or the start of a horizontal one. Vertical: positive turns the far edge to the right seen from outside. Horizontal: positive tilts the far edge down."
+  angle_end:
+    type: "angle"
+    default: 0
+    label: "Angle at the end"
+    group: "Twist"
+    limits:
+      min: -60
+      max: 60
+    description: "The same at the top / the end of the fin. Equal to the angle at the start = straight blade."
+  grid_spacing:
+    type: "length"
+    default: 1.5
+    label: "Grid spacing"
+    group: "Positions"
+    limits:
+      min: 0.2
+      max: 20
+    description: "Distance between grid lines. Illustrative default, to_verify."
+  every_nth:
+    type: "integer"
+    default: 1
+    label: "Fin on every n-th grid line"
+    group: "Positions"
+    limits:
+      min: 1
+      max: 20
+    description: "1 = a fin on every grid line."
+  first_offset:
+    type: "length"
+    default: 0.75
+    label: "First grid line from the run start"
+    group: "Positions"
+    limits:
+      min: 0
+      max: 20
+    description: "From the left end of the run (vertical fins) or from its bottom (horizontal fins) to the first grid line."
+  fixing_gap:
+    type: "length"
+    default: 0.04
+    label: "Fixing gap to the wall face"
+    group: "Fixing"
+    limits:
+      min: 0.01
+      max: 0.3
+    description: "The fin stands this far from the wall face; the fixing brackets fill the gap. Illustrative default, to_verify."
+  fixing_spacing:
+    type: "length"
+    default: 0.75
+    label: "Fixing spacing along the fin"
+    group: "Fixing"
+    limits:
+      min: 0.1
+      max: 3
+    description: "Largest distance between fixing brackets along a fin (more are added to keep it). Illustrative default, to_verify."
+  bracket_size:
+    type: "length"
+    default: 0.05
+    label: "Bracket size along the fin"
+    group: "Fixing"
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Length of one fixing bracket along the fin. Its width is the fin thickness. Illustrative default, to_verify."
+  vent_clear_width:
+    type: "length"
+    default: 0
+    label: "Opening vent width in the host (0 = not given)"
+    group: "Host"
+    limits:
+      min: 0
+      max: 5
+    description: "Width of an outward opening vent in the host between two fins. 0 means not given and the vents are not checked. Stands in for a query of the host curtain wall."
+  fin_material:
+    type: "material"
+    default: "aluminium"
+    label: "Fins"
+    group: "Materials"
+    options: "materials"
+  bracket_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Fixing brackets"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    is_vertical: "orientation = \"vertical\""
+    pitch:
+      expr: "grid_spacing * every_nth"
+      note: "Distance between two fins."
+    across_span: "if is_vertical then run_length else run_height"
+    fin_count:
+      expr: "floor((across_span - first_offset) / pitch + 0.000001) + 1"
+      note: "Number of fins: one from the first grid line, then every pitch while it stays inside the run."
+    across_start: "if is_vertical then -run_length / 2 + first_offset else base_height + first_offset"
+    positions:
+      expr: "for i in 0..(fin_count - 1) return across_start + i * pitch"
+      note: "Across the run: x of each vertical fin, z of each horizontal one."
+    along_length: "if is_vertical then run_height else run_length"
+    along_start: "if is_vertical then base_height else -run_length / 2"
+    steps:
+      expr: "if angle_start = angle_end and taper = depth then 1 else 6"
+      note: "A straight fin is one ruled solid; a twisted or tapered one is lofted through seven sections."
+    section_f: "for k in 0..steps return k / steps"
+    section_angle: "for f in section_f return angle_start + (angle_end - angle_start) * f"
+    section_depth: "for f in section_f return depth + (taper - depth) * f"
+    max_angle: "max(abs(angle_start), abs(angle_end))"
+    half_root:
+      expr: "for a in section_angle return thickness / (2 * cos(a))"
+      note: "Half the width of the blade where it meets the plane of the fixing gap: wider than half the thickness when the blade is turned, so the thickness square to the blade stays the same."
+    fin_rings:
+      expr: "for k in 1..(steps + 1) return {a: section_angle[k], d: section_depth[k], h: half_root[k], f: section_f[k]}"
+    fin_sections:
+      expr: "for fin in positions return for r in fin_rings return (if is_vertical then [[fin - r.h, fixing_gap, along_start + r.f * along_length], [fin + r.h, fixing_gap, along_start + r.f * along_length], [fin + r.h + r.d * sin(r.a), fixing_gap + r.d * cos(r.a), along_start + r.f * along_length], [fin - r.h + r.d * sin(r.a), fixing_gap + r.d * cos(r.a), along_start + r.f * along_length]] else [[along_start + r.f * along_length, fixing_gap, fin - r.h], [along_start + r.f * along_length, fixing_gap, fin + r.h], [along_start + r.f * along_length, fixing_gap + r.d * cos(r.a), fin + r.h - r.d * sin(r.a)], [along_start + r.f * along_length, fixing_gap + r.d * cos(r.a), fin - r.h - r.d * sin(r.a)]])"
+      note: "For each fin, its sections (four corners each) from the start to the end. The root edge of every section lies in the plane y = fixing_gap."
+    bracket_n: "max(2, floor((along_length - bracket_size) / fixing_spacing - 0.000001) + 2)"
+    bracket_at:
+      expr: "for k in 0..(bracket_n - 1) return along_start + bracket_size / 2 + k * (along_length - bracket_size) / (bracket_n - 1)"
+      note: "Centres of the brackets along the fin: the first and the last flush with the ends."
+    reach_across:
+      expr: "max(for k in 1..(steps + 1) return section_depth[k] * abs(sin(section_angle[k])) + half_root[k])"
+      note: "How far the blade reaches sideways (vertical fins) or down (horizontal) from its position, at most."
+    clear_between:
+      expr: "pitch - thickness"
+      note: "Free distance between two neighbouring fins at the root."
+    max_depth: "max(depth, taper)"
+    projection: "fixing_gap + max_depth"
+    area: "run_length * run_height"
+  checks:
+    fins_fit_run:
+      expr: "first_offset <= across_span"
+      severity: "error"
+      message: "The first grid line is beyond the end of the run."
+    fins_clear_each_other:
+      expr: "fin_count < 2 or 2 * reach_across < pitch"
+      severity: "warning"
+      message: "Neighbouring fins touch or cross when the blades are turned this far; reduce the angle or the depth, or the number of fins."
+    thickness_less_than_pitch:
+      expr: "thickness < pitch"
+      severity: "error"
+      message: "The fins are thicker than the pitch."
+    fins_clear_of_vents:
+      expr: "vent_clear_width <= 0 or clear_between - 2 * max_depth * sin(max_angle) >= vent_clear_width"
+      severity: "warning"
+      message: "An opening vent in the host is wider than the clear space between two fins; the fins block it."
+    bracket_fits:
+      expr: "bracket_size < along_length"
+      severity: "error"
+      message: "The bracket is longer than the fin."
+    fits_storey:
+      expr: "base_height + run_height <= level.height"
+      severity: "warning"
+      message: "The fins reach above the storey height."
+  rulesets: {}
+recipe:
+  fins:
+    op: "for_each"
+    args:
+      items: "fin_sections"
+      as: "s"
+      do: "loft(s)"
+    note: "One solid per fin, lofted through its sections."
+  brackets:
+    op: "for_each"
+    args:
+      items: "positions"
+      as: "p"
+      do: "union(for b in bracket_at return (if is_vertical then box([p - thickness / 2, 0, b - bracket_size / 2], [p + thickness / 2, fixing_gap, b + bracket_size / 2]) else box([b - bracket_size / 2, 0, p - thickness / 2], [b + bracket_size / 2, fixing_gap, p + thickness / 2])))"
+    note: "Fixing brackets between the wall face (y = 0) and the root of the fin (y = fixing_gap); they meet the fin on its root plane and fill the gap."
+  plan_fins:
+    op: "for_each"
+    args:
+      items: "if is_vertical then fin_sections else [fin_sections[1]]"
+      as: "s"
+      do: "if is_vertical then union([polygon(for q in s[1] return [q[1], q[2]]), polygon(for q in s[count(s)] return [q[1], q[2]])]) else rectangle([-run_length / 2, fixing_gap], [run_length / 2, fixing_gap + max_depth])"
+  plan_wall_line:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[-run_length / 2 - 0.1, 0]"
+      end: "[run_length / 2 + 0.1, 0]"
+    note: "The wall face the fins stand on, as a reference line."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "fins"
+        material: "fin_material"
+        part: "Fins"
+      - geometry: "brackets"
+        material: "bracket_material"
+        part: "Brackets"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "fins"
+        material: "fin_material"
+        part: "Fins"
+      - geometry: "brackets"
+        material: "bracket_material"
+        part: "Brackets"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "fins"
+        material: "fin_material"
+        part: "Fins"
+      - geometry: "brackets"
+        material: "bracket_material"
+        part: "Brackets"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_fins"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_fins"
+        class: "projected"
+    note: "The footprint of each fin at its bottom and top (vertical), or of the run (horizontal)."
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_fins"
+        class: "projected"
+      - geometry: "plan_wall_line"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    vertical: "on_face: root of each blade at fixing_gap from the wall face, held by fixing brackets, at the chosen grid lines"
+    horizontal: "on_face: root of each blade at fixing_gap from the wall face, held by fixing brackets, at the chosen levels"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the run on the wall face, at floor level; x along the wall, y away from the wall (outside), z up."
+handles:
+  - parameter: "run_length"
+    view:
+      - "elevation"
+      - "model"
+    at: "[run_length / 2, 0, base_height + run_height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "run_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, base_height + run_height]"
+    axis: "z"
+materials:
+  - "aluminium"
+  - "stainless_steel"
+ifc:
+  class: "IfcShadingDevice"
+  predefinedType: "USERDEFINED"
+  objectType: "FIN"
+  parameter_pset: "OPO_Parameters"
