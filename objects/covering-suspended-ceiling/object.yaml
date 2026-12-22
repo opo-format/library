@@ -585,6 +585,17 @@ representations:
       from: "model.{lod}"
       method: "cut"
     note: "The ceiling line with tiles, grid and trim, and the void above it."
+host:
+  is_host: true
+  accepts:
+    - "IfcAirTerminal"
+    - "IfcLightFixture"
+    - "IfcFireSuppressionTerminal"
+  provides:
+    thickness: "ceiling_top - height"
+    top: "ceiling_top"
+    bottom: "height"
+  level: "Placed on a storey; z = 0 is the storey elevation, the underside of the ceiling lies at `height`."
 handles:
   - slot: "boundary"
     kind: "points"

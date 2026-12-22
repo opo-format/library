@@ -109,6 +109,12 @@ parameters:
     label: "Upper floor is the last tread"
     group: "Geometry"
     description: "Off: the stair has its own top tread, level with the upper floor, one going longer."
+  floor_makes_last_riser:
+    type: "boolean"
+    default: false
+    label: "Upper floor makes the last riser"
+    group: "Geometry"
+    description: "On: the last step of the stair is one riser below the upper floor and the floor edge makes the last riser. Off: the stair has its own last riser up to the floor, so its last step is level with the upper floor. Same name and meaning on every stair."
   first_riser_offset:
     type: "length"
     default: 0.0
@@ -474,7 +480,7 @@ rules:
     risers: "ceiling(total_rise / max_riser)"
     riser: "total_rise / risers"
     treads:
-      expr: "if last_tread_flush then risers - 1 else risers"
+      expr: "if last_tread_flush or floor_makes_last_riser then risers - 1 else risers"
       note: "With a flush top, the upper floor is the last tread; otherwise the stair has its own top tread at floor level."
     tread_going:
       expr: "if going_mode = \"step_rule\" then target_step - 2 * riser else going"
@@ -506,11 +512,14 @@ rules:
       expr: "for i in 1..2 * treads return if modulo(i, 2) = 1 then [tread_x[(i + 1) / 2], (i + 1) / 2 * riser] else [tread_x[i / 2] + tread_d[i / 2], i / 2 * riser]"
       note: "Front and back of each tread and of the landing."
     top_end:
-      expr: "if last_tread_flush then run + tread_going else run"
+      expr: "if floor_makes_last_riser then run else if last_tread_flush then run + tread_going else run"
       note: "Back of the solid. With a flush top the last riser climbs to the upper floor at total_rise and the solid continues one going behind it, under the floor edge, so the top riser has material behind it (no tread is added)."
-    underside: "if landing then [[top_end, total_rise - waist_v], [xa, z_land - waist_thickness], [xb, z_land - waist_thickness], [under_x0, under_z0]] else [[top_end, total_rise - waist_v], [under_x0, under_z0]]"
+    top_z:
+      expr: "if floor_makes_last_riser then total_rise - riser else total_rise"
+      note: "Top of the last step of the stair body: the total rise, or one riser below it when the upper floor makes the last riser."
+    underside: "if landing then [[top_end, top_z - waist_v], [xa, z_land - waist_thickness], [xb, z_land - waist_thickness], [under_x0, under_z0]] else [[top_end, top_z - waist_v], [under_x0, under_z0]]"
     top_points:
-      expr: "if last_tread_flush then [[run, total_rise], [top_end, total_rise]] else []"
+      expr: "if floor_makes_last_riser then [] else if last_tread_flush then [[run, total_rise], [top_end, total_rise]] else []"
       note: "Last riser and the floor edge behind it; empty when the stair has its own top tread."
     profile_points: "if structure = \"waist\" then concatenate([[0, 0]], steps, top_points, underside) else concatenate([[0, 0]], steps, top_points, [[top_end, 0]])"
     has_stringers: "structure = \"timber_stringers\" or structure = \"steel_stringers\""
@@ -668,13 +677,13 @@ recipe:
     plane: "xz"
     when: "has_stringers"
     args:
-      points: "if landing then [[0, 0], [tread_x[k], z_land - stringer_depth / 2], [tread_x[k], z_land + stringer_depth / 2], [0, riser]] else [[0, 0], [run, total_rise - stringer_depth], [run, total_rise], [0, riser]]"
+      points: "if landing then [[0, 0], [tread_x[k], z_land - stringer_depth / 2], [tread_x[k], z_land + stringer_depth / 2], [0, riser]] else [[0, 0], [run, top_z - stringer_depth], [run, top_z], [0, riser]]"
   stringer_profile_2:
     op: "polygon"
     plane: "xz"
     when: "has_stringers and landing"
     args:
-      points: "[[land_end, z_land - stringer_depth / 2], [run, total_rise - stringer_depth], [run, total_rise], [land_end, z_land + stringer_depth / 2]]"
+      points: "[[land_end, z_land - stringer_depth / 2], [run, top_z - stringer_depth], [run, top_z], [land_end, z_land + stringer_depth / 2]]"
   stringers:
     op: "union"
     when: "has_stringers"
