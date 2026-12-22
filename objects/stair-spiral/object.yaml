@@ -17,7 +17,7 @@ references:
     role: "IFC parameters"
     used: "Class, predefined type SPIRAL_STAIR, Pset_StairCommon property names."
 sheet:
-  scope: "Centre column with fan-shaped open treads around it, a landing at the top, and a helical handrail on the outer side. Risers, an outer stringer and balusters are not modelled yet."
+  scope: "Centre column with fan-shaped open treads around it, a landing at the top, and a helical handrail on the outer side. Risers are optional (closed risers); an outer stringer and balusters are not modelled yet."
   not_in_scope:
     - "helical stairs without a column (later)"
     - "closed risers, outer stringer and balusters (later)"
@@ -121,6 +121,27 @@ parameters:
     label: "Column"
     group: "Materials"
     options: "materials"
+  riser_type:
+    type: "choice"
+    default: "open"
+    label: "Risers"
+    group: "Treads"
+    options:
+      - "open"
+      - "closed"
+    option_labels:
+      open: "Open (no risers)"
+      closed: "Closed (a riser board under each tread)"
+  riser_thickness:
+    type: "length"
+    default: 0.02
+    label: "Riser board thickness"
+    group: "Treads"
+    visible: "riser_type = \"closed\""
+    limits:
+      min: 0.01
+      max: 0.05
+    description: "Thickness of the riser board under the front edge of each tread."
   handrail:
     type: "boolean"
     default: true
@@ -408,6 +429,14 @@ recipe:
       as: "j"
       do: "extrude(region({start: [r_out * cos(a0[j]), r_out * sin(a0[j])], segments: [{arc: {through: [r_out * cos((a0[j] + a1[j]) / 2), r_out * sin((a0[j] + a1[j]) / 2)], to: [r_out * cos(a1[j]), r_out * sin(a1[j])]}}, {line: {to: [r_in * cos(a1[j]), r_in * sin(a1[j])]}}, {arc: {through: [r_in * cos((a0[j] + a1[j]) / 2), r_in * sin((a0[j] + a1[j]) / 2)], to: [r_in * cos(a0[j]), r_in * sin(a0[j])]}}], closed: true}), j * riser - tread_thickness, j * riser)"
     note: "One exact extrusion of a sector with true arcs per tread."
+  risers_body:
+    op: "for_each"
+    when: "riser_type = \"closed\""
+    args:
+      items: "for j in 1..treads return j"
+      as: "j"
+      do: "extrude(polygon([[r_in * cos(a0[j]), r_in * sin(a0[j])], [r_out * cos(a0[j]), r_out * sin(a0[j])], [r_out * cos(a0[j]) - turn_sign * riser_thickness * sin(a0[j]), r_out * sin(a0[j]) + turn_sign * riser_thickness * cos(a0[j])], [r_in * cos(a0[j]) - turn_sign * riser_thickness * sin(a0[j]), r_in * sin(a0[j]) + turn_sign * riser_thickness * cos(a0[j])]]), (j - 1) * riser - tread_thickness, j * riser - tread_thickness)"
+    note: "A riser board under the front edge of each tread, radial from the column to the outer edge: it stands against the end of the tread below and carries the tread above."
   tread_plans:
     op: "for_each"
     plane: "xy"
@@ -484,6 +513,8 @@ representations:
     items:
       - geometry: "treads_body"
         material: "tread_material"
+      - geometry: "risers_body"
+        material: "tread_material"
       - geometry: "landing_body"
         material: "tread_material"
       - geometry: "column"
@@ -502,6 +533,8 @@ representations:
       - geometry: "treads_body"
         material: "tread_material"
         part: "Treads"
+      - geometry: "risers_body"
+        material: "tread_material"
       - geometry: "landing_body"
         material: "tread_material"
         part: "Landing"
@@ -524,6 +557,8 @@ representations:
       - geometry: "treads_body"
         material: "tread_material"
         part: "Treads"
+      - geometry: "risers_body"
+        material: "tread_material"
       - geometry: "landing_body"
         material: "tread_material"
         part: "Landing"

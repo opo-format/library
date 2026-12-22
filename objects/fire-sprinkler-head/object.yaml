@@ -1,11 +1,14 @@
 id: "fire-sprinkler-head"
 name: "Sprinkler head"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "M-05"
-ifc:
-  class: "IfcFireSuppressionTerminal"
-  predefinedType: "SPRINKLER"
+description: "Sprinkler head in four kinds: pendent, upright, sidewall and concealed. A short threaded body, glass bulb and deflector, with the water connection as a port; the plan shows the RCP symbol and an optional coverage circle. Coverage radius, K-factor and temperature rating are stored as data only; hydraulic design and spacing are not checked. Sizes and values are illustrative defaults, not maker or norm values; none is cited."
+tags:
+  - "fire protection"
+  - "sprinkler"
+template: "IfcFireSuppressionTerminal"
 sheet:
   scope: "Pendent, upright, sidewall or concealed sprinkler head with its coverage area shown as an annotation."
   not_in_scope:
@@ -18,3 +21,550 @@ sheet:
   rules: "Heads clear of light fixtures and air terminals by a project distance (warning)."
   sizes: "—"
   lod: "RCP symbol + optional coverage circle."
+parameters:
+  kind:
+    type: "choice"
+    default: "pendent"
+    label: "Kind"
+    group: "Type"
+    options:
+      - "pendent"
+      - "upright"
+      - "sidewall"
+      - "concealed"
+    option_labels:
+      pendent: "Pendent"
+      upright: "Upright"
+      sidewall: "Sidewall"
+      concealed: "Concealed"
+    description: "Pendent hangs below the ceiling, upright stands on a pipe stub, sidewall projects from a wall near the ceiling, concealed hides behind a cover plate flush with the ceiling."
+  deflector_diameter:
+    type: "length"
+    default: 0.04
+    label: "Deflector diameter"
+    group: "Size"
+    limits:
+      min: 0.02
+      max: 0.1
+    description: "Illustrative default, to_verify. Diameter of the deflector disc."
+  body_length:
+    type: "length"
+    default: 0.03
+    label: "Body length"
+    group: "Size"
+    limits:
+      min: 0.015
+      max: 0.1
+    description: "Illustrative default, to_verify. Threaded body from the connection to the glass bulb; for a concealed head the cup above the ceiling."
+  bulb_length:
+    type: "length"
+    default: 0.015
+    label: "Bulb length"
+    group: "Size"
+    visible: "kind != \"concealed\""
+    limits:
+      min: 0.005
+      max: 0.05
+    description: "Illustrative default, to_verify. Glass bulb between body and deflector."
+  stub_length:
+    type: "length"
+    default: 0.05
+    label: "Pipe stub length"
+    group: "Size"
+    visible: "kind = \"upright\""
+    limits:
+      min: 0.01
+      max: 0.3
+    description: "Illustrative default, to_verify. Short pipe under an upright head, down to the branch pipe."
+  drop:
+    type: "length"
+    default: 0.15
+    label: "Distance below ceiling"
+    group: "Placement"
+    visible: "kind = \"upright\" or kind = \"sidewall\""
+    limits:
+      min: 0.05
+      max: 0.6
+    description: "Illustrative default, to_verify. Upright: height of the body base below the ceiling underside. Sidewall: height of the axis below the ceiling underside."
+  cover_diameter:
+    type: "length"
+    default: 0.07
+    label: "Cover plate diameter"
+    group: "Size"
+    visible: "kind = \"concealed\""
+    limits:
+      min: 0.04
+      max: 0.2
+    description: "Illustrative default, to_verify. Concealed head: plate flush with the ceiling underside."
+  cut_out:
+    type: "length"
+    default: 0.05
+    label: "Cut-out diameter"
+    group: "Placement"
+    visible: "kind = \"concealed\""
+    limits:
+      min: 0.02
+      max: 0.15
+    description: "Illustrative default, to_verify. Concealed head: hole in the ceiling, equal to the cup diameter; to be taken from the maker. Smaller than the cover plate."
+  coverage_radius:
+    type: "length"
+    default: 1.8
+    label: "Coverage radius"
+    group: "Coverage"
+    limits:
+      min: 0.5
+      max: 5
+    description: "Data and annotation only, not checked: shown as a circle in plan. Illustrative default, to_verify against EN 12845 and the maker approval. A sidewall head covers only a half circle on its room side."
+  k_factor:
+    type: "number"
+    default: 5.6
+    label: "K-factor"
+    group: "Coverage"
+    limits:
+      min: 0.1
+      max: 50
+    description: "Data only. Illustrative default, to_verify (maker value)."
+  temperature_rating:
+    type: "number"
+    default: 68.0
+    label: "Temperature rating (°C)"
+    group: "Coverage"
+    limits:
+      min: 40
+      max: 260
+    description: "Data only. Illustrative default, to_verify (maker value, bulb colour code)."
+  pipe_size:
+    type: "length"
+    default: 0.0213
+    label: "Connection pipe outside diameter"
+    group: "Connections"
+    limits:
+      min: 0.008
+      max: 0.1
+    description: "Illustrative default, to_verify. Water connection of the head."
+  symbol_code:
+    type: "text"
+    default: "SPR"
+    label: "Plan symbol code"
+    group: "Drawing"
+  body_material:
+    type: "material"
+    default: "copper"
+    label: "Body, stub and cover plate"
+    group: "Materials"
+    options: "materials"
+  bulb_material:
+    type: "material"
+    default: "glass"
+    label: "Bulb"
+    group: "Materials"
+    options: "materials"
+  deflector_material:
+    type: "material"
+    default: "steel"
+    label: "Deflector"
+    group: "Materials"
+    options: "materials"
+slots: {}
+rules:
+  derived:
+    ceil_z: "level.height"
+    r_body: "0.012"
+    t_defl: "0.003"
+    t_plate: "0.003"
+    s1: "body_length"
+    s2: "body_length + bulb_length"
+    s3: "body_length + bulb_length + t_defl"
+    base_z: "if kind = \"upright\" then ceil_z - drop else if kind = \"sidewall\" then ceil_z - drop else ceil_z"
+    is_vertical: "kind = \"pendent\" or kind = \"upright\""
+    reach: "if kind = \"concealed\" then cover_diameter / 2 else s3"
+    port_z: "if kind = \"upright\" then base_z - stub_length else if kind = \"concealed\" then ceil_z + body_length else base_z"
+  checks:
+    upright_below_ceiling:
+      expr: "kind != \"upright\" or drop >= s3"
+      severity: "error"
+      message: "The upright head reaches into the ceiling; increase the distance below the ceiling."
+    cover_covers_hole:
+      expr: "kind != \"concealed\" or cover_diameter > cut_out"
+      severity: "error"
+      message: "The cover plate is not larger than the hole in the ceiling; the hole would show."
+    deflector_wider_than_body:
+      expr: "deflector_diameter >= 2 * r_body or kind = \"concealed\""
+      severity: "warning"
+      message: "The deflector is not wider than the body."
+    head_above_floor:
+      expr: "base_z - (if kind = \"pendent\" then s3 else 0) > 0"
+      severity: "error"
+      message: "The head is below the floor."
+  rulesets: {}
+recipe:
+  pendent_body:
+    op: "cylinder"
+    when: "kind = \"pendent\""
+    args:
+      start: "[0, 0, ceil_z - s1]"
+      end: "[0, 0, ceil_z]"
+      radius: "r_body"
+  pendent_bulb:
+    op: "cylinder"
+    when: "kind = \"pendent\""
+    args:
+      start: "[0, 0, ceil_z - s2]"
+      end: "[0, 0, ceil_z - s1]"
+      radius: "0.003"
+  pendent_deflector:
+    op: "cylinder"
+    when: "kind = \"pendent\""
+    args:
+      start: "[0, 0, ceil_z - s3]"
+      end: "[0, 0, ceil_z - s2]"
+      radius: "deflector_diameter / 2"
+  upright_stub:
+    op: "cylinder"
+    when: "kind = \"upright\""
+    args:
+      start: "[0, 0, base_z - stub_length]"
+      end: "[0, 0, base_z]"
+      radius: "pipe_size / 2"
+  upright_body:
+    op: "cylinder"
+    when: "kind = \"upright\""
+    args:
+      start: "[0, 0, base_z]"
+      end: "[0, 0, base_z + s1]"
+      radius: "r_body"
+  upright_bulb:
+    op: "cylinder"
+    when: "kind = \"upright\""
+    args:
+      start: "[0, 0, base_z + s1]"
+      end: "[0, 0, base_z + s2]"
+      radius: "0.003"
+  upright_deflector:
+    op: "cylinder"
+    when: "kind = \"upright\""
+    args:
+      start: "[0, 0, base_z + s2]"
+      end: "[0, 0, base_z + s3]"
+      radius: "deflector_diameter / 2"
+  side_body:
+    op: "cylinder"
+    when: "kind = \"sidewall\""
+    args:
+      start: "[0, 0, base_z]"
+      end: "[0, s1, base_z]"
+      radius: "r_body"
+  side_bulb:
+    op: "cylinder"
+    when: "kind = \"sidewall\""
+    args:
+      start: "[0, s1, base_z]"
+      end: "[0, s2, base_z]"
+      radius: "0.003"
+  side_deflector:
+    op: "cylinder"
+    when: "kind = \"sidewall\""
+    args:
+      start: "[0, s2, base_z]"
+      end: "[0, s3, base_z]"
+      radius: "deflector_diameter / 2"
+  concealed_cup:
+    op: "cylinder"
+    when: "kind = \"concealed\""
+    args:
+      start: "[0, 0, ceil_z]"
+      end: "[0, 0, ceil_z + body_length]"
+      radius: "cut_out / 2"
+  concealed_plate:
+    op: "cylinder"
+    when: "kind = \"concealed\""
+    args:
+      start: "[0, 0, ceil_z - t_plate]"
+      end: "[0, 0, ceil_z]"
+      radius: "cover_diameter / 2"
+  plan_outline_round:
+    op: "circle"
+    plane: "xy"
+    when: "kind != \"sidewall\""
+    args:
+      center: "[0, 0]"
+      radius: "if kind = \"concealed\" then cover_diameter / 2 else deflector_diameter / 2"
+  plan_body:
+    op: "circle"
+    plane: "xy"
+    when: "kind = \"pendent\" or kind = \"upright\""
+    args:
+      center: "[0, 0]"
+      radius: "r_body"
+  plan_outline_side:
+    op: "rectangle"
+    plane: "xy"
+    when: "kind = \"sidewall\""
+    args:
+      min: "[-deflector_diameter / 2, 0]"
+      max: "[deflector_diameter / 2, s3]"
+  plan_cut_out:
+    op: "circle"
+    plane: "xy"
+    when: "kind = \"concealed\""
+    args:
+      center: "[0, 0]"
+      radius: "cut_out / 2"
+  plan_coverage:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[0, if kind = \"sidewall\" then s3 else 0]"
+      radius: "coverage_radius"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, if kind = \"sidewall\" then s3 + 0.04 else deflector_diameter / 2 + 0.04]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pendent_body"
+        material: "body_material"
+        part: "Body"
+      - geometry: "upright_body"
+        material: "body_material"
+        part: "Body"
+      - geometry: "side_body"
+        material: "body_material"
+        part: "Body"
+      - geometry: "concealed_cup"
+        material: "body_material"
+        part: "Body"
+      - geometry: "concealed_plate"
+        material: "body_material"
+        part: "Cover plate"
+      - geometry: "pendent_deflector"
+        material: "deflector_material"
+        part: "Deflector"
+      - geometry: "upright_deflector"
+        material: "deflector_material"
+        part: "Deflector"
+      - geometry: "side_deflector"
+        material: "deflector_material"
+        part: "Deflector"
+      - geometry: "pendent_bulb"
+        material: "bulb_material"
+        part: "Bulb"
+      - geometry: "upright_bulb"
+        material: "bulb_material"
+        part: "Bulb"
+      - geometry: "side_bulb"
+        material: "bulb_material"
+        part: "Bulb"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pendent_body"
+        material: "body_material"
+        part: "Body"
+      - geometry: "upright_body"
+        material: "body_material"
+        part: "Body"
+      - geometry: "side_body"
+        material: "body_material"
+        part: "Body"
+      - geometry: "concealed_cup"
+        material: "body_material"
+        part: "Body"
+      - geometry: "concealed_plate"
+        material: "body_material"
+        part: "Cover plate"
+      - geometry: "pendent_deflector"
+        material: "deflector_material"
+        part: "Deflector"
+      - geometry: "upright_deflector"
+        material: "deflector_material"
+        part: "Deflector"
+      - geometry: "side_deflector"
+        material: "deflector_material"
+        part: "Deflector"
+      - geometry: "pendent_bulb"
+        material: "bulb_material"
+        part: "Bulb"
+      - geometry: "upright_bulb"
+        material: "bulb_material"
+        part: "Bulb"
+      - geometry: "side_bulb"
+        material: "bulb_material"
+        part: "Bulb"
+      - geometry: "upright_stub"
+        material: "body_material"
+        part: "Pipe stub"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pendent_body"
+        material: "body_material"
+        part: "Body"
+      - geometry: "upright_body"
+        material: "body_material"
+        part: "Body"
+      - geometry: "side_body"
+        material: "body_material"
+        part: "Body"
+      - geometry: "concealed_cup"
+        material: "body_material"
+        part: "Body"
+      - geometry: "concealed_plate"
+        material: "body_material"
+        part: "Cover plate"
+      - geometry: "pendent_deflector"
+        material: "deflector_material"
+        part: "Deflector"
+      - geometry: "upright_deflector"
+        material: "deflector_material"
+        part: "Deflector"
+      - geometry: "side_deflector"
+        material: "deflector_material"
+        part: "Deflector"
+      - geometry: "pendent_bulb"
+        material: "bulb_material"
+        part: "Bulb"
+      - geometry: "upright_bulb"
+        material: "bulb_material"
+        part: "Bulb"
+      - geometry: "side_bulb"
+        material: "bulb_material"
+        part: "Bulb"
+      - geometry: "upright_stub"
+        material: "body_material"
+        part: "Pipe stub"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline_round"
+        class: "projected"
+      - geometry: "plan_outline_side"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline_round"
+        class: "projected"
+      - geometry: "plan_outline_side"
+        class: "projected"
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_cut_out"
+        class: "hidden"
+      - geometry: "plan_coverage"
+        class: "annotation"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline_round"
+        class: "projected"
+      - geometry: "plan_outline_side"
+        class: "projected"
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_cut_out"
+        class: "hidden"
+      - geometry: "plan_coverage"
+        class: "annotation"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    pendent: "free: body base on the ceiling underside, head hangs below"
+    upright: "free: on a pipe stub under the ceiling, at distance drop below the ceiling underside"
+    sidewall: "on_face: back of the body on the wall face, axis drop below the ceiling underside"
+    concealed: "recessed: cover plate flush with the ceiling underside, cup of cut_out diameter in the ceiling void"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the head in plan, at floor level; for a sidewall head the back of the body on the wall face (y points away from the wall)."
+  clearance: "none"
+handles: []
+ports:
+  - name: "water"
+    system_type: "FIREPROTECTION"
+    flow_direction: "SINK"
+    port_type: "PIPE"
+    nominal_size: "pipe_size"
+    position: "[0, 0, port_z]"
+    direction: "if kind = \"upright\" then [0, 0, -1] else if kind = \"sidewall\" then [0, -1, 0] else [0, 0, 1]"
+materials:
+  - "copper"
+  - "glass"
+  - "steel"
+ifc:
+  class: "IfcFireSuppressionTerminal"
+  predefinedType: "SPRINKLER"
+  parameter_pset: "OPO_Parameters"
