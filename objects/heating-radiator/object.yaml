@@ -301,7 +301,7 @@ recipe:
     args:
       items: "rung_zs"
       as: "z"
-      do: "cylinder([-length / 2 + 0.015, wall_distance + 0.015, z], [length / 2 - 0.015, wall_distance + 0.015, z], 0.0125)"
+      do: "cylinder([-length / 2 + 0.03, wall_distance + 0.015, z], [length / 2 - 0.03, wall_distance + 0.015, z], 0.0125)"
   trench_outer:
     op: "box"
     when: "is_trench"
@@ -332,7 +332,7 @@ recipe:
     args:
       items: "bracket_list"
       as: "c"
-      do: "box([c.x - 0.015, 0, c.z], [c.x + 0.015, wall_distance + 0.01, c.z + 0.03])"
+      do: "box([c.x - 0.015, 0, c.z], [c.x + 0.015, wall_distance, c.z + 0.03])"
   stubs:
     op: "for_each"
     args:
@@ -344,7 +344,7 @@ recipe:
     args:
       items: "connections"
       as: "c"
-      do: "box([c.to[1] - 0.02, c.to[2] - 0.02, c.to[3] - 0.02], [c.to[1] + 0.02, c.to[2] + 0.02, c.to[3] + 0.02])"
+      do: "if connection = \"side\" then box([min(c.to[1], c.to[1] + side_sign * 0.04), c.to[2] - 0.02, c.to[3] - 0.02], [max(c.to[1], c.to[1] + side_sign * 0.04), c.to[2] + 0.02, c.to[3] + 0.02]) else box([c.to[1] - 0.02, c.to[2] - 0.02, c.to[3] - 0.04], [c.to[1] + 0.02, c.to[2] + 0.02, c.to[3]])"
   plan_body:
     op: "rectangle"
     plane: "xy"
