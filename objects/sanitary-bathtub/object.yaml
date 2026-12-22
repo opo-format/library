@@ -1,16 +1,521 @@
 id: "sanitary-bathtub"
 name: "Bathtub"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "F-06"
-ifc:
-  class: "IfcSanitaryTerminal"
-  predefinedType: "BATH"
+description: "Bathtub: a tub with a bowl cut into it, in a rectangular, double-ended or oval shape, a bath panel at the front and end, a tap and a waste. Built-in types stand on the floor; a freestanding bath stands on four feet. Every size, the tap and the waste position are illustrative design values, not maker or norm values; none is cited."
+tags:
+  - "sanitary"
+  - "bathtub"
+template: "IfcSanitaryTerminal"
 sheet:
   scope: "Built-in (alcove, drop-in, corner) and freestanding baths; bath panel (front/end), overflow and waste, tap position, optional shower screen."
   ifc: "IfcSanitaryTerminal · BATH"
   based_on: "— · market sizes."
-  inputs: "Host walls (alcove / corner)."
+  inputs: "Insertion point at the middle of the back (wall) edge of the tub; rotation. The length runs along x, the width away from the wall along y, the tap and the waste at the end of negative x. Host walls are not cut or used yet: a built-in bath is placed against the walls by the user."
   parameters: "`type` alcove | drop_in | corner | freestanding · `length`, `width`, `rim_height` · `shape` rectangle | double_ended | oval · `panel` front | front_end | none · `tap_position` end | side | wall."
   sizes: "EU/UK lengths 1500, 1600, 1700, 1800 mm × widths 700, 750, 800 mm (1700 × 700 most common) · US alcove 60\" × 30\" / 32\" (most common), compact 54\", large 66\"–72\"; corner 60\" × 60\"."
+  not_in_scope:
+    - "angled corner baths, walk-in baths and whirlpool or spa baths (later)"
+    - "overflow fitting and optional shower screen (later)"
+    - "maker catalogue sizes (to_verify: no source entered)"
   lod: "Plan: outer outline + inner bowl outline (medium) · high from 3D."
+parameters:
+  type:
+    type: "choice"
+    default: "alcove"
+    label: "Type"
+    group: "Type"
+    options:
+      - "alcove"
+      - "drop_in"
+      - "corner"
+      - "freestanding"
+    option_labels:
+      alcove: "Alcove"
+      drop_in: "Drop-in"
+      corner: "Corner"
+      freestanding: "Freestanding"
+    description: "Built-in types stand on the floor; a freestanding bath stands on feet. A corner bath is drawn as a rectangle (angled corner baths are later). Illustrative."
+  shape:
+    type: "choice"
+    default: "rectangle"
+    label: "Shape"
+    group: "Type"
+    options:
+      - "rectangle"
+      - "double_ended"
+      - "oval"
+    option_labels:
+      rectangle: "Rectangle"
+      double_ended: "Double ended"
+      oval: "Oval"
+  length:
+    type: "length"
+    default: 1.7
+    label: "Length"
+    group: "Size"
+    limits:
+      min: 1.0
+      max: 2.4
+    description: "Illustrative default, to_verify against market sizes (the sheet lists 1.5 to 1.8 m)."
+  width:
+    type: "length"
+    default: 0.75
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.6
+      max: 1.2
+    description: "Illustrative default, to_verify against market sizes (the sheet lists 0.7 to 0.8 m)."
+  rim_height:
+    type: "length"
+    default: 0.56
+    label: "Height of the rim"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.9
+    description: "Rim above the floor. Illustrative default, to_verify."
+  bowl_depth:
+    type: "length"
+    default: 0.4
+    label: "Depth of the bowl"
+    group: "Size"
+    limits:
+      min: 0.2
+      max: 0.7
+    description: "Bowl below the rim. Illustrative default, to_verify."
+  rim_width:
+    type: "length"
+    default: 0.05
+    label: "Width of the rim"
+    group: "Size"
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Outer outline to bowl outline. Illustrative default."
+  corner_radius:
+    type: "length"
+    default: 0.08
+    label: "Corner radius"
+    group: "Size"
+    visible: "shape = \"rectangle\""
+    limits:
+      min: 0.001
+      max: 0.3
+    description: "Rounding of the four corners of a rectangular bath. Illustrative default."
+  foot_height:
+    type: "length"
+    default: 0.1
+    label: "Foot height"
+    group: "Size"
+    visible: "type = \"freestanding\""
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Space under a freestanding bath. Illustrative default."
+  panel:
+    type: "choice"
+    default: "front"
+    label: "Bath panel"
+    group: "Panel"
+    visible: "type != \"freestanding\""
+    options:
+      - "front"
+      - "front_end"
+      - "none"
+    option_labels:
+      front: "Front"
+      front_end: "Front and end"
+      none: "None"
+    description: "Panel on the front (away from the wall) and, for front_end, on the end of positive x. Ignored for a freestanding bath."
+  panel_thickness:
+    type: "length"
+    default: 0.02
+    label: "Panel thickness"
+    group: "Panel"
+    visible: "type != \"freestanding\" and panel != \"none\""
+    limits:
+      min: 0.005
+      max: 0.1
+  tap_position:
+    type: "choice"
+    default: "end"
+    label: "Tap position"
+    group: "Tap and waste"
+    options:
+      - "end"
+      - "side"
+      - "wall"
+    option_labels:
+      end: "On the end rim"
+      side: "On the side rim"
+      wall: "On the wall"
+    description: "End and side: a tap on the rim at the end of negative x or on the front rim. Wall: a spout from the wall."
+  tap_size:
+    type: "length"
+    default: 0.04
+    label: "Tap outside diameter"
+    group: "Tap and waste"
+    limits:
+      min: 0.02
+      max: 0.1
+    description: "Illustrative default."
+  water_size:
+    type: "length"
+    default: 0.022
+    label: "Water connection outside diameter"
+    group: "Tap and waste"
+    limits:
+      min: 0.008
+      max: 0.1
+    description: "Illustrative default, to_verify."
+  waste_size:
+    type: "length"
+    default: 0.04
+    label: "Waste connection outside diameter"
+    group: "Tap and waste"
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Illustrative default, to_verify."
+  clearance_front:
+    type: "length"
+    default: 0.6
+    label: "Clearance in front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 3
+    description: "Illustrative default, to_verify against the project rules."
+  tub_material:
+    type: "material"
+    default: "plastic"
+    label: "Tub"
+    group: "Materials"
+    options: "materials"
+    description: "Illustrative default (acrylic is a plastic)."
+  panel_material:
+    type: "material"
+    default: "plastic"
+    label: "Panel"
+    group: "Materials"
+    options: "materials"
+  tap_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Tap"
+    group: "Materials"
+    options: "materials"
+  connection_material:
+    type: "material"
+    default: "copper"
+    label: "Connections"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    foot: "if type = \"freestanding\" then foot_height else 0"
+    has_panel: "type != \"freestanding\" and panel != \"none\""
+    has_end_panel: "type != \"freestanding\" and panel = \"front_end\""
+    outer_rx: "if shape = \"oval\" then length / 2 * 0.999 else if shape = \"double_ended\" then min(width / 2, length / 2 * 0.999) else min(corner_radius, length / 2 * 0.999)"
+    outer_ry: "if shape = \"oval\" then width / 2 * 0.999 else if shape = \"double_ended\" then width / 2 * 0.999 else min(corner_radius, width / 2 * 0.999)"
+    inner_length: "length - 2 * rim_width"
+    inner_width: "width - 2 * rim_width"
+    inner_rx: "max(0.005, min(outer_rx - rim_width, inner_length / 2 * 0.999))"
+    inner_ry: "max(0.005, min(outer_ry - rim_width, inner_width / 2 * 0.999))"
+    outer_pts: "concatenate(for k in 0..8 return [length/2 - outer_rx + outer_rx * cos(-90 + 90 * k / 8), 0 + outer_ry + outer_ry * sin(-90 + 90 * k / 8)], for k in 0..8 return [length/2 - outer_rx + outer_rx * cos(0 + 90 * k / 8), 0 + width - outer_ry + outer_ry * sin(0 + 90 * k / 8)], for k in 0..8 return [-length/2 + outer_rx + outer_rx * cos(90 + 90 * k / 8), 0 + width - outer_ry + outer_ry * sin(90 + 90 * k / 8)], for k in 0..8 return [-length/2 + outer_rx + outer_rx * cos(180 + 90 * k / 8), 0 + outer_ry + outer_ry * sin(180 + 90 * k / 8)])"
+    inner_pts: "concatenate(for k in 0..8 return [inner_length/2 - inner_rx + inner_rx * cos(-90 + 90 * k / 8), rim_width + inner_ry + inner_ry * sin(-90 + 90 * k / 8)], for k in 0..8 return [inner_length/2 - inner_rx + inner_rx * cos(0 + 90 * k / 8), rim_width + inner_width - inner_ry + inner_ry * sin(0 + 90 * k / 8)], for k in 0..8 return [-inner_length/2 + inner_rx + inner_rx * cos(90 + 90 * k / 8), rim_width + inner_width - inner_ry + inner_ry * sin(90 + 90 * k / 8)], for k in 0..8 return [-inner_length/2 + inner_rx + inner_rx * cos(180 + 90 * k / 8), rim_width + inner_ry + inner_ry * sin(180 + 90 * k / 8)])"
+    bowl_bottom: "rim_height - bowl_depth"
+    tap_x: "-length / 2 + 0.25"
+    waste_x: "-length / 2 + 0.2"
+    tap_from:
+      expr: "if tap_position = \"end\" then [-length / 2 + rim_width / 2, width / 2, rim_height] else if tap_position = \"side\" then [tap_x, width - rim_width / 2, rim_height] else [tap_x, 0, rim_height + 0.15]"
+      note: "Base of the tap: on the rim, or on the wall."
+    tap_to:
+      expr: "if tap_position = \"wall\" then [tap_x, 0.15, rim_height + 0.15] else [tap_from[1], tap_from[2], rim_height + 0.12]"
+      note: "Top of a rim tap, or the end of a wall spout."
+    water_y: "0"
+    waste_from: "[waste_x, width / 2, bowl_bottom]"
+    waste_to: "[waste_x, width / 2, foot - 0.05]"
+  checks:
+    bowl_in_tub:
+      expr: "bowl_depth + foot < rim_height"
+      severity: "error"
+      message: "The bowl is deeper than the tub is high."
+    rim_fits:
+      expr: "2 * rim_width < min(length, width)"
+      severity: "error"
+      message: "The rim is wider than half the bath."
+    longer_than_wide:
+      expr: "length >= width"
+      severity: "warning"
+      message: "The bath is wider than it is long."
+    fits_storey:
+      expr: "rim_height <= level.height"
+      severity: "warning"
+      message: "The rim is above the storey height."
+ports:
+  - name: "waste"
+    system_type: "WASTEWATER"
+    flow_direction: "SOURCE"
+    port_type: "PIPE"
+    nominal_size: "waste_size"
+    position: "waste_to"
+    direction: "[0, 0, -1]"
+  - name: "cold_water"
+    system_type: "DOMESTICCOLDWATER"
+    flow_direction: "SINK"
+    port_type: "PIPE"
+    nominal_size: "water_size"
+    position: "[tap_x - 0.075, -0.05, rim_height - 0.1]"
+    direction: "[0, -1, 0]"
+  - name: "hot_water"
+    system_type: "DOMESTICHOTWATER"
+    flow_direction: "SINK"
+    port_type: "PIPE"
+    nominal_size: "water_size"
+    position: "[tap_x + 0.075, -0.05, rim_height - 0.1]"
+    direction: "[0, -1, 0]"
+recipe:
+  outer_outline:
+    op: "polygon"
+    plane: "xy"
+    args:
+      points: "outer_pts"
+  bowl_outline:
+    op: "polygon"
+    plane: "xy"
+    args:
+      points: "inner_pts"
+  shell:
+    op: "extrude"
+    args:
+      profile: "outer_outline"
+      from: "foot"
+      to: "rim_height"
+  bowl_cut:
+    op: "extrude"
+    args:
+      profile: "bowl_outline"
+      from: "bowl_bottom"
+      to: "rim_height + 0.01"
+  tub:
+    op: "difference"
+    args:
+      a: "shell"
+      b: "bowl_cut"
+  panel_front:
+    op: "box"
+    when: "has_panel"
+    args:
+      min: "[-length / 2, width, 0]"
+      max: "[length / 2 + (if has_end_panel then panel_thickness else 0), width + panel_thickness, rim_height]"
+  panel_end:
+    op: "box"
+    when: "has_end_panel"
+    args:
+      min: "[length / 2, 0, 0]"
+      max: "[length / 2 + panel_thickness, width, rim_height]"
+  feet:
+    op: "for_each"
+    when: "type = \"freestanding\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "cylinder([c[1] * (length / 2 - 0.3), width / 2 + c[2] * (width / 2 - 0.15), 0], [c[1] * (length / 2 - 0.3), width / 2 + c[2] * (width / 2 - 0.15), foot], 0.03)"
+    note: "Four round feet. Illustrative."
+  tap:
+    op: "cylinder"
+    args:
+      start: "tap_from"
+      end: "tap_to"
+      radius: "tap_size / 2"
+  waste:
+    op: "cylinder"
+    args:
+      start: "waste_from"
+      end: "waste_to"
+      radius: "waste_size / 2"
+  plan_outer:
+    op: "polygon"
+    plane: "xy"
+    args:
+      points: "outer_pts"
+  plan_bowl:
+    op: "polygon"
+    plane: "xy"
+    args:
+      points: "inner_pts"
+  plan_panel_front:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_panel"
+    args:
+      min: "[-length / 2, width]"
+      max: "[length / 2 + (if has_end_panel then panel_thickness else 0), width + panel_thickness]"
+  plan_panel_end:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_end_panel"
+    args:
+      min: "[length / 2, 0]"
+      max: "[length / 2 + panel_thickness, width]"
+  plan_tap:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[tap_from[1], tap_from[2]]"
+      radius: "tap_size / 2"
+  plan_waste:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[waste_x, width / 2]"
+      radius: "waste_size / 2"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-length / 2, width + (if has_panel then panel_thickness else 0)]"
+      max: "[length / 2, width + (if has_panel then panel_thickness else 0) + clearance_front]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "tub"
+        material: "tub_material"
+        part: "Tub"
+      - geometry: "panel_front"
+        material: "panel_material"
+        part: "Panel"
+      - geometry: "panel_end"
+        material: "panel_material"
+        part: "Panel end"
+      - geometry: "feet"
+        material: "tub_material"
+        part: "Feet"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "tub"
+        material: "tub_material"
+        part: "Tub"
+      - geometry: "panel_front"
+        material: "panel_material"
+        part: "Panel"
+      - geometry: "panel_end"
+        material: "panel_material"
+        part: "Panel end"
+      - geometry: "feet"
+        material: "tub_material"
+        part: "Feet"
+      - geometry: "tap"
+        material: "tap_material"
+        part: "Tap"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "tub"
+        material: "tub_material"
+        part: "Tub"
+      - geometry: "panel_front"
+        material: "panel_material"
+        part: "Panel"
+      - geometry: "panel_end"
+        material: "panel_material"
+        part: "Panel end"
+      - geometry: "feet"
+        material: "tub_material"
+        part: "Feet"
+      - geometry: "tap"
+        material: "tap_material"
+        part: "Tap"
+      - geometry: "waste"
+        material: "connection_material"
+        part: "Waste"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outer"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outer"
+        class: "projected"
+      - geometry: "plan_bowl"
+        class: "projected"
+      - geometry: "plan_panel_front"
+        class: "projected"
+      - geometry: "plan_panel_end"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outer"
+        class: "projected"
+      - geometry: "plan_bowl"
+        class: "projected"
+      - geometry: "plan_panel_front"
+        class: "projected"
+      - geometry: "plan_panel_end"
+        class: "projected"
+      - geometry: "plan_tap"
+        class: "projected"
+      - geometry: "plan_waste"
+        class: "projected"
+materials:
+  - "plastic"
+  - "stainless_steel"
+  - "copper"
+ifc:
+  class: "IfcSanitaryTerminal"
+  predefinedType: "\"BATH\""
+  parameter_pset: "OPO_Parameters"
