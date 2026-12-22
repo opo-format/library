@@ -1,6 +1,6 @@
 id: "furniture-bed"
 name: "Bed"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P3"
 catalogue_id: "E-04"
@@ -172,15 +172,15 @@ recipe:
   base_slab:
     op: "box"
     args:
-      min: "[-frame_width / 2, 0, base_bottom]"
-      max: "[frame_width / 2, frame_length, bed_height]"
+      min: "[-frame_width / 2, headboard_thickness, base_bottom]"
+      max: "[frame_width / 2, frame_length - foot_board_thickness, bed_height]"
   legs_four:
     op: "for_each"
     when: "base = \"legs\""
     args:
       items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
       as: "c"
-      do: "box([if c[1] < 0 then -frame_width / 2 + 0 else frame_width / 2 - 0 - leg_size, if c[2] < 0 then 0 else frame_length - 0 - leg_size, 0], [if c[1] < 0 then -frame_width / 2 + 0 + leg_size else frame_width / 2 - 0, if c[2] < 0 then 0 + leg_size else frame_length - 0, base_bottom])"
+      do: "box([if c[1] < 0 then -frame_width / 2 + 0 else frame_width / 2 - 0 - leg_size, if c[2] < 0 then headboard_thickness else frame_length - foot_board_thickness - leg_size, 0], [if c[1] < 0 then -frame_width / 2 + 0 + leg_size else frame_width / 2 - 0, if c[2] < 0 then headboard_thickness + leg_size else frame_length - foot_board_thickness, base_bottom])"
   headboard_body:
     op: "box"
     args:
