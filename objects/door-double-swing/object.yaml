@@ -69,7 +69,7 @@ parameters:
     limits:
       min: 0.05
       max: 1.5
-    description: "Height of the head above its springing line. Arch: half the opening width is a half circle, less is a segmental arch. Pointed: the height of the apex above the springing line."
+    description: "Height of the head above its springing line. Arch: half the opening width is a half circle, less is a segmental arch. Pointed: the height of the apex above the springing line; at least half the opening width, because below that the two arcs would cross under their tops and leave a notch, so the head is drawn with half the opening width and a check warns."
   slant_rise:
     type: "length"
     default: 0.3
@@ -572,14 +572,17 @@ rules:
     slant_k:
       expr: "sqrt(1 + slant_slope ** 2)"
       note: "Moving the sloped head in by d moves it down by d times this."
+    pointed_rise:
+      expr: "if pointed then max(arch_rise, opening_width / 2) else null"
+      note: "Rise of a pointed arch as drawn: at least half the opening width, because below that the two arcs cross under their tops and leave a notch, not an apex."
     arch_radius:
       expr: "if round_arch then (opening_width ** 2 / 4 + arch_rise ** 2) / (2 * arch_rise) else null"
       note: "Round arch: radius of the arch of the opening."
     arch_pointed_radius:
-      expr: "if pointed then (opening_width ** 2 / 4 + arch_rise ** 2) / opening_width else null"
+      expr: "if pointed then (opening_width ** 2 / 4 + pointed_rise ** 2) / opening_width else null"
       note: "Pointed arch: the radius of each of its two arcs, with its centre on the springing line."
     arch_zc:
-      expr: "if round_arch then opening_height - arch_radius else if pointed then opening_height - arch_rise else null"
+      expr: "if round_arch then opening_height - arch_radius else if pointed then opening_height - pointed_rise else null"
       note: "Round arch: height of the centre. Pointed arch: height of the springing line."
     lining_a:
       expr: "opening_width / 2 - (fit_gap + lt / 2)"
@@ -761,12 +764,16 @@ rules:
       expr: "[bottom_gap + mm(250), bottom_gap + hinge_leaf_height - mm(250), bottom_gap + hinge_leaf_height / 2]"
       note: "Typical hinge positions (250 mm from leaf ends, third hinge centred). Not a norm value."
   checks:
+    pointed_rise_makes_apex:
+      expr: "not(pointed) or arch_rise >= opening_width / 2 - 0.000001"
+      severity: "warning"
+      message: "The rise of the pointed arch is less than half the width of the opening: the two arcs would cross below their tops and leave a notch, so the head is drawn with a rise of half the opening width."
     arch_rise_fits_width:
       expr: "not(round_arch) or arch_rise <= opening_width / 2 + 0.000001"
       severity: "error"
       message: "The rise of the arch is more than half the width of the opening: it would be more than a half circle."
     shaped_head_leaves_straight_sides:
-      expr: "not(arched) or opening_height - arch_rise > bottom_gap + mm(500)"
+      expr: "not(arched) or opening_height - (if pointed then pointed_rise else arch_rise) > bottom_gap + mm(500)"
       severity: "error"
       message: "The arch is too high for the door: the straight sides must be at least 500 mm above the leaf's bottom."
     pointed_needs_equal_leaves:
