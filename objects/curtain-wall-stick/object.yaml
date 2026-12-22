@@ -1,6 +1,6 @@
 id: "curtain-wall-stick"
 name: "Stick curtain wall"
-version: "0.9.0"
+version: "0.10.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-16"
@@ -398,6 +398,286 @@ parameters:
       min: -180.0
       max: 180.0
     description: "Turns the profile of each support about its axis (90 degrees puts the deep side along the wall)."
+  support_direction:
+    type: "choice"
+    default: "upright"
+    label: "Supports run"
+    group: "Supports"
+    visible: "has_supports"
+    options:
+      - "upright"
+      - "level"
+    option_labels:
+      upright: "Upright"
+      level: "Level"
+    description: "Upright: members from the base to the top at positions along the wall. Level: members along the wall at heights up the surface (the spacing is then the vertical spacing)."
+  support_middle:
+    type: "boolean"
+    default: true
+    label: "Supports between the ends"
+    group: "Supports"
+    visible: "has_supports"
+    description: "Off keeps only the ends (needs the end supports)."
+  support_ends_side:
+    type: "choice"
+    default: "both"
+    label: "Which ends"
+    group: "Supports"
+    visible: "has_supports and support_ends"
+    options:
+      - "both"
+      - "start"
+      - "end"
+    option_labels:
+      both: "Both ends"
+      start: "Start only"
+      end: "End only"
+    description: "Where the end supports stand when they are on: at both ends, only at the start (the start of the run, or the base for level supports) or only at the end."
+  support_offset_along:
+    type: "length"
+    default: 0.0
+    label: "Move along the layout"
+    group: "Supports"
+    visible: "has_supports"
+    limits:
+      min: -2.0
+      max: 2.0
+    description: "Moves every support of this set along the direction of its layout (along the wall for upright supports, up for level ones). A support moved off its run is not made."
+  support_profile:
+    type: "choice"
+    default: "box"
+    label: "Support profile"
+    group: "Supports"
+    visible: "has_supports"
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (face width and depth)"
+      drawn: "Drawn outline"
+    description: "A drawn outline (slot support_outline) takes the size of the member from the box around it; the face width and the depth are then not used."
+  support2_kind:
+    type: "choice"
+    default: "none"
+    label: "Support set 2"
+    group: "Supports"
+    options:
+      - "none"
+      - "upright"
+      - "level"
+    option_labels:
+      none: "None"
+      upright: "Upright"
+      level: "Level"
+    description: "A further set of supports behind the panels: none, upright or level. It has its own spacing, ends, offsets and profile."
+  support2_spacing:
+    type: "length"
+    default: 1.2
+    label: "Set 2 spacing (at most)"
+    group: "Supports"
+    visible: "support2_kind != \"none\""
+    limits:
+      min: 0.3
+      max: 4.0
+    description: "The most the supports of this set may be apart; each straight run (or the height, for level supports) is divided into the fewest equal bays that fit. Illustrative design value."
+  support2_middle:
+    type: "boolean"
+    default: true
+    label: "Set 2 between the ends"
+    group: "Supports"
+    visible: "support2_kind != \"none\""
+    description: "Off keeps only the ends."
+  support2_ends:
+    type: "choice"
+    default: "none"
+    label: "Set 2 at the ends"
+    group: "Supports"
+    visible: "support2_kind != \"none\""
+    options:
+      - "none"
+      - "both"
+      - "start"
+      - "end"
+    option_labels:
+      none: "Neither end"
+      both: "Both ends"
+      start: "Start only"
+      end: "End only"
+    description: "Where this set has a support at an end of each run (or at the base and the top, for level supports)."
+  support2_offset_along:
+    type: "length"
+    default: 0.0
+    label: "Set 2 move along the layout"
+    group: "Supports"
+    visible: "support2_kind != \"none\""
+    limits:
+      min: -2.0
+      max: 2.0
+    description: "Moves the supports of this set along their layout; one moved off its run is not made."
+  support2_offset:
+    type: "length"
+    default: 0.15
+    label: "Set 2 gap behind the frame"
+    group: "Supports"
+    visible: "support2_kind != \"none\""
+    limits:
+      min: 0.0
+      max: 1.0
+    description: "The gap between the back of the frame and the front face of the support, as for the first set."
+  support2_width:
+    type: "length"
+    default: 0.05
+    label: "Set 2 face width"
+    group: "Supports"
+    visible: "support2_kind != \"none\""
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Illustrative design value."
+  support2_depth:
+    type: "length"
+    default: 0.15
+    label: "Set 2 depth"
+    group: "Supports"
+    visible: "support2_kind != \"none\""
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Illustrative design value."
+  support2_turn:
+    type: "angle"
+    default: 0.0
+    label: "Set 2 turn"
+    group: "Supports"
+    visible: "support2_kind != \"none\""
+    limits:
+      min: -180.0
+      max: 180.0
+    description: "Turns the profile of each support of this set about its axis."
+  support2_profile:
+    type: "choice"
+    default: "box"
+    label: "Set 2 profile"
+    group: "Supports"
+    visible: "support2_kind != \"none\""
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (face width and depth)"
+      drawn: "Drawn outline"
+    description: "A drawn outline (slot support2_outline) takes the size of the member from the box around it."
+  support3_kind:
+    type: "choice"
+    default: "none"
+    label: "Support set 3"
+    group: "Supports"
+    options:
+      - "none"
+      - "upright"
+      - "level"
+    option_labels:
+      none: "None"
+      upright: "Upright"
+      level: "Level"
+    description: "A further set of supports behind the panels: none, upright or level. It has its own spacing, ends, offsets and profile."
+  support3_spacing:
+    type: "length"
+    default: 1.2
+    label: "Set 3 spacing (at most)"
+    group: "Supports"
+    visible: "support3_kind != \"none\""
+    limits:
+      min: 0.3
+      max: 4.0
+    description: "The most the supports of this set may be apart; each straight run (or the height, for level supports) is divided into the fewest equal bays that fit. Illustrative design value."
+  support3_middle:
+    type: "boolean"
+    default: true
+    label: "Set 3 between the ends"
+    group: "Supports"
+    visible: "support3_kind != \"none\""
+    description: "Off keeps only the ends."
+  support3_ends:
+    type: "choice"
+    default: "none"
+    label: "Set 3 at the ends"
+    group: "Supports"
+    visible: "support3_kind != \"none\""
+    options:
+      - "none"
+      - "both"
+      - "start"
+      - "end"
+    option_labels:
+      none: "Neither end"
+      both: "Both ends"
+      start: "Start only"
+      end: "End only"
+    description: "Where this set has a support at an end of each run (or at the base and the top, for level supports)."
+  support3_offset_along:
+    type: "length"
+    default: 0.0
+    label: "Set 3 move along the layout"
+    group: "Supports"
+    visible: "support3_kind != \"none\""
+    limits:
+      min: -2.0
+      max: 2.0
+    description: "Moves the supports of this set along their layout; one moved off its run is not made."
+  support3_offset:
+    type: "length"
+    default: 0.15
+    label: "Set 3 gap behind the frame"
+    group: "Supports"
+    visible: "support3_kind != \"none\""
+    limits:
+      min: 0.0
+      max: 1.0
+    description: "The gap between the back of the frame and the front face of the support, as for the first set."
+  support3_width:
+    type: "length"
+    default: 0.05
+    label: "Set 3 face width"
+    group: "Supports"
+    visible: "support3_kind != \"none\""
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Illustrative design value."
+  support3_depth:
+    type: "length"
+    default: 0.15
+    label: "Set 3 depth"
+    group: "Supports"
+    visible: "support3_kind != \"none\""
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Illustrative design value."
+  support3_turn:
+    type: "angle"
+    default: 0.0
+    label: "Set 3 turn"
+    group: "Supports"
+    visible: "support3_kind != \"none\""
+    limits:
+      min: -180.0
+      max: 180.0
+    description: "Turns the profile of each support of this set about its axis."
+  support3_profile:
+    type: "choice"
+    default: "box"
+    label: "Set 3 profile"
+    group: "Supports"
+    visible: "support3_kind != \"none\""
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (face width and depth)"
+      drawn: "Drawn outline"
+    description: "A drawn outline (slot support3_outline) takes the size of the member from the box around it."
   joint_vertical:
     type: "choice"
     default: "captured"
@@ -605,6 +885,51 @@ slots:
     rules:
       inside: "transom_outline"
     description: "Holes of a drawn transom profile: closed outlines inside the outline, lines and arcs."
+  support_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.075, -0.025], [0.075, -0.025], [0.075, 0.025], [-0.075, 0.025]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Closed outline of a drawn support profile of the first set, in metres: lines and arcs, or a circle. u is the depth of the member (towards the front of the wall) and v its width."
+  support_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "support_outline"
+    description: "Holes of a drawn support profile of the first set."
+  support2_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.075, -0.025], [0.075, -0.025], [0.075, 0.025], [-0.075, 0.025]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Closed outline of a drawn support profile of the second set, in metres: lines and arcs, or a circle. u is the depth of the member (towards the front of the wall) and v its width."
+  support2_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "support2_outline"
+    description: "Holes of a drawn support profile of the second set."
+  support3_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.075, -0.025], [0.075, -0.025], [0.075, 0.025], [-0.075, 0.025]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Closed outline of a drawn support profile of the third set, in metres: lines and arcs, or a circle. u is the depth of the member (towards the front of the wall) and v its width."
+  support3_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "support3_outline"
+    description: "Holes of a drawn support profile of the third set."
   edge_outline:
     type: "curve_loop"
     plane: "profile"
@@ -771,6 +1096,12 @@ rules:
     v_pattern:
       expr: "if spandrel_height > 0 then [{size: spandrel_height, cls: \"spandrel\"}, {size: storey_height - spandrel_height, flexible: true, cls: \"vision\"}] else [{size: storey_height, flexible: true, cls: \"vision\"}]"
       note: "Per storey: a spandrel zone, then vision."
+    support_sets:
+      expr: "concatenate(if has_supports then [{set: 1, dir: support_direction, spacing: support_spacing, middle: support_middle, start: support_ends and support_ends_side != \"end\", end: support_ends and support_ends_side != \"start\", along: support_offset_along, gap: support_offset, width: support_width, depth: support_depth, turn: support_turn, profile: support_profile, outline: support_outline, holes: support_holes}] else [], if support2_kind != \"none\" then [{set: 2, dir: support2_kind, spacing: support2_spacing, middle: support2_middle, start: support2_ends = \"both\" or support2_ends = \"start\", end: support2_ends = \"both\" or support2_ends = \"end\", along: support2_offset_along, gap: support2_offset, width: support2_width, depth: support2_depth, turn: support2_turn, profile: support2_profile, outline: support2_outline, holes: support2_holes}] else [], if support3_kind != \"none\" then [{set: 3, dir: support3_kind, spacing: support3_spacing, middle: support3_middle, start: support3_ends = \"both\" or support3_ends = \"start\", end: support3_ends = \"both\" or support3_ends = \"end\", along: support3_offset_along, gap: support3_offset, width: support3_width, depth: support3_depth, turn: support3_turn, profile: support3_profile, outline: support3_outline, holes: support3_holes}] else [])"
+      note: "The support sets that are on, in order: the first set (has_supports), then sets 2 and 3."
+    support_defs:
+      expr: "for i in index_of(for st in support_sets return st.middle or st.start or st.end, true) return support_sets[i]"
+      note: "The sets that place something: one grid rule each, in this order (the rule number of a support is its place in this list, from 0)."
   checks:
     sections_fit:
       expr: "rows_mode != \"sections\" or (lower_height > lower_spandrel + transom_w + 0.01 and height - lower_height > upper_spandrel + transom_w + 0.01)"
@@ -839,7 +1170,7 @@ recipe:
       join: "join"
       overrides: "overrides"
       holes: "holes"
-      supports: "if has_supports then [{direction: \"upright\", layout: {pattern: [{size: support_spacing}], distribution: \"max_spacing\"}, ends: support_ends, offset_across: max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + support_offset, turn: support_turn}] else []"
+      supports: "for d in support_defs return {direction: d.dir, layout: {pattern: [{size: if d.middle then d.spacing else 1000}], distribution: \"max_spacing\"}, ends: (if d.start and d.end then \"both\" else if d.start then \"start\" else if d.end then \"end\" else false), inset: (if d.dir = \"level\" then max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap + d.depth else 0), offset_along: d.along, offset_across: max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap, turn: d.turn}"
       classes:
         segment: "if segment.line_cls = \"corner\" then (if flatten(for t in corner_turns return if abs(t.x - segment.start[1]) + abs(t.y - segment.start[2]) < 0.001 then [t.left] else [])[1] = false then \"corner_inside\" else \"corner\") else if segment.line_cls = \"border\" then (if segment.direction = \"v\" then \"jamb\" else if segment.start[3] < surface.base + 0.001 then \"sill\" else \"head\") else if segment.direction = \"v\" then \"mullion\" else \"transom\""
       widths: "{mullion: if has_mullions then reported(component_for(frame_classes, \"mullion\"), \"face_width\", {profile_width: mw, profile_depth: md, profile_turn: mullion_turn, profile_kind: m_kind}, {outline: mullion_outline, holes: mullion_holes}) else 0, jamb: if has_edge_frame then reported(component_for(frame_classes, \"jamb\"), \"face_width\", {profile_width: edge_w_v, profile_depth: edge_d_v, profile_turn: mullion_turn, profile_kind: jamb_kind}, {outline: (if edge_profile then edge_outline else mullion_outline), holes: (if edge_profile then edge_holes else mullion_holes)}) else 0, head: if has_edge_frame then reported(component_for(frame_classes, \"head\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn, profile_kind: head_kind}, {outline: (if edge_profile then edge_outline else transom_outline), holes: (if edge_profile then edge_holes else transom_holes)}) else 0, sill: if has_edge_frame then reported(component_for(frame_classes, \"sill\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn, profile_kind: head_kind}, {outline: (if edge_profile then edge_outline else transom_outline), holes: (if edge_profile then edge_holes else transom_holes)}) else 0, bar: reported(component_for(frame_classes, \"bar\"), \"face_width\", {profile_width: mw, profile_depth: md, profile_turn: mullion_turn, profile_kind: m_kind}, {outline: mullion_outline, holes: mullion_holes}), corner: corner_out_width, corner_inside: corner_in_width, transom: if has_transoms then reported(component_for(frame_classes, \"transom\"), \"face_width\", {profile_width: tw, profile_depth: td, profile_turn: transom_turn, profile_kind: t_kind}, {outline: transom_outline, holes: transom_holes}) else 0}"
@@ -855,7 +1186,7 @@ recipe:
     args:
       items: "support_runs(g)"
       as: "s"
-      do: "instance(if s.component != null then s.component else component_for(frame_classes, s.cls), if s.values != null then s.values else {profile_width: support_width, profile_depth: support_depth, material: frame_material, joint: \"butt_joint\", glass_thickness: 0, glass_offset: 0, glass_shift: 0, shape: \"straight\", profile_turn: s.turn, cap_on_frame: false}, {path: s.path, normal: s.normal, trim_start: s.trim_start, trim_end: s.trim_end, left_cell: null, right_cell: null})"
+      do: "instance(if s.component != null then s.component else component_for(frame_classes, s.cls), if s.values != null then s.values else {profile_width: support_defs[s.rule + 1].width, profile_depth: support_defs[s.rule + 1].depth, profile_kind: support_defs[s.rule + 1].profile, material: frame_material, joint: \"butt_joint\", glass_thickness: 0, glass_offset: 0, glass_shift: 0, shape: \"straight\", profile_turn: s.turn, cap_on_frame: false}, {path: s.path, normal: s.normal, trim_start: s.trim_start, trim_end: s.trim_end, left_cell: null, right_cell: null, outline: support_defs[s.rule + 1].outline, holes: support_defs[s.rule + 1].holes})"
     note: "Supports behind the panels (proposal 0030): the front face of each is on its path, at the distance behind the drawn line given by the rule. They are not joined to the frame. Where a hole cuts a support it is placed in its runs only (proposal 0030 §5), like the frame members."
   panels:
     op: "for_each"
