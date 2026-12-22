@@ -1,6 +1,6 @@
 id: window-fixed
 name: Fixed window
-version: "0.2.0"
+version: "0.3.0"
 status: draft
 priority: P2
 catalogue_id: O-11
@@ -105,6 +105,19 @@ parameters:
     limits:
       min: 0.05
       max: 0.4
+  sash_profile_kind:
+    type: choice
+    default: box
+    label: Profile of the sash
+    group: Sash
+    visible: not(direct_glazed)
+    options:
+    - box
+    - drawn
+    option_labels:
+      box: Box (sash width and depth)
+      drawn: Drawn outline
+    description: The four members of the fixed sash take a drawn section (lines and arcs, with holes), swept round the sash with mitred corners. The sash width and depth are then the size of the box around the outline and the sash width and depth values are not used.
   sash_width:
     type: length
     default: {value: 0.05, status: to_verify, note: "Illustrative section or thickness, not a maker or norm value; to verify against maker data for the chosen product."}
@@ -463,6 +476,21 @@ slots:
       closed: true
       non_self_intersecting: true
     description: 'Section of the frame members (frame profile drawn), in metres: lines and arcs, or a circle. u is the depth of the frame (towards the front of the wall) and v its width across the member, towards the opening; the size is the box around the true outline, centred on the frame axis.'
+  sash_outline:
+    type: curve_loop
+    plane: profile
+    default: [[-0.02, -0.03], [0.02, -0.03], [0.02, 0.03], [-0.02, 0.03]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: 'Section of the sash members (sash profile drawn), in metres: lines and arcs, or a circle. u is the depth of the sash and v its width across the member, towards the opening; the size is the box around the true outline, centred on the axis of the member.'
+  sash_holes:
+    type: curve_loop_list
+    plane: profile
+    default: []
+    rules:
+      inside: sash_outline
+    description: 'Holes of the drawn sash section: closed outlines inside it, lines and arcs.'
   frame_holes:
     type: curve_loop_list
     plane: profile
@@ -484,6 +512,19 @@ rules:
       note: 'Depth of the frame: the drawn section''s u extent, or the frame depth.'
     frame_shift:
       expr: '[-frame_box.centre[1], -frame_box.centre[2]]'
+      note: Moves the drawn section so that the centre of its box is on the axis of the member.
+    sash_drawn: sash_profile_kind = "drawn" and not(direct_glazed)
+    sash_box:
+      expr: bounds(sash_outline)
+      note: 'The box around the true section (proposal 0016): arcs count by their curve.'
+    sww:
+      expr: if sash_drawn then sash_box.size[2] else sash_width
+      note: 'Width of the sash members across: the drawn section''s v extent, or the sash width.'
+    sdd:
+      expr: if sash_drawn then sash_box.size[1] else sash_depth
+      note: 'Depth of the sash: the drawn section''s u extent, or the sash depth.'
+    sash_shift:
+      expr: '[-sash_box.centre[1], -sash_box.centre[2]]'
       note: Moves the drawn section so that the centre of its box is on the axis of the member.
     ow:
       expr: if nominal_reference = "frame_outside" then width + 2 * fitting_gap else width
@@ -529,7 +570,7 @@ rules:
       expr: sum(for i in 1..count(profile_points) return profile_points[i][1] * profile_points[modulo(i, count(profile_points)) + 1][2] - profile_points[modulo(i, count(profile_points)) + 1][1] * profile_points[i][2]) > 0
       note: Counter-clockwise outlines have their inside on the left.
     sw:
-      expr: if direct_glazed then 0 else sash_width
+      expr: if direct_glazed then 0 else sww
       note: Sash stile and rail width; zero when glazed directly.
     gx0: xs0 + sw
     gx1: xs1 - sw
@@ -545,6 +586,10 @@ rules:
       note: Glazed area over opening area (Pset_WindowCommon GlazingAreaFraction).
     arrow_x: (xs0 + xs1) / 2
   checks:
+    sash_outline_area:
+      expr: not(sash_drawn) or (area(sash_outline) != null and area(sash_outline) - sum(concatenate([0], for h in sash_holes return area(h))) > 0)
+      severity: error
+      message: A drawn sash section must enclose an area, and its holes must leave some.
     frame_outline_area:
       expr: not(frame_drawn) or (area(frame_outline) != null and area(frame_outline) - sum(concatenate([0], for h in frame_holes return area(h))) > 0)
       severity: error
@@ -558,11 +603,11 @@ rules:
       severity: error
       message: The frame and sash leave no room for the glass.
     sash_fits:
-      expr: direct_glazed or sash_depth <= fdp
+      expr: direct_glazed or sdd <= fdp
       severity: error
       message: The fixed sash is deeper than the frame.
     glass_fits_depth:
-      expr: glass_thickness <= (if direct_glazed then fdp else sash_depth)
+      expr: glass_thickness <= (if direct_glazed then fdp else sdd)
       severity: error
       message: The glazing unit is thicker than the frame or sash it sits in.
     guard_needed:
@@ -703,11 +748,26 @@ recipe:
     args:
       items: '[box([x0, fy - fd2, z0], [xs0, fy + fd2, z1]), box([xs1, fy - fd2, z0], [x1, fy + fd2, z1]), box([xs0, fy - fd2, zt], [xs1, fy + fd2, z1]), box([xs0, fy - fd2, z0], [xs1, fy + fd2, zb])]'
     note: Jambs, head and sill rail.
+  sash_section:
+    op: union
+    plane: profile
+    when: sash_drawn
+    args:
+      items: '[move(difference(region(sash_outline), for h in sash_holes return region(h)), sash_shift)]'
+    note: 'The section of the sash members in its own plane: u the depth, v the width across, centred on the axis.'
+  sash_swept:
+    op: sweep
+    when: sash_drawn
+    args:
+      profile: sash_section
+      path: '[[xs0 + sww / 2, fy, (zb + zt) / 2], [xs0 + sww / 2, fy, zt - sww / 2], [xs1 - sww / 2, fy, zt - sww / 2], [xs1 - sww / 2, fy, zb + sww / 2], [xs0 + sww / 2, fy, zb + sww / 2], [xs0 + sww / 2, fy, (zb + zt) / 2]]'
+      roll: "0"
+    note: The four sash members as one sweep round the centre line of the sash; the corners are mitred.
   sash:
     op: union
-    when: direct_glazed = false
+    when: direct_glazed = false and not(sash_drawn)
     args:
-      items: '[box([xs0, fy - sash_depth / 2, zb], [gx0, fy + sash_depth / 2, zt]), box([gx1, fy - sash_depth / 2, zb], [xs1, fy + sash_depth / 2, zt]), box([gx0, fy - sash_depth / 2, gz1], [gx1, fy + sash_depth / 2, zt]), box([gx0, fy - sash_depth / 2, zb], [gx1, fy + sash_depth / 2, gz0])]'
+      items: '[box([xs0, fy - sdd / 2, zb], [gx0, fy + sdd / 2, zt]), box([gx1, fy - sdd / 2, zb], [xs1, fy + sdd / 2, zt]), box([gx0, fy - sdd / 2, gz1], [gx1, fy + sdd / 2, zt]), box([gx0, fy - sdd / 2, zb], [gx1, fy + sdd / 2, gz0])]'
     note: 'Fixed sash: stiles and rails round the glass. It does not move.'
   pane:
     op: box
@@ -786,6 +846,9 @@ representations:
     - geometry: sash
       material: frame_material
       part: Sash
+    - geometry: sash_swept
+      material: frame_material
+      part: Sash
     - geometry: pane
       material: '"glass"'
       part: Glazing
@@ -825,6 +888,9 @@ representations:
       material: frame_material
       part: Frame
     - geometry: sash
+      material: frame_material
+      part: Sash
+    - geometry: sash_swept
       material: frame_material
       part: Sash
     - geometry: pane
