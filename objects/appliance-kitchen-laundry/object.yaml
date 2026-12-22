@@ -66,31 +66,31 @@ parameters:
     description: "Built-under and built-in appliances have no side gap and are checked against the recess height."
   width:
     type: "length"
-    default: 0
+    default: {value: 0, status: "to_verify", note: "0 gives the default of the kind (0.6 m for every kind), which is illustrative. EU built-under widths of 0.45 and 0.6 m and US 24-36 in widths are to be checked against maker data and the market's recess sizes."}
     label: "Width"
     group: "Size"
     limits:
       min: 0
       max: 1.5
-    description: "Zero gives the default of the kind (0.6 m for every kind, illustrative, to_verify). EU built-under widths of 0.45 and 0.6 m and US 24-36 in widths are not entered as values."
+    description: "Zero gives the default of the kind."
   height:
     type: "length"
-    default: 0
+    default: {value: 0, status: "to_verify", note: "0 gives the default of the kind (refrigerator and fridge-freezer 1.85 m, freezer, cooker, washing machine and dryer 0.85 m, dishwasher 0.82 m, microwave 0.3 m, hood 0.15 m), which is illustrative: check against maker data and the EN recess sizes."}
     label: "Height"
     group: "Size"
     limits:
       min: 0
       max: 2.5
-    description: "Zero gives the default of the kind (illustrative, to_verify): refrigerator and fridge-freezer 1.85 m, freezer, cooker, washing machine and dryer 0.85 m, dishwasher 0.82 m, microwave 0.3 m, hood 0.15 m."
+    description: "Zero gives the default of the kind."
   depth:
     type: "length"
-    default: 0
+    default: {value: 0, status: "to_verify", note: "0 gives the default of the kind (0.6 m for dishwasher, cooker, washing machine and dryer, 0.65 m for the cold kinds, 0.35 m microwave, 0.5 m hood), which is illustrative: check against maker data."}
     label: "Depth"
     group: "Size"
     limits:
       min: 0
       max: 1.2
-    description: "Zero gives the default of the kind (illustrative, to_verify): 0.6 m for dishwasher, cooker, washing machine and dryer, 0.65 m for the cold kinds, 0.35 m microwave, 0.5 m hood. Excludes the handle."
+    description: "Zero gives the default of the kind. Excludes the handle."
   door_swing:
     type: "choice"
     default: "left"
@@ -108,23 +108,23 @@ parameters:
     description: "Left means the hinges are at the minus x side of the body, right at the plus x side; drop down hinges at the bottom edge. The handle is on the opposite side."
   mount_height:
     type: "length"
-    default: 1.3
+    default: {value: 1.3, status: "illustrative", note: "Design choice for wall-hung kinds."}
     label: "Underside above floor"
     group: "Placement"
     visible: "kind = \"microwave\" or kind = \"cooker_hood\""
     limits:
       min: 0
       max: 2.5
-    description: "Wall-hung kinds only. Illustrative default, to_verify."
+    description: "Wall-hung kinds only."
   clearance_front:
     type: "length"
-    default: 0
+    default: {value: 0, status: "illustrative", note: "0 gives the door width for a side-hinged door and the door height for a drop-down door (a design choice); the hood has none."}
     label: "Door clearance, front"
     group: "Clearance"
     limits:
       min: 0
       max: 2
-    description: "Zone in front for the door to open. Zero gives the door width for a side-hinged door and the door height for a drop-down door (illustrative, to_verify); the hood has none."
+    description: "Zone in front for the door to open. Zero gives the door width for a side-hinged door and the door height for a drop-down door; the hood has none."
   symbol_code:
     type: "text"
     default: ""
@@ -133,13 +133,12 @@ parameters:
     description: "Empty gives the code of the kind: FR, FF, FZ, DW, W, D, MW, H. A cooker shows its hob rings; the code is left out."
   cable_size:
     type: "length"
-    default: 0.02
+    default: {value: 0.02, status: "illustrative", note: "Design choice for the cable."}
     label: "Cable connection size"
     group: "Connections"
     limits:
       min: 0.005
       max: 0.2
-    description: "Illustrative default, to_verify."
   casing_material:
     type: "material"
     default: "sheet_metal"
