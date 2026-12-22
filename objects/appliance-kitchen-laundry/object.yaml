@@ -1,13 +1,478 @@
 id: "appliance-kitchen-laundry"
 name: "Kitchen / laundry appliance"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "F-13"
-ifc:
-  class: "IfcElectricAppliance"
+description: "Kitchen or laundry appliance as a clean box with front details, in nine kinds: refrigerator, fridge-freezer, freezer, dishwasher, cooker, microwave, washing machine, tumble dryer and cooker hood. Freestanding, built-under or built-in; the front has a door (or two on a fridge-freezer) hinged left or right or dropping down, a handle, a control strip and, on a cooker, four hob zones. Plan shows the outline, the kind symbol and the front clearance zone for the door swing. Width, height and depth default per kind when left at zero. All sizes are illustrative design values, not maker or norm values; none is cited. Product bindings provide real models."
+tags:
+  - "appliance"
+  - "kitchen"
+  - "laundry"
+template: "IfcElectricAppliance"
 sheet:
   scope: "One object, many kinds: freestanding, built-under or built-in appliance as a clean box with front details (door, controls, hob zones), clearance/door-swing zone. Product bindings provide real models."
+  not_in_scope:
+    - "maker catalogue sizes and product models (to_verify: no source entered; product bindings provide real models)"
+    - "water and waste connections of dishwashers and washing machines (only the power port is given, from the class template)"
+    - "the EN recess sizes and the US appliance sizes as checked values (to_verify: not entered as norm values)"
+    - "the cooker hood duct and the flue"
   ifc: "IfcElectricAppliance · REFRIGERATOR, FRIDGE_FREEZER, FREEZER, DISHWASHER, ELECTRICCOOKER, MICROWAVE, WASHINGMACHINE, TUMBLEDRYER (verify enum); cooker hood USERDEFINED"
-  parameters: "`kind` (enum above) · `installation` freestanding | built_under | built_in · `width`, `height`, `depth` (defaults per kind and market) · `door_swing` left | right | drop_down."
-  sizes: "EU: 0.45 / 0.6 m wide built-under (height to EN 1116 recess 820–920 mm); fridge columns 0.6 m · US: dishwasher 24\" × 34\" × 25\"; ranges 30\" (36\"/48\" pro); fridges 30\"–36\" wide."
+  based_on: "— · IFC 4.3 IfcElectricApplianceTypeEnum · market sizes (illustrative)."
+  inputs: "Insertion point at the middle of the back edge, at floor level; rotation. The front faces +y. Wall-hung kinds (microwave, cooker hood) take `mount_height`."
+  parameters: "`kind` (enum above) · `installation` freestanding | built_under | built_in · `width`, `height`, `depth` (zero = default of the kind) · `door_swing` left | right | drop_down."
+  sizes: "EU: 0.45 / 0.6 m wide built-under (height to EN 1116 recess 820–920 mm); fridge columns 0.6 m · US: dishwasher 24\" × 34\" × 25\"; ranges 30\" (36\"/48\" pro); fridges 30\"–36\" wide. Defaults here are illustrative per kind (0.6 m wide); the EN and US sizes are to_verify and not entered."
   lod: "Plan: outline + kind symbol (hob rings, \"DW\", \"W\"…) annotation."
+parameters:
+  kind:
+    type: "choice"
+    default: "refrigerator"
+    label: "Kind"
+    group: "Type"
+    options:
+      - "refrigerator"
+      - "fridge_freezer"
+      - "freezer"
+      - "dishwasher"
+      - "cooker"
+      - "microwave"
+      - "washing_machine"
+      - "tumble_dryer"
+      - "cooker_hood"
+    option_labels:
+      refrigerator: "Refrigerator"
+      fridge_freezer: "Fridge-freezer"
+      freezer: "Freezer"
+      dishwasher: "Dishwasher"
+      cooker: "Cooker (hob and oven)"
+      microwave: "Microwave oven"
+      washing_machine: "Washing machine"
+      tumble_dryer: "Tumble dryer"
+      cooker_hood: "Cooker hood"
+    description: "Sets the defaults of the size, the front details and the IFC predefined type. A cooker hood is IFC USERDEFINED."
+  installation:
+    type: "choice"
+    default: "freestanding"
+    label: "Installation"
+    group: "Type"
+    options:
+      - "freestanding"
+      - "built_under"
+      - "built_in"
+    option_labels:
+      freestanding: "Freestanding"
+      built_under: "Built under a worktop"
+      built_in: "Built in a housing"
+    description: "Built-under and built-in appliances have no side gap and are checked against the recess height."
+  width:
+    type: "length"
+    default: 0
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0
+      max: 1.5
+    description: "Zero gives the default of the kind (0.6 m for every kind, illustrative, to_verify). EU built-under widths of 0.45 and 0.6 m and US 24-36 in widths are not entered as values."
+  height:
+    type: "length"
+    default: 0
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0
+      max: 2.5
+    description: "Zero gives the default of the kind (illustrative, to_verify): refrigerator and fridge-freezer 1.85 m, freezer, cooker, washing machine and dryer 0.85 m, dishwasher 0.82 m, microwave 0.3 m, hood 0.15 m."
+  depth:
+    type: "length"
+    default: 0
+    label: "Depth"
+    group: "Size"
+    limits:
+      min: 0
+      max: 1.2
+    description: "Zero gives the default of the kind (illustrative, to_verify): 0.6 m for dishwasher, cooker, washing machine and dryer, 0.65 m for the cold kinds, 0.35 m microwave, 0.5 m hood. Excludes the handle."
+  door_swing:
+    type: "choice"
+    default: "left"
+    label: "Door swing"
+    group: "Front"
+    visible: "kind != \"cooker_hood\""
+    options:
+      - "left"
+      - "right"
+      - "drop_down"
+    option_labels:
+      left: "Hinged left"
+      right: "Hinged right"
+      drop_down: "Drops down"
+    description: "Left means the hinges are at the minus x side of the body, right at the plus x side; drop down hinges at the bottom edge. The handle is on the opposite side."
+  mount_height:
+    type: "length"
+    default: 1.3
+    label: "Underside above floor"
+    group: "Placement"
+    visible: "kind = \"microwave\" or kind = \"cooker_hood\""
+    limits:
+      min: 0
+      max: 2.5
+    description: "Wall-hung kinds only. Illustrative default, to_verify."
+  clearance_front:
+    type: "length"
+    default: 0
+    label: "Door clearance, front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 2
+    description: "Zone in front for the door to open. Zero gives the door width for a side-hinged door and the door height for a drop-down door (illustrative, to_verify); the hood has none."
+  symbol_code:
+    type: "text"
+    default: ""
+    label: "Plan symbol code"
+    group: "Drawing"
+    description: "Empty gives the code of the kind: FR, FF, FZ, DW, W, D, MW, H. A cooker shows its hob rings; the code is left out."
+  cable_size:
+    type: "length"
+    default: 0.02
+    label: "Cable connection size"
+    group: "Connections"
+    limits:
+      min: 0.005
+      max: 0.2
+    description: "Illustrative default, to_verify."
+  casing_material:
+    type: "material"
+    default: "sheet_metal"
+    label: "Body"
+    group: "Materials"
+    options: "materials"
+  door_material:
+    type: "material"
+    default: "sheet_metal"
+    label: "Door"
+    group: "Materials"
+    options: "materials"
+  handle_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Handle"
+    group: "Materials"
+    options: "materials"
+  hob_material:
+    type: "material"
+    default: "glass"
+    label: "Hob"
+    group: "Materials"
+    visible: "kind = \"cooker\""
+    options: "materials"
+rules:
+  derived:
+    bw:
+      expr: "if width > 0 then width else 0.6"
+      note: "Body width: the parameter or the default of the kind (illustrative, to_verify)."
+    bh:
+      expr: "if height > 0 then height else if kind = \"refrigerator\" or kind = \"fridge_freezer\" then 1.85 else if kind = \"dishwasher\" then 0.82 else if kind = \"microwave\" then 0.3 else if kind = \"cooker_hood\" then 0.15 else 0.85"
+      note: "Body height: the parameter or the default of the kind (illustrative, to_verify)."
+    bd:
+      expr: "if depth > 0 then depth else if kind = \"refrigerator\" or kind = \"fridge_freezer\" or kind = \"freezer\" then 0.65 else if kind = \"microwave\" then 0.35 else if kind = \"cooker_hood\" then 0.5 else 0.6"
+      note: "Body depth to the front face: the parameter or the default of the kind (illustrative, to_verify)."
+    is_wall: "kind = \"microwave\" or kind = \"cooker_hood\""
+    has_door: "kind != \"cooker_hood\""
+    bottom: "if is_wall then mount_height else 0"
+    top: "bottom + bh"
+    strip_h:
+      expr: "if kind = \"dishwasher\" or kind = \"washing_machine\" or kind = \"tumble_dryer\" or kind = \"cooker\" or kind = \"microwave\" then 0.06 else 0"
+      note: "Height of the control strip at the top of the front (illustrative)."
+    face_y: "bd - 0.02"
+    hinge_sign: "if door_swing = \"left\" then -1 else 1"
+    hl: "min(0.2, bw * 0.35)"
+    handle_x: "-hinge_sign * (bw / 2 - 0.04)"
+    panels:
+      expr: "if not(has_door) then [] else if kind = \"fridge_freezer\" then [{z0: bottom + 0.004, z1: bottom + 0.4 * bh - 0.002}, {z0: bottom + 0.4 * bh + 0.002, z1: top - 0.004}] else [{z0: bottom + 0.004, z1: top - strip_h - 0.004}]"
+      note: "Door panels, lowest first. A fridge-freezer has a freezer door under a fridge door (the 40 % split is illustrative)."
+    hob_pts:
+      expr: "if kind = \"cooker\" then [{x: -bw * 0.22, y: bd * 0.3, r: 0.09}, {x: bw * 0.22, y: bd * 0.3, r: 0.07}, {x: -bw * 0.22, y: bd * 0.7, r: 0.07}, {x: bw * 0.22, y: bd * 0.7, r: 0.09}] else []"
+      note: "Hob zones of a cooker: centre and radius (illustrative)."
+    drum_z: "(bottom + top - strip_h) / 2"
+    drum_r: "min(0.2, bw * 0.33)"
+    zone_front:
+      expr: "if clearance_front > 0 then clearance_front else if kind = \"cooker_hood\" then 0 else if door_swing = \"drop_down\" then bh - strip_h else bw"
+      note: "Depth of the door clearance zone in front of the body."
+    sym:
+      expr: "if symbol_code != \"\" then symbol_code else if kind = \"refrigerator\" then \"FR\" else if kind = \"fridge_freezer\" then \"FF\" else if kind = \"freezer\" then \"FZ\" else if kind = \"dishwasher\" then \"DW\" else if kind = \"washing_machine\" then \"W\" else if kind = \"tumble_dryer\" then \"D\" else if kind = \"microwave\" then \"MW\" else if kind = \"cooker_hood\" then \"H\" else \"\""
+      note: "Plan symbol code; a cooker shows hob rings instead."
+  checks:
+    fits_storey:
+      expr: "top <= level.height"
+      severity: "warning"
+      message: "The appliance reaches above the storey height."
+    recess_height:
+      expr: "installation != \"built_under\" or bh <= 0.92"
+      severity: "warning"
+      message: "A built-under appliance is higher than 0.92 m, the top of the usual recess (illustrative, to_verify against EN 1116)."
+    hood_not_under:
+      expr: "installation != \"built_under\" or kind != \"cooker_hood\""
+      severity: "error"
+      message: "A cooker hood hangs on the wall and is not built under a worktop."
+    wall_kind_height:
+      expr: "not(is_wall) or mount_height >= 0.3"
+      severity: "warning"
+      message: "A wall-hung appliance is lower than 0.3 m above the floor."
+recipe:
+  body:
+    op: "box"
+    args:
+      min: "[-bw / 2, 0, bottom]"
+      max: "[bw / 2, if has_door then face_y else bd, top]"
+  doors:
+    op: "for_each"
+    when: "has_door"
+    args:
+      items: "panels"
+      as: "p"
+      do: "box([-bw / 2 + 0.004, face_y, p.z0], [bw / 2 - 0.004, bd, p.z1])"
+  strip:
+    op: "box"
+    when: "strip_h > 0"
+    args:
+      min: "[-bw / 2, face_y, top - strip_h]"
+      max: "[bw / 2, bd, top]"
+  handles:
+    op: "for_each"
+    when: "has_door"
+    args:
+      items: "panels"
+      as: "p"
+      do: "if door_swing = \"drop_down\" then box([-hl, bd, p.z1 - 0.07], [hl, bd + 0.03, p.z1 - 0.05]) else box([handle_x - 0.01, bd, (p.z0 + p.z1) / 2 - min(0.15, (p.z1 - p.z0) / 4)], [handle_x + 0.01, bd + 0.03, (p.z0 + p.z1) / 2 + min(0.15, (p.z1 - p.z0) / 4)])"
+  drum:
+    op: "cylinder"
+    when: "kind = \"washing_machine\" or kind = \"tumble_dryer\""
+    args:
+      start: "[0, bd, drum_z]"
+      end: "[0, bd + 0.01, drum_z]"
+      radius: "drum_r"
+  hob:
+    op: "for_each"
+    when: "kind = \"cooker\""
+    args:
+      items: "hob_pts"
+      as: "c"
+      do: "cylinder([c.x, c.y, top], [c.x, c.y, top + 0.004], c.r)"
+  plan_body:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-bw / 2, 0]"
+      max: "[bw / 2, bd]"
+  plan_door:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_door"
+    args:
+      min: "[-bw / 2 + 0.004, face_y]"
+      max: "[bw / 2 - 0.004, bd]"
+  plan_handle:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_door"
+    args:
+      min: "[if door_swing = \"drop_down\" then -hl else handle_x - 0.01, bd]"
+      max: "[if door_swing = \"drop_down\" then hl else handle_x + 0.01, bd + 0.03]"
+  plan_hob:
+    op: "for_each"
+    when: "kind = \"cooker\""
+    args:
+      items: "hob_pts"
+      as: "c"
+      do: "circle([c.x, c.y], c.r)"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    when: "zone_front > 0"
+    args:
+      min: "[-bw / 2, bd]"
+      max: "[bw / 2, bd + zone_front]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "sym != \"\" and kind != \"cooker\""
+    args:
+      at: "[0, bd / 2]"
+      value: "sym"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "casing_material"
+        part: "Body"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "doors"
+        material: "door_material"
+        part: "Door"
+      - geometry: "strip"
+        material: "casing_material"
+        part: "Controls"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "doors"
+        material: "door_material"
+        part: "Door"
+      - geometry: "strip"
+        material: "casing_material"
+        part: "Controls"
+      - geometry: "handles"
+        material: "handle_material"
+        part: "Handle"
+      - geometry: "drum"
+        material: "door_material"
+        part: "Door"
+      - geometry: "hob"
+        material: "hob_material"
+        part: "Hob"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_hob"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_door"
+        class: "projected"
+      - geometry: "plan_handle"
+        class: "projected"
+      - geometry: "plan_hob"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    floor: "free: on the floor, back of the body at the wall face (freestanding, built-under or built-in)"
+    wall: "on_face: back of the body on the wall face, underside at mount_height (microwave, cooker hood)"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the back edge on the wall face at floor level; y points to the front."
+  clearance: "plan_clearance (annotation zone for the door swing, used for clash checks; not exported as geometry)"
+ports:
+  - name: "power"
+    system_type: "ELECTRICAL"
+    flow_direction: "SINK"
+    port_type: "CABLE"
+    nominal_size: "cable_size"
+    position: "[0, 0, bottom + bh / 2]"
+    direction: "[0, -1, 0]"
+handles:
+  - parameter: "width"
+    view:
+      - "plan"
+      - "model"
+    at: "[bw / 2, bd / 2, top]"
+    axis: "x"
+    symmetric: true
+  - parameter: "depth"
+    view:
+      - "plan"
+      - "model"
+    at: "[0, bd, top]"
+    axis: "y"
+materials:
+  - "sheet_metal"
+  - "stainless_steel"
+  - "glass"
+ifc:
+  class: "IfcElectricAppliance"
+  predefinedType: "if kind = \"refrigerator\" then \"REFRIGERATOR\" else if kind = \"fridge_freezer\" then \"FRIDGE_FREEZER\" else if kind = \"freezer\" then \"FREEZER\" else if kind = \"dishwasher\" then \"DISHWASHER\" else if kind = \"cooker\" then \"ELECTRICCOOKER\" else if kind = \"microwave\" then \"MICROWAVE\" else if kind = \"washing_machine\" then \"WASHINGMACHINE\" else if kind = \"tumble_dryer\" then \"TUMBLEDRYER\" else \"USERDEFINED\""
+  parameter_pset: "OPO_Parameters"
