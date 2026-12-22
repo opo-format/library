@@ -1,10 +1,15 @@
 id: "light-fixture"
 name: "Light fixture"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "E-08"
-ifc:
-  class: "IfcLightFixture"
+description: "Light fixture in six kinds: pendant, recessed downlight, surface ceiling light, wall light, track spot and floor lamp, round or rectangular. Ceiling kinds hang from the storey height. The plan shows the reflected ceiling plan symbol: the outline, with a cross for a downlight and a dashed cut-out. Lighting data (flux, colour temperature, power, beam angle) and the photometric file name are stored as data only. Sizes and lighting values are illustrative defaults, not maker or norm values; none is cited."
+tags:
+  - "electrical"
+  - "light fixture"
+  - "luminaire"
+template: "IfcLightFixture"
 sheet:
   scope: "Pendant, recessed downlight, surface ceiling light, wall light, track spot, floor lamp; housing geometry, light emitting surface, mounting (ceiling host, wall host, suspension length); photometric file attached as an asset in the package (spec §5.2 `assets/`)."
   not_in_scope:
@@ -16,3 +21,605 @@ sheet:
   rules: "Recessed: ceiling void depth ≥ fixture depth (check against host)."
   sizes: "Recessed downlight cut-outs by maker *(to collect)*."
   lod: "Plan: reflected ceiling plan symbol (circle + cross for downlights, outline for linear) at low/medium; 3D housing at medium/high."
+parameters:
+  kind:
+    type: "choice"
+    default: "downlight"
+    label: "Kind"
+    group: "Type"
+    options:
+      - "pendant"
+      - "downlight"
+      - "surface"
+      - "wall"
+      - "track_spot"
+      - "floor"
+    option_labels:
+      pendant: "Pendant"
+      downlight: "Recessed downlight"
+      surface: "Surface ceiling light"
+      wall: "Wall light"
+      track_spot: "Track spot"
+      floor: "Floor lamp"
+    description: "The sheet name of this choice is `kind`. Ceiling kinds hang from the storey height (the ceiling host sets it); the wall light is at mount_height; the floor lamp stands on the floor."
+  shape:
+    type: "choice"
+    default: "round"
+    label: "Shape"
+    group: "Type"
+    options:
+      - "round"
+      - "rectangular"
+    option_labels:
+      round: "Round"
+      rectangular: "Rectangular"
+    visible: "kind != \"wall\""
+    description: "Round uses diameter; rectangular uses length and width. A wall light is always a box (length, projection, height)."
+  diameter:
+    type: "length"
+    default: 0.15
+    label: "Diameter"
+    group: "Size"
+    visible: "kind != \"wall\" and shape = \"round\""
+    limits:
+      min: 0.03
+      max: 1.5
+    description: "Illustrative default, to_verify. Outside diameter of the body, trim or shade."
+  length:
+    type: "length"
+    default: 0.6
+    label: "Length"
+    group: "Size"
+    visible: "kind = \"wall\" or shape = \"rectangular\""
+    limits:
+      min: 0.03
+      max: 3
+    description: "Illustrative default, to_verify. Along x."
+  width:
+    type: "length"
+    default: 0.6
+    label: "Width"
+    group: "Size"
+    visible: "kind != \"wall\" and shape = \"rectangular\""
+    limits:
+      min: 0.03
+      max: 3
+    description: "Illustrative default, to_verify. Along y."
+  projection:
+    type: "length"
+    default: 0.12
+    label: "Projection from the wall"
+    group: "Size"
+    visible: "kind = \"wall\""
+    limits:
+      min: 0.03
+      max: 1
+    description: "Illustrative default, to_verify."
+  height:
+    type: "length"
+    default: 0.1
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 2.5
+    description: "Illustrative default, to_verify. Height of the body or shade; for a recessed downlight the depth of the housing above the ceiling; for a floor lamp the overall height."
+  suspension_length:
+    type: "length"
+    default: 0.8
+    label: "Suspension length"
+    group: "Placement"
+    visible: "kind = \"pendant\""
+    limits:
+      min: 0
+      max: 3
+    description: "Illustrative default, to_verify. Cord or rod from the ceiling to the top of the shade."
+  cut_out:
+    type: "length"
+    default: 0.1
+    label: "Cut-out diameter"
+    group: "Placement"
+    visible: "kind = \"downlight\""
+    limits:
+      min: 0.03
+      max: 1.2
+    description: "Illustrative default, to_verify. Diameter of the hole in the ceiling for a recessed downlight; to be taken from the maker."
+  ceiling_void:
+    type: "length"
+    default: 0.25
+    label: "Ceiling void depth"
+    group: "Placement"
+    visible: "kind = \"downlight\""
+    limits:
+      min: 0
+      max: 2
+    description: "Illustrative default, to_verify. Depth available above the ceiling; the host provides it. Checked against the housing height."
+  mount_height:
+    type: "length"
+    default: 1.8
+    label: "Centre above floor"
+    group: "Placement"
+    visible: "kind = \"wall\""
+    limits:
+      min: 0.3
+      max: 4
+    description: "Illustrative default, to_verify."
+  track_length:
+    type: "length"
+    default: 0.6
+    label: "Track length"
+    group: "Size"
+    visible: "kind = \"track_spot\""
+    limits:
+      min: 0.2
+      max: 4
+    description: "Illustrative default, to_verify."
+  base_diameter:
+    type: "length"
+    default: 0.3
+    label: "Base diameter"
+    group: "Size"
+    visible: "kind = \"floor\""
+    limits:
+      min: 0.1
+      max: 1
+    description: "Illustrative default, to_verify."
+  luminous_flux:
+    type: "number"
+    default: 800.0
+    label: "Luminous flux (lm)"
+    group: "Lighting"
+    limits:
+      min: 0
+      max: 100000
+    description: "Data only, not used for geometry. Illustrative default, to_verify."
+  colour_temperature:
+    type: "number"
+    default: 3000.0
+    label: "Colour temperature (K)"
+    group: "Lighting"
+    limits:
+      min: 1000
+      max: 10000
+    description: "Data only. Illustrative default, to_verify."
+  power:
+    type: "number"
+    default: 10.0
+    label: "Power (W)"
+    group: "Lighting"
+    limits:
+      min: 0
+      max: 2000
+    description: "Data only. Illustrative default, to_verify."
+  beam_angle:
+    type: "angle"
+    default: 60.0
+    label: "Beam angle"
+    group: "Lighting"
+    limits:
+      min: 0
+      max: 360
+    description: "Data only. Illustrative default, to_verify."
+  photometry:
+    type: "text"
+    default: ""
+    label: "Photometry file"
+    group: "Lighting"
+    description: "File name of the photometric file in the package assets (Eulumdat .ldt or IES .ies), empty if none. Not read by the format yet; to_verify how the asset is linked (spec 5.2)."
+  cable_size:
+    type: "length"
+    default: 0.02
+    label: "Cable connection size"
+    group: "Connections"
+    limits:
+      min: 0.005
+      max: 0.2
+    description: "Illustrative default, to_verify."
+  symbol_code:
+    type: "text"
+    default: "LF"
+    label: "Plan symbol code"
+    group: "Drawing"
+  body_material:
+    type: "material"
+    default: "aluminium"
+    label: "Body"
+    group: "Materials"
+    options: "materials"
+  support_material:
+    type: "material"
+    default: "steel"
+    label: "Cord, stem, pole, track and base"
+    group: "Materials"
+    options: "materials"
+  diffuser_material:
+    type: "material"
+    default: "plastic"
+    label: "Light emitting surface"
+    group: "Materials"
+    options: "materials"
+slots: {}
+rules:
+  derived:
+    ceil_z: "level.height"
+    ex: "if kind = \"wall\" then length else if shape = \"round\" then diameter else length"
+    ey: "if kind = \"wall\" then projection else if shape = \"round\" then diameter else width"
+    trim: "0.01"
+    canopy: "0.02"
+    shade_h: "min(0.3, height / 3)"
+    is_round: "kind != \"wall\" and shape = \"round\""
+    is_box: "not(is_round)"
+    body_h: "if kind = \"floor\" then shade_h else height"
+    body_z0: "if kind = \"downlight\" then ceil_z - trim else if kind = \"surface\" then ceil_z - height else if kind = \"pendant\" then ceil_z - canopy - suspension_length - height else if kind = \"wall\" then mount_height - height / 2 else if kind = \"track_spot\" then ceil_z - 0.08 - height else height - shade_h"
+    body_z1: "if kind = \"downlight\" then ceil_z else body_z0 + body_h"
+    body_y0: "if kind = \"wall\" then 0 else -ey / 2"
+    body_y1: "if kind = \"wall\" then projection else ey / 2"
+    top_z: "if kind = \"downlight\" then ceil_z + height else if kind = \"wall\" then mount_height + height / 2 else if kind = \"floor\" then height else ceil_z"
+    has_emitter: "kind = \"downlight\" or kind = \"surface\" or kind = \"pendant\""
+  checks:
+    void_fits:
+      expr: "kind != \"downlight\" or ceiling_void >= height"
+      severity: "warning"
+      message: "The housing is deeper than the ceiling void; check it against the ceiling host."
+    cut_out_covered:
+      expr: "kind != \"downlight\" or cut_out < min(ex, ey)"
+      severity: "error"
+      message: "The cut-out is as large as the trim; the hole would show."
+    pendant_above_floor:
+      expr: "kind != \"pendant\" or body_z0 > 0"
+      severity: "error"
+      message: "The pendant hangs below the floor."
+    fits_storey:
+      expr: "top_z <= level.height or kind = \"downlight\""
+      severity: "warning"
+      message: "The fixture reaches above the storey height."
+    floor_lamp_stable:
+      expr: "kind != \"floor\" or base_diameter >= ex / 2"
+      severity: "warning"
+      message: "The base is narrow for the shade; the lamp may tip."
+  rulesets: {}
+recipe:
+  body_round:
+    op: "cylinder"
+    when: "is_round"
+    args:
+      start: "[0, 0, body_z0]"
+      end: "[0, 0, body_z1]"
+      radius: "ex / 2"
+  body_box:
+    op: "box"
+    when: "is_box"
+    args:
+      min: "[-ex / 2, body_y0, body_z0]"
+      max: "[ex / 2, body_y1, body_z1]"
+  emitter_round:
+    op: "cylinder"
+    when: "has_emitter and is_round"
+    args:
+      start: "[0, 0, body_z0 - 0.002]"
+      end: "[0, 0, body_z0 + 0.002]"
+      radius: "max(ex / 2 - 0.01, 0.005)"
+  emitter_box:
+    op: "box"
+    when: "has_emitter and is_box"
+    args:
+      min: "[-ex / 2 + 0.01, -ey / 2 + 0.01, body_z0 - 0.002]"
+      max: "[ex / 2 - 0.01, ey / 2 - 0.01, body_z0 + 0.002]"
+  housing:
+    op: "cylinder"
+    when: "kind = \"downlight\""
+    args:
+      start: "[0, 0, ceil_z]"
+      end: "[0, 0, ceil_z + height]"
+      radius: "cut_out / 2 - 0.005"
+  canopy_disc:
+    op: "cylinder"
+    when: "kind = \"pendant\""
+    args:
+      start: "[0, 0, ceil_z - canopy]"
+      end: "[0, 0, ceil_z]"
+      radius: "0.05"
+  cord:
+    op: "cylinder"
+    when: "kind = \"pendant\" and suspension_length > 0"
+    args:
+      start: "[0, 0, ceil_z - canopy - suspension_length]"
+      end: "[0, 0, ceil_z - canopy]"
+      radius: "0.004"
+  track:
+    op: "box"
+    when: "kind = \"track_spot\""
+    args:
+      min: "[-track_length / 2, -0.015, ceil_z - 0.03]"
+      max: "[track_length / 2, 0.015, ceil_z]"
+  stem:
+    op: "cylinder"
+    when: "kind = \"track_spot\""
+    args:
+      start: "[0, 0, ceil_z - 0.08]"
+      end: "[0, 0, ceil_z - 0.03]"
+      radius: "0.01"
+  pole:
+    op: "cylinder"
+    when: "kind = \"floor\""
+    args:
+      start: "[0, 0, 0.02]"
+      end: "[0, 0, body_z0]"
+      radius: "0.012"
+  base:
+    op: "cylinder"
+    when: "kind = \"floor\""
+    args:
+      start: "[0, 0, 0]"
+      end: "[0, 0, 0.02]"
+      radius: "base_diameter / 2"
+  plan_outline_round:
+    op: "circle"
+    plane: "xy"
+    when: "is_round"
+    args:
+      center: "[0, 0]"
+      radius: "ex / 2"
+  plan_outline_box:
+    op: "rectangle"
+    plane: "xy"
+    when: "is_box"
+    args:
+      min: "[-ex / 2, body_y0]"
+      max: "[ex / 2, body_y1]"
+  plan_cut_out:
+    op: "circle"
+    plane: "xy"
+    when: "kind = \"downlight\""
+    args:
+      center: "[0, 0]"
+      radius: "cut_out / 2"
+  plan_cross_x:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"downlight\""
+    args:
+      start: "[-ex / 2, 0]"
+      end: "[ex / 2, 0]"
+  plan_cross_y:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"downlight\""
+    args:
+      start: "[0, -ey / 2]"
+      end: "[0, ey / 2]"
+  plan_track:
+    op: "rectangle"
+    plane: "xy"
+    when: "kind = \"track_spot\""
+    args:
+      min: "[-track_length / 2, -0.015]"
+      max: "[track_length / 2, 0.015]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\" and kind != \"downlight\""
+    args:
+      at: "[0, if kind = \"wall\" then projection / 2 else 0]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body_round"
+        material: "body_material"
+        part: "Body"
+      - geometry: "body_box"
+        material: "body_material"
+        part: "Body"
+      - geometry: "emitter_round"
+        material: "diffuser_material"
+        part: "Light emitting surface"
+      - geometry: "emitter_box"
+        material: "diffuser_material"
+        part: "Light emitting surface"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body_round"
+        material: "body_material"
+        part: "Body"
+      - geometry: "body_box"
+        material: "body_material"
+        part: "Body"
+      - geometry: "emitter_round"
+        material: "diffuser_material"
+        part: "Light emitting surface"
+      - geometry: "emitter_box"
+        material: "diffuser_material"
+        part: "Light emitting surface"
+      - geometry: "canopy_disc"
+        material: "support_material"
+        part: "Support"
+      - geometry: "cord"
+        material: "support_material"
+        part: "Support"
+      - geometry: "track"
+        material: "support_material"
+        part: "Support"
+      - geometry: "stem"
+        material: "support_material"
+        part: "Support"
+      - geometry: "pole"
+        material: "support_material"
+        part: "Support"
+      - geometry: "base"
+        material: "support_material"
+        part: "Support"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body_round"
+        material: "body_material"
+        part: "Body"
+      - geometry: "body_box"
+        material: "body_material"
+        part: "Body"
+      - geometry: "emitter_round"
+        material: "diffuser_material"
+        part: "Light emitting surface"
+      - geometry: "emitter_box"
+        material: "diffuser_material"
+        part: "Light emitting surface"
+      - geometry: "housing"
+        material: "body_material"
+        part: "Housing"
+      - geometry: "canopy_disc"
+        material: "support_material"
+        part: "Support"
+      - geometry: "cord"
+        material: "support_material"
+        part: "Support"
+      - geometry: "track"
+        material: "support_material"
+        part: "Support"
+      - geometry: "stem"
+        material: "support_material"
+        part: "Support"
+      - geometry: "pole"
+        material: "support_material"
+        part: "Support"
+      - geometry: "base"
+        material: "support_material"
+        part: "Support"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline_round"
+        class: "projected"
+      - geometry: "plan_outline_box"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline_round"
+        class: "projected"
+      - geometry: "plan_outline_box"
+        class: "projected"
+      - geometry: "plan_cross_x"
+        class: "annotation"
+      - geometry: "plan_cross_y"
+        class: "annotation"
+      - geometry: "plan_cut_out"
+        class: "hidden"
+      - geometry: "plan_track"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline_round"
+        class: "projected"
+      - geometry: "plan_outline_box"
+        class: "projected"
+      - geometry: "plan_cross_x"
+        class: "annotation"
+      - geometry: "plan_cross_y"
+        class: "annotation"
+      - geometry: "plan_cut_out"
+        class: "hidden"
+      - geometry: "plan_track"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    pendant: "free: hangs from the ceiling host at the storey height on a cord of suspension_length"
+    downlight: "recessed: trim flush with the ceiling underside, housing in the ceiling void (ceiling_void), hole of cut_out"
+    surface: "on_face: back of the body on the ceiling underside"
+    wall: "on_face: back of the body on the wall face, centre at mount_height"
+    track_spot: "free: on a track fixed to the ceiling underside"
+    floor: "free: stands on the floor"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the fixture in plan, at floor level; for a wall light the middle of the back edge on the wall face (y points away from the wall)."
+  clearance: "none"
+handles: []
+ports:
+  - name: "power"
+    system_type: "LIGHTING"
+    flow_direction: "SINK"
+    port_type: "CABLE"
+    nominal_size: "cable_size"
+    position: "[0, 0, top_z]"
+    direction: "[0, 0, 1]"
+materials:
+  - "aluminium"
+  - "steel"
+  - "plastic"
+ifc:
+  class: "IfcLightFixture"
+  predefinedType: "if kind = \"track_spot\" or kind = \"downlight\" then \"DIRECTIONSOURCE\" else \"POINTSOURCE\""
+  parameter_pset: "OPO_Parameters"
