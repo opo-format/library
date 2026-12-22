@@ -1,6 +1,6 @@
 id: "door-entrance-assembly"
 name: "Entrance door assembly (side lights, fanlight)"
-version: "0.3.0"
+version: "0.4.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-06"
@@ -68,6 +68,18 @@ parameters:
       min: 0.04
       max: 0.4
     description: "Depth of the frame, mullions and transom through the wall. Working default, not a norm."
+  frame_profile_kind:
+    type: "choice"
+    default: "box"
+    label: "Profile of the frame"
+    group: "Frame"
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (frame member width and depth)"
+      drawn: "Drawn outline"
+    description: "The two jambs and the head take a drawn section (lines and arcs, with holes), with mitred corners, also under an arched head. The frame member width and depth are then the size of the box around the outline. Mullions and the transom stay boxes."
   frame_member:
     type: "length"
     default: 0.05
@@ -391,9 +403,37 @@ parameters:
     group: "Materials"
     options: "materials"
     description: "Used for the fixed panels when they are solid; glass panels are always glass."
-slots: {}
+slots:
+  frame_outline_section:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.05, -0.025], [0.05, -0.025], [0.05, 0.025], [-0.05, 0.025]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Section of the jambs and the head (frame profile drawn), in metres: lines and arcs, or a circle. u is the depth of the frame (through the wall) and v its width across the member, towards the opening; the size is the box around the true outline, centred on the centre line of the member."
+  frame_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "frame_outline_section"
+    description: "Holes of the drawn frame section: closed outlines inside it, lines and arcs."
 rules:
   derived:
+    frame_drawn: "frame_profile_kind = \"drawn\""
+    frame_box:
+      expr: "bounds(frame_outline_section)"
+      note: "The box around the true section (proposal 0016): arcs count by their curve."
+    fw:
+      expr: "if frame_drawn then frame_box.size[2] else frame_member"
+      note: "Width of the jambs and the head across: the drawn section's v extent, or the frame member width."
+    fdp:
+      expr: "if frame_drawn then frame_box.size[1] else frame_depth"
+      note: "Depth of the frame: the drawn section's u extent, or the frame depth."
+    frame_shift:
+      expr: "[-frame_box.centre[1], -frame_box.centre[2]]"
+      note: "Moves the drawn section so that the centre of its box is on the centre line of the member."
     arched: "fanlight and top_shape = \"arch\""
     gap_top:
       expr: "if arched then fit_gap else fit_gap_top"
@@ -406,20 +446,38 @@ rules:
     arch_zc:
       expr: "if arched then opening_height - arch_radius else null"
       note: "Height of the centre of the arch. The frame and its inner edge are arcs about this point."
+    fr_a:
+      expr: "opening_width / 2 - (fit_gap + fw / 2)"
+      note: "Half the width between the centre lines of the two jambs."
+    fr_rho:
+      expr: "if arched then arch_radius - (fit_gap + fw / 2) else null"
+      note: "Radius of the centre line of the arched head."
+    fr_sp:
+      expr: "if arched then arch_zc + sqrt(max(0, fr_rho ** 2 - fr_a ** 2)) else null"
+      note: "Height where the centre line leaves the straight jamb."
+    fr_tl:
+      expr: "if arched then [(fr_sp - arch_zc) / fr_rho, 0, fr_a / fr_rho] else null"
+      note: "Direction of the centre line along the arch at the left springing point."
+    fr_nl:
+      expr: "if arched then [fr_tl[1], 0, fr_tl[3] + 1] else null"
+      note: "Mitre plane at the left springing point: the sum of the directions of the jamb and of the arch bisects them. Only its direction counts."
+    fr_nr:
+      expr: "if arched then [fr_tl[1], 0, -fr_tl[3] - 1] else null"
+      note: "Mitre plane at the right springing point (the mirror of the left one)."
     frame_width: "opening_width - 2 * fit_gap"
     frame_height: "opening_height - gap_top"
     z_floor:
       expr: "if threshold then threshold_thickness else 0"
       note: "Top of the threshold: the clear height starts here."
     bottom_gap: "floor_gap + z_floor"
-    inner_x0: "-frame_width / 2 + frame_member"
-    inner_x1: "frame_width / 2 - frame_member"
-    inner_z1: "frame_height - frame_member"
+    inner_x0: "-frame_width / 2 + fw"
+    inner_x1: "frame_width / 2 - fw"
+    inner_z1: "frame_height - fw"
     frame_spring:
       expr: "if arched then arch_zc + sqrt(max(0, (arch_radius - fit_gap) ** 2 - (frame_width / 2) ** 2)) else frame_height"
       note: "Height where the straight jambs end and the arched head of the frame begins."
     inner_spring:
-      expr: "if arched then arch_zc + sqrt(max(0, (arch_radius - fit_gap - frame_member) ** 2 - inner_x1 ** 2)) else inner_z1"
+      expr: "if arched then arch_zc + sqrt(max(0, (arch_radius - fit_gap - fw) ** 2 - inner_x1 ** 2)) else inner_z1"
       note: "Height where the inner edge of the arch meets the straight inner sides."
     door_x0: "inner_x0 + (if sidelight_left then sidelight_left_width + mullion_width else 0)"
     door_x1: "inner_x1 - (if sidelight_right then sidelight_right_width + mullion_width else 0)"
@@ -458,7 +516,7 @@ rules:
     seat_y:
       expr: "wall_centre + reveal_offset"
       note: "Where the assembly's centre plane sits in the wall."
-    frame_front: "frame_depth / 2"
+    frame_front: "fdp / 2"
     leaf_front: "frame_front"
     leaf_back: "leaf_front - leaf_thickness"
     void_from:
@@ -477,6 +535,10 @@ rules:
       expr: "[bottom_gap + mm(250), bottom_gap + leaf_height - mm(250), bottom_gap + leaf_height / 2]"
       note: "Typical hinge positions (250 mm from leaf ends, third hinge centred). Not a norm value."
   checks:
+    frame_outline_area:
+      expr: "not(frame_drawn) or (area(frame_outline_section) != null and area(frame_outline_section) - sum(concatenate([0], for h in frame_holes return area(h))) > 0)"
+      severity: "error"
+      message: "A drawn frame section must enclose an area, and its holes must leave some."
     arch_rise_fits_width:
       expr: "not(arched) or arch_rise <= opening_width / 2 + 0.000001"
       severity: "error"
@@ -502,11 +564,11 @@ rules:
       severity: "warning"
       message: "Leaf wider than 1250 mm: consider a double door or more leaves."
     leaf_fits_frame:
-      expr: "leaf_thickness + mm(5) <= frame_depth"
+      expr: "leaf_thickness + mm(5) <= fdp"
       severity: "error"
       message: "The leaf does not fit in the frame depth."
     panel_fits_frame:
-      expr: "panel_thickness <= frame_depth"
+      expr: "panel_thickness <= fdp"
       severity: "error"
       message: "The fixed panels are thicker than the frame depth."
     handle_on_leaf:
@@ -545,66 +607,113 @@ recipe:
     plane: "xz"
     args:
       curve: "if arched then {start: [-(opening_width / 2 - (fit_gap)), 0], segments: [{line: {to: [(opening_width / 2 - (fit_gap)), 0]}}, {line: {to: [(opening_width / 2 - (fit_gap)), (arch_zc + sqrt(max(0, (arch_radius - (fit_gap)) ** 2 - (opening_width / 2 - (fit_gap)) ** 2)))]}}, {arc: {through: [0, arch_zc + (arch_radius - (fit_gap))], to: [-(opening_width / 2 - (fit_gap)), (arch_zc + sqrt(max(0, (arch_radius - (fit_gap)) ** 2 - (opening_width / 2 - (fit_gap)) ** 2)))]}}], closed: true} else [[-frame_width / 2, 0], [frame_width / 2, 0], [frame_width / 2, frame_height], [-frame_width / 2, frame_height]]"
+  frame_section:
+    op: "union"
+    plane: "profile"
+    when: "frame_drawn"
+    args:
+      items: "[move(difference(region(frame_outline_section), for h in frame_holes return region(h)), frame_shift)]"
+    note: "The section of the jambs and the head in its own plane: u the depth, v the width across, centred on the centre line."
+  frame_swept_lines:
+    op: "sweep"
+    when: "frame_drawn and not(arched)"
+    args:
+      profile: "frame_section"
+      path: "[[-fr_a, 0, 0], [-fr_a, 0, frame_height - fw / 2], [fr_a, 0, frame_height - fw / 2], [fr_a, 0, 0]]"
+      roll: "0"
+    note: "A flat head: the jambs and the head as one sweep along the centre line; the corners are mitred."
+  frame_jamb_left:
+    op: "sweep"
+    when: "frame_drawn and arched"
+    args:
+      profile: "frame_section"
+      path: "[[-fr_a, 0, 0], [-fr_a, 0, fr_sp]]"
+      end_cut: "\"plane\""
+      end_cut_normal: "fr_nl"
+      roll: "0"
+  frame_head_swept:
+    op: "sweep"
+    when: "frame_drawn and arched"
+    args:
+      profile: "frame_section"
+      path: "{start: [-fr_a, 0, fr_sp], segments: [{arc: {through: [0, 0, arch_zc + fr_rho], to: [fr_a, 0, fr_sp]}}]}"
+      start_cut: "\"plane\""
+      start_cut_normal: "[-fr_nl[1], 0, -fr_nl[3]]"
+      end_cut: "\"plane\""
+      end_cut_normal: "fr_nr"
+      roll: "180"
+  frame_jamb_right:
+    op: "sweep"
+    when: "frame_drawn and arched"
+    args:
+      profile: "frame_section"
+      path: "[[fr_a, 0, fr_sp], [fr_a, 0, 0]]"
+      start_cut: "\"plane\""
+      start_cut_normal: "[-fr_nr[1], 0, -fr_nr[3]]"
+      roll: "0"
+    note: "In an arched head the pieces are cut at the springing points by the plane that bisects their directions, so they meet face to face; one sweep cannot turn from the straight jamb into the arc exactly."
   jamb_left:
     op: "box"
+    when: "not(frame_drawn)"
     args:
-      min: "[-frame_width / 2, -frame_depth / 2, 0]"
-      max: "[inner_x0, frame_depth / 2, frame_spring]"
+      min: "[-frame_width / 2, -fdp / 2, 0]"
+      max: "[inner_x0, fdp / 2, frame_spring]"
   jamb_right:
     op: "box"
+    when: "not(frame_drawn)"
     args:
-      min: "[inner_x1, -frame_depth / 2, 0]"
-      max: "[frame_width / 2, frame_depth / 2, frame_spring]"
+      min: "[inner_x1, -fdp / 2, 0]"
+      max: "[frame_width / 2, fdp / 2, frame_spring]"
   head_arch_profile:
     op: "region"
     plane: "xz"
-    when: "arched"
+    when: "arched and not(frame_drawn)"
     args:
-      curve: "{start: [-(frame_width / 2), frame_spring], segments: [{line: {to: [inner_x0, frame_spring]}}, {line: {to: [inner_x0, inner_spring]}}, {arc: {through: [0, arch_zc + (arch_radius - fit_gap - frame_member)], to: [inner_x1, inner_spring]}}, {line: {to: [inner_x1, frame_spring]}}, {line: {to: [(frame_width / 2), frame_spring]}}, {arc: {through: [0, arch_zc + (arch_radius - fit_gap)], to: [-(frame_width / 2), frame_spring]}}], closed: true}"
+      curve: "{start: [-(frame_width / 2), frame_spring], segments: [{line: {to: [inner_x0, frame_spring]}}, {line: {to: [inner_x0, inner_spring]}}, {arc: {through: [0, arch_zc + (arch_radius - fit_gap - fw)], to: [inner_x1, inner_spring]}}, {line: {to: [inner_x1, frame_spring]}}, {line: {to: [(frame_width / 2), frame_spring]}}, {arc: {through: [0, arch_zc + (arch_radius - fit_gap)], to: [-(frame_width / 2), frame_spring]}}], closed: true}"
     note: "The arched head: from the springing line of the frame up, between the outer and inner arc, the same width all round."
   head_arch:
     op: "extrude"
     plane: "xz"
-    when: "arched"
+    when: "arched and not(frame_drawn)"
     args:
       profile: "head_arch_profile"
-      from: "-frame_depth / 2"
-      to: "frame_depth / 2"
+      from: "-fdp / 2"
+      to: "fdp / 2"
   head:
     op: "box"
-    when: "not(arched)"
+    when: "not(arched) and not(frame_drawn)"
     args:
-      min: "[inner_x0, -frame_depth / 2, inner_z1]"
-      max: "[inner_x1, frame_depth / 2, frame_height]"
+      min: "[inner_x0, -fdp / 2, inner_z1]"
+      max: "[inner_x1, fdp / 2, frame_height]"
   mullion_left:
     op: "box"
     when: "sidelight_left"
     args:
-      min: "[sl_x1, -frame_depth / 2, z_floor]"
-      max: "[door_x0, frame_depth / 2, door_z1]"
+      min: "[sl_x1, -fdp / 2, z_floor]"
+      max: "[door_x0, fdp / 2, door_z1]"
   mullion_right:
     op: "box"
     when: "sidelight_right"
     args:
-      min: "[door_x1, -frame_depth / 2, z_floor]"
-      max: "[sr_x0, frame_depth / 2, door_z1]"
+      min: "[door_x1, -fdp / 2, z_floor]"
+      max: "[sr_x0, fdp / 2, door_z1]"
   transom:
     op: "box"
     when: "fanlight"
     args:
-      min: "[inner_x0, -frame_depth / 2, door_z1]"
-      max: "[inner_x1, frame_depth / 2, fan_z0]"
+      min: "[inner_x0, -fdp / 2, door_z1]"
+      max: "[inner_x1, fdp / 2, fan_z0]"
   frame:
     op: "union"
     args:
-      items: "[jamb_left, jamb_right, head, head_arch, mullion_left, mullion_right, transom]"
+      items: "[jamb_left, jamb_right, head, head_arch, frame_swept_lines, frame_jamb_left, frame_head_swept, frame_jamb_right, mullion_left, mullion_right, transom]"
     note: "Union skips steps whose 'when' is false."
   threshold_body:
     op: "box"
     when: "threshold"
     args:
-      min: "[inner_x0, -frame_depth / 2, 0]"
-      max: "[inner_x1, frame_depth / 2, threshold_thickness]"
+      min: "[inner_x0, -fdp / 2, 0]"
+      max: "[inner_x1, fdp / 2, threshold_thickness]"
   sidelight_left_panel:
     op: "box"
     when: "sidelight_left"
@@ -622,7 +731,7 @@ recipe:
     plane: "xz"
     when: "arched"
     args:
-      curve: "{start: [inner_x0, fan_z0], segments: [{line: {to: [inner_x1, fan_z0]}}, {line: {to: [inner_x1, inner_spring]}}, {arc: {through: [0, arch_zc + (arch_radius - fit_gap - frame_member)], to: [inner_x0, inner_spring]}}], closed: true}"
+      curve: "{start: [inner_x0, fan_z0], segments: [{line: {to: [inner_x1, fan_z0]}}, {line: {to: [inner_x1, inner_spring]}}, {arc: {through: [0, arch_zc + (arch_radius - fit_gap - fw)], to: [inner_x0, inner_spring]}}], closed: true}"
   fanlight_panel_arch:
     op: "extrude"
     plane: "xz"
@@ -950,7 +1059,7 @@ recipe:
     op: "union"
     plane: "xz"
     args:
-      items: "[if sidelight_left then rectangle([inner_x0, z_floor], [sl_x1, door_z1]) else null, if sidelight_right then rectangle([sr_x0, z_floor], [inner_x1, door_z1]) else null, if arched then region({start: [inner_x0, fan_z0], segments: [{line: {to: [inner_x1, fan_z0]}}, {line: {to: [inner_x1, inner_spring]}}, {arc: {through: [0, arch_zc + (arch_radius - fit_gap - frame_member)], to: [inner_x0, inner_spring]}}], closed: true}) else if fanlight then rectangle([inner_x0, fan_z0], [inner_x1, inner_z1]) else null]"
+      items: "[if sidelight_left then rectangle([inner_x0, z_floor], [sl_x1, door_z1]) else null, if sidelight_right then rectangle([sr_x0, z_floor], [inner_x1, door_z1]) else null, if arched then region({start: [inner_x0, fan_z0], segments: [{line: {to: [inner_x1, fan_z0]}}, {line: {to: [inner_x1, inner_spring]}}, {arc: {through: [0, arch_zc + (arch_radius - fit_gap - fw)], to: [inner_x0, inner_spring]}}], closed: true}) else if fanlight then rectangle([inner_x0, fan_z0], [inner_x1, inner_z1]) else null]"
     note: "Fixed panels in elevation."
   swing_indicator:
     op: "polyline"
@@ -1324,11 +1433,11 @@ ifc:
     bsi::ifc::prop::OverallWidth: "frame_width"
     bsi::ifc::prop::OverallHeight: "frame_height"
     bsi::ifc::prop::OperationType: "if is_double then \"DOUBLE_DOOR_SINGLE_SWING\" else if flip.x = \"right\" then \"SINGLE_SWING_RIGHT\" else \"SINGLE_SWING_LEFT\""
-    bsi::ifc::prop::LiningDepth: "frame_depth"
-    bsi::ifc::prop::LiningThickness: "frame_member"
+    bsi::ifc::prop::LiningDepth: "fdp"
+    bsi::ifc::prop::LiningThickness: "fw"
     bsi::ifc::prop::TransomThickness: "if fanlight then transom_width else null"
     bsi::ifc::prop::ThresholdThickness: "if threshold then threshold_thickness else 0"
-    bsi::ifc::prop::ThresholdDepth: "if threshold then frame_depth else null"
+    bsi::ifc::prop::ThresholdDepth: "if threshold then fdp else null"
     bsi::ifc::prop::PanelDepth: "leaf_thickness"
     bsi::ifc::prop::PanelWidth: "if is_double then 0.5 else 1"
     bsi::ifc::prop::PanelOperation: "\"SWINGING\""
