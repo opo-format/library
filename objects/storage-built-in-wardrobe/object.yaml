@@ -1,15 +1,490 @@
 id: "storage-built-in-wardrobe"
 name: "Built-in wardrobe"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "F-14"
-ifc:
-  class: "IfcFurniture"
-  predefinedType: "USERDEFINED"
-  objectType: "WARDROBE"
+description: "Floor-to-ceiling built-in wardrobe: a row of carcase modules on a plinth with hinged or sliding doors, scribe fillers at both ends and a simple interior (hanging rail with a hat shelf, shelves, or a mix). Plan shows the outline, the module and door divisions and the sliding tracks. Sizes are illustrative design values, not maker or norm values; none is cited, so none is marked as from a source. This first version is a straight run placed at one insertion point; a run along a wall path, corners and room-height fitting come later."
+tags:
+  - "furniture"
+  - "storage"
+  - "wardrobe"
+  - "built-in"
+template: "IfcFurniture"
 sheet:
   scope: "Floor-to-ceiling built-in storage along a wall: carcase modules, hinged or sliding doors, internal rail/shelf zones (simple), scribe fillers."
   ifc: "IfcFurniture · USERDEFINED (WARDROBE)"
   inputs: "Slot `path` (wall line) · room height from host."
   parameters: "`depth` (0.6 m / 24\") · `module_width` · `doors` hinged | sliding · `height` (to ceiling − scribe) · `interior` preset."
   sizes: "Depths 0.6 m / 24\"; module widths 0.5, 0.75, 1.0 m / 18\", 24\", 36\" *(typical, to verify)*."
+parameters:
+  depth:
+    type: "length"
+    default: 0.6
+    label: "Depth"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.9
+    description: "Typical wardrobe depth 0.6 m (24 in). Illustrative default, to_verify."
+  height:
+    type: "length"
+    default: 2.4
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 1.8
+      max: 3.2
+    description: "Overall height of the carcase and doors, set by the designer to the ceiling less the scribe gap. Illustrative default, to_verify; the host room height is not read yet."
+  module_width:
+    type: "length"
+    default: 0.75
+    label: "Module width"
+    group: "Size"
+    limits:
+      min: 0.4
+      max: 1.2
+    description: "Width of one module. Typical widths 0.5, 0.75 and 1.0 m (18, 24 and 36 in). Illustrative, to_verify."
+  modules:
+    type: "integer"
+    default: 4
+    label: "Modules"
+    group: "Size"
+    limits:
+      min: 1
+      max: 12
+    description: "Number of equal modules in the run. Total width is modules times module width."
+  plinth_height:
+    type: "length"
+    default: 0.1
+    label: "Plinth height"
+    group: "Size"
+    limits:
+      min: 0.0
+      max: 0.3
+    description: "Height of the plinth under the carcase. Illustrative default, to_verify."
+  scribe_width:
+    type: "length"
+    default: 0.03
+    label: "Scribe filler width"
+    group: "Size"
+    limits:
+      min: 0.0
+      max: 0.1
+    description: "Width of the filler strip at each end, cut to fit the wall. Illustrative default, to_verify."
+  panel_thickness:
+    type: "length"
+    default: 0.018
+    label: "Panel thickness"
+    group: "Carcase"
+    limits:
+      min: 0.012
+      max: 0.04
+    description: "Carcase panels. Illustrative default, to_verify."
+  doors:
+    type: "choice"
+    default: "hinged"
+    label: "Doors"
+    group: "Doors"
+    options:
+      - "hinged"
+      - "sliding"
+    option_labels:
+      hinged: "Hinged"
+      sliding: "Sliding"
+  door_thickness:
+    type: "length"
+    default: 0.02
+    label: "Door thickness"
+    group: "Doors"
+    limits:
+      min: 0.01
+      max: 0.05
+  door_gap:
+    type: "length"
+    default: 0.003
+    label: "Gap between doors"
+    group: "Doors"
+    limits:
+      min: 0.001
+      max: 0.02
+  slide_overlap:
+    type: "length"
+    default: 0.05
+    label: "Sliding door overlap"
+    group: "Doors"
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "How far neighbouring sliding doors overlap. Illustrative default, to_verify."
+  interior:
+    type: "choice"
+    default: "hanging"
+    label: "Interior"
+    group: "Interior"
+    options:
+      - "hanging"
+      - "shelves"
+      - "mixed"
+    option_labels:
+      hanging: "Hanging rail and hat shelf"
+      shelves: "Shelves"
+      mixed: "Alternating hanging and shelves"
+  shelf_pitch:
+    type: "length"
+    default: 0.4
+    label: "Shelf spacing"
+    group: "Interior"
+    limits:
+      min: 0.2
+      max: 0.8
+    description: "Spacing of shelves. Illustrative default, to_verify."
+  rail_height:
+    type: "length"
+    default: 1.7
+    label: "Rail height"
+    group: "Interior"
+    limits:
+      min: 1.0
+      max: 2.4
+    description: "Height of the hanging rail above the floor. Illustrative default, to_verify."
+  carcass_material:
+    type: "material"
+    default: "timber"
+    label: "Carcase and plinth"
+    group: "Materials"
+    options: "materials"
+  door_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Doors"
+    group: "Materials"
+    options: "materials"
+  rail_material:
+    type: "material"
+    default: "steel"
+    label: "Rail"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    width: "modules * module_width"
+    total_width: "width + 2 * scribe_width"
+    module_xs: "for i in 1..modules return -width / 2 + (i - 0.5) * module_width"
+    odd_xs: "for i in 1..floor((modules + 1) / 2) return -width / 2 + (2 * i - 1.5) * module_width"
+    even_xs: "for i in 1..floor(modules / 2) return -width / 2 + (2 * i - 0.5) * module_width"
+    hang_xs: "if interior = \"hanging\" then module_xs else if interior = \"mixed\" then odd_xs else []"
+    shelf_xs: "if interior = \"shelves\" then module_xs else if interior = \"mixed\" then even_xs else []"
+    panel_xs: "for i in 1..modules + 1 return -width / 2 + (i - 1) * module_width - (if i = 1 then 0 else if i = modules + 1 then panel_thickness else panel_thickness / 2)"
+    inner_height: "height - plinth_height - 2 * panel_thickness"
+    shelf_count: "max(0, floor(inner_height / shelf_pitch) - 1)"
+    shelf_zs: "for j in 1..shelf_count return plinth_height + panel_thickness + j * shelf_pitch"
+    slide_width: "(width + (modules - 1) * slide_overlap) / modules"
+    slide_items: "for i in 1..modules return [-width / 2 + (i - 1) * (slide_width - slide_overlap), if i - 2 * floor(i / 2) = 1 then -door_thickness else -2 * door_thickness - 0.005]"
+  checks:
+    plinth_lower_than_unit:
+      expr: "plinth_height < height - 0.5"
+      severity: "error"
+      message: "The plinth leaves less than 50 cm for the carcase."
+    rail_inside_carcase:
+      expr: "rail_height < height - plinth_height - panel_thickness - 0.05"
+      severity: "warning"
+      message: "The rail is too close to the top panel."
+    hinged_door_width:
+      expr: "doors != \"hinged\" or module_width <= 1.0"
+      severity: "warning"
+      message: "A hinged door wider than 1.0 m is heavy and swings wide (illustrative limit, not a norm value)."
+    sliding_needs_two:
+      expr: "doors != \"sliding\" or modules >= 2"
+      severity: "error"
+      message: "Sliding doors need at least two modules."
+recipe:
+  side_panels:
+    op: "for_each"
+    args:
+      items: "panel_xs"
+      as: "x"
+      do: "box([x, 0, plinth_height], [x + panel_thickness, depth, height])"
+  bottom_panel:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, plinth_height]"
+      max: "[width / 2, depth, plinth_height + panel_thickness]"
+  top_panel:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, height - panel_thickness]"
+      max: "[width / 2, depth, height]"
+  back_panel:
+    op: "box"
+    args:
+      min: "[-width / 2, depth - 0.006, plinth_height]"
+      max: "[width / 2, depth, height]"
+  plinth_body:
+    op: "box"
+    args:
+      min: "[-width / 2, 0.05, 0]"
+      max: "[width / 2, depth, plinth_height]"
+  filler_left:
+    op: "box"
+    args:
+      min: "[-total_width / 2, 0, 0]"
+      max: "[-width / 2, depth, height]"
+  filler_right:
+    op: "box"
+    args:
+      min: "[width / 2, 0, 0]"
+      max: "[total_width / 2, depth, height]"
+  hinged_doors:
+    op: "for_each"
+    when: "doors = \"hinged\""
+    args:
+      items: "module_xs"
+      as: "c"
+      do: "box([c - module_width / 2 + door_gap / 2, -door_thickness, plinth_height + door_gap / 2], [c + module_width / 2 - door_gap / 2, 0, height - door_gap / 2])"
+  sliding_doors:
+    op: "for_each"
+    when: "doors = \"sliding\""
+    args:
+      items: "slide_items"
+      as: "d"
+      do: "box([d[1], d[2], plinth_height + door_gap / 2], [d[1] + slide_width, d[2] + door_thickness, height - door_gap / 2])"
+  rails:
+    op: "for_each"
+    args:
+      items: "hang_xs"
+      as: "c"
+      do: "box([c - module_width / 2 + panel_thickness, 0.25, rail_height - 0.015], [c + module_width / 2 - panel_thickness, 0.28, rail_height + 0.015])"
+  hat_shelves:
+    op: "for_each"
+    args:
+      items: "hang_xs"
+      as: "c"
+      do: "box([c - module_width / 2 + panel_thickness / 2, 0, rail_height + 0.2], [c + module_width / 2 - panel_thickness / 2, depth, rail_height + 0.2 + panel_thickness])"
+  shelves:
+    op: "for_each"
+    args:
+      items: "shelf_zs"
+      as: "z"
+      do: "union(for c in shelf_xs return box([c - module_width / 2 + panel_thickness / 2, 0, z], [c + module_width / 2 - panel_thickness / 2, depth, z + panel_thickness]))"
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-total_width / 2, -door_thickness]"
+      max: "[total_width / 2, depth]"
+  plan_carcase:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, 0]"
+      max: "[width / 2, depth]"
+  plan_module_lines:
+    op: "for_each"
+    args:
+      items: "panel_xs"
+      as: "x"
+      do: "line([x + panel_thickness / 2, 0], [x + panel_thickness / 2, depth])"
+  plan_door_lines:
+    op: "for_each"
+    when: "doors = \"hinged\""
+    args:
+      items: "module_xs"
+      as: "c"
+      do: "line([c - module_width / 2, -door_thickness], [c - module_width / 2, 0])"
+  plan_sliding:
+    op: "for_each"
+    when: "doors = \"sliding\""
+    args:
+      items: "slide_items"
+      as: "d"
+      do: "rectangle([d[1], d[2]], [d[1] + slide_width, d[2] + door_thickness])"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "side_panels"
+        material: "carcass_material"
+        part: "Panels"
+      - geometry: "bottom_panel"
+        material: "carcass_material"
+        part: "Bottom"
+      - geometry: "top_panel"
+        material: "carcass_material"
+        part: "Top"
+      - geometry: "back_panel"
+        material: "carcass_material"
+        part: "Back"
+      - geometry: "plinth_body"
+        material: "carcass_material"
+        part: "Plinth"
+      - geometry: "filler_left"
+        material: "carcass_material"
+        part: "Scribe filler left"
+      - geometry: "filler_right"
+        material: "carcass_material"
+        part: "Scribe filler right"
+      - geometry: "hinged_doors"
+        material: "door_material"
+        part: "Doors"
+      - geometry: "sliding_doors"
+        material: "door_material"
+        part: "Sliding doors"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "side_panels"
+        material: "carcass_material"
+        part: "Panels"
+      - geometry: "bottom_panel"
+        material: "carcass_material"
+        part: "Bottom"
+      - geometry: "top_panel"
+        material: "carcass_material"
+        part: "Top"
+      - geometry: "back_panel"
+        material: "carcass_material"
+        part: "Back"
+      - geometry: "plinth_body"
+        material: "carcass_material"
+        part: "Plinth"
+      - geometry: "filler_left"
+        material: "carcass_material"
+        part: "Scribe filler left"
+      - geometry: "filler_right"
+        material: "carcass_material"
+        part: "Scribe filler right"
+      - geometry: "hinged_doors"
+        material: "door_material"
+        part: "Doors"
+      - geometry: "sliding_doors"
+        material: "door_material"
+        part: "Sliding doors"
+      - geometry: "rails"
+        material: "rail_material"
+        part: "Rail"
+      - geometry: "hat_shelves"
+        material: "carcass_material"
+        part: "Hat shelf"
+      - geometry: "shelves"
+        material: "carcass_material"
+        part: "Shelves"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "side_panels"
+        material: "carcass_material"
+        part: "Panels"
+      - geometry: "bottom_panel"
+        material: "carcass_material"
+        part: "Bottom"
+      - geometry: "top_panel"
+        material: "carcass_material"
+        part: "Top"
+      - geometry: "back_panel"
+        material: "carcass_material"
+        part: "Back"
+      - geometry: "plinth_body"
+        material: "carcass_material"
+        part: "Plinth"
+      - geometry: "filler_left"
+        material: "carcass_material"
+        part: "Scribe filler left"
+      - geometry: "filler_right"
+        material: "carcass_material"
+        part: "Scribe filler right"
+      - geometry: "hinged_doors"
+        material: "door_material"
+        part: "Doors"
+      - geometry: "sliding_doors"
+        material: "door_material"
+        part: "Sliding doors"
+      - geometry: "rails"
+        material: "rail_material"
+        part: "Rail"
+      - geometry: "hat_shelves"
+        material: "carcass_material"
+        part: "Hat shelf"
+      - geometry: "shelves"
+        material: "carcass_material"
+        part: "Shelves"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_door_lines"
+        class: "projected"
+      - geometry: "plan_sliding"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_carcase"
+        class: "projected"
+      - geometry: "plan_module_lines"
+        class: "projected"
+      - geometry: "plan_door_lines"
+        class: "projected"
+      - geometry: "plan_sliding"
+        class: "projected"
+materials:
+  - "timber"
+  - "painted_timber"
+  - "steel"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "WARDROBE"
+  parameter_pset: "OPO_Parameters"
