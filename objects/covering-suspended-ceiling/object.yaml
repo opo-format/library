@@ -51,22 +51,22 @@ parameters:
     description: "Exposed grid: tiles rest on the flanges of the runners and the webs show between them. Concealed grid: a closed tile layer with the grid above it. Plasterboard: one board on channels along x above it."
   module_x:
     type: "length"
-    default: 0.6
+    default: {value: 0.6, status: "to_verify", note: "Module of 600 mm: check against market tile sizes."}
     label: "Module along x"
     group: "Grid"
     limits:
       min: 0.2
       max: 2.4
-    description: "Spacing of the lines across x. Illustrative default 600 mm, to_verify against market sizes."
+    description: "Spacing of the lines across x."
   module_y:
     type: "length"
-    default: 0.6
+    default: {value: 0.6, status: "to_verify", note: "Module of 600 mm: check against market tile sizes."}
     label: "Module along y"
     group: "Grid"
     limits:
       min: 0.2
       max: 2.4
-    description: "Spacing of the runners along x, which lie at this spacing in y (the spacing of the channels for plasterboard). Illustrative default 600 mm, to_verify."
+    description: "Spacing of the runners along x, which lie at this spacing in y (the spacing of the channels for plasterboard)."
   grid_origin:
     type: "choice"
     default: "centred"
@@ -81,22 +81,22 @@ parameters:
     description: "Centred puts a tile at the middle of the box around the boundary and cuts equal tiles at both ends."
   height:
     type: "length"
-    default: 2.7
+    default: {value: 2.7, status: "illustrative", note: "Design choice (2.7 m)."}
     label: "Height of the underside"
     group: "Size"
     limits:
       min: 1.8
       max: 10
-    description: "Underside of the ceiling above the storey. Illustrative default 2.7 m, to_verify."
+    description: "Underside of the ceiling above the storey."
   soffit_height:
     type: "length"
-    default: 3.2
+    default: {value: 3.2, status: "illustrative", note: "Design choice for the underside of the slab or roof."}
     label: "Soffit of the slab above"
     group: "Size"
     limits:
       min: 1.9
       max: 12
-    description: "Height of the underside of the slab or roof above the storey; the void depth comes from it. Illustrative default, to_verify."
+    description: "Height of the underside of the slab or roof above the storey; the void depth comes from it."
   obstruction_depth:
     type: "length"
     default: 0.0
@@ -108,13 +108,12 @@ parameters:
     description: "Depth of the deepest beam, duct or other item above the ceiling, measured down from the soffit (data). The void must be at least this deep."
   tile_thickness:
     type: "length"
-    default: 0.015
+    default: {value: 0.015, status: "to_verify", note: "Tile thickness: check against maker data and EN 13964."}
     label: "Tile or board thickness"
     group: "Size"
     limits:
       min: 0.005
       max: 0.05
-    description: "Illustrative default, to_verify."
   tile_material:
     type: "material"
     default: "mineral_wool"
@@ -130,41 +129,40 @@ parameters:
     options: "materials"
   grid_flange_width:
     type: "length"
-    default: 0.024
+    default: {value: 0.024, status: "to_verify", note: "Runner flange width: check against maker data and EN 13964."}
     label: "Flange width"
     group: "Grid"
     limits:
       min: 0.01
       max: 0.06
-    description: "Visible width of an exposed runner, or of the base of a concealed one. Illustrative default, to_verify."
+    description: "Visible width of an exposed runner, or of the base of a concealed one."
   grid_flange_thickness:
     type: "length"
-    default: 0.0035
+    default: {value: 0.0035, status: "to_verify", note: "Flange thickness: check against maker data. A modelled solid; it also gives the thickness of the trim."}
     label: "Flange thickness"
     group: "Grid"
     limits:
       min: 0.0005
       max: 0.01
-    description: "Illustrative default, to_verify (a modelled solid; it also gives the thickness of the trim)."
+    description: "Thickness of the runner flange (a modelled solid; it also gives the thickness of the trim)."
   grid_web_width:
     type: "length"
-    default: 0.003
+    default: {value: 0.003, status: "to_verify", note: "Web width: check against maker data."}
     label: "Web width"
     group: "Grid"
     limits:
       min: 0.0005
       max: 0.01
-    description: "Illustrative default, to_verify."
   grid_web_height:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: "to_verify", note: "Web height: check against maker data. An exposed web is as high as the tile is thick."}
     label: "Web height above a concealed flange"
     group: "Grid"
     visible: "system != \"exposed_grid\""
     limits:
       min: 0.01
       max: 0.15
-    description: "An exposed web is as high as the tile is thick. Illustrative default, to_verify."
+    description: "An exposed web is as high as the tile is thick."
   trim:
     type: "choice"
     default: "wall_angle"
@@ -180,24 +178,23 @@ parameters:
     description: "An angle round the boundary and round every hole. The boundary is the wall face; the horizontal leg lies inside it."
   trim_width:
     type: "length"
-    default: 0.024
+    default: {value: 0.024, status: "to_verify", note: "Wall angle width: check against maker data."}
     label: "Trim horizontal leg"
     group: "Trim"
     visible: "system = \"exposed_grid\" and trim = \"wall_angle\""
     limits:
       min: 0.01
       max: 0.06
-    description: "Illustrative default, to_verify."
   trim_height:
     type: "length"
-    default: 0.02
+    default: {value: 0.02, status: "to_verify", note: "Wall angle leg height: check against maker data."}
     label: "Trim vertical leg"
     group: "Trim"
     visible: "system = \"exposed_grid\" and trim = \"wall_angle\""
     limits:
       min: 0.01
       max: 0.06
-    description: "Height of the vertical leg above the underside of the ceiling. Illustrative default, to_verify."
+    description: "Height of the vertical leg above the underside of the ceiling."
 slots:
   boundary:
     type: "polygon"
