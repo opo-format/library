@@ -1,11 +1,23 @@
 id: "transport-moving-walkway"
 name: "Moving walkway"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "T-03"
-ifc:
-  class: "IfcTransportElement"
-  predefinedType: "MOVINGWALKWAY"
+description: "Horizontal or inclined moving walkway: a pallet band between two comb plates, a steel truss below it, side decks with a glass or panel balustrade and a handrail on each side. The inclination (0 to 12 degrees) and the horizontal length give the rise; the two end landing plates sit level with the floor at each end. All sizes are illustrative design values, to_verify against EN 115-1 and the maker; no maker or norm value is entered as a fact. The pit and the free zones at the ends are described for the host and the plan, not modelled as solids."
+tags:
+  - "moving walkway"
+  - "travelator"
+  - "transport"
+  - "circulation"
+template: "IfcTransportElement"
+references:
+  - ref: "ifc-4.3-add2-ifctransportelement"
+    role: "IFC parameters"
+    used: "Class IfcTransportElement and predefined type MOVINGWALKWAY."
+  - ref: "en-115-1"
+    role: "rules"
+    used: "Maximum inclination 12 degrees and the pallet widths 0.8 and 1.0 m, as named in the catalogue sheet (to_verify: clause numbers and values to check against the norm text)."
 sheet:
   scope: "Horizontal or inclined moving walk: pallet band, balustrades, handrails, landing plates, pit. Same structure as T-02."
   ifc: "IfcTransportElement · MOVINGWALKWAY"
@@ -15,3 +27,458 @@ sheet:
   rules: "Inclination ≤ 12° (EN 115-1; error) · free zones at the ends as T-02."
   sizes: "Pallet widths 0.8 and 1.0 m."
   lod: "As T-02."
+parameters:
+  length:
+    type: "length"
+    default: 20
+    label: "Length"
+    group: "Geometry"
+    limits:
+      min: 3
+      max: 150
+    description: "Horizontal distance between the two comb plates (the pallet band). Illustrative default. The application sets it from the start and end points."
+  inclination:
+    type: "angle"
+    default: 0
+    label: "Inclination"
+    group: "Geometry"
+    limits:
+      min: 0
+      max: 12
+    description: "Degrees above horizontal; 0 is a level walkway. EN 115-1 limit of 12 degrees is checked below (to_verify)."
+  pallet_width:
+    type: "choice"
+    default: "1.0"
+    label: "Pallet width"
+    group: "Size"
+    options:
+      - "0.8"
+      - "1.0"
+    option_labels:
+      "0.8": "0.8 m"
+      "1.0": "1.0 m"
+    description: "Nominal widths named in the catalogue sheet (EN 115-1, to_verify)."
+  balustrade:
+    type: "choice"
+    default: "glass"
+    label: "Balustrade"
+    group: "Balustrade"
+    options:
+      - "glass"
+      - "panel"
+    option_labels:
+      glass: "Glass"
+      panel: "Panel"
+  balustrade_height:
+    type: "length"
+    default: 0.9
+    label: "Balustrade height"
+    group: "Balustrade"
+    limits:
+      min: 0.7
+      max: 1.2
+    description: "Top of the handrail above the walking surface. Typical value, to_verify against EN 115-1 and the maker."
+  side_width:
+    type: "length"
+    default: 0.15
+    label: "Side deck width"
+    group: "Balustrade"
+    limits:
+      min: 0.08
+      max: 0.4
+    description: "Width of the deck on each side of the pallets that carries the balustrade. Illustrative default, to_verify with the maker."
+  truss_depth:
+    type: "length"
+    default: 0.8
+    label: "Truss depth"
+    group: "Structure"
+    limits:
+      min: 0.3
+      max: 1.5
+    description: "Depth of the steel truss below the pallet band. Illustrative default, to_verify with the maker."
+  landing_length:
+    type: "length"
+    default: 0.4
+    label: "Landing plate length"
+    group: "Structure"
+    limits:
+      min: 0.2
+      max: 1.0
+    description: "Length of the floor plate at each end. Illustrative default, to_verify with the maker."
+  speed:
+    type: "number"
+    default: 0.5
+    label: "Speed (m/s)"
+    group: "Data"
+    limits:
+      min: 0.1
+      max: 1.0
+    description: "Data only, not drawn. Illustrative default, to_verify with the maker and EN 115-1."
+  direction:
+    type: "choice"
+    default: "reversible"
+    label: "Direction"
+    group: "Drawing"
+    options:
+      - "forward"
+      - "reversible"
+    option_labels:
+      forward: "One way"
+      reversible: "Reversible"
+  pallet_material:
+    type: "material"
+    default: "aluminium"
+    label: "Pallets and plates"
+    group: "Materials"
+    options: "materials"
+slots: {}
+rules:
+  derived:
+    pw: "if pallet_width = \"1.0\" then 1.0 else 0.8"
+    hp: "pw / 2"
+    hw: "hp + side_width"
+    rise: "length * tan(inclination)"
+    band_t:
+      expr: "0.05"
+      note: "Thickness of the pallet band and the deck plates (illustrative)."
+    hr_h:
+      expr: "0.05"
+      note: "Height of the handrail (illustrative)."
+    bal_t: "if balustrade = \"glass\" then 0.012 else 0.02"
+    ym: "hp + side_width / 2"
+    z_top: "balustrade_height"
+    z_glass: "balustrade_height - hr_h"
+    band_pts: "[[0, -band_t], [length, rise - band_t], [length, rise], [0, 0]]"
+    truss_pts: "[[0, -band_t - truss_depth], [length, rise - band_t - truss_depth], [length, rise - band_t], [0, -band_t]]"
+    panel_pts: "[[0, 0], [length, rise], [length, rise + z_glass], [0, z_glass]]"
+    rail_pts: "[[0, z_glass], [length, rise + z_glass], [length, rise + z_top], [0, z_top]]"
+    run_total: "length + 2 * landing_length"
+    arrow_label: "if direction = \"reversible\" then \"UP / DOWN\" else \"UP\""
+  checks:
+    inclination_max:
+      expr: "inclination <= 12"
+      severity: "error"
+      message: "The inclination is more than 12 degrees (EN 115-1, to_verify)."
+recipe:
+  band_profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "band_pts"
+  band:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "band_profile"
+      from: "-hp"
+      to: "hp"
+  truss_profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "truss_pts"
+  truss:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "truss_profile"
+      from: "-hw"
+      to: "hw"
+  deck_left:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "band_profile"
+      from: "hp"
+      to: "hw"
+  deck_right:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "band_profile"
+      from: "-hw"
+      to: "-hp"
+  panel_profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "panel_pts"
+  panel_left:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "panel_profile"
+      from: "ym - bal_t / 2"
+      to: "ym + bal_t / 2"
+  panel_right:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "panel_profile"
+      from: "-ym - bal_t / 2"
+      to: "-ym + bal_t / 2"
+  rail_profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "rail_pts"
+  rail_left:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "rail_profile"
+      from: "ym - 0.04"
+      to: "ym + 0.04"
+  rail_right:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "rail_profile"
+      from: "-ym - 0.04"
+      to: "-ym + 0.04"
+  landing_bottom:
+    op: "box"
+    args:
+      min: "[-landing_length, -hw, -band_t]"
+      max: "[0, hw, 0]"
+  landing_top:
+    op: "box"
+    args:
+      min: "[length, -hw, rise - band_t]"
+      max: "[length + landing_length, hw, rise]"
+  outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-landing_length, -hw]"
+      max: "[length + landing_length, hw]"
+  plan_edges:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[line([-landing_length, hp], [length + landing_length, hp]), line([-landing_length, -hp], [length + landing_length, -hp]), line([0, -hw], [0, hw]), line([length, -hw], [length, hw])]"
+    note: "Pallet edges and the comb-plate lines."
+  walk_line:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "[[0.2, 0], [length - 0.1, 0]]"
+  arrow:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "[[length - 0.25, -0.075], [length - 0.1, 0], [length - 0.25, 0.075]]"
+  label:
+    op: "text"
+    plane: "xy"
+    args:
+      at: "[0.2, -0.12]"
+      value: "arrow_label"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "truss"
+        material: "\"steel\""
+      - geometry: "band"
+        material: "pallet_material"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "truss"
+        material: "\"steel\""
+        part: "Truss"
+      - geometry: "band"
+        material: "pallet_material"
+        part: "Pallets"
+      - geometry: "deck_left"
+        material: "\"stainless_steel\""
+        part: "Deck"
+      - geometry: "deck_right"
+        material: "\"stainless_steel\""
+        part: "Deck"
+      - geometry: "panel_left"
+        material: "if balustrade = \"glass\" then \"glass\" else \"sheet_metal\""
+        part: "Balustrade"
+      - geometry: "panel_right"
+        material: "if balustrade = \"glass\" then \"glass\" else \"sheet_metal\""
+        part: "Balustrade"
+      - geometry: "rail_left"
+        material: "\"plastic\""
+        part: "Handrail"
+      - geometry: "rail_right"
+        material: "\"plastic\""
+        part: "Handrail"
+      - geometry: "landing_bottom"
+        material: "pallet_material"
+        part: "Landing plate"
+      - geometry: "landing_top"
+        material: "pallet_material"
+        part: "Landing plate"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "truss"
+        material: "\"steel\""
+        part: "Truss"
+      - geometry: "band"
+        material: "pallet_material"
+        part: "Pallets"
+      - geometry: "deck_left"
+        material: "\"stainless_steel\""
+        part: "Deck"
+      - geometry: "deck_right"
+        material: "\"stainless_steel\""
+        part: "Deck"
+      - geometry: "panel_left"
+        material: "if balustrade = \"glass\" then \"glass\" else \"sheet_metal\""
+        part: "Balustrade"
+      - geometry: "panel_right"
+        material: "if balustrade = \"glass\" then \"glass\" else \"sheet_metal\""
+        part: "Balustrade"
+      - geometry: "rail_left"
+        material: "\"plastic\""
+        part: "Handrail"
+      - geometry: "rail_right"
+        material: "\"plastic\""
+        part: "Handrail"
+      - geometry: "landing_bottom"
+        material: "pallet_material"
+        part: "Landing plate"
+      - geometry: "landing_top"
+        material: "pallet_material"
+        part: "Landing plate"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "project"
+    overlay:
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "arrow"
+        class: "annotation"
+        role: "slope_arrow"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "Outline, pallet edges and comb-plate lines, direction arrow."
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "project"
+    overlay:
+      - geometry: "plan_edges"
+        class: "projected"
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "arrow"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "label"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "project"
+    overlay:
+      - geometry: "plan_edges"
+        class: "projected"
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "arrow"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "label"
+        class: "annotation"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+host:
+  is_host: false
+  level: "Pallet surface level with the floor at the lower end; the upper end is the rise higher."
+  slab_opening:
+    note: "The application cuts the upper slab over the walkway plus headroom where it climbs through it, and a pit below the lower floor of the truss depth plus the maker's clearance (to_verify). The cut must follow the outer outline (deck width, both landing plates) exactly; the truss is the lowest part."
+handles:
+  - parameter: "length"
+    view:
+      - "plan"
+    at: "[length, 0, rise]"
+    axis: "x"
+materials:
+  - "aluminium"
+  - "steel"
+  - "stainless_steel"
+  - "glass"
+  - "sheet_metal"
+  - "plastic"
+ifc:
+  class: "IfcTransportElement"
+  predefinedType: "\"MOVINGWALKWAY\""
+  properties: {}
+  quantities: {}
+  parameter_pset: "OPO_Parameters"
