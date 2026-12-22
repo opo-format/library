@@ -206,20 +206,25 @@ recipe:
       as: "x"
       do: "box([x, 0, plinth_height], [x + panel_thickness, depth, height])"
   bottom_panel:
-    op: "box"
+    op: "for_each"
     args:
-      min: "[-width / 2, 0, plinth_height]"
-      max: "[width / 2, depth, plinth_height + panel_thickness]"
+      items: "module_xs"
+      as: "c"
+      do: "box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), 0, plinth_height], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth, plinth_height + panel_thickness])"
+    note: "One board in each bay between the side panels, so no board shares space with a side panel."
   top_panel:
-    op: "box"
+    op: "for_each"
     args:
-      min: "[-width / 2, 0, height - panel_thickness]"
-      max: "[width / 2, depth, height]"
+      items: "module_xs"
+      as: "c"
+      do: "box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), 0, height - panel_thickness], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth, height])"
   back_panel:
-    op: "box"
+    op: "for_each"
     args:
-      min: "[-width / 2, depth - 0.006, plinth_height]"
-      max: "[width / 2, depth, height]"
+      items: "module_xs"
+      as: "c"
+      do: "box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - 0.006, plinth_height + panel_thickness], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth, height - panel_thickness])"
+    note: "The back fits between the side panels, the bottom and the top."
   plinth_body:
     op: "box"
     args:
@@ -260,13 +265,13 @@ recipe:
     args:
       items: "hang_xs"
       as: "c"
-      do: "box([c - module_width / 2 + panel_thickness / 2, 0, rail_height + 0.2], [c + module_width / 2 - panel_thickness / 2, depth, rail_height + 0.2 + panel_thickness])"
+      do: "box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), 0, rail_height + 0.2], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - 0.006, rail_height + 0.2 + panel_thickness])"
   shelves:
     op: "for_each"
     args:
       items: "shelf_zs"
       as: "z"
-      do: "union(for c in shelf_xs return box([c - module_width / 2 + panel_thickness / 2, 0, z], [c + module_width / 2 - panel_thickness / 2, depth, z + panel_thickness]))"
+      do: "union(for c in shelf_xs return box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), 0, z], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - 0.006, z + panel_thickness]))"
   plan_outline:
     op: "rectangle"
     plane: "xy"
