@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "S-02"
-description: "Vertical or horizontal fins projecting from a façade or curtain wall at a set rhythm: deep single blades, straight, tapered or twisted along their length. Each fin is one solid lofted between its two ends, so the angle at each end and the depth at the far end can differ. Fins stand off the wall by a fixing gap and are held by small fixing brackets that fill the gap exactly: the bracket touches the wall face and the root of the fin and nothing else. Vertical fins run the run height and stand at the grid pitch across the run; horizontal fins run the run length and stand at the grid pitch up the run. The run size is a parameter until the object can read its host façade. Positions are every grid line or every n-th one; a free list of positions is not yet possible (no list parameter type) and is to_verify. All sizes are illustrative design values, not maker or norm values; none is cited."
+description: "Vertical or horizontal fins projecting from a façade or curtain wall at a set rhythm: deep single blades, straight, tapered or twisted along their length. Each fin is one solid lofted between its two ends, so the angle at each end and the depth at the far end can differ. Fins stand off the wall by a fixing gap and are held by small fixing brackets that fill the gap exactly: the bracket touches the wall face and the root of the fin and nothing else. Vertical fins run the run height and stand at the grid pitch across the run; horizontal fins run the run length and stand at the grid pitch up the run. The run size is a parameter until the object can read its host façade. Positions are every grid line or every n-th one; a free list of positions is not yet possible (no list parameter type) and is to_verify. The status of each size (to verify) is in its status field; none is cited."
 tags:
   - "shading"
   - "fin"
@@ -36,22 +36,22 @@ parameters:
       horizontal: "Horizontal fins (blades lying, one per position up the run)"
   run_length:
     type: "length"
-    default: 6.0
+    default: {value: 6.0, status: to_verify, note: "Illustrative default, to verify."}
     label: "Run length"
     group: "Size"
     limits:
       min: 0.5
       max: 100
-    description: "Length of the façade the fins are set along. Stands in for the host façade until the object can read one. Illustrative default, to_verify."
+    description: "Length of the façade the fins are set along. Stands in for the host façade until the object can read one."
   run_height:
     type: "length"
-    default: 3.0
+    default: {value: 3.0, status: to_verify, note: "Illustrative default, to verify."}
     label: "Run height"
     group: "Size"
     limits:
       min: 0.3
       max: 50
-    description: "Height of the fins (vertical) or of the zone they are set in (horizontal). Illustrative default, to_verify."
+    description: "Height of the fins (vertical) or of the zone they are set in (horizontal)."
   base_height:
     type: "length"
     default: 0
@@ -62,13 +62,13 @@ parameters:
       max: 100
   depth:
     type: "length"
-    default: 0.4
+    default: {value: 0.4, status: to_verify, note: "Default 0.4 m from the sheet; a project value, not a norm; to verify."}
     label: "Depth (projection at the root end)"
     group: "Size"
     limits:
       min: 0.05
       max: 3
-    description: "How far the fin projects from its root, measured along the blade. Default 0.4 m from the sheet; a project value, not a norm; to_verify."
+    description: "How far the fin projects from its root, measured along the blade."
   taper:
     type: "length"
     default: 0.4
@@ -80,13 +80,13 @@ parameters:
     description: "Depth at the far end of the fin (top of a vertical fin, the end of a horizontal one). Equal to the depth = not tapered."
   thickness:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: to_verify, note: "Default 0.05 m from the sheet; a project value, not a norm; to verify."}
     label: "Thickness"
     group: "Size"
     limits:
       min: 0.005
       max: 0.5
-    description: "Blade thickness, square to the blade. Default 0.05 m from the sheet; a project value, not a norm; to_verify."
+    description: "Blade thickness, square to the blade."
   angle_start:
     type: "angle"
     default: 0
@@ -107,13 +107,13 @@ parameters:
     description: "The same at the top / the end of the fin. Equal to the angle at the start = straight blade."
   grid_spacing:
     type: "length"
-    default: 1.5
+    default: {value: 1.5, status: to_verify, note: "Illustrative default, to verify."}
     label: "Grid spacing"
     group: "Positions"
     limits:
       min: 0.2
       max: 20
-    description: "Distance between grid lines. Illustrative default, to_verify."
+    description: "Distance between grid lines."
   every_nth:
     type: "integer"
     default: 1
@@ -134,31 +134,31 @@ parameters:
     description: "From the left end of the run (vertical fins) or from its bottom (horizontal fins) to the first grid line."
   fixing_gap:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: to_verify, note: "Illustrative default, to verify."}
     label: "Fixing gap to the wall face"
     group: "Fixing"
     limits:
       min: 0.01
       max: 0.3
-    description: "The fin stands this far from the wall face; the fixing brackets fill the gap. Illustrative default, to_verify."
+    description: "The fin stands this far from the wall face; the fixing brackets fill the gap."
   fixing_spacing:
     type: "length"
-    default: 0.75
+    default: {value: 0.75, status: to_verify, note: "Illustrative default, to verify."}
     label: "Fixing spacing along the fin"
     group: "Fixing"
     limits:
       min: 0.1
       max: 3
-    description: "Largest distance between fixing brackets along a fin (more are added to keep it). Illustrative default, to_verify."
+    description: "Largest distance between fixing brackets along a fin (more are added to keep it)."
   bracket_size:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: to_verify, note: "Illustrative default, to verify."}
     label: "Bracket size along the fin"
     group: "Fixing"
     limits:
       min: 0.02
       max: 0.3
-    description: "Length of one fixing bracket along the fin. Its width is the fin thickness. Illustrative default, to_verify."
+    description: "Length of one fixing bracket along the fin. Its width is the fin thickness."
   vent_clear_width:
     type: "length"
     default: 0
