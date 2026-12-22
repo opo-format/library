@@ -150,6 +150,17 @@ parameters:
     label: "Hose drum"
     group: "Materials"
     options: "materials"
+values:
+  reel_clearance: {value: 0.01, status: illustrative, note: "Gap between the hose drum and the inside of the cabinet (radially, and from the back and the hub); illustrative size, no maker table or norm value entered."}
+  hub_length: {value: 0.03, status: illustrative, note: "Length of the hub of the drum; illustrative size, no maker table or norm value entered."}
+  hub_max_radius: {value: 0.04, status: illustrative, note: "Largest radius of the hub of the drum (half the drum radius at most); illustrative size, no maker table or norm value entered."}
+  handle_near: {value: 0.04, status: illustrative, note: "Distance from the door edge on the opening side to the near edge of the handle; illustrative size, no maker table or norm value entered."}
+  handle_far: {value: 0.06, status: illustrative, note: "Distance from the door edge on the opening side to the far edge of the handle; illustrative size, no maker table or norm value entered."}
+  handle_half_height: {value: 0.06, status: illustrative, note: "Half the height of the door handle; illustrative size, no maker table or norm value entered."}
+  handle_projection: {value: 0.02, status: illustrative, note: "How far the door handle stands out from the door; illustrative size, no maker table or norm value entered."}
+  drum_min_radius: {value: 0.03, status: illustrative, note: "Smallest drum radius the check accepts as holding a hose; illustrative limit, not from EN 671-1 (the scope of the norm is to verify)."}
+  drum_min_length: {value: 0.01, status: illustrative, note: "Shortest drum length the check accepts as holding a hose; illustrative limit, not from EN 671-1."}
+  code_text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code text in the plan; illustrative drawing size."}
 rules:
   derived:
     is_recessed: "mount = \"recessed\""
@@ -168,15 +179,15 @@ rules:
     door_y1: "y1 + door_thickness"
     inner_w: "width - 2 * t"
     inner_h: "height - 2 * t"
-    reel_r: "min(reel_diameter / 2, min(inner_w, inner_h) / 2 - 0.01)"
-    hub_len: "0.03"
-    reel_len: "min(reel_length, depth - t - hub_len - 0.01)"
+    reel_r: "min(reel_diameter / 2, min(inner_w, inner_h) / 2 - reel_clearance)"
+    hub_len: "hub_length"
+    reel_len: "min(reel_length, depth - t - hub_len - reel_clearance)"
     reel_zc: "height_to_centre"
-    hub_r: "min(0.04, reel_r / 2)"
+    hub_r: "min(hub_max_radius, reel_r / 2)"
     hinge_left: "door_swing = \"left\""
     hinge_x: "if hinge_left then x0 else x1"
-    handle_x0: "if hinge_left then x1 - 0.06 else x0 + 0.04"
-    handle_x1: "if hinge_left then x1 - 0.04 else x0 + 0.06"
+    handle_x0: "if hinge_left then x1 - handle_far else x0 + handle_near"
+    handle_x1: "if hinge_left then x1 - handle_near else x0 + handle_far"
     swing_a0: "if hinge_left then 0 else 180 - opening_angle"
     swing_a1: "if hinge_left then opening_angle else 180"
     leaf_tip: "[hinge_x + (if hinge_left then 1 else -1) * width * cos(opening_angle), door_y1 + width * sin(opening_angle)]"
@@ -198,7 +209,7 @@ rules:
       severity: "warning"
       message: "The cabinet is above the storey height."
     drum_fits:
-      expr: "reel_r > 0.03 and reel_len > 0.01"
+      expr: "reel_r > drum_min_radius and reel_len > drum_min_length"
       severity: "error"
       message: "The cabinet is too small for the hose drum."
     door_swing_clear:
@@ -240,8 +251,8 @@ recipe:
   handle:
     op: "box"
     args:
-      min: "[handle_x0, door_y1, height_to_centre - 0.06]"
-      max: "[handle_x1, door_y1 + 0.02, height_to_centre + 0.06]"
+      min: "[handle_x0, door_y1, height_to_centre - handle_half_height]"
+      max: "[handle_x1, door_y1 + handle_projection, height_to_centre + handle_half_height]"
   drum:
     op: "cylinder"
     args:
@@ -295,7 +306,7 @@ recipe:
     args:
       at: "[0, (y0 + door_y1) / 2]"
       value: "symbol_code"
-      height: "0.0025"
+      height: "code_text_height"
 representations:
   model.low:
     context: "model"
