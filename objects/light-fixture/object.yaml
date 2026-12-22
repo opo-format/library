@@ -237,6 +237,9 @@ slots: {}
 rules:
   derived:
     ceil_z: "level.height"
+    fy:
+      expr: "host.face_front"
+      note: "Front face of the host wall: the back of a wall light sits on it. Only the wall kind uses it."
     ex: "if kind = \"wall\" then length else if shape = \"round\" then diameter else length"
     ey: "if kind = \"wall\" then projection else if shape = \"round\" then diameter else width"
     trim: "0.01"
@@ -247,8 +250,8 @@ rules:
     body_h: "if kind = \"floor\" then shade_h else height"
     body_z0: "if kind = \"downlight\" then ceil_z - trim else if kind = \"surface\" then ceil_z - height else if kind = \"pendant\" then ceil_z - canopy - suspension_length - height else if kind = \"wall\" then mount_height - height / 2 else if kind = \"track_spot\" then ceil_z - 0.08 - height else height - shade_h"
     body_z1: "if kind = \"downlight\" then ceil_z else body_z0 + body_h"
-    body_y0: "if kind = \"wall\" then 0 else -ey / 2"
-    body_y1: "if kind = \"wall\" then projection else ey / 2"
+    body_y0: "if kind = \"wall\" then fy else -ey / 2"
+    body_y1: "if kind = \"wall\" then fy + projection else ey / 2"
     top_z: "if kind = \"downlight\" then ceil_z + height else if kind = \"wall\" then mount_height + height / 2 else if kind = \"floor\" then height else ceil_z"
     has_emitter: "kind = \"downlight\" or kind = \"surface\" or kind = \"pendant\""
   checks:
@@ -395,7 +398,7 @@ recipe:
     plane: "xy"
     when: "symbol_code != \"\" and kind != \"downlight\""
     args:
-      at: "[0, if kind = \"wall\" then projection / 2 else 0]"
+      at: "[0, if kind = \"wall\" then fy + projection / 2 else 0]"
       value: "symbol_code"
       height: "0.0025"
 representations:
@@ -590,6 +593,11 @@ representations:
       method: "cut"
 host:
   is_host: false
+  inputs:
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
   mounting:
     pendant: "free: hangs from the ceiling host at the storey height on a cord of suspension_length"
     downlight: "recessed: trim flush with the ceiling underside, housing in the ceiling void (ceiling_void), hole of cut_out"
@@ -608,7 +616,7 @@ ports:
     flow_direction: "SINK"
     port_type: "CABLE"
     nominal_size: "cable_size"
-    position: "[0, 0, top_z]"
+    position: "[0, if kind = \"wall\" then fy else 0, top_z]"
     direction: "[0, 0, 1]"
 materials:
   - "aluminium"
