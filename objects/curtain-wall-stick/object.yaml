@@ -719,10 +719,10 @@ recipe:
   supports:
     op: "for_each"
     args:
-      items: "g.supports"
+      items: "support_runs(g)"
       as: "s"
       do: "instance(if s.component != null then s.component else component_for(frame_classes, s.cls), if s.values != null then s.values else {profile_width: support_width, profile_depth: support_depth, material: frame_material, joint: \"butt_joint\", glass_thickness: 0, glass_offset: 0, glass_shift: 0, shape: \"straight\", profile_turn: s.turn, cap_on_frame: false}, {path: s.path, normal: s.normal, trim_start: s.trim_start, trim_end: s.trim_end, left_cell: null, right_cell: null})"
-    note: "Supports behind the panels (proposal 0030): the front face of each is on its path, at the distance behind the drawn line given by the rule. They are not joined to the frame."
+    note: "Supports behind the panels (proposal 0030): the front face of each is on its path, at the distance behind the drawn line given by the rule. They are not joined to the frame. Where a hole cuts a support it is placed in its runs only (proposal 0030 §5), like the frame members."
   panels:
     op: "for_each"
     args:
@@ -860,4 +860,4 @@ ifc:
   predefinedType: "\"USERDEFINED\""
   objectType: "\"STICK\""
   parameter_pset: "OPO_Parameters"
-  decomposition: "IfcCurtainWall aggregating one IfcMember per run of a grid segment (the whole segment where no hole cuts it) and one IfcPlate per piece of a cell (the whole cell where no hole cuts it) (IfcRelAggregates)."
+  decomposition: "IfcCurtainWall aggregating one IfcMember per run of a grid segment (the whole segment where no hole cuts it), one IfcMember per run of a support (the same), and one IfcPlate per piece of a cell (the whole cell where no hole cuts it) (IfcRelAggregates)."
