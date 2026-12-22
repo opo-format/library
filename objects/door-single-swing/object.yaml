@@ -1,6 +1,6 @@
 id: "door-single-swing"
 name: "Single swing door"
-version: "0.10.0"
+version: "0.11.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-01"
@@ -344,6 +344,36 @@ parameters:
       min: 0.0
       max: 2.0
     description: "Underside of the glass above the underside of the leaf. Working default, not a norm."
+  muntin_rows:
+    type: "integer"
+    default: 0
+    label: "Muntin rows"
+    group: "Glazing"
+    visible: "leaf_glazing != \"none\""
+    limits:
+      min: 0
+      max: 8
+    description: "Glazing bars (muntins) across the glass: the number of horizontal bars. 0 for none (the default)."
+  muntin_columns:
+    type: "integer"
+    default: 0
+    label: "Muntin columns"
+    group: "Glazing"
+    visible: "leaf_glazing != \"none\""
+    limits:
+      min: 0
+      max: 8
+    description: "Glazing bars (muntins) across the glass: the number of vertical bars. 0 for none (the default)."
+  muntin_width:
+    type: "length"
+    default: 0.025
+    label: "Muntin width"
+    group: "Glazing"
+    visible: "leaf_glazing != \"none\" and (muntin_rows > 0 or muntin_columns > 0)"
+    limits:
+      min: 0.01
+      max: 0.06
+    description: "Width of each glazing bar. Working default, not a norm."
   glass_thickness:
     type: "length"
     default: 0.024
@@ -799,6 +829,13 @@ rules:
     glass_width: "glass_x1 - glass_x0"
     glass_height: "glass_z1 - glass_z0"
     glass_area: "glass_width * glass_height"
+    muntins_on: "glazed and (muntin_rows > 0 or muntin_columns > 0)"
+    muntin_gap_x:
+      expr: "glass_width / (muntin_columns + 1) - muntin_width"
+      note: "Clear glass between two vertical bars (or a bar and the edge of the glass)."
+    muntin_gap_y:
+      expr: "glass_height / (muntin_rows + 1) - muntin_width"
+      note: "Clear glass between two horizontal bars (or a bar and the edge of the glass)."
   checks:
     arch_rise_fits_width:
       expr: "not(round_arch) or arch_rise <= opening_width / 2 + 0.000001"
@@ -824,6 +861,10 @@ rules:
       expr: "not(glazed) or (glass_width > 0 and glass_height > 0 and glass_x0 >= -leaf_width / 2 + mm(30) and glass_x1 <= leaf_width / 2 - mm(30) and glass_z0 >= bottom_gap + mm(30) and glass_z1 <= bottom_gap + leaf_height - mm(30) and (leaf_type = \"flush\" or glass_x0 >= -leaf_width / 2 + leaf_lap + mm(30) and glass_x1 <= leaf_width / 2 - leaf_lap - mm(30) and glass_z1 <= bottom_gap + leaf_height - leaf_lap_top - mm(30)))"
       severity: "error"
       message: "The glass does not fit in the leaf: it needs at least 30 mm of leaf round it (more over the lap of a rebated leaf)."
+    muntins_apart:
+      expr: "not(muntins_on) or ((muntin_columns = 0 or muntin_gap_x >= 0.02) and (muntin_rows = 0 or muntin_gap_y >= 0.02))"
+      severity: "error"
+      message: "The muntins are too close together: they would merge. Use fewer or narrower bars. (Working limit: at least 20 mm of glass between two bars.)"
     glass_thin_enough:
       expr: "not(glazed) or glass_thickness < leaf_thickness"
       severity: "error"
@@ -1286,6 +1327,20 @@ recipe:
       profile: "glass_outline"
       from: "(leaf_front + leaf_back) / 2 - glass_thickness / 2"
       to: "(leaf_front + leaf_back) / 2 + glass_thickness / 2"
+  muntins_closed:
+    op: "union"
+    when: "muntins_on"
+    args:
+      items: "concatenate(for r in 1..max(muntin_rows, 1) return if muntin_rows > 0 then box([glass_x0, (leaf_front + leaf_back) / 2 - glass_thickness, glass_z0 + r * glass_height / (muntin_rows + 1) - muntin_width / 2], [glass_x1, (leaf_front + leaf_back) / 2 + glass_thickness, glass_z0 + r * glass_height / (muntin_rows + 1) + muntin_width / 2]) else null, for c in 1..max(muntin_columns, 1) return if muntin_columns > 0 then box([glass_x0 + c * glass_width / (muntin_columns + 1) - muntin_width / 2, (leaf_front + leaf_back) / 2 - glass_thickness, glass_z0], [glass_x0 + c * glass_width / (muntin_columns + 1) + muntin_width / 2, (leaf_front + leaf_back) / 2 + glass_thickness, glass_z1]) else null)"
+    note: "Glazing bars across the glass, standing on both faces of it. They stop at the edge of the glass."
+  muntins:
+    op: "rotate"
+    when: "muntins_on"
+    args:
+      geometry: "muntins_closed"
+      center: "[hinge[1], hinge[2], 0]"
+      angle: "leaf_angle"
+    note: "The bars turn with the leaf."
   glass:
     op: "rotate"
     when: "glazed"
@@ -1577,6 +1632,10 @@ representations:
         material: "glass_material"
         part: "Glass"
         category: "glass"
+      - geometry: "muntins"
+        material: "leaf_material"
+        part: "Muntins"
+        category: "leaf"
       - geometry: "handle_simple"
         material: "hardware_material"
         part: "Hardware"
@@ -1635,6 +1694,10 @@ representations:
         material: "glass_material"
         part: "Glass"
         category: "glass"
+      - geometry: "muntins"
+        material: "leaf_material"
+        part: "Muntins"
+        category: "leaf"
       - geometry: "handle"
         material: "hardware_material"
         part: "Hardware"
