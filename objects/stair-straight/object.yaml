@@ -519,8 +519,11 @@ rules:
       expr: "if j_cut < 1 then 0 else if j_cut >= treads then run else tread_x[j_cut] + tread_d[j_cut] / 2"
       note: "Where the plan cut height meets the stair."
     hw: "width / 2"
+    rail_off:
+      expr: "if structure = \"timber_stringers\" or structure = \"steel_stringers\" then -0.025 else 0.05"
+      note: "How far the handrail line stands in from the edge: 0.05 m, or outside the stringer (half a post beyond its outer face, so the guard is fixed to the side of the stringer and nothing stands in it)."
     rail_path_left:
-      expr: "concatenate(for j in 1..min(k, treads) return [tread_x[j], hw - 0.05, j * riser + handrail_height], if landing then [[land_end, hw - 0.05, z_land + handrail_height]] else [], if landing then for j in k + 1..treads return [tread_x[j], hw - 0.05, j * riser + handrail_height] else [], [[run, hw - 0.05, total_rise + handrail_height]])"
+      expr: "concatenate(for j in 1..min(k, treads) return [tread_x[j], hw - rail_off, j * riser + handrail_height], if landing then [[land_end - min(tread_going, landing_depth / 2), hw - rail_off, z_land + handrail_height]] else [], if landing then for j in k + 1..treads return [tread_x[j], hw - rail_off, j * riser + handrail_height] else [], [[run, hw - rail_off, total_rise + handrail_height]])"
       note: "Handrail over the nosings, level along the landing."
     rail_path_right: "for p in rail_path_left return [p[1], -p[2], p[3]]"
   checks:
@@ -712,7 +715,7 @@ recipe:
     op: "union"
     plane: "xy"
     args:
-      items: "[if railing_left then line([0, hw - 0.05], [run, hw - 0.05]) else null, if railing_right then line([0, -hw + 0.05], [run, -hw + 0.05]) else null]"
+      items: "[if railing_left then line([0, hw - rail_off], [run, hw - rail_off]) else null, if railing_right then line([0, -hw + rail_off], [run, -hw + rail_off]) else null]"
   step_numbers:
     op: "for_each"
     plane: "xy"

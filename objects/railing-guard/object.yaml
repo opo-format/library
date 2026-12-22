@@ -813,6 +813,12 @@ rules:
       note: "Direction of one side of each square baluster."
     rail_count: "if infill_top - bottom_gap <= 0 then 0 else ceiling((infill_top - bottom_gap) / (clear_gap + infill_w))"
     rail_levels: "if rail_count < 1 then [] else for r in 0..rail_count - 1 return bottom_gap + infill_w / 2 + r * (infill_top - bottom_gap) / rail_count"
+    rail_trim:
+      expr: "if abs(post_off - infill_off) < (post_w + infill_w) / 2 then post_h else 0"
+      note: "How far a bar stops short of a post centre: half a post when the bar line runs through the posts, else nothing."
+    rail_pieces:
+      expr: "flatten(for b in bays return flatten(for z in rail_levels return if b.b - b.a - 2 * rail_trim > 0.001 then [{p: [[ipath[b.i][1] + (b.a + rail_trim - free_u0[b.i]) * pd[b.i][1], ipath[b.i][2] + (b.a + rail_trim - free_u0[b.i]) * pd[b.i][2], ipath[b.i][3] + z + (b.a + rail_trim - free_u0[b.i]) * (ipath[b.i + 1][3] - ipath[b.i][3]) / max(free_u1[b.i] - free_u0[b.i], 1e-9)], [ipath[b.i][1] + (b.b - rail_trim - free_u0[b.i]) * pd[b.i][1], ipath[b.i][2] + (b.b - rail_trim - free_u0[b.i]) * pd[b.i][2], ipath[b.i][3] + z + (b.b - rail_trim - free_u0[b.i]) * (ipath[b.i + 1][3] - ipath[b.i][3]) / max(free_u1[b.i] - free_u0[b.i], 1e-9)]]}] else []))"
+      note: "The bars, one piece per bay and level."
     gap:
       expr: "if infill = \"balusters\" then (if has_posts then max(bay_o) else max(for i in 1..n_seg return (free_u1[i] - free_u0[i]) / free_n[i]) - infill_w) else if infill = \"rails\" then (if rail_count > 0 then (infill_top - bottom_gap) / rail_count - infill_w else clear_gap) else if infill = \"mesh\" then mesh_pitch - wire_diameter else 0"
       note: "Largest clear opening of the infill (glass: none; mesh: the pitch less the wire)."
@@ -990,11 +996,19 @@ recipe:
       max: "[infill_diameter / 2, infill_diameter / 2]"
   rails:
     op: "for_each"
-    when: "infill = \"rails\" and has_infill"
+    when: "infill = \"rails\" and has_infill and not(has_posts)"
     args:
       items: "rail_levels"
       as: "z"
       do: "if infill_shape = \"drawn\" then sweep(infill_profile_drawn, for p in ipath return [p[1], p[2], p[3] + z]) else if infill_shape = \"square\" then sweep(infill_profile_square, for p in ipath return [p[1], p[2], p[3] + z], infill_turn) else sweep(infill_profile, for p in ipath return [p[1], p[2], p[3] + z])"
+  rails_bays:
+    op: "for_each"
+    when: "infill = \"rails\" and has_infill and has_posts"
+    args:
+      items: "rail_pieces"
+      as: "r"
+      do: "if infill_shape = \"drawn\" then sweep(infill_profile_drawn, r.p) else if infill_shape = \"square\" then sweep(infill_profile_square, r.p, infill_turn) else sweep(infill_profile, r.p)"
+    note: "With posts, each bar runs from post to post, so it does not pass through a post."
   mesh_wires:
     op: "for_each"
     when: "infill = \"mesh\" and has_infill"
@@ -1103,6 +1117,9 @@ representations:
       - geometry: "rails"
         material: "material"
         part: "Infill"
+      - geometry: "rails_bays"
+        material: "material"
+        part: "Infill"
       - geometry: "panel"
         material: "\"glass\""
         part: "Infill"
@@ -1145,6 +1162,9 @@ representations:
         material: "material"
         part: "Infill"
       - geometry: "rails"
+        material: "material"
+        part: "Infill"
+      - geometry: "rails_bays"
         material: "material"
         part: "Infill"
       - geometry: "panel"
