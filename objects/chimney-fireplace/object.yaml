@@ -33,55 +33,51 @@ parameters:
       - "rectangular"
   flue_diameter:
     type: "length"
-    default: 0.2
+    default: {value: 0.2, status: "to_verify", note: "Flue liner diameter: check against the liner maker's data and the applicable EN chimney norm."}
     label: "Flue diameter (outside of the liner)"
     group: "Flue"
     visible: "flue_shape = \"round\""
     limits:
       min: 0.1
       max: 0.6
-    description: "Illustrative default, to_verify. Not a norm or maker value."
   flue_width:
     type: "length"
-    default: 0.2
+    default: {value: 0.2, status: "to_verify", note: "Rectangular flue size: check against the liner maker's data and the applicable EN chimney norm."}
     label: "Flue width (outside of the liner)"
     group: "Flue"
     visible: "flue_shape = \"rectangular\""
     limits:
       min: 0.1
       max: 0.6
-    description: "Illustrative default, to_verify."
   flue_depth:
     type: "length"
-    default: 0.2
+    default: {value: 0.2, status: "to_verify", note: "Rectangular flue size: check against the liner maker's data and the applicable EN chimney norm."}
     label: "Flue depth (outside of the liner)"
     group: "Flue"
     visible: "flue_shape = \"rectangular\""
     limits:
       min: 0.1
       max: 0.6
-    description: "Illustrative default, to_verify."
   liner_thickness:
     type: "length"
-    default: 0.02
+    default: {value: 0.02, status: "to_verify", note: "Liner wall thickness: check against the liner maker's data."}
     label: "Liner wall thickness"
     group: "Flue"
     limits:
       min: 0.002
       max: 0.05
-    description: "Illustrative default, to_verify."
   casing_thickness:
     type: "length"
-    default: 0.1
+    default: {value: 0.1, status: "to_verify", note: "Masonry between the liner and the outside face: check against the maker's chimney system data."}
     label: "Casing thickness around the flue"
     group: "Casing"
     limits:
       min: 0.05
       max: 0.5
-    description: "Illustrative default, to_verify. The masonry between the liner and the outside face."
+    description: "The masonry between the liner and the outside face."
   rise:
     type: "length"
-    default: 5.6
+    default: {value: 5.6, status: "illustrative", note: "Design choice. Stands in for the levels and the roof until the object can read them."}
     label: "Base to the top of the roof"
     group: "Stack"
     limits:
@@ -90,40 +86,38 @@ parameters:
     description: "Height of the stack from the base level to the roof surface where it passes. The floors and the roof between are cut by the void. Stands in for the levels and the roof until the object can read them."
   height_above_roof:
     type: "length"
-    default: 0.9
+    default: {value: 0.9, status: "to_verify", note: "Check the chimney height above the roof against the applicable EN chimney norm and project rules."}
     label: "Height above the roof"
     group: "Stack"
     limits:
       min: 0
       max: 5
-    description: "Illustrative default, to_verify. From the roof surface to the top of the cap."
+    description: "From the roof surface to the top of the cap."
   min_height_above_roof:
     type: "length"
-    default: 0.6
+    default: {value: 0.6, status: "to_verify", note: "Project value for the check; national rules are not in OPO. Check against the applicable EN chimney norm and project rules."}
     label: "Smallest height above the roof"
     group: "Stack"
     limits:
       min: 0
       max: 5
-    description: "Project value for the check. Illustrative default, to_verify: national rules are not in OPO."
+    description: "Project value for the check."
   cap_thickness:
     type: "length"
-    default: 0.08
+    default: {value: 0.08, status: "illustrative", note: "Design choice for the cap."}
     label: "Cap thickness"
     group: "Stack"
     limits:
       min: 0.02
       max: 0.3
-    description: "Illustrative default, to_verify."
   cap_overhang:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: "illustrative", note: "Design choice for the cap."}
     label: "Cap overhang"
     group: "Stack"
     limits:
       min: 0
       max: 0.3
-    description: "Illustrative default, to_verify."
   fireplace:
     type: "choice"
     default: "none"
@@ -139,83 +133,78 @@ parameters:
       inset: "Inset appliance (steel firebox walls)"
   opening_width:
     type: "length"
-    default: 0.7
+    default: {value: 0.7, status: "to_verify", note: "Fireplace opening: check against the maker's firebox data."}
     label: "Opening width"
     group: "Fireplace"
     visible: "fireplace != \"none\""
     limits:
       min: 0.3
       max: 2
-    description: "Illustrative default, to_verify."
   opening_height:
     type: "length"
-    default: 0.6
+    default: {value: 0.6, status: "to_verify", note: "Fireplace opening: check against the maker's firebox data."}
     label: "Opening height above the hearth"
     group: "Fireplace"
     visible: "fireplace != \"none\""
     limits:
       min: 0.3
       max: 1.5
-    description: "Illustrative default, to_verify."
   firebox_depth:
     type: "length"
-    default: 0.35
+    default: {value: 0.35, status: "to_verify", note: "Firebox depth: check against the maker's firebox data. Raised to hold the flue and its front wall when smaller."}
     label: "Firebox depth"
     group: "Fireplace"
     visible: "fireplace != \"none\""
     limits:
       min: 0.2
       max: 1
-    description: "Illustrative default, to_verify. Raised to hold the flue and its front wall when smaller."
+    description: "Raised to hold the flue and its front wall when smaller."
   hearth_thickness:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: "illustrative", note: "Design choice for the hearth."}
     label: "Hearth thickness"
     group: "Fireplace"
     visible: "fireplace != \"none\""
     limits:
       min: 0.01
       max: 0.3
-    description: "Illustrative default, to_verify."
   hearth_depth:
     type: "length"
-    default: 0.45
+    default: {value: 0.45, status: "to_verify", note: "Hearth depth in front of the fireplace: check against the applicable EN norm and project rules."}
     label: "Hearth projection in front of the casing"
     group: "Fireplace"
     visible: "fireplace != \"none\""
     limits:
       min: 0
       max: 2
-    description: "Illustrative default, to_verify."
   hearth_side:
     type: "length"
-    default: 0.15
+    default: {value: 0.15, status: "to_verify", note: "Hearth projection at each side: check against the applicable EN norm and project rules."}
     label: "Hearth beyond the opening, each side"
     group: "Fireplace"
     visible: "fireplace != \"none\""
     limits:
       min: 0
       max: 1
-    description: "Illustrative default, to_verify."
   min_hearth_projection:
     type: "length"
-    default: 0.4
+    default: {value: 0.4, status: "to_verify", note: "Project value for the check; national rules are not in OPO. Check against the applicable EN norm and project rules."}
     label: "Smallest hearth projection"
     group: "Fireplace"
     visible: "fireplace != \"none\""
     limits:
       min: 0
       max: 2
-    description: "Project value for the check. Illustrative default, to_verify: national rules are not in OPO."
+    description: "Project value for the check."
   combustible_clearance:
     type: "length"
-    default: 0.2
+    default: {value: 0.2, status: "to_verify", note: "Project value drawn as a zone in the plan. Check against the applicable EN norm and project rules."}
     label: "Warning zone around the casing"
     group: "Clearance"
     limits:
       min: 0
       max: 1
-    description: "Drawn as a zone in the plan. Project value; illustrative default, to_verify. No distances to combustibles are calculated."
+    description: "Drawn as a zone in the plan. Project value. No distances to combustibles are calculated."
   symbol_code:
     type: "text"
     default: "CH"
