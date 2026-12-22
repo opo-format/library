@@ -1,6 +1,6 @@
 id: "furniture-shelving"
 name: "Shelving / bookcase"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P3"
 catalogue_id: "E-06"
@@ -111,6 +111,7 @@ parameters:
     options: "materials"
 rules:
   derived:
+    board_depth: "if back_panel then depth - back_thickness else depth"
     total_width: "bays * bay_width + (bays + 1) * board_thickness"
     side_xs: "for i in 0..bays return -total_width / 2 + i * (bay_width + board_thickness)"
     bay_xs: "for i in 1..bays return -total_width / 2 + board_thickness + (i - 1) * (bay_width + board_thickness)"
@@ -129,23 +130,23 @@ recipe:
     args:
       items: "side_xs"
       as: "c"
-      do: "box([c, 0, plinth_height], [c + board_thickness, depth, height])"
+      do: "box([c, 0, plinth_height + board_thickness], [c + board_thickness, board_depth, height - board_thickness])"
   top_body:
     op: "box"
     args:
       min: "[-total_width / 2, 0, height - board_thickness]"
-      max: "[total_width / 2, depth, height]"
+      max: "[total_width / 2, board_depth, height]"
   bottom_body:
     op: "box"
     args:
       min: "[-total_width / 2, 0, plinth_height]"
-      max: "[total_width / 2, depth, plinth_height + board_thickness]"
+      max: "[total_width / 2, board_depth, plinth_height + board_thickness]"
   shelves_all:
     op: "for_each"
     args:
       items: "shelf_list"
       as: "c"
-      do: "box([c.x, 0, c.z], [c.x + bay_width, depth, c.z + board_thickness])"
+      do: "box([c.x, 0, c.z], [c.x + bay_width, board_depth, c.z + board_thickness])"
   back_body:
     op: "box"
     when: "back_panel"
