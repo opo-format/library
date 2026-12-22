@@ -1,9 +1,9 @@
 id: "roof-pitched"
 name: "Pitched roof (shed, gable, hip, a slope for each edge)"
-version: "0.7.0"
+version: "0.8.0"
 status: "draft"
 priority: "P1"
-description: "Pitched roof over a closed boundary of straight edges: shed (one slope, on any boundary), gable (two slopes, ridge along the longer or a chosen side, rectangle), hip (on any boundary, optionally cut off flat at a height) or a slope for each edge (an angle for each edge in a list, 90° for a gable edge, optionally cut off flat). One slope angle, or the height of the ridge. Layers are measured square to the slope. The layers end at the eaves with a plumb cut (default) or a cut square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Holes are given in plan and cut straight down through every layer (exact solid difference, proposal 0017); the area and volume taken out are counted slope by slope (overlap_area, proposal 0040), so a hole may lie across ridges, hips and a flat top. Slopes of hip and per-edge roofs come from roof_planes (proposal 0034). Not done: a level edge cut, curved edges, roofs that cut each other."
+description: "Pitched roof over a closed boundary of straight edges: shed (one slope, on any boundary), gable (two slopes, ridge along the longer or a chosen side, rectangle), hip (on any boundary, optionally cut off flat at a height) or a slope for each edge (an angle for each edge in a list, 90° for a gable edge, optionally cut off flat). One slope angle, or the height of the ridge. Layers are measured square to the slope. The layers end at the eaves with a plumb cut (default) or a cut square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Holes are given in plan and cut straight down through every layer (exact solid difference, proposal 0017); the area and volume taken out are counted slope by slope (overlap_area, proposal 0040), so a hole may lie across ridges, hips and a flat top. Slopes of hip and per-edge roofs come from roof_planes (proposal 0034). Roofs that cut each other: the slot cut_by takes the top faces of a roof with priority (its derived value top_surface) and this roof ends under them. Not done: a level edge cut, curved edges."
 tags:
 - "roof"
 - "pitched"
@@ -21,7 +21,6 @@ sheet:
   - "a gable edge that ends at an inward corner, and two edges in line with different slopes (roof_planes gives no roof there, proposal 0034)"
   - "curved edges"
   - "a level edge cut; the square cut is made at eaves edges only (not at a gable edge, ridge or hip) and only trims the roof, never lengthens it; at a ridge or hip between slopes of different angle the layers meet with a small step, because each slope keeps its own thickness"
-  - "roofs that cut each other"
   test_values: "Slope for each edge on 10 × 6 m, edges 1 and 3 at 30° and 45°, edges 2 and 4 gable edges (90°): ridge 10 m long, 2.196 m above the eaves, slopes together 74.981 m²; one slope for all at 30° gives the hip values below. Hip on 10 × 6 m at 30°, cut off flat at 1 m: five pieces, flat top 16.574 m², slopes together 66.718 m², volume 24.352 m³ with the default layers (0.365 m, measured square to the slope on the slopes, upright on the flat top). Shed 10° on an L of 10 × 10 m, arms 4 m wide, rising along y: slope 64.987 m². Boundary 10 × 6 m, 30°: gable ridge 10 m long and 1.732 m above the boundary, slopes together 69.282 m²; hip ridge 4 m long, 1.732 m high, slopes together 69.282 m²; shed 10° rising across the short side: high side 1.058 m above the low side, slope 60.926 m² (issue 136). Hip on an L of 10 × 10 m with arms 4 m wide, 30°: six slopes, a valley of 2.828 m in plan from the inner corner, ridges 12 m in all, ridge 1.155 m above the eaves, slopes together 73.901 m² (64 m² / cos 30°, issue 136). Hip on any other boundary, for example a T of two arms 4 m wide, 30°: slopes together plan area / cos 30° (proposal 0034)."
   rules: "Edge cut: plumb leaves an upright face on the boundary; square cuts each eaves edge with a plane square to its slope through the point where the reference face meets the boundary, taking away a wedge of (t - depth of the reference)² tan(angle) / 2 for each metre of edge (less what the hip lines at its ends cut off), so with the boundary on the bottom face square equals plumb. Test: hip on 10 × 6 m, 30°, default layers: plumb volume 10.115 m³ on the 6 × 4 m default, square 9.365 m³. Gable roofs need an axis-aligned rectangular boundary (error; use a slope for each edge with 90° on the gable edges for other boundaries). Shed, hip and a slope for each edge take any simple boundary of straight edges; where roof_planes finds no roof (a boundary that crosses itself, a gable edge at an inward corner, two edges in line with different slopes) it is an error."
 parameters:
@@ -184,6 +183,10 @@ slots:
     type: "points"
     default: []
     description: "Form 'A slope for each edge': a list of [edge, angle]. Edge n runs from boundary point n to point n + 1 (the last edge back to point 1). An angle in degrees above 0 up to 90 is the slope of that edge; 90 makes a gable edge (a vertical wall edge that the roof does not slope away from). An edge not in the list has the slope of 'slope'. The first entry for an edge counts."
+  cut_by:
+    type: "points"
+    default: []
+    description: "Roofs that cut this one. Each entry is the top surface of one slope of a roof that takes priority, as a flat list of numbers x1, y1, z1, x2, y2, z2, ... (what the derived value top_surface of that roof gives, in the same coordinates as this roof). Where this roof lies under the top surface of such a slope, it is cut away (straight down), so its layers end at the other roof and only what rises above it remains. The plan lines and quantities are those of the whole roof, before trimming."
   holes:
     type: "polygon_list"
     plane: "xy"
@@ -302,6 +305,9 @@ rules:
     slope_areas:
       expr: "for i in 1..count(pieces) return plan_areas[i] / pieces[i].cs"
       note: "Area of each slope, measured on the slope."
+    top_surface:
+      expr: "for q in pieces return flatten(for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], q.z0 + q.hz[k]])"
+      note: "The top face of every slope as a flat list x1, y1, z1, x2, y2, z2, ...: what another roof takes in its slot cut_by to end its layers at this one."
     slopes_area: "sum(slope_areas)"
     ridge_length: "if general then (if roof = null then 0 else sum(append(for r in roof.ridges return r.length, 0))) else if form = \"gable\" then len_u else if form = \"hip\" then (if is_l then size_x + size_y - 2 * l_w else len_u - span_v) else 0"
     valley_length:
@@ -365,13 +371,20 @@ recipe:
       as: "hole"
       do: "extrude(region(hole), cut_low, cut_high)"
     note: "Each hole as a vertical prism from below the lowest face to above the highest."
+  trim_cutters:
+    op: "for_each"
+    args:
+      items: "cut_by"
+      as: "c"
+      do: "loft([for k in 1..(count(c) / 3) return [c[3 * k - 2], c[3 * k - 1], c[3 * k]], for k in 1..(count(c) / 3) return [c[3 * k - 2], c[3 * k - 1], c[3 * k] - (max(for m in 1..(count(c) / 3) return c[3 * m]) - cut_low + 1)]])"
+    note: "The column under the top face of every slope of a roof that cuts this one: the top face moved straight down far enough to pass below this roof."
   layer_solids:
     op: "for_each"
     args:
       items: "layers"
       as: "layer"
       index: "i"
-      do: "for j in 1..count(pieces) return difference(difference(loft([for k in 1..count(pieces[j].pts) return [pieces[j].pts[k][1], pieces[j].pts[k][2], pieces[j].z0 + pieces[j].hz[k] - layer_start[i] / pieces[j].cs], for k in 1..count(pieces[j].pts) return [pieces[j].pts[k][1], pieces[j].pts[k][2], pieces[j].z0 + pieces[j].hz[k] - (layer_start[i] + layer.thickness) / pieces[j].cs]]), hole_cutters), for c in eave_cutters[j] return loft([c.r1, c.r2]))"
+      do: "for j in 1..count(pieces) return difference(difference(difference(loft([for k in 1..count(pieces[j].pts) return [pieces[j].pts[k][1], pieces[j].pts[k][2], pieces[j].z0 + pieces[j].hz[k] - layer_start[i] / pieces[j].cs], for k in 1..count(pieces[j].pts) return [pieces[j].pts[k][1], pieces[j].pts[k][2], pieces[j].z0 + pieces[j].hz[k] - (layer_start[i] + layer.thickness) / pieces[j].cs]]), hole_cutters), for c in eave_cutters[j] return loft([c.r1, c.r2])), trim_cutters)"
     note: "Each layer, slope by slope. Slopes meet exactly along ridges and hips because the edges are cut plumb."
   body:
     op: "for_each"
@@ -379,7 +392,7 @@ recipe:
       items: "pieces"
       as: "q"
       index: "j"
-      do: "difference(difference(loft([for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], q.z0 + q.hz[k]], for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], q.z0 + q.hz[k] - total_thickness / q.cs]]), hole_cutters), for c in eave_cutters[j] return loft([c.r1, c.r2]))"
+      do: "difference(difference(difference(loft([for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], q.z0 + q.hz[k]], for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], q.z0 + q.hz[k] - total_thickness / q.cs]]), hole_cutters), for c in eave_cutters[j] return loft([c.r1, c.r2])), trim_cutters)"
   edges:
     op: "for_each"
     args:
