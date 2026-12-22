@@ -1,6 +1,6 @@
 id: "door-single-swing"
 name: "Single swing door"
-version: "0.8.0"
+version: "0.9.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-01"
@@ -137,6 +137,18 @@ parameters:
     limits:
       min: 0.04
       max: 0.3
+  lining_profile_kind:
+    type: "choice"
+    default: "box"
+    label: "Profile of the lining"
+    group: "Frame"
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (lining thickness, depth of the wall)"
+      drawn: "Drawn outline"
+    description: "A drawn section (lines and arcs, with holes) for the lining: the two jambs and the head, swept along the centre line of the lining with mitred corners, also in an arched or slanted head. The lining thickness and the depth are then the box around the outline. The stop, casing and leaf keep their shapes."
   lining_thickness:
     type: "length"
     default: 0.017
@@ -476,7 +488,22 @@ parameters:
     label: "Hardware material"
     group: "Materials"
     options: "materials"
-slots: {}
+slots:
+  lining_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.04, -0.0085], [0.04, -0.0085], [0.04, 0.0085], [-0.04, 0.0085]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Section of the lining (lining profile drawn), in metres: lines and arcs, or a circle. u is the depth of the lining (through the wall) and v its width across the member, towards the opening; the size is the box around the true outline, centred on the centre line of the lining."
+  lining_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "lining_outline"
+    description: "Holes of the drawn lining section: closed outlines inside it, lines and arcs."
 rules:
   derived:
     round_arch: "top_shape = \"arch\""
@@ -494,8 +521,18 @@ rules:
     bottom_gap:
       expr: "floor_gap + (if threshold then threshold_thickness else 0)"
       note: "Finished floor to underside of leaf."
-    opening_width: "if nominal_reference = \"opening\" then nominal_width else if nominal_reference = \"frame_outside\" then nominal_width + 2 * fit_gap else if nominal_reference = \"leaf\" then (if leaf_type = \"rebated\" then nominal_width - 2 * leaf_lap else nominal_width + 2 * leaf_gap) + 2 * lining_thickness + 2 * fit_gap else nominal_width + 2 * stop_width + 2 * lining_thickness + 2 * fit_gap"
-    opening_height: "if nominal_reference = \"opening\" then nominal_height else if nominal_reference = \"frame_outside\" then nominal_height + gap_top else if nominal_reference = \"leaf\" then (if leaf_type = \"rebated\" then nominal_height - lap_top + bottom_gap else nominal_height + leaf_gap + bottom_gap) + lining_thickness + gap_top else nominal_height + stop_width + lining_thickness + gap_top"
+    lining_drawn: "lining_profile_kind = \"drawn\""
+    lining_box:
+      expr: "bounds(lining_outline)"
+      note: "The box around the true section (proposal 0016): arcs count by their curve."
+    lt:
+      expr: "if lining_drawn then lining_box.size[2] else lining_thickness"
+      note: "Width of the lining across: the drawn section's v extent, or the lining thickness."
+    lining_shift:
+      expr: "[-lining_box.centre[1], -lining_box.centre[2]]"
+      note: "Moves the drawn section so that the centre of its box is on the centre line of the lining."
+    opening_width: "if nominal_reference = \"opening\" then nominal_width else if nominal_reference = \"frame_outside\" then nominal_width + 2 * fit_gap else if nominal_reference = \"leaf\" then (if leaf_type = \"rebated\" then nominal_width - 2 * leaf_lap else nominal_width + 2 * leaf_gap) + 2 * lt + 2 * fit_gap else nominal_width + 2 * stop_width + 2 * lt + 2 * fit_gap"
+    opening_height: "if nominal_reference = \"opening\" then nominal_height else if nominal_reference = \"frame_outside\" then nominal_height + gap_top else if nominal_reference = \"leaf\" then (if leaf_type = \"rebated\" then nominal_height - lap_top + bottom_gap else nominal_height + leaf_gap + bottom_gap) + lt + gap_top else nominal_height + stop_width + lt + gap_top"
     slant_slope:
       expr: "if slanted then slant_rise / opening_width else 0"
       note: "How much the head climbs for each metre across the opening."
@@ -504,8 +541,8 @@ rules:
       note: "Moving the sloped head in by d moves it down by d times this."
     frame_width: "opening_width - 2 * fit_gap"
     frame_height: "opening_height - gap_top"
-    rebate_width: "frame_width - 2 * lining_thickness"
-    rebate_height: "frame_height - lining_thickness"
+    rebate_width: "frame_width - 2 * lt"
+    rebate_height: "frame_height - lt"
     clear_width:
       expr: "rebate_width - 2 * stop_width"
       note: "Clear passage of the frame, door closed."
@@ -519,7 +556,7 @@ rules:
     arch_zc:
       expr: "if round_arch then opening_height - arch_radius else if pointed then opening_height - arch_rise else null"
       note: "Round arch: the height of the centre of the arch; every outline of the door is an arc about this point, moved in or out by its distance from the opening. Pointed arch: the height of the springing line, where the sides end."
-    d_rebate: "fit_gap + lining_thickness"
+    d_rebate: "fit_gap + lt"
     d_leaf: "if leaf_type = \"rebated\" then d_rebate - leaf_lap else d_rebate + leaf_gap"
     jamb_height:
       expr: "if round_arch then arch_zc + sqrt(max(0, (arch_radius - d_rebate) ** 2 - (rebate_width / 2) ** 2)) else if pointed then arch_zc else if slanted then opening_height - d_rebate * (slant_k - slant_slope) else rebate_height"
@@ -551,8 +588,8 @@ rules:
       expr: "if reveal_offset != 0 then wall_centre + reveal_offset else if frame_type = \"block\" then host.core_front - block_depth / 2 else wall_centre"
       note: "Where the door's centre plane sits in the wall. With a reveal offset: the wall centre moved by it. Without: block frames against the front of the core, frames that span the wall on its centre."
     lining_depth:
-      expr: "if frame_type = \"block\" then block_depth else host.thickness"
-      note: "IFC LiningDepth; wrap-around, lining and hollow metal frames span the wall."
+      expr: "if lining_drawn then lining_box.size[1] else if frame_type = \"block\" then block_depth else host.thickness"
+      note: "IFC LiningDepth; wrap-around, lining and hollow metal frames span the wall. A drawn section: its depth."
     has_casing: "frame_type != \"block\""
     casing_d: "if has_casing then casing_depth else 0"
     frame_front:
@@ -701,8 +738,24 @@ recipe:
     args:
       a: "frame_outline"
       b: "rebate_outline"
+  lining_section:
+    op: "union"
+    plane: "profile"
+    when: "lining_drawn"
+    args:
+      items: "[move(difference(region(lining_outline), for h in lining_holes return region(h)), lining_shift)]"
+    note: "The section of the lining in its own plane: u the depth, v the width across, centred on the centre line."
+  lining_swept:
+    op: "sweep"
+    when: "lining_drawn"
+    args:
+      profile: "lining_section"
+      path: "if round_arch then {start: [-(opening_width / 2 - (fit_gap + lt / 2)), 0, 0], segments: [{line: {to: [-(opening_width / 2 - (fit_gap + lt / 2)), 0, (arch_zc + sqrt(max(0, (arch_radius - (fit_gap + lt / 2)) ** 2 - ((opening_width / 2 - (fit_gap + lt / 2))) ** 2)))]}}, {arc: {through: [0, 0, arch_zc + (arch_radius - (fit_gap + lt / 2))], to: [(opening_width / 2 - (fit_gap + lt / 2)), 0, (arch_zc + sqrt(max(0, (arch_radius - (fit_gap + lt / 2)) ** 2 - ((opening_width / 2 - (fit_gap + lt / 2))) ** 2)))]}}, {line: {to: [(opening_width / 2 - (fit_gap + lt / 2)), 0, 0]}}]} else if pointed then {start: [-(opening_width / 2 - (fit_gap + lt / 2)), 0, 0], segments: [{line: {to: [-(opening_width / 2 - (fit_gap + lt / 2)), 0, arch_zc]}}, {arc: {through: [(-opening_width / 2 + arch_pointed_radius) + (arch_pointed_radius - (fit_gap + lt / 2)) * (((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) / sqrt((((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2), 0, arch_zc + (arch_pointed_radius - (fit_gap + lt / 2)) * (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) / sqrt((((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2)], to: [0, 0, (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))]}}, {arc: {through: [-([(-opening_width / 2 + arch_pointed_radius) + (arch_pointed_radius - (fit_gap + lt / 2)) * (((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) / sqrt((((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2), 0, arch_zc + (arch_pointed_radius - (fit_gap + lt / 2)) * (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) / sqrt((((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2)][1]), 0, [(-opening_width / 2 + arch_pointed_radius) + (arch_pointed_radius - (fit_gap + lt / 2)) * (((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) / sqrt((((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2), 0, arch_zc + (arch_pointed_radius - (fit_gap + lt / 2)) * (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) / sqrt((((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2)][3]], to: [(opening_width / 2 - (fit_gap + lt / 2)), 0, arch_zc]}}, {line: {to: [(opening_width / 2 - (fit_gap + lt / 2)), 0, 0]}}]} else if slanted then [[-(opening_width / 2 - (fit_gap + lt / 2)), 0, 0], [-(opening_width / 2 - (fit_gap + lt / 2)), 0, (opening_height + slant_slope * (-(opening_width / 2 - (fit_gap + lt / 2)) + opening_width / 2) - (fit_gap + lt / 2) * slant_k)], [(opening_width / 2 - (fit_gap + lt / 2)), 0, (opening_height + slant_slope * ((opening_width / 2 - (fit_gap + lt / 2)) + opening_width / 2) - (fit_gap + lt / 2) * slant_k)], [(opening_width / 2 - (fit_gap + lt / 2)), 0, 0]] else [[-(opening_width / 2 - (fit_gap + lt / 2)), 0, 0], [-(opening_width / 2 - (fit_gap + lt / 2)), 0, frame_height - lt / 2], [(opening_width / 2 - (fit_gap + lt / 2)), 0, frame_height - lt / 2], [(opening_width / 2 - (fit_gap + lt / 2)), 0, 0]]"
+      roll: "if arched then -90 else 0"
+    note: "The jambs and the head as one sweep along the centre line of the lining; the corners are mitred."
   lining:
     op: "extrude"
+    when: "not(lining_drawn)"
     args:
       profile: "lining_profile"
       from: "-lining_depth / 2"
@@ -1018,6 +1071,10 @@ representations:
         material: "frame_material"
         part: "Frame"
         category: "frame"
+      - geometry: "lining_swept"
+        material: "frame_material"
+        part: "Frame"
+        category: "frame"
       - geometry: "stop"
         material: "frame_material"
         part: "Stop"
@@ -1057,6 +1114,10 @@ representations:
       targetView: "MODEL_VIEW"
     items:
       - geometry: "lining"
+        material: "frame_material"
+        part: "Frame"
+        category: "frame"
+      - geometry: "lining_swept"
         material: "frame_material"
         part: "Frame"
         category: "frame"
@@ -1305,7 +1366,7 @@ ifc:
     bsi::ifc::prop::OverallHeight: "frame_height"
     bsi::ifc::prop::OperationType: "if flip.x = \"right\" then \"SINGLE_SWING_RIGHT\" else \"SINGLE_SWING_LEFT\""
     bsi::ifc::prop::LiningDepth: "lining_depth"
-    bsi::ifc::prop::LiningThickness: "lining_thickness"
+    bsi::ifc::prop::LiningThickness: "lt"
     bsi::ifc::prop::CasingThickness: "if has_casing then casing_width else null"
     bsi::ifc::prop::CasingDepth: "if has_casing then casing_depth else null"
     bsi::ifc::prop::ThresholdThickness: "if threshold then threshold_thickness else 0"
