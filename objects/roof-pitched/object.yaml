@@ -1,9 +1,9 @@
 id: "roof-pitched"
 name: "Pitched roof (shed, gable, hip, a slope for each edge)"
-version: "0.8.0"
+version: "0.9.0"
 status: "draft"
 priority: "P1"
-description: "Pitched roof over a closed boundary of straight edges: shed (one slope, on any boundary), gable (two slopes, ridge along the longer or a chosen side, rectangle), hip (on any boundary, optionally cut off flat at a height) or a slope for each edge (an angle for each edge in a list, 90° for a gable edge, optionally cut off flat). One slope angle, or the height of the ridge. Layers are measured square to the slope. The layers end at the eaves with a plumb cut (default) or a cut square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Holes are given in plan and cut straight down through every layer (exact solid difference, proposal 0017); the area and volume taken out are counted slope by slope (overlap_area, proposal 0040), so a hole may lie across ridges, hips and a flat top. Slopes of hip and per-edge roofs come from roof_planes (proposal 0034). Roofs that cut each other: the slot cut_by takes the top faces of a roof with priority (its derived value top_surface) and this roof ends under them. Not done: a level edge cut, curved edges."
+description: "Pitched roof over a closed boundary of straight edges: shed (one slope, on any boundary), gable (two slopes, ridge along the longer or a chosen side, rectangle), hip (on any boundary, optionally cut off flat at a height) or a slope for each edge (an angle for each edge in a list, 90° for a gable edge, optionally cut off flat). One slope angle, or the height of the ridge. Layers are measured square to the slope. The layers end at the eaves with a plumb cut (default) or a cut square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Holes are given in plan and cut straight down through every layer (exact solid difference, proposal 0017); the area and volume taken out are counted slope by slope (overlap_area, proposal 0040), so a hole may lie across ridges, hips and a flat top. Slopes of hip and per-edge roofs come from roof_planes (proposal 0034). Roofs that cut each other: the slot cut_by takes the top faces of a roof with priority (its derived value top_surface) and this roof ends under them. Plan lines and areas leave out what is cut away. Not done: a level edge cut, curved edges."
 tags:
 - "roof"
 - "pitched"
@@ -186,7 +186,7 @@ slots:
   cut_by:
     type: "points"
     default: []
-    description: "Roofs that cut this one. Each entry is the top surface of one slope of a roof that takes priority, as a flat list of numbers x1, y1, z1, x2, y2, z2, ... (what the derived value top_surface of that roof gives, in the same coordinates as this roof). Where this roof lies under the top surface of such a slope, it is cut away (straight down), so its layers end at the other roof and only what rises above it remains. The plan lines and quantities are those of the whole roof, before trimming."
+    description: "Roofs that cut this one. Each entry is the top surface of one slope of a roof that takes priority, as a flat list of numbers x1, y1, z1, x2, y2, z2, ... (what the derived value top_surface of that roof gives, in the same coordinates as this roof). Where this roof lies under the top surface of such a slope, it is cut away (straight down), so its layers end at the other roof and only what rises above it remains. Plan lines and slope areas leave out the part that is cut away; the roofs that cut this one should not overlap each other in plan, or the overlap is counted twice. The volume is not given when a roof is cut (null)."
   holes:
     type: "polygon_list"
     plane: "xy"
@@ -302,13 +302,43 @@ rules:
       expr: "if edge_cut = \"square\" then sum(for j in 1..count(pieces) return sum(append(for e in eave_geo[j] return e.len * ((total_thickness - ref_depth) / e.cs) * ((total_thickness - ref_depth) * e.sn) / 2 - e.kk * ((total_thickness - ref_depth) / e.cs) * ((total_thickness - ref_depth) * e.sn) ** 2 / 6, 0))) else 0"
       note: "Volume the square cut takes away at each eaves edge: a wedge of depth T = (t - reference depth) / cos and width T sin cos, as long as the edge less what the hip lines at its two ends cut off. Exact while the slope is deeper than the wedge."
     plan_areas: "for q in pieces return abs(sum(for i in 1..count(q.pts) return q.pts[i][1] * q.pts[modulo(i, count(q.pts)) + 1][2] - q.pts[modulo(i, count(q.pts)) + 1][1] * q.pts[i][2])) / 2"
+    hole_over:
+      expr: "for q in pieces return sum(append(for h in holes return overlap_area(q.pts, h), 0))"
+      note: "For every slope, the plan area of the holes that lies over it (overlap_area, proposal 0040)."
+    cut_idx: "index_of(for c in cut_by return true, true)"
+    cut_poly3: "for c in cut_by return (for k in 1..(count(c) / 3) return [c[3 * k - 2], c[3 * k - 1], c[3 * k]])"
+    cut_poly2: "for P in cut_poly3 return (for p in P return [p[1], p[2]])"
+    piece_poly3: "for q in pieces return (for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], q.z0 + q.hz[k]])"
+    cut_plane:
+      expr: "for P in cut_poly3 return (if sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2])) = 0 then null else {a: -(sum(for i in 1..count(P) return (P[i][2] - P[modulo(i, count(P)) + 1][2]) * (P[i][3] + P[modulo(i, count(P)) + 1][3]))) / (sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2]))), b: -(sum(for i in 1..count(P) return (P[i][3] - P[modulo(i, count(P)) + 1][3]) * (P[i][1] + P[modulo(i, count(P)) + 1][1]))) / (sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2]))), c: ((sum(for i in 1..count(P) return (P[i][2] - P[modulo(i, count(P)) + 1][2]) * (P[i][3] + P[modulo(i, count(P)) + 1][3]))) * P[1][1] + (sum(for i in 1..count(P) return (P[i][3] - P[modulo(i, count(P)) + 1][3]) * (P[i][1] + P[modulo(i, count(P)) + 1][1]))) * P[1][2] + (sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2]))) * P[1][3]) / (sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2])))})"
+      note: "The plane z = a x + b y + c of every top face of a roof that cuts this one (Newell's normal of the face)."
+    piece_plane:
+      expr: "for P in piece_poly3 return (if sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2])) = 0 then null else {a: -(sum(for i in 1..count(P) return (P[i][2] - P[modulo(i, count(P)) + 1][2]) * (P[i][3] + P[modulo(i, count(P)) + 1][3]))) / (sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2]))), b: -(sum(for i in 1..count(P) return (P[i][3] - P[modulo(i, count(P)) + 1][3]) * (P[i][1] + P[modulo(i, count(P)) + 1][1]))) / (sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2]))), c: ((sum(for i in 1..count(P) return (P[i][2] - P[modulo(i, count(P)) + 1][2]) * (P[i][3] + P[modulo(i, count(P)) + 1][3]))) * P[1][1] + (sum(for i in 1..count(P) return (P[i][3] - P[modulo(i, count(P)) + 1][3]) * (P[i][1] + P[modulo(i, count(P)) + 1][1]))) * P[1][2] + (sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2]))) * P[1][3]) / (sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2])))})"
+      note: "The plane z = a x + b y + c of every slope of this roof."
+    trim_pairs:
+      expr: "for j in 1..count(pieces) return (for i in cut_idx return {B: pieces[j].pts, A: cut_poly2[i], par: abs(piece_plane[j].a - cut_plane[i].a) + abs(piece_plane[j].b - cut_plane[i].b) < 0.000001, rem: piece_plane[j].c - cut_plane[i].c <= 0.000001, H: (if abs(piece_plane[j].a - cut_plane[i].a) + abs(piece_plane[j].b - cut_plane[i].b) < 0.000001 then [[-10000, -10000], [10000, -10000], [10000, 10000], [-10000, 10000]] else (for k in [1, 2, 3, 4] return [(-(piece_plane[j].c - cut_plane[i].c) * (piece_plane[j].a - cut_plane[i].a)) / ((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2) + (if k = 1 or k = 4 then -10000 else 10000) * (-(piece_plane[j].b - cut_plane[i].b)) / sqrt((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2) + (if k = 3 or k = 4 then 10000 else 0) * (-(piece_plane[j].a - cut_plane[i].a)) / sqrt((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2), (-(piece_plane[j].c - cut_plane[i].c) * (piece_plane[j].b - cut_plane[i].b)) / ((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2) + (if k = 1 or k = 4 then -10000 else 10000) * (piece_plane[j].a - cut_plane[i].a) / sqrt((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2) + (if k = 3 or k = 4 then 10000 else 0) * (-(piece_plane[j].b - cut_plane[i].b)) / sqrt((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2)]))})"
+      note: "For every slope of this roof and every top face of a roof that cuts it: the face's plan outline (A), whether the two planes are parallel (par), and then whether this slope lies at or under the other (rem), else H, a large plan polygon on the side where this roof is not higher than the other roof (D = this height - other height <= 0). The part of the slope inside A and H is cut away."
+    trim_regions:
+      expr: "for j in 1..count(pieces) return (for e in (for ix in index_of(for e in trim_pairs[j] return (not(e.par) or e.rem), true) return trim_pairs[j][ix]) return {A: e.A, H: e.H})"
+      note: "For every slope, the regions that are cut away, as plan polygons A (a face of the roof that cuts it) and H."
+    trim_removed:
+      expr: "for j in 1..count(pieces) return sum(append(for e in trim_pairs[j] return (if e.par then (if e.rem then overlap_area(e.B, e.A) else 0) else overlap_area(e.B, e.A, e.H)), 0))"
+      note: "For every slope, the plan area cut away because it lies under a roof that cuts this one (a roof lying wholly in one plane under another counts too)."
+    hole_removed:
+      expr: "for j in 1..count(pieces) return sum(append(flatten(for e in trim_pairs[j] return (for h in holes return (if e.par then (if e.rem then overlap_area(e.B, e.A, h) else 0) else overlap_area(e.B, e.A, e.H, h)))), 0))"
+      note: "For every slope, the plan area of its holes that lies in the cut-away part."
+    kept_plan_areas: "for j in 1..count(pieces) return plan_areas[j] - trim_removed[j]"
     slope_areas:
-      expr: "for i in 1..count(pieces) return plan_areas[i] / pieces[i].cs"
+      expr: "for i in 1..count(pieces) return kept_plan_areas[i] / pieces[i].cs"
       note: "Area of each slope, measured on the slope."
     top_surface:
       expr: "for q in pieces return flatten(for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], q.z0 + q.hz[k]])"
       note: "The top face of every slope as a flat list x1, y1, z1, x2, y2, z2, ...: what another roof takes in its slot cut_by to end its layers at this one."
     slopes_area: "sum(slope_areas)"
+    net_slope_areas:
+      expr: "for i in 1..count(pieces) return (kept_plan_areas[i] - hole_over[i] + hole_removed[i]) / pieces[i].cs"
+      note: "Area of each slope less its holes, measured on the slope; both the cut-away part and the holes are taken out once."
+    net_slopes_area: "sum(net_slope_areas)"
     ridge_length: "if general then (if roof = null then 0 else sum(append(for r in roof.ridges return r.length, 0))) else if form = \"gable\" then len_u else if form = \"hip\" then (if is_l then size_x + size_y - 2 * l_w else len_u - span_v) else 0"
     valley_length:
       expr: "if general then (if roof = null then 0 else sum(append(for v in roof.valleys return sqrt((v.end[1] - v.start[1]) ** 2 + (v.end[2] - v.start[2]) ** 2), 0))) else if form = \"hip\" and is_l then l_w * sqrt(2) / 2 else 0"
@@ -316,15 +346,8 @@ rules:
     ridge_rise: "if form = \"shed\" then 0 else if general then max(append(for q in pieces return max(q.hz), 0)) else rise"
     top_z: "elevation_offset + (if reference = \"top\" then 0 else if reference = \"core_top\" then layer_start[core_index] else if reference = \"centre\" then total_thickness / 2 else total_thickness) / cos_pitch"
     bottom_z: "top_z - total_thickness / cos_pitch"
-    hole_over:
-      expr: "for q in pieces return sum(append(for h in holes return overlap_area(q.pts, h), 0))"
-      note: "For every slope, the plan area of the holes that lies over it (overlap_area, proposal 0040)."
-    net_slope_areas:
-      expr: "for i in 1..count(pieces) return (plan_areas[i] - hole_over[i]) / pieces[i].cs"
-      note: "Area of each slope less its holes, measured on the slope."
-    net_slopes_area: "sum(net_slope_areas)"
     slopes_volume: "sum(for i in 1..count(pieces) return plan_areas[i] * total_thickness / pieces[i].cs)"
-    roof_volume: "slopes_volume - sum(for i in 1..count(pieces) return hole_over[i] * total_thickness / pieces[i].cs) - cut_volume"
+    roof_volume: "if count(cut_by) > 0 then null else slopes_volume - sum(for i in 1..count(pieces) return hole_over[i] * total_thickness / pieces[i].cs) - cut_volume"
     cut_low: "min(append(for q in pieces return q.z0 - total_thickness / q.cs, top_z - total_thickness / cos_pitch)) - 1"
     cut_high: "max(append(for q in pieces return q.z0 + max(q.hz), top_z)) + 1"
   checks:
@@ -398,7 +421,8 @@ recipe:
     args:
       items: "pieces"
       as: "q"
-      do: "polyline(append(q.pts, q.pts[1]))"
+      index: "j"
+      do: "if count(trim_regions[j]) = 0 then polyline(append(q.pts, q.pts[1])) else boundary_curves(difference(polygon(q.pts), for r in trim_regions[j] return difference(polygon(r.A), difference(polygon(r.A), polygon(r.H)))))"
     note: "Outline of every slope: eaves, ridge, hips."
 representations:
   model.low:
