@@ -1,6 +1,6 @@
 id: "railing-guard"
 name: "Railing / guard"
-version: "0.1.2"
+version: "0.2.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-07"
@@ -233,10 +233,30 @@ parameters:
     default: 0.012
     label: "Panel thickness"
     group: "Infill"
-    visible: "infill = \"glass\" or infill = \"mesh\""
+    visible: "infill = \"glass\""
     limits:
       min: 0.004
       max: 0.04
+  mesh_pitch:
+    type: "length"
+    default: 0.05
+    label: "Mesh: distance between wires"
+    group: "Infill"
+    visible: "infill = \"mesh\""
+    limits:
+      min: 0.01
+      max: 0.2
+    description: "Centre-to-centre distance of the wires, both ways. The wires are spread evenly so that no opening is larger than this less the wire diameter. Working default, not a norm."
+  wire_diameter:
+    type: "length"
+    default: 0.004
+    label: "Mesh: wire diameter"
+    group: "Infill"
+    visible: "infill = \"mesh\""
+    limits:
+      min: 0.001
+      max: 0.01
+    description: "Diameter of each wire. Upright wires lie on the outer side of the horizontal ones and touch them. Working default, not a norm."
   baluster_mode:
     type: "choice"
     default: "from_gap"
@@ -596,6 +616,10 @@ rules:
     panels:
       expr: "if has_posts then for k in 1..count(bays) return {i: bays[k].i, a: (bays[k].a - bay_u0[bays[k].i]) / (bay_u1[bays[k].i] - bay_u0[bays[k].i]), b: (bays[k].b - bay_u0[bays[k].i]) / (bay_u1[bays[k].i] - bay_u0[bays[k].i])} else flatten(for i in 1..n_seg return for m in 0..panel_n[i] - 1 return {i: i, a: m / panel_n[i], b: (m + 1) / panel_n[i]})"
       note: "Glass panels: one per bay between posts, otherwise each segment split evenly."
+    mesh_h: "infill_top - panel_bottom"
+    mesh_wire_r: "wire_diameter / 2"
+    mesh_nh: "if infill = \"mesh\" and mesh_h > 0 then ceiling(mesh_h / mesh_pitch) else 0"
+    mesh_levels: "if mesh_nh < 1 then [] else for k in 0..mesh_nh - 1 return (k + 0.5) * mesh_h / mesh_nh"
     panel_boxes:
       expr: "for q in panels return {pa: for c in 1..3 return ipath[q.i][c] + (ipath[q.i + 1][c] - ipath[q.i][c]) * (q.a + panel_end / iseg_len[q.i]), pb: for c in 1..3 return ipath[q.i][c] + (ipath[q.i + 1][c] - ipath[q.i][c]) * (q.b - panel_end / iseg_len[q.i]), n: [-pd[q.i][2], pd[q.i][1]]}"
       note: "Bottom ends of each panel along the infill line, shortened by the gap, and its plan normal."
@@ -644,8 +668,8 @@ rules:
     rail_count: "if infill_top - bottom_gap <= 0 then 0 else ceiling((infill_top - bottom_gap) / (clear_gap + infill_w))"
     rail_levels: "if rail_count < 1 then [] else for r in 0..rail_count - 1 return bottom_gap + infill_w / 2 + r * (infill_top - bottom_gap) / rail_count"
     gap:
-      expr: "if infill = \"balusters\" then (if has_posts then max(bay_o) else max(for i in 1..n_seg return (free_u1[i] - free_u0[i]) / free_n[i]) - infill_w) else if infill = \"rails\" then (if rail_count > 0 then (infill_top - bottom_gap) / rail_count - infill_w else clear_gap) else 0"
-      note: "Largest clear opening of the infill (glass and mesh: none)."
+      expr: "if infill = \"balusters\" then (if has_posts then max(bay_o) else max(for i in 1..n_seg return (free_u1[i] - free_u0[i]) / free_n[i]) - infill_w) else if infill = \"rails\" then (if rail_count > 0 then (infill_top - bottom_gap) / rail_count - infill_w else clear_gap) else if infill = \"mesh\" then mesh_pitch - wire_diameter else 0"
+      note: "Largest clear opening of the infill (glass: none; mesh: the pitch less the wire)."
     rail_base:
       expr: "for i in 1..count(gpath) return [gpath[i][1] + vn[i][1] * rail_off, gpath[i][2] + vn[i][2] * rail_off, gpath[i][3] + height - rail_w / 2 + rail_lift]"
       note: "The line of the top rail centre: the guard line moved across by the place of the rail and up or down."
@@ -759,14 +783,22 @@ recipe:
       items: "rail_levels"
       as: "z"
       do: "if infill_shape = \"square\" then sweep(infill_profile_square, for p in ipath return [p[1], p[2], p[3] + z], infill_turn) else sweep(infill_profile, for p in ipath return [p[1], p[2], p[3] + z])"
+  mesh_wires:
+    op: "for_each"
+    when: "infill = \"mesh\" and has_infill"
+    args:
+      items: "panel_boxes"
+      as: "q"
+      do: "flatten([for k in 0..ceiling(sqrt((q.pb[1] - q.pa[1]) ** 2 + (q.pb[2] - q.pa[2]) ** 2) / mesh_pitch) - 1 return cylinder([q.pa[1] + (q.pb[1] - q.pa[1]) * (k + 0.5) / ceiling(sqrt((q.pb[1] - q.pa[1]) ** 2 + (q.pb[2] - q.pa[2]) ** 2) / mesh_pitch) + q.n[1] * mesh_wire_r, q.pa[2] + (q.pb[2] - q.pa[2]) * (k + 0.5) / ceiling(sqrt((q.pb[1] - q.pa[1]) ** 2 + (q.pb[2] - q.pa[2]) ** 2) / mesh_pitch) + q.n[2] * mesh_wire_r, q.pa[3] + (q.pb[3] - q.pa[3]) * (k + 0.5) / ceiling(sqrt((q.pb[1] - q.pa[1]) ** 2 + (q.pb[2] - q.pa[2]) ** 2) / mesh_pitch) + panel_bottom], [q.pa[1] + (q.pb[1] - q.pa[1]) * (k + 0.5) / ceiling(sqrt((q.pb[1] - q.pa[1]) ** 2 + (q.pb[2] - q.pa[2]) ** 2) / mesh_pitch) + q.n[1] * mesh_wire_r, q.pa[2] + (q.pb[2] - q.pa[2]) * (k + 0.5) / ceiling(sqrt((q.pb[1] - q.pa[1]) ** 2 + (q.pb[2] - q.pa[2]) ** 2) / mesh_pitch) + q.n[2] * mesh_wire_r, q.pa[3] + (q.pb[3] - q.pa[3]) * (k + 0.5) / ceiling(sqrt((q.pb[1] - q.pa[1]) ** 2 + (q.pb[2] - q.pa[2]) ** 2) / mesh_pitch) + infill_top], mesh_wire_r), for z in mesh_levels return cylinder([q.pa[1] - q.n[1] * mesh_wire_r, q.pa[2] - q.n[2] * mesh_wire_r, q.pa[3] + panel_bottom + z], [q.pb[1] - q.n[1] * mesh_wire_r, q.pb[2] - q.n[2] * mesh_wire_r, q.pb[3] + panel_bottom + z], mesh_wire_r)])"
+    note: "Mesh: upright wires and horizontal wires, each a thin cylinder, in a plane like a glass panel. Upright wires follow the infill line up and down, horizontal ones run along it. Drawn in plan and elevation as the wires they are."
   panel:
     op: "for_each"
-    when: "(infill = \"glass\" or infill = \"mesh\") and has_infill"
+    when: "infill = \"glass\" and has_infill"
     args:
       items: "panel_boxes"
       as: "q"
       do: "loft([for e in [[-1, 0], [1, 0], [1, 1], [-1, 1]] return [q.pa[1] + e[1] * q.n[1] * panel_thickness / 2, q.pa[2] + e[1] * q.n[2] * panel_thickness / 2, q.pa[3] + panel_bottom + e[2] * (infill_top - panel_bottom)], for e in [[-1, 0], [1, 0], [1, 1], [-1, 1]] return [q.pb[1] + e[1] * q.n[1] * panel_thickness / 2, q.pb[2] + e[1] * q.n[2] * panel_thickness / 2, q.pb[3] + panel_bottom + e[2] * (infill_top - panel_bottom)]])"
-    note: "Each glass or mesh panel upright, its top and bottom following the infill line."
+    note: "Each glass panel upright, its top and bottom following the infill line."
   channel_profile:
     op: "rectangle"
     plane: "profile"
@@ -814,6 +846,8 @@ representations:
     items:
       - geometry: "panel"
         material: "\"glass\""
+      - geometry: "mesh_wires"
+        material: "\"steel\""
       - geometry: "top_rail"
         material: "material"
       - geometry: "post_bodies"
@@ -842,7 +876,10 @@ representations:
         material: "material"
         part: "Infill"
       - geometry: "panel"
-        material: "if infill = \"glass\" then \"glass\" else \"sheet_metal\""
+        material: "\"glass\""
+        part: "Infill"
+      - geometry: "mesh_wires"
+        material: "\"steel\""
         part: "Infill"
       - geometry: "channel"
         material: "material"
@@ -873,7 +910,10 @@ representations:
         material: "material"
         part: "Infill"
       - geometry: "panel"
-        material: "if infill = \"glass\" then \"glass\" else \"sheet_metal\""
+        material: "\"glass\""
+        part: "Infill"
+      - geometry: "mesh_wires"
+        material: "\"steel\""
         part: "Infill"
       - geometry: "channel"
         material: "material"
