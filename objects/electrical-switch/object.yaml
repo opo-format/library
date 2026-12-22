@@ -1,10 +1,15 @@
 id: "electrical-switch"
 name: "Switch"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "M-04"
-ifc:
-  class: "IfcSwitchingDevice"
+description: "Wall switch plate of one to four gangs on a back box: light switch, dimmer, push button or keypad. The switch face is not drawn. The accessibility option checks the mounting height against the controls range of the active accessibility rule set. The distance from a door frame is stored as data for placement beside a door; it is not yet checked against the door swing. All sizes are illustrative design values, not maker or norm values; none is cited, and the plate sizes per market are to_verify."
+tags:
+  - "electrical"
+  - "switch"
+  - "dimmer"
+template: "IfcSwitchingDevice"
 sheet:
   scope: "Light switch, dimmer, push button, keypad: plate, gangs, height, placement on the lock side of a door."
   ifc: "IfcSwitchingDevice · TOGGLESWITCH / DIMMERSWITCH / MOMENTARYSWITCH / KEYPAD"
@@ -14,3 +19,357 @@ sheet:
   rules: "`accessibility` reach range as M-03 · clear of the door swing on the hinge side (check)."
   sizes: "As M-03."
   lod: "As M-03."
+parameters:
+  kind:
+    type: "choice"
+    default: "TOGGLESWITCH"
+    label: "Switch kind (IFC type)"
+    group: "Type"
+    options:
+      - "TOGGLESWITCH"
+      - "DIMMERSWITCH"
+      - "MOMENTARYSWITCH"
+      - "KEYPAD"
+    option_labels:
+      TOGGLESWITCH: "Light switch"
+      DIMMERSWITCH: "Dimmer"
+      MOMENTARYSWITCH: "Push button"
+      KEYPAD: "Keypad"
+    description: "The IFC predefined type of the switching device."
+  gangs:
+    type: "integer"
+    default: 1
+    label: "Gangs"
+    group: "Size"
+    limits:
+      min: 1
+      max: 4
+    description: "Number of switch positions in one row under a single plate."
+  plate_preset:
+    type: "choice"
+    default: "custom"
+    label: "Plate size"
+    group: "Size"
+    options:
+      - "custom"
+      - "eu_86"
+      - "us_single_gang"
+    option_labels:
+      custom: "Custom (width and height below)"
+      eu_86: "86 × 86 mm (typical European)"
+      us_single_gang: "2¾ × 4½ in (typical US single gang)"
+    description: "Market plate sizes are typical values from the object sheet, to_verify: no norm or maker table is entered. UK and US are separate markets with their own size catalogues."
+  width:
+    type: "length"
+    default: 0.086
+    label: "Plate width, one gang"
+    group: "Size"
+    visible: "plate_preset = \"custom\""
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Illustrative default, to_verify."
+  height:
+    type: "length"
+    default: 0.086
+    label: "Plate height"
+    group: "Size"
+    visible: "plate_preset = \"custom\""
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Illustrative default, to_verify."
+  gang_pitch:
+    type: "length"
+    default: 0.071
+    label: "Gang spacing"
+    group: "Size"
+    visible: "gangs > 1"
+    limits:
+      min: 0.03
+      max: 0.15
+    description: "Illustrative default, to_verify. Each extra gang widens the plate by this distance."
+  plate_thickness:
+    type: "length"
+    default: 0.01
+    label: "Plate thickness"
+    group: "Size"
+    limits:
+      min: 0.003
+      max: 0.03
+    description: "Illustrative default, to_verify. How far the plate stands proud of the host face."
+  depth:
+    type: "length"
+    default: 0.035
+    label: "Back box depth"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.1
+    description: "Illustrative default, to_verify. Sits inside the host wall."
+  mount_height:
+    type: "length"
+    default: 1.0
+    label: "Plate centre above the floor"
+    group: "Placement"
+    limits:
+      min: 0.05
+      max: 2.5
+    description: "Illustrative default 1.0 m, to_verify (the sheet gives 1.0 m; ISO 21542 range 0.8–1.1 m and the US 48 in maximum reach are to_verify). Measured to the middle of the plate; the sheet does not say whether to centre or edge."
+  distance_from_frame:
+    type: "length"
+    default: 0.15
+    label: "Distance from door frame"
+    group: "Placement"
+    limits:
+      min: 0
+      max: 1
+    description: "Illustrative default 0.15 m (6 in on the sheet), to_verify. Distance from the edge of the host door frame to the nearest plate edge, on the handle side. Data for placement beside a door: it does not move the object, and no door-swing check is made yet."
+  clearance_front:
+    type: "length"
+    default: 0
+    label: "Clearance in front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 3
+    description: "Project value; none by default."
+  clearance_side:
+    type: "length"
+    default: 0
+    label: "Clearance at the sides"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 1
+    description: "Project value; none by default."
+  cable_size:
+    type: "length"
+    default: 0.02
+    label: "Cable connection size"
+    group: "Connections"
+    limits:
+      min: 0.005
+      max: 0.2
+    description: "Illustrative default, to_verify."
+  symbol_code:
+    type: "text"
+    default: "S"
+    label: "Plan symbol code"
+    group: "Drawing"
+  casing_material:
+    type: "material"
+    default: "plastic"
+    label: "Plate and box"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    plate_w:
+      expr: "if plate_preset = \"eu_86\" then 0.086 else (if plate_preset = \"us_single_gang\" then 0.0699 else width)"
+      note: "Plate width of one gang. The US value is 2¾ in (to_verify)."
+    plate_h:
+      expr: "if plate_preset = \"eu_86\" then 0.086 else (if plate_preset = \"us_single_gang\" then 0.1143 else height)"
+      note: "Plate height. The US value is 4½ in (to_verify)."
+    total_w: "plate_w + (gangs - 1) * gang_pitch"
+    plate_min: "[-total_w / 2, 0, mount_height - plate_h / 2]"
+    plate_max: "[total_w / 2, plate_thickness, mount_height + plate_h / 2]"
+    box_min: "[-total_w / 2 + 0.005, -depth, mount_height - plate_h / 2 + 0.005]"
+    box_max: "[total_w / 2 - 0.005, 0, mount_height + plate_h / 2 - 0.005]"
+    port_at:
+      expr: "[0, -depth, mount_height]"
+      note: "Cable entry at the back of the box."
+  checks:
+    plate_fits_box:
+      expr: "total_w > 0.01 and plate_h > 0.01"
+      severity: "error"
+      message: "The plate is too small for a back box."
+    above_floor:
+      expr: "mount_height - plate_h / 2 > 0"
+      severity: "error"
+      message: "The plate reaches the floor; raise the mounting height."
+    fits_storey:
+      expr: "mount_height + plate_h / 2 < level.height"
+      severity: "warning"
+      message: "The plate is above the storey height."
+    reach_range:
+      expr: "rules.accessibility = null or rules.accessibility.controls_min = null or (mount_height >= rules.accessibility.controls_min and mount_height <= rules.accessibility.controls_max)"
+      severity: "warning"
+      message: "The switch is outside the reach range of the active accessibility rule set."
+  rulesets:
+    accessibility:
+      default: null
+      note: "No accessibility requirement by default. Layers activate one, e.g. layers/ruleset-iso-21542.ifcx (controls 800-1100 mm, to_verify) or layers/ruleset-us-ada.ifcx. The plate centre is the measured height (to_verify)."
+recipe:
+  plate:
+    op: "box"
+    args:
+      min: "plate_min"
+      max: "plate_max"
+  back_box:
+    op: "box"
+    args:
+      min: "box_min"
+      max: "box_max"
+  plan_body:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-total_w / 2, 0]"
+      max: "[total_w / 2, plate_thickness]"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    when: "clearance_front > 0 or clearance_side > 0"
+    args:
+      min: "[-total_w / 2 - clearance_side, plate_thickness]"
+      max: "[total_w / 2 + clearance_side, plate_thickness + clearance_front]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, plate_thickness / 2]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "plate"
+        material: "casing_material"
+        part: "Plate"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "plate"
+        material: "casing_material"
+        part: "Plate"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "plate"
+        material: "casing_material"
+        part: "Plate"
+      - geometry: "back_box"
+        material: "casing_material"
+        part: "Back box"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    wall: "on_face: back of the plate on the host wall face, plate centre at mount_height"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the plate on the wall face, at floor level; y points away from the wall."
+ports:
+  - name: "supply"
+    system_type: "ELECTRICAL"
+    flow_direction: "SINK"
+    port_type: "CABLE"
+    nominal_size: "cable_size"
+    position: "port_at"
+    direction: "[0, -1, 0]"
+handles:
+  - parameter: "mount_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, mount_height]"
+    axis: "z"
+materials:
+  - "plastic"
+ifc:
+  class: "IfcSwitchingDevice"
+  predefinedType: "kind"
+  parameter_pset: "OPO_Parameters"
