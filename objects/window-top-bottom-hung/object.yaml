@@ -4,7 +4,7 @@ version: "0.2.0"
 status: draft
 priority: P3
 catalogue_id: O-12
-description: Window in a wall opening with one sash hinged along its top edge (awning, opens out), along its bottom edge (hopper, opens in) or turning about a horizontal axis (pivot), with frame, sash, glazing unit, optional glazing bars, a handle on the free edge, friction stay arms, interior and exterior sills, lintel and surround as in window-casement. The sash turns about its hinge line by the sash angle in 3D; plan and elevation show the open sash and the opening symbol. Defaults (size, frame and sash sections, restrictor angle, stay arm length) are illustrative design values, not maker or norm values.
+description: Window in a wall opening with one sash hinged along its top edge (awning, opens out), along its bottom edge (hopper, opens in) or turning about a horizontal axis (pivot), with frame, sash, glazing unit, optional glazing bars, a handle on the free edge, friction stay arms, interior and exterior sills, lintel and surround as in window-casement. The sash turns about its hinge line by the sash angle in 3D; plan and elevation show the open sash and the opening symbol. The status of each default (illustrative or to verify) is in its status field; none is a maker or norm value.
 tags:
 - window
 - awning
@@ -34,7 +34,7 @@ sheet:
 parameters:
   width:
     type: length
-    default: 0.9
+    default: {value: 0.9, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Width
     group: Size
     limits:
@@ -42,7 +42,7 @@ parameters:
       max: 50
   height:
     type: length
-    default: 0.6
+    default: {value: 0.6, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Height
     group: Size
     limits:
@@ -50,7 +50,7 @@ parameters:
       max: 50
   sill_height:
     type: length
-    default: 1.2
+    default: {value: 1.2, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Bottom above host base
     group: Placement
     limits:
@@ -72,14 +72,14 @@ parameters:
     description: Top-hung sashes project out of the wall, bottom-hung sashes tilt in, pivot sashes turn about a horizontal axis with the top part moving in.
   pivot_position:
     type: number
-    default: 0.5
+    default: {value: 0.5, status: illustrative, note: "Illustrative default, not a maker value."}
     label: Pivot axis height (share of the sash)
     group: Sash
     visible: hinge = "pivot"
     limits:
       min: 0.3
       max: 0.7
-    description: 'Where the horizontal pivot axis sits, from the bottom of the sash (0.5: halfway). Illustrative default, not a maker value.'
+    description: 'Where the horizontal pivot axis sits, from the bottom of the sash (0.5: halfway).'
   nominal_reference:
     type: choice
     default: opening
@@ -115,7 +115,7 @@ parameters:
     description: The four members of the outer frame take a drawn section (lines and arcs, with holes), swept round the frame with mitred corners. The frame width and depth are then the size of the box around the outline and the frame width and depth values are not used. Mullions, sashes and stops keep their boxes.
   frame_width:
     type: length
-    default: 0.07
+    default: {value: 0.07, status: to_verify, note: "Illustrative section or thickness, not a maker or norm value; to verify against maker data for the chosen product."}
     label: Frame width (lining thickness)
     group: Frame
     limits:
@@ -123,7 +123,7 @@ parameters:
       max: 0.3
   frame_depth:
     type: length
-    default: 0.08
+    default: {value: 0.08, status: to_verify, note: "Illustrative section or thickness, not a maker or norm value; to verify against maker data for the chosen product."}
     label: Frame depth
     group: Frame
     limits:
@@ -131,7 +131,7 @@ parameters:
       max: 0.4
   sash_width:
     type: length
-    default: 0.06
+    default: {value: 0.06, status: to_verify, note: "Illustrative section or thickness, not a maker or norm value; to verify against maker data for the chosen product."}
     label: Sash width
     group: Sash
     limits:
@@ -139,7 +139,7 @@ parameters:
       max: 0.15
   sash_depth:
     type: length
-    default: 0.07
+    default: {value: 0.07, status: to_verify, note: "Illustrative section or thickness, not a maker or norm value; to verify against maker data for the chosen product."}
     label: Sash depth
     group: Sash
     limits:
@@ -147,7 +147,7 @@ parameters:
       max: 0.15
   glass_thickness:
     type: length
-    default: 0.024
+    default: {value: 0.024, status: to_verify, note: "Illustrative section or thickness, not a maker or norm value; to verify against maker data for the chosen product."}
     label: Glazing unit thickness
     group: Glazing
     limits:
@@ -167,7 +167,7 @@ parameters:
     description: 'How far the sash is turned open about its hinge line in 3D (0: closed). Top-hung sashes project out, bottom-hung sashes tilt in, pivot sashes turn with the top part moving in (proposal 0020).'
   open_angle:
     type: angle
-    default: 30.0
+    default: {value: 30.0, status: illustrative, note: "The 30° default stands for a restrictor stop; an illustrative value, not a maker value."}
     label: Plan opening angle
     group: Drawing
     limits:
@@ -176,13 +176,13 @@ parameters:
       step:
         metric: 15.0
         imperial: 15.0
-    description: 'The angle the open sash is drawn at in plan (0: not drawn). The default 30° stands for a restrictor stop and is an illustrative value, not a maker value.'
+    description: "The angle the open sash is drawn at in plan (0: not drawn)."
   stay_arms:
     type: boolean
-    default: true
+    default: {value: true, status: illustrative, note: "The length and position of the arms are illustrative, not a maker geometry."}
     label: Friction stay arms
     group: Hardware
-    description: A stay arm at each side holds a top- or bottom-hung sash open (high LOD). The arm is drawn as a simple bar; its length and position are illustrative, not a maker geometry. Pivot sashes have none.
+    description: "A stay arm at each side holds a top- or bottom-hung sash open (high LOD). The arm is drawn as a simple bar. Pivot sashes have none."
   handle_height:
     type: length
     default: 0.0
@@ -212,7 +212,7 @@ parameters:
       max: 8
   bar_width:
     type: length
-    default: 0.025
+    default: {value: 0.025, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Glazing bar width
     group: Glazing bars
     visible: bar_rows > 0 or bar_columns > 0
@@ -240,7 +240,7 @@ parameters:
     group: Sills
   sill_projection:
     type: length
-    default: 0.04
+    default: {value: 0.04, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Sill projection beyond the wall face
     group: Sills
     limits:
@@ -260,7 +260,7 @@ parameters:
     description: A nested IfcBeam (LINTEL) the width of the wall, bearing on each side of the opening.
   lintel_height:
     type: length
-    default: 0.2
+    default: {value: 0.2, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Lintel height
     group: Lintel
     visible: lintel
@@ -269,7 +269,7 @@ parameters:
       max: 1.0
   lintel_bearing:
     type: length
-    default: 0.15
+    default: {value: 0.15, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Bearing on each side
     group: Lintel
     visible: lintel
@@ -294,7 +294,7 @@ parameters:
       i_section: Steel I-section
   lintel_width:
     type: length
-    default: 0.1
+    default: {value: 0.1, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Lintel width (steel profiles)
     group: Lintel
     visible: lintel and lintel_profile != "rectangle"
@@ -322,7 +322,7 @@ parameters:
       stepped: Stepped (two bands)
   surround_width:
     type: length
-    default: 0.15
+    default: {value: 0.15, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Surround width
     group: Surround
     visible: surround
@@ -331,7 +331,7 @@ parameters:
       max: 0.6
   surround_depth:
     type: length
-    default: 0.04
+    default: {value: 0.04, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Surround projection from the wall
     group: Surround
     visible: surround
