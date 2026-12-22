@@ -264,6 +264,29 @@ parameters:
     label: "Connections"
     group: "Materials"
     options: "materials"
+values:
+  door_side_margin: {value: 0.1, status: illustrative, note: "Width of the tray the door leaves free (the door is at most the tray width less this); illustrative design value."}
+  head_edge_margin: {value: 0.1, status: illustrative, note: "Least distance of the shower head from the sides of the tray; illustrative design value."}
+  head_reach: {value: 0.15, status: illustrative, note: "How far the shower head stands out from the wall; illustrative size."}
+  head_disc_bottom: {value: 0.03, status: illustrative, note: "Distance of the underside of the head disc below the arm height; illustrative size."}
+  head_disc_top: {value: 0.01, status: illustrative, note: "Distance of the top of the head disc below the arm height; illustrative size."}
+  head_pipe_rise: {value: 0.04, status: illustrative, note: "Height of the start of the head pipe above the mixer; illustrative size."}
+  pipe_radius: {value: 0.01, status: illustrative, note: "Radius of the head pipe and the head arm; illustrative size."}
+  mixer_reach: {value: 0.06, status: illustrative, note: "How far the mixer stands out from the wall; illustrative size."}
+  mixer_radius: {value: 0.04, status: illustrative, note: "Radius of the mixer body; illustrative size."}
+  waste_linear_y: {value: 0.04, status: illustrative, note: "Distance of the waste from the wall under a linear drain; illustrative size."}
+  waste_drop: {value: 0.05, status: illustrative, note: "How far the waste pipe runs below the underside of the tray; illustrative size."}
+  port_spacing: {value: 0.075, status: illustrative, note: "Half the distance between the cold and hot water ports (0.15 m centres); illustrative size."}
+  port_stub: {value: 0.05, status: illustrative, note: "Distance of the water ports in front of the wall face (negative y); illustrative size."}
+  slide_gap: {value: 0.01, status: illustrative, note: "Clear gap between the two tracks of a sliding enclosure (rear leaf offset); illustrative size."}
+  slide_overlap: {value: 0.03, status: illustrative, note: "Half the overlap of the two sliding leaves, either side of the centre line; illustrative size."}
+  slide_lift: {value: 0.03, status: illustrative, note: "Height of the bottom of a sliding leaf above the tray; illustrative size."}
+  drain_end_margin: {value: 0.05, status: illustrative, note: "Distance of the ends of a linear drain from the sides of the tray; illustrative size."}
+  drain_wall_gap: {value: 0.02, status: illustrative, note: "Distance of a linear drain from the wall; illustrative size."}
+  drain_cover_rise: {value: 0.002, status: illustrative, note: "Height of the drain cover above the tray top; illustrative size."}
+  head_mark_half: {value: 0.1, status: illustrative, note: "Half the size of the cross marking the shower head in the plan; illustrative annotation size."}
+  head_mark_near: {value: 0.05, status: illustrative, note: "Near edge of the head cross in the plan, from the wall; illustrative annotation size."}
+  head_mark_far: {value: 0.25, status: illustrative, note: "Far edge of the head cross in the plan, from the wall; illustrative annotation size."}
 rules:
   derived:
     is_quadrant: "shape = \"quadrant\""
@@ -282,24 +305,24 @@ rules:
     has_flat_slide: "is_quadrant = false and enclosure = \"sliding\""
     has_arc_screen: "is_quadrant and has_screen"
     panel_w: "min(panel_width, width)"
-    door_w: "min(door_width, width - 0.1)"
+    door_w: "min(door_width, width - door_side_margin)"
     fixed_w: "width - door_w"
     point_drain: "drain = \"point\""
     drain_x: "max(-width / 2 + drain_size, min(drain_offset, width / 2 - drain_size))"
     drain_y: "dep / 2"
-    head_x: "max(-width / 2 + 0.1, min(head_offset, width / 2 - 0.1))"
+    head_x: "max(-width / 2 + head_edge_margin, min(head_offset, width / 2 - head_edge_margin))"
     head_from: "[head_x, 0, head_height]"
-    head_to: "[head_x, 0.15, head_height]"
-    mixer_to: "[head_x, 0.06, mixer_height]"
-    waste_from: "[if point_drain then drain_x else 0, if point_drain then drain_y else 0.04, tray_from]"
-    waste_to: "[waste_from[1], waste_from[2], tray_from - 0.05]"
+    head_to: "[head_x, head_reach, head_height]"
+    mixer_to: "[head_x, mixer_reach, mixer_height]"
+    waste_from: "[if point_drain then drain_x else 0, if point_drain then drain_y else waste_linear_y, tray_from]"
+    waste_to: "[waste_from[1], waste_from[2], tray_from - waste_drop]"
   checks:
     drain_in_tray:
       expr: "2 * drain_size < min(width, dep)"
       severity: "error"
       message: "The drain is larger than the tray."
     door_fits:
-      expr: "enclosure != \"door\" or is_quadrant or door_width <= width - 0.1"
+      expr: "enclosure != \"door\" or is_quadrant or door_width <= width - door_side_margin"
       severity: "warning"
       message: "The door is wider than the tray allows; it is cut to the width."
     head_above_mixer:
@@ -323,14 +346,14 @@ ports:
     flow_direction: "SINK"
     port_type: "PIPE"
     nominal_size: "water_size"
-    position: "[head_x - 0.075, -0.05, mixer_height]"
+    position: "[head_x - port_spacing, -port_stub, mixer_height]"
     direction: "[0, -1, 0]"
   - name: "hot_water"
     system_type: "DOMESTICHOTWATER"
     flow_direction: "SINK"
     port_type: "PIPE"
     nominal_size: "water_size"
-    position: "[head_x + 0.075, -0.05, mixer_height]"
+    position: "[head_x + port_spacing, -port_stub, mixer_height]"
     direction: "[0, -1, 0]"
 recipe:
   tray_outline:
@@ -366,13 +389,13 @@ recipe:
     op: "box"
     when: "has_flat_slide"
     args:
-      min: "[-width / 2, dep - 2 * t - 0.01, tray_top + 0.03]"
-      max: "[0.03, dep - t - 0.01, screen_to]"
+      min: "[-width / 2, dep - 2 * t - slide_gap, tray_top + slide_lift]"
+      max: "[slide_overlap, dep - t - slide_gap, screen_to]"
   slide_front:
     op: "box"
     when: "has_flat_slide"
     args:
-      min: "[-0.03, dep - t, tray_top + 0.03]"
+      min: "[-slide_overlap, dep - t, tray_top + slide_lift]"
       max: "[width / 2, dep, screen_to]"
   arc_outline:
     op: "polygon"
@@ -391,39 +414,39 @@ recipe:
     op: "box"
     when: "drain = \"linear\""
     args:
-      min: "[-width / 2 + 0.05, 0.02, tray_top]"
-      max: "[width / 2 - 0.05, 0.02 + drain_size, tray_top + 0.002]"
+      min: "[-width / 2 + drain_end_margin, drain_wall_gap, tray_top]"
+      max: "[width / 2 - drain_end_margin, drain_wall_gap + drain_size, tray_top + drain_cover_rise]"
   drain_point:
     op: "cylinder"
     when: "point_drain"
     args:
       start: "[drain_x, drain_y, tray_top]"
-      end: "[drain_x, drain_y, tray_top + 0.002]"
+      end: "[drain_x, drain_y, tray_top + drain_cover_rise]"
       radius: "drain_size / 2"
   head_pipe:
     op: "cylinder"
     args:
-      start: "[head_x, 0, mixer_height + 0.04]"
+      start: "[head_x, 0, mixer_height + head_pipe_rise]"
       end: "head_from"
-      radius: "0.01"
+      radius: "pipe_radius"
   head_arm:
     op: "cylinder"
     args:
       start: "head_from"
       end: "head_to"
-      radius: "0.01"
+      radius: "pipe_radius"
   head:
     op: "cylinder"
     args:
-      start: "[head_x, 0.15, head_height - 0.03]"
-      end: "[head_x, 0.15, head_height - 0.01]"
+      start: "[head_x, head_reach, head_height - head_disc_bottom]"
+      end: "[head_x, head_reach, head_height - head_disc_top]"
       radius: "head_size / 2"
   mixer:
     op: "cylinder"
     args:
       start: "[head_x, 0, mixer_height]"
       end: "mixer_to"
-      radius: "0.04"
+      radius: "mixer_radius"
   waste:
     op: "cylinder"
     args:
@@ -461,14 +484,14 @@ recipe:
     plane: "xy"
     when: "has_flat_slide"
     args:
-      min: "[-width / 2, dep - 2 * t - 0.01]"
-      max: "[0.03, dep - t - 0.01]"
+      min: "[-width / 2, dep - 2 * t - slide_gap]"
+      max: "[slide_overlap, dep - t - slide_gap]"
   plan_slide_front:
     op: "rectangle"
     plane: "xy"
     when: "has_flat_slide"
     args:
-      min: "[-0.03, dep - t]"
+      min: "[-slide_overlap, dep - t]"
       max: "[width / 2, dep]"
   plan_arc_screen:
     op: "polygon"
@@ -498,21 +521,21 @@ recipe:
     plane: "xy"
     when: "drain = \"linear\""
     args:
-      min: "[-width / 2 + 0.05, 0.02]"
-      max: "[width / 2 - 0.05, 0.02 + drain_size]"
+      min: "[-width / 2 + drain_end_margin, drain_wall_gap]"
+      max: "[width / 2 - drain_end_margin, drain_wall_gap + drain_size]"
   plan_cross_a:
     op: "line"
     plane: "xy"
     args:
-      start: "[head_x - 0.1, 0.05]"
-      end: "[head_x + 0.1, 0.25]"
+      start: "[head_x - head_mark_half, head_mark_near]"
+      end: "[head_x + head_mark_half, head_mark_far]"
     note: "Annotation: the cross marks the shower head."
   plan_cross_b:
     op: "line"
     plane: "xy"
     args:
-      start: "[head_x - 0.1, 0.25]"
-      end: "[head_x + 0.1, 0.05]"
+      start: "[head_x - head_mark_half, head_mark_far]"
+      end: "[head_x + head_mark_half, head_mark_near]"
   plan_clearance:
     op: "rectangle"
     plane: "xy"
