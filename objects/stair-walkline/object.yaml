@@ -255,6 +255,12 @@ parameters:
       stair: "Balustrade standing on the stair"
       wall: "Handrail on wall brackets"
     description: "On the stair: posts set into the steps along the nosing line, balusters, top rail as the handrail. On a wall: the handrail alone, on brackets to a wall along the stair edge."
+  floor_makes_last_riser:
+    type: "boolean"
+    default: false
+    label: "Upper floor makes the last riser"
+    group: "Geometry"
+    description: "On: the last step of the stair is one riser below the upper floor and the floor edge makes the last riser. Off: the stair has its own last riser up to the floor, so its last step is level with the upper floor. Same name and meaning on every stair."
   handrail_height:
     type: "length"
     default: 0.9
@@ -833,13 +839,13 @@ rules:
       expr: "for i in 1..nseg return if i = 1 and bottom_thickness > 0 then bottom_thickness else waist_v"
       note: "Vertical depth of each flight slab under the inner corner of its first step: bottom_thickness at the lower floor when it is set, else the waist."
     flight_ext:
-      expr: "for i in 1..nseg return if i = nseg then fg[i] else 0"
+      expr: "for i in 1..nseg return if i = nseg and not(floor_makes_last_riser) then fg[i] else 0"
       note: "How far the slab of each flight continues past its last tread: one going behind the last riser for the top flight, so the solid reaches the upper floor (as in stair-straight); none for the others."
     flight_top:
-      expr: "for i in 1..nseg return if i = nseg then total_rise else (fbase[i] + nf[i]) * riser - bd"
+      expr: "for i in 1..nseg return if i = nseg and not(floor_makes_last_riser) then total_rise else (fbase[i] + nf[i]) * riser - bd"
       note: "Height of the top of each flight slab: the upper floor for the top flight, else its last tread."
     flight_slabs:
-      expr: "for i in 1..nseg return if nf[i] < 1 then null else {pts: concatenate((if fbase[i] = 0 then [{x: rtv, z: 0}] else concatenate([{x: 0, z: fbase[i] * riser - bd}], if rtv > 0 then [{x: rtv, z: fbase[i] * riser - bd}] else [])), flatten(for t in 1..nf[i] return [{x: (t - 1) * fg[i] + rtv, z: (fbase[i] + t) * riser - bd}, {x: t * fg[i] + (if t = nf[i] and i < nseg then 0 else rtv), z: (fbase[i] + t) * riser - bd}]), (if i = nseg then [{x: fl[i] + rtv, z: total_rise}, {x: fl[i] + flight_ext[i], z: total_rise}] else []), (if flight_top[i] - slab_top_v[i] <= 0 then concatenate([{x: fl[i] + flight_ext[i], z: 0}], if fbase[i] > 0 then [{x: 0, z: 0}] else []) else if fbase[i] * riser - bd - slab_bot_v[i] < 0 then concatenate([{x: fl[i] + flight_ext[i], z: flight_top[i] - slab_top_v[i]}, {x: (slab_bot_v[i] - fbase[i] * riser + bd) * fg[i] / riser, z: 0}], if fbase[i] > 0 then [{x: 0, z: 0}] else []) else [{x: fl[i] + flight_ext[i], z: flight_top[i] - slab_top_v[i]}, {x: 0, z: fbase[i] * riser - bd - slab_bot_v[i]}])), a: [walkline[i][1] + sd[i][1] * fe0[i] + sn[i][1] * left_width, walkline[i][2] + sd[i][2] * fe0[i] + sn[i][2] * left_width, 0], b: [walkline[i][1] + sd[i][1] * fe0[i] - sn[i][1] * right_width, walkline[i][2] + sd[i][2] * fe0[i] - sn[i][2] * right_width, 0]}"
+      expr: "for i in 1..nseg return if nf[i] < 1 then null else {pts: concatenate((if fbase[i] = 0 then [{x: rtv, z: 0}] else concatenate([{x: 0, z: fbase[i] * riser - bd}], if rtv > 0 then [{x: rtv, z: fbase[i] * riser - bd}] else [])), flatten(for t in 1..nf[i] return [{x: (t - 1) * fg[i] + rtv, z: (fbase[i] + t) * riser - bd}, {x: t * fg[i] + (if t = nf[i] and i < nseg then 0 else rtv), z: (fbase[i] + t) * riser - bd}]), (if i = nseg and not(floor_makes_last_riser) then [{x: fl[i] + rtv, z: total_rise}, {x: fl[i] + flight_ext[i], z: total_rise}] else []), (if flight_top[i] - slab_top_v[i] <= 0 then concatenate([{x: fl[i] + flight_ext[i], z: 0}], if fbase[i] > 0 then [{x: 0, z: 0}] else []) else if fbase[i] * riser - bd - slab_bot_v[i] < 0 then concatenate([{x: fl[i] + flight_ext[i], z: flight_top[i] - slab_top_v[i]}, {x: (slab_bot_v[i] - fbase[i] * riser + bd) * fg[i] / riser, z: 0}], if fbase[i] > 0 then [{x: 0, z: 0}] else []) else [{x: fl[i] + flight_ext[i], z: flight_top[i] - slab_top_v[i]}, {x: 0, z: fbase[i] * riser - bd - slab_bot_v[i]}])), a: [walkline[i][1] + sd[i][1] * fe0[i] + sn[i][1] * left_width, walkline[i][2] + sd[i][2] * fe0[i] + sn[i][2] * left_width, 0], b: [walkline[i][1] + sd[i][1] * fe0[i] - sn[i][1] * right_width, walkline[i][2] + sd[i][2] * fe0[i] - sn[i][2] * right_width, 0]}"
       note: "Each straight flight as one sloping slab: the steps on top, the underside parallel to the pitch, waist_thickness below the inner corners. Where the underside would go below the floor line the slab is cut at the floor. The top flight continues one going behind its last riser at the upper floor. The end depths are slab_top_v and slab_bot_v."
     winder_ns:
       expr: "flatten(for c in cidx return if ckind[c] = \"winders\" then for j in 1..nwd return cbase[c] + j else [])"
@@ -861,7 +867,7 @@ rules:
       expr: "for k in 1..count(riser_polys) return if rcut then [riser_polys[k]] else []"
       note: "The riser boards that stand on the slab, for cutting their place out of the slab steps: each tread's own, empty when the risers are not on a slab."
     top_riser:
-      expr: "{skip: false, z0: treads * riser - bd, z1: total_rise, poly: [[walkline[nseg + 1][1] + sn[nseg][1] * left_width, walkline[nseg + 1][2] + sn[nseg][2] * left_width], [walkline[nseg + 1][1] - sn[nseg][1] * right_width, walkline[nseg + 1][2] - sn[nseg][2] * right_width], [walkline[nseg + 1][1] - sn[nseg][1] * right_width + sd[nseg][1] * riser_thickness, walkline[nseg + 1][2] - sn[nseg][2] * right_width + sd[nseg][2] * riser_thickness], [walkline[nseg + 1][1] + sn[nseg][1] * left_width + sd[nseg][1] * riser_thickness, walkline[nseg + 1][2] + sn[nseg][2] * left_width + sd[nseg][2] * riser_thickness]]}"
+      expr: "{skip: floor_makes_last_riser, z0: treads * riser - bd, z1: total_rise, poly: [[walkline[nseg + 1][1] + sn[nseg][1] * left_width, walkline[nseg + 1][2] + sn[nseg][2] * left_width], [walkline[nseg + 1][1] - sn[nseg][1] * right_width, walkline[nseg + 1][2] - sn[nseg][2] * right_width], [walkline[nseg + 1][1] - sn[nseg][1] * right_width + sd[nseg][1] * riser_thickness, walkline[nseg + 1][2] - sn[nseg][2] * right_width + sd[nseg][2] * riser_thickness], [walkline[nseg + 1][1] + sn[nseg][1] * left_width + sd[nseg][1] * riser_thickness, walkline[nseg + 1][2] + sn[nseg][2] * left_width + sd[nseg][2] * riser_thickness]]}"
       note: "The last riser board, from the top tread to the upper floor, at the end of the walkline and as thick as `riser_thickness`, standing under the floor edge."
     b_slabs:
       expr: "for c in cidx return if not(bal) or ckind[c] != \"winders\" then [] else for j in 0..nwd return [[b_pi[c][j + 1][1], b_pi[c][j + 1][2], ((cbase[c] + j) * riser - bd)], [b_po[c][j + 1][1], b_po[c][j + 1][2], ((cbase[c] + j) * riser - bd)], [b_po[c][j + 1][1], b_po[c][j + 1][2], max(0, ((cbase[c] + j) * riser - bd) - waist_v)], [b_pi[c][j + 1][1], b_pi[c][j + 1][2], max(0, ((cbase[c] + j) * riser - bd) - waist_v)]]"
