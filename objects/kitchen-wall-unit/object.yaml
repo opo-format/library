@@ -227,7 +227,7 @@ recipe:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[-width / 2, -front_thickness]"
+      min: "[-width / 2, if fronts = \"open\" then 0 else -front_thickness]"
       max: "[width / 2, depth]"
   plan_front_line:
     op: "line"
@@ -249,6 +249,9 @@ representations:
       - geometry: "carcase_body"
         material: "carcase_material"
         part: "Carcase"
+      - geometry: "fronts_all"
+        material: "front_material"
+        part: "Fronts"
   model.medium:
     context: "model"
     lod: "medium"
