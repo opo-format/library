@@ -178,6 +178,13 @@ parameters:
     default: true
     label: "Handrail on the outer side"
     group: "Railings"
+  handrail_runon:
+    type: "boolean"
+    default: false
+    label: "Handrail runs on round the landing"
+    group: "Railings"
+    visible: "handrail"
+    description: "On: the handrail continues level from the top of the helix round the landing, so it reaches the upper floor. Off: it stops at the top of the helix."
   handrail_height:
     type: "length"
     default: 0.9
@@ -535,6 +542,15 @@ recipe:
       angle: "turn_sign * turn"
       rise: "treads * riser"
     note: "A round bar along a true helix: the profile turns about the column axis and climbs with the treads."
+  handrail_runon:
+    op: "for_each"
+    plane: "xz"
+    when: "handrail and handrail_runon"
+    args:
+      items: "[1]"
+      as: "k"
+      do: "rotate(revolve(circle([rail_r, treads * riser + riser / 2 + handrail_height], handrail_radius), [0, 0, 0], [0, 0, 1], turn_sign * landing_angle, 24, 0), [0, 0, 0], sa + turn_sign * turn, [0, 0, 1])"
+    note: "The handrail run-on: from the top of the helix it continues level round the landing, at the height it reached."
   baluster_posts:
     op: "for_each"
     when: "handrail and balusters"
@@ -637,6 +653,9 @@ representations:
       - geometry: "handrail_body"
         material: "column_material"
         part: "Handrail"
+      - geometry: "handrail_runon"
+        material: "column_material"
+        part: "Handrail"
       - geometry: "handrail_body_placed"
         material: "column_material"
         part: "Handrail"
@@ -668,6 +687,9 @@ representations:
         material: "column_material"
         part: "Column"
       - geometry: "handrail_body"
+        material: "column_material"
+        part: "Handrail"
+      - geometry: "handrail_runon"
         material: "column_material"
         part: "Handrail"
       - geometry: "handrail_body_placed"
