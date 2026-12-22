@@ -44,6 +44,7 @@ check: build
     {{opo}} coverage --library . --ifc build/ifc -o build/coverage.md
     dirs=(build/library/templates/*/ build/library/objects/*/)
     if [ ${#dirs[@]} -gt 0 ]; then {{opo}} check --root build --ifc build/ifc/psets.json "${dirs[@]}"; fi
+    {{opo}} audit build
     just opo={{opo}} golden
 
 # Regression guard: the generated templates equal the frozen fixtures of the conformance suite
