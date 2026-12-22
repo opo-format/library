@@ -1,10 +1,16 @@
 id: "kitchen-run"
 name: "Kitchen run"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "F-12"
-ifc:
-  class: "IfcFurniture"
+description: "Straight kitchen run along a wall: an ordered sequence of tall, base and wall units laid out from the insertion point, a worktop over the base units with cut-outs for the sink and the hob, and a filler at the far end for what is left over. The units are the library objects kitchen-tall-unit, kitchen-base-unit, kitchen-wall-unit and kitchen-worktop, placed as nested instances. The sequence comes from a preset (standard, compact, long); the dishwasher and hob are base units with plain fronts, the sink is a cut-out in the worktop. Sizes, the preset sequences and the limits in the checks are illustrative design values, not norm or maker values; none is cited (to_verify). First version: a straight run only. L, U, galley and island layouts, blind and L-shaped corners, a free sequence list, a path slot and plinth, cornice and light pelmet come later."
+tags:
+- "kitchen"
+- "furniture"
+- "run"
+- "assembly"
+template: "IfcFurniture"
 sheet:
   scope: "A kitchen along a wall path: lays out base, wall and tall units, fills the remainder with fillers, generates plinth, worktop (F-11), cornice/light pelmet optional, places sink, hob, oven, fridge from a sequence. Straight, L, U, galley, island."
   ifc: "IfcFurniture (aggregate) with nested F-07…F-11, F-13"
@@ -12,3 +18,445 @@ sheet:
   parameters: "`sequence` (list of unit types and widths, e.g. `[tall_fridge 600, base_drawer 400, sink_base 800, dishwasher 600, hob_base 600, …]`) · `worktop_height` (EN 1116: 850 / 900 / 950 mm; US 36\") · `filler_min` · `wall_units` (bool) · `corner` blind | l_shaped."
   rules: "Sequence fits the path (fillers ≥ min, error if over-length) · appliance widths match housings · dishwasher next to sink (warning, ergonomics) · `kitchen` rule set values."
   lod: "Children's LODs."
+parameters:
+  preset:
+    type: "choice"
+    default: "standard"
+    label: "Sequence preset"
+    group: "Sequence"
+    options:
+    - "standard"
+    - "compact"
+    - "long"
+    option_labels:
+      standard: "Fridge tower, drawers, sink, dishwasher, hob, cupboard"
+      compact: "Fridge tower, sink, hob, cupboard"
+      long: "Oven and fridge towers, cupboards, sink, dishwasher, drawers, hob, cupboard"
+    description: "The ordered list of units along the run. Each entry is a unit type and a width. Tall units come first, then base units. The lists are illustrative design layouts, not maker or norm values (to_verify); a free list of entries comes when parameters can hold lists."
+  run_length:
+    type: "length"
+    default: 0.0
+    label: "Run length"
+    group: "Run"
+    limits:
+      min: 0.0
+      max: 8.0
+    description: "Length of the run along the wall, from the insertion point. The units fill it from the start; what is left over is a filler at the far end. 0 makes the run as long as the units, with no filler."
+  depth:
+    type: "length"
+    default: 0.56
+    label: "Depth of the base and tall units"
+    group: "Run"
+    limits:
+      min: 0.3
+      max: 0.7
+    description: "Depth of the base units, tall units, worktop and fillers from the front line to the wall. Illustrative default, to_verify."
+  worktop_height:
+    type: "length"
+    default: 0.9
+    label: "Worktop height"
+    group: "Run"
+    limits:
+      min: 0.8
+      max: 1.0
+    description: "Height of the top of the worktop. Typical values are 0.85, 0.9 and 0.95 m (EN 1116 is the Europe reference); the exact values of the norm are not entered here, to_verify."
+  worktop_thickness:
+    type: "length"
+    default: 0.04
+    label: "Worktop thickness"
+    group: "Run"
+    limits:
+      min: 0.01
+      max: 0.1
+    description: "Illustrative default, to_verify."
+  tall_height:
+    type: "length"
+    default: 2.1
+    label: "Tall unit height"
+    group: "Run"
+    limits:
+      min: 1.6
+      max: 2.6
+    description: "Illustrative default, to_verify."
+  filler_min:
+    type: "length"
+    default: 0.05
+    label: "Smallest filler"
+    group: "Run"
+    limits:
+      min: 0.0
+      max: 0.3
+    description: "The smallest filler strip that is made. A smaller remainder is an error: change a unit width or the run length. Illustrative default, to_verify."
+  wall_units:
+    type: "boolean"
+    default: true
+    label: "Wall units"
+    group: "Wall units"
+    description: "On puts a wall unit over each base unit that has a cupboard front (not over the hob, where a hood goes)."
+  wall_height:
+    type: "length"
+    default: 0.72
+    label: "Wall unit height"
+    group: "Wall units"
+    limits:
+      min: 0.3
+      max: 1.0
+    visible: "wall_units"
+    description: "Illustrative default, to_verify."
+  wall_depth:
+    type: "length"
+    default: 0.34
+    label: "Wall unit depth"
+    group: "Wall units"
+    limits:
+      min: 0.2
+      max: 0.5
+    visible: "wall_units"
+    description: "Illustrative default, to_verify."
+  wall_mount:
+    type: "length"
+    default: 0.5
+    label: "Wall unit height over the worktop"
+    group: "Wall units"
+    limits:
+      min: 0.3
+      max: 0.9
+    visible: "wall_units"
+    description: "Clear height between the worktop and the underside of the wall units. Illustrative default, to_verify."
+  front_style:
+    type: "choice"
+    default: "slab"
+    label: "Front style"
+    group: "Fronts"
+    options:
+    - "slab"
+    - "shaker"
+    option_labels:
+      slab: "Slab"
+      shaker: "Shaker"
+  handle:
+    type: "choice"
+    default: "bar"
+    label: "Handles"
+    group: "Fronts"
+    options:
+    - "bar"
+    - "knob"
+    - "recessed"
+    - "none"
+    option_labels:
+      bar: "Bar"
+      knob: "Knob"
+      recessed: "Recessed"
+      none: "None"
+  carcase_material:
+    type: "material"
+    default: "timber"
+    label: "Carcase and worktop"
+    group: "Materials"
+    options: "materials"
+  front_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Fronts"
+    group: "Materials"
+    options: "materials"
+slots: {}
+rules:
+  derived:
+    seq: "if preset = \"compact\" then [{kind: \"tall_fridge\", width: 0.6}, {kind: \"sink_base\", width: 0.8}, {kind: \"hob_base\", width: 0.6}, {kind: \"base_door\", width: 0.6}] else if preset = \"long\" then [{kind: \"tall_oven\", width: 0.6}, {kind: \"tall_fridge\", width: 0.6}, {kind: \"base_door\", width: 0.6}, {kind: \"sink_base\", width: 0.8}, {kind: \"dishwasher\", width: 0.6}, {kind: \"base_drawer\", width: 0.6}, {kind: \"hob_base\", width: 0.6}, {kind: \"base_door\", width: 0.8}] else [{kind: \"tall_fridge\", width: 0.6}, {kind: \"base_drawer\", width: 0.4}, {kind: \"sink_base\", width: 0.8}, {kind: \"dishwasher\", width: 0.6}, {kind: \"hob_base\", width: 0.6}, {kind: \"base_door\", width: 0.6}]"
+    unit_count: "count(seq)"
+    widths: "for u in seq return u.width"
+    starts: "for i in 1..unit_count return sum(append(sublist(widths, 1, i - 1), 0))"
+    placed: "for i in 1..unit_count return {n: i, kind: seq[i].kind, width: seq[i].width, x0: starts[i], xc: starts[i] + seq[i].width / 2}"
+    tall_placed: "flatten(for p in placed return if p.kind = \"tall_fridge\" or p.kind = \"tall_oven\" then [p] else [])"
+    base_placed: "flatten(for p in placed return if p.kind = \"tall_fridge\" or p.kind = \"tall_oven\" then [] else [p])"
+    tall_total: "sum(append(for p in tall_placed return p.width, 0))"
+    seq_total: "sum(append(widths, 0))"
+    length_used: "if run_length = 0 then seq_total else run_length"
+    remainder: "length_used - seq_total"
+    base_start: "tall_total"
+    worktop_length: "length_used - tall_total"
+    worktop_xc: "tall_total + worktop_length / 2"
+    tall_units: "for p in tall_placed return {x: p.xc, y: 0, object: \"opo-format.org/library/objects/kitchen-tall-unit\", values: {width: p.width, height: tall_height, depth: depth, plinth_height: 0.12, housing: if p.kind = \"tall_oven\" then \"oven\" else \"fridge\", front_style: front_style, handle: handle, carcase_material: carcase_material, front_material: front_material}}"
+    base_units: "for p in base_placed return {x: p.xc, y: 0, object: \"opo-format.org/library/objects/kitchen-base-unit\", values: {width: p.width, depth: depth, worktop_height: worktop_height, worktop_thickness: worktop_thickness, fronts: if p.kind = \"base_drawer\" or p.kind = \"hob_base\" then \"drawers_3\" else if p.kind = \"dishwasher\" then \"door_1\" else if p.width < 0.5 then \"door_1\" else \"doors_2\", front_style: front_style, handle: if p.kind = \"dishwasher\" then \"none\" else handle, carcase_material: carcase_material, front_material: front_material}}"
+    wall_placed: "if wall_units then flatten(for p in base_placed return if p.kind = \"base_door\" or p.kind = \"sink_base\" then [p] else []) else []"
+    wall_unit_items: "for p in wall_placed return {x: p.xc, y: depth - wall_depth, object: \"opo-format.org/library/objects/kitchen-wall-unit\", values: {width: p.width, height: wall_height, depth: wall_depth, worktop_height: worktop_height, mount_height: wall_mount, front_style: front_style, handle: handle, carcase_material: carcase_material, front_material: front_material, fronts: if p.width < 0.5 then \"door_1\" else \"doors_2\"}}"
+    sink_list: "flatten(for p in base_placed return if p.kind = \"sink_base\" then [p] else [])"
+    hob_list: "flatten(for p in base_placed return if p.kind = \"hob_base\" then [p] else [])"
+    has_sink: "count(sink_list) > 0"
+    has_hob: "count(hob_list) > 0"
+    sink_x: "if has_sink then sink_list[1].xc - worktop_xc else 0"
+    hob_x: "if has_hob then hob_list[1].xc - worktop_xc else 0"
+    worktop_values: "{length: worktop_length, depth: depth, thickness: worktop_thickness, worktop_height: worktop_height, sink_cutout: has_sink, sink_x: sink_x, sink_width: if has_sink then min(0.78, sink_list[1].width - 0.02) else 0.78, hob_cutout: has_hob, hob_x: hob_x, worktop_material: carcase_material}"
+    worktop_items: "[{x: worktop_xc, y: 0, object: \"opo-format.org/library/objects/kitchen-worktop\", values: worktop_values}]"
+    filler_width: "max(0, remainder)"
+    filler_top: "worktop_height - worktop_thickness"
+    sink_index: "for p in placed return if p.kind = \"sink_base\" then p.n else 0"
+    dw_index: "for p in placed return if p.kind = \"dishwasher\" then p.n else 0"
+    sink_pos: "max(sink_index)"
+    dw_pos: "max(dw_index)"
+    division_xs: "for p in placed return p.x0"
+  checks:
+    fits_run:
+      expr: "remainder >= -0.0001"
+      severity: "error"
+      message: "The units are longer than the run. Shorten the run sequence or lengthen the run."
+    filler_not_too_small:
+      expr: "remainder < 0.0001 or remainder >= filler_min"
+      severity: "error"
+      message: "The filler at the end is narrower than the smallest filler. Change the run length."
+    filler_not_too_wide:
+      expr: "remainder <= 0.3"
+      severity: "warning"
+      message: "The filler at the end is wider than 0.3 m; a unit would fit better (illustrative limit, not a norm value)."
+    dishwasher_beside_sink:
+      expr: "sink_pos = 0 or dw_pos = 0 or abs(sink_pos - dw_pos) = 1"
+      severity: "warning"
+      message: "The dishwasher is not next to the sink (ergonomics)."
+    worktop_fits:
+      expr: "worktop_length <= 6"
+      severity: "error"
+      message: "The worktop is longer than 6 m (the largest length of the worktop object)."
+    tall_before_base:
+      expr: "count(tall_placed) = 0 or min(for p in tall_placed return p.n) = 1 and max(for p in tall_placed return p.n) = count(tall_placed)"
+      severity: "error"
+      message: "Tall units must come first in the sequence; the worktop starts after them."
+    wall_over_worktop:
+      expr: "not(wall_units) or worktop_height + wall_mount + wall_height <= tall_height + 0.3"
+      severity: "warning"
+      message: "The wall units reach well above the tall units (illustrative limit)."
+recipe:
+  tall_units_low:
+    op: "for_each"
+    args:
+      items: "tall_units"
+      as: "u"
+      do: "move(instance(u.object, u.values, {}, \"model.low\"), [u.x, u.y, 0])"
+  base_units_low:
+    op: "for_each"
+    args:
+      items: "base_units"
+      as: "u"
+      do: "move(instance(u.object, u.values, {}, \"model.low\"), [u.x, u.y, 0])"
+  wall_unit_items_low:
+    op: "for_each"
+    args:
+      items: "wall_unit_items"
+      as: "u"
+      do: "move(instance(u.object, u.values, {}, \"model.low\"), [u.x, u.y, 0])"
+  worktop_items_low:
+    op: "for_each"
+    args:
+      items: "worktop_items"
+      as: "u"
+      do: "move(instance(u.object, u.values, {}, \"model.low\"), [u.x, u.y, 0])"
+  tall_units_medium:
+    op: "for_each"
+    args:
+      items: "tall_units"
+      as: "u"
+      do: "move(instance(u.object, u.values, {}, \"model.medium\"), [u.x, u.y, 0])"
+  base_units_medium:
+    op: "for_each"
+    args:
+      items: "base_units"
+      as: "u"
+      do: "move(instance(u.object, u.values, {}, \"model.medium\"), [u.x, u.y, 0])"
+  wall_unit_items_medium:
+    op: "for_each"
+    args:
+      items: "wall_unit_items"
+      as: "u"
+      do: "move(instance(u.object, u.values, {}, \"model.medium\"), [u.x, u.y, 0])"
+  worktop_items_medium:
+    op: "for_each"
+    args:
+      items: "worktop_items"
+      as: "u"
+      do: "move(instance(u.object, u.values, {}, \"model.medium\"), [u.x, u.y, 0])"
+  tall_units_high:
+    op: "for_each"
+    args:
+      items: "tall_units"
+      as: "u"
+      do: "move(instance(u.object, u.values, {}, \"model.high\"), [u.x, u.y, 0])"
+  base_units_high:
+    op: "for_each"
+    args:
+      items: "base_units"
+      as: "u"
+      do: "move(instance(u.object, u.values, {}, \"model.high\"), [u.x, u.y, 0])"
+  wall_unit_items_high:
+    op: "for_each"
+    args:
+      items: "wall_unit_items"
+      as: "u"
+      do: "move(instance(u.object, u.values, {}, \"model.high\"), [u.x, u.y, 0])"
+  worktop_items_high:
+    op: "for_each"
+    args:
+      items: "worktop_items"
+      as: "u"
+      do: "move(instance(u.object, u.values, {}, \"model.high\"), [u.x, u.y, 0])"
+  filler:
+    op: "box"
+    args:
+      min: "[seq_total, 0, 0]"
+      max: "[length_used, depth, filler_top]"
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[0, -0.02]"
+      max: "[length_used, depth]"
+  plan_wall_zone:
+    op: "rectangle"
+    plane: "xy"
+    when: "wall_units and count(wall_placed) > 0"
+    args:
+      min: "[min(for p in wall_placed return p.x0), depth - wall_depth]"
+      max: "[max(for p in wall_placed return p.x0 + p.width), depth]"
+  plan_divisions:
+    op: "for_each"
+    args:
+      items: "division_xs"
+      as: "x"
+      do: "line([x, 0], [x, depth])"
+  plan_filler:
+    op: "rectangle"
+    plane: "xy"
+    when: "remainder > 0.0001"
+    args:
+      min: "[seq_total, 0]"
+      max: "[length_used, depth]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "tall_units_low"
+      part: "Tall units"
+    - geometry: "base_units_low"
+      part: "Base units"
+    - geometry: "wall_unit_items_low"
+      part: "Wall units"
+    - geometry: "worktop_items_low"
+      part: "Worktop"
+    - geometry: "filler"
+      material: "carcase_material"
+      part: "Filler"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "tall_units_medium"
+      part: "Tall units"
+    - geometry: "base_units_medium"
+      part: "Base units"
+    - geometry: "wall_unit_items_medium"
+      part: "Wall units"
+    - geometry: "worktop_items_medium"
+      part: "Worktop"
+    - geometry: "filler"
+      material: "carcase_material"
+      part: "Filler"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "tall_units_high"
+      part: "Tall units"
+    - geometry: "base_units_high"
+      part: "Base units"
+    - geometry: "wall_unit_items_high"
+      part: "Wall units"
+    - geometry: "worktop_items_high"
+      part: "Worktop"
+    - geometry: "filler"
+      material: "carcase_material"
+      part: "Filler"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_outline"
+      class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_outline"
+      class: "projected"
+    - geometry: "plan_divisions"
+      class: "projected"
+    - geometry: "plan_wall_zone"
+      class: "overhead"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_outline"
+      class: "projected"
+    - geometry: "plan_divisions"
+      class: "projected"
+    - geometry: "plan_filler"
+      class: "projected"
+    - geometry: "plan_wall_zone"
+      class: "overhead"
+host:
+  is_host: false
+  nested:
+    objects:
+    - "opo-format.org/library/objects/kitchen-tall-unit"
+    - "opo-format.org/library/objects/kitchen-base-unit"
+    - "opo-format.org/library/objects/kitchen-wall-unit"
+    - "opo-format.org/library/objects/kitchen-worktop"
+    rule: "Nested objects are referenced by id and version; a packaged .opo embeds them (spec §4.9)."
+materials:
+- "timber"
+- "painted_timber"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "KITCHEN_RUN"
+  parameter_pset: "OPO_Parameters"
+  decomposition: "IfcFurniture (aggregate) aggregating one IfcFurniture per tall, base and wall unit (IfcRelAggregates) and one IfcSystemFurnitureElement WORKSURFACE for the worktop."
