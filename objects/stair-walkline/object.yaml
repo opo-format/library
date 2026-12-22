@@ -30,7 +30,7 @@ sheet:
   ifc: "IfcStair · CURVED_RUN_STAIR or matching …_WINDING_STAIR type (derived from the walkline)"
   based_on: "— · spec §4.14 script step · `stairs` rule set (winder rules)."
   inputs: "Slot `walkline` (flat curve; per-segment flags flight | landing; per-corner flags landing | winders; a point in a straight line is a landing) · width either side of the walkline (`inner_width`, `outer_width`) · levels."
-  parameters: "Rise, maximum riser, width left and right of the walkline, corners (landings | winders), winders per corner, nosing, structure (waist slab | boards), waist, tread and riser boards, landing thickness and depth, half landing gap, material, handrails left and right. Each of the first four corners can be set on its own. A corner of 120° or more (up to just under 180°) is always a landing; its outer tip is cut off straight so the landing stays as deep as the flights are wide. A corner of 120° or more (up to just under 180°) is always a landing; its outer tip is cut off straight so the landing stays as deep as the flights are wide. Balanced winders: `balancing`, `balance_steps` and `min_inner_going`. A balanced winder that straddles the inner corner has a small sliver of its solid beyond the inner edge (at most about a quarter of its inner going)."
+  parameters: "Rise, maximum riser, width left and right of the walkline, corners (landings | winders), winders per corner, nosing, structure (waist slab | boards), waist, tread and riser boards, landing thickness and depth, half landing gap, material, handrails left and right. Each of the first four corners can be set on its own. A corner of 120° or more (up to just under 180°) is always a landing; its outer tip is cut off straight so the landing stays as deep as the flights are wide. A corner of 120° or more (up to just under 180°) is always a landing; its outer tip is cut off straight so the landing stays as deep as the flights are wide. Balanced winders: `balancing`, `balance_steps` and `min_inner_going`."
   rules: "All C-01 rules at the walkline; winder going at narrow end ≥ min; even tread depth along the walkline."
   lod: "Plan: treads below the cut, treads above dashed, walkline and arrow. 3D: solid blocks per step (all LODs). Nested handrails. Waist slab or boards for treads and risers."
 parameters:
@@ -809,6 +809,18 @@ rules:
     winder_steps:
       expr: "flatten(for c in cidx return if ckind[c] != \"winders\" then [] else for j in 1..nwd return {c: c, j: j, n: cbase[c] + j, a: winder_slabs[c][j], b: winder_slabs[c][j + 1]})"
       note: "Each winder step with the two soffit sections it lies between: the winder lines before and after it."
+    b_mid:
+      expr: "for c in cidx return if not(bal) or ckind[c] != \"winders\" then [] else for j in 1..nwd return if b_vi[c][j] then [[c_inner[c][1], c_inner[c][2], (b_slabs[c][j][1][3] + b_slabs[c][j + 1][1][3]) / 2], [(b_slabs[c][j][2][1] + b_slabs[c][j + 1][2][1]) / 2, (b_slabs[c][j][2][2] + b_slabs[c][j + 1][2][2]) / 2, (b_slabs[c][j][1][3] + b_slabs[c][j + 1][1][3]) / 2], [(b_slabs[c][j][2][1] + b_slabs[c][j + 1][2][1]) / 2, (b_slabs[c][j][2][2] + b_slabs[c][j + 1][2][2]) / 2, (b_slabs[c][j][3][3] + b_slabs[c][j + 1][3][3]) / 2], [c_inner[c][1], c_inner[c][2], (b_slabs[c][j][3][3] + b_slabs[c][j + 1][3][3]) / 2]] else null"
+      note: "Balanced winders: where the corner of the inner edge falls inside a step, a section through that corner and the middle of the outer end, halfway between the two lines. The step and the soffit are cut there so they follow the inner corner and nothing sticks out beyond it."
+    b_soffit:
+      expr: "for c in cidx return if not(bal) or ckind[c] != \"winders\" then [] else for r in flatten(for j in 0..nwd return if j >= 1 and b_vi[c][j] then [{s: b_mid[c][j]}, {s: b_slabs[c][j + 1]}] else [{s: b_slabs[c][j + 1]}]) return r.s"
+      note: "Balanced winders: the sections of the soffit, with the extra section at the inner corner."
+    winder_soffit_secs:
+      expr: "for c in cidx return if bal and ckind[c] = \"winders\" then b_soffit[c] else winder_slabs[c]"
+      note: "Sections of the soffit under each run of winders."
+    winder_parts:
+      expr: "flatten(for w in winder_steps return if bal and b_vi[w.c][w.j] then [{a: w.a, b: b_mid[w.c][w.j], top: w.b[1][3], split: true}, {a: b_mid[w.c][w.j], b: w.b, top: w.b[1][3], split: true}] else [{a: w.a, b: w.b, top: w.b[1][3], split: false}])"
+      note: "Each winder step as one or, when the inner corner falls inside it, two parts."
     winder_tips:
       expr: "flatten(for w in winder_steps return if (if bal then b_ov[w.c][w.j] else ((w.j - 1) * (cl1[w.c] + cl2[w.c]) / nwd) < cl1[w.c] and (w.j * (cl1[w.c] + cl2[w.c]) / nwd) > cl1[w.c]) then [{poly: [[w.a[2][1], w.a[2][2]], [c_outer[w.c][1], c_outer[w.c][2]], [w.b[2][1], w.b[2][2]]], z0: w.a[1][3], z1: w.b[1][3]}] else [])"
       note: "Where the corner of the outer edge falls inside a winder, the triangle between the soffit's edge and that corner (the winder line before, the corner, the winder line after) with the heights of its step."
@@ -917,9 +929,9 @@ recipe:
     op: "for_each"
     when: "structure = \"waist\""
     args:
-      items: "winder_steps"
+      items: "winder_parts"
       as: "w"
-      do: "loft([[w.a[2], [w.a[2][1], w.a[2][2], w.b[1][3]], [w.a[1][1], w.a[1][2], w.b[1][3]], w.a[1]], [w.b[2], w.b[2], w.b[1], w.b[1]]])"
+      do: "if w.split then loft([[w.a[2], [w.a[2][1], w.a[2][2], w.top], [w.a[1][1], w.a[1][2], w.top], w.a[1]], [w.b[2], [w.b[2][1], w.b[2][2], w.top], [w.b[1][1], w.b[1][2], w.top], w.b[1]]]) else loft([[w.a[2], [w.a[2][1], w.a[2][2], w.b[1][3]], [w.a[1][1], w.a[1][2], w.b[1][3]], w.a[1]], [w.b[2], w.b[2], w.b[1], w.b[1]]])"
     note: "Each winder step as a loft (proposal 0027), from a vertical section on its first winder line to a line on the next one. Its underside is the top face of the soffit (the same four corners, so the two meet exactly and do not overlap) and its top is the flat tread."
   winder_step_tips:
     op: "for_each"
@@ -952,7 +964,7 @@ recipe:
     op: "for_each"
     when: "structure = \"waist\""
     args:
-      items: "winder_slabs"
+      items: "winder_soffit_secs"
       as: "w"
       do: "if w = null then null else loft(w)"
     note: "A smooth slab under each run of winders, continuing the flight slabs on either side (proposal 0003)."
