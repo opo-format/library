@@ -1,6 +1,6 @@
 id: "curtain-wall-stick"
 name: "Stick curtain wall"
-version: "0.10.0"
+version: "0.10.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-16"
@@ -1063,6 +1063,14 @@ rules:
     run_lengths:
       expr: "if is_face then [face_width] else for k in 1..count(surface.baseline) - 1 return sqrt((surface.baseline[k + 1][1] - surface.baseline[k][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k + 1][2] - surface.baseline[k][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))"
       note: "Length of each straight run of the baseline."
+    qto_length: "sum(run_lengths)"
+    qto_slope_height: "if is_face then height else height / cos(lean)"
+    qto_gross_side:
+      expr: "if is_face then sqrt(face_normal[1] ** 2 + face_normal[2] ** 2 + face_normal[3] ** 2) / 2 else qto_length * qto_slope_height"
+      note: "IFC GrossSideArea: the area of the surface, a polygon face or the developed baseline times the height (along the slope when it leans)."
+    qto_net_side:
+      expr: "if is_face then (if count(holes) = 0 then qto_gross_side else null) else qto_gross_side - sum(append(for h in holes return overlap_area([[0, 0], [qto_length, 0], [qto_length, qto_slope_height], [0, qto_slope_height]], h.outline), 0))"
+      note: "IFC NetSideArea: the gross area less the openings (holes) inside it. Not written for a face with holes."
     run_room:
       expr: "for k in 1..count(run_lengths) return run_lengths[k] - (if k = 1 then edge_w_v / 2 else if corner_turns[k - 1].left then reach_outside else reach_inside) - (if k = count(run_lengths) then edge_w_v / 2 else if corner_turns[k].left then reach_outside else reach_inside)"
       note: "Length left in each straight run of the baseline once the members at its two ends have taken their share."
@@ -1322,6 +1330,13 @@ materials:
   - "mineral_wool"
 ifc:
   class: "IfcCurtainWall"
+  quantities:
+    Qto_CurtainWallQuantities:
+      values:
+        Length: "qto_length"
+        Height: "height"
+        GrossSideArea: "qto_gross_side"
+        NetSideArea: "qto_net_side"
   predefinedType: "\"USERDEFINED\""
   objectType: "\"STICK\""
   parameter_pset: "OPO_Parameters"
