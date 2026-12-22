@@ -137,6 +137,28 @@ parameters:
     option_labels:
       treads: "Open treads"
       blocks: "Block under each tread"
+  riser_type:
+    type: "choice"
+    default: "closed"
+    label: "Risers"
+    group: "Treads"
+    visible: "structure = \"treads\""
+    options:
+      - "closed"
+      - "open"
+    option_labels:
+      closed: "Riser board under the front of each tread"
+      open: "Open: the treads stand free (a support is added by the application)"
+    description: "Closed: a riser board under the front of every tread joins it to the tread below and the first one to the floor, so the treads are held up. Open: nothing holds the treads."
+  riser_thickness:
+    type: "length"
+    default: 0.02
+    label: "Riser board thickness"
+    group: "Treads"
+    visible: "structure = \"treads\" and riser_type = \"closed\""
+    limits:
+      min: 0.01
+      max: 0.1
   tread_thickness:
     type: "length"
     default: 0.04
@@ -478,6 +500,14 @@ recipe:
       as: "n"
       do: "extrude(band(sub_curve(walkline, first_tread_offset + (n - 1) * going, first_tread_offset + n * going), left_width, -right_width), if structure = \"blocks\" then block_bottom[n] else n * riser - tread_thickness, n * riser)"
     note: "One exact extrusion per tread: the band between the left and the right side of that piece of the walkline, with true arcs."
+  riser_boards:
+    op: "for_each"
+    when: "structure = \"treads\" and riser_type = \"closed\""
+    args:
+      items: "if going > 0.05 then for k in 1..treads return k else []"
+      as: "n"
+      do: "extrude(band(sub_curve(walkline, first_tread_offset + (n - 1) * going, first_tread_offset + (n - 1) * going + riser_thickness), left_width, -right_width), max(0, (n - 1) * riser - tread_thickness), n * riser - tread_thickness)"
+    note: "A riser board under the front of each tread, from the end face of the tread below (the floor for the first) to the underside of this tread."
   rails_lines:
     op: "for_each"
     plane: "profile"
@@ -548,6 +578,8 @@ representations:
     items:
       - geometry: "treads_body"
         material: "tread_material"
+      - geometry: "riser_boards"
+        material: "tread_material"
       - geometry: "rails_lines"
         material: "tread_material"
       - geometry: "rails_arcs"
@@ -568,6 +600,9 @@ representations:
       - geometry: "treads_body"
         material: "tread_material"
         part: "Treads"
+      - geometry: "riser_boards"
+        material: "tread_material"
+        part: "Risers"
       - geometry: "rails_lines"
         material: "tread_material"
         part: "Handrail"
@@ -590,6 +625,9 @@ representations:
       - geometry: "treads_body"
         material: "tread_material"
         part: "Treads"
+      - geometry: "riser_boards"
+        material: "tread_material"
+        part: "Risers"
       - geometry: "rails_lines"
         material: "tread_material"
         part: "Handrail"
