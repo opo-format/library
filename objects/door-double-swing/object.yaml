@@ -1,6 +1,6 @@
 id: "door-double-swing"
 name: "Double swing door"
-version: "0.5.0"
+version: "0.5.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-02"
@@ -764,6 +764,10 @@ rules:
       expr: "[bottom_gap + mm(250), bottom_gap + hinge_leaf_height - mm(250), bottom_gap + hinge_leaf_height / 2]"
       note: "Typical hinge positions (250 mm from leaf ends, third hinge centred). Not a norm value."
   checks:
+    frame_in_wall:
+      expr: "(cut_depth > 0 and cut_depth < host.thickness) or (seat_y + lining_depth / 2 <= host.face_front + 0.001 and seat_y - lining_depth / 2 >= -host.face_back - 0.001)"
+      severity: "warning"
+      message: "The frame is deeper than the wall (with its offset): it sticks out of the wall on one or both sides."
     pointed_rise_makes_apex:
       expr: "not(pointed) or arch_rise >= opening_width / 2 - 0.000001"
       severity: "warning"

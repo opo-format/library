@@ -1,6 +1,6 @@
 id: "door-single-swing"
 name: "Single swing door"
-version: "0.11.0"
+version: "0.11.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-01"
@@ -840,6 +840,10 @@ rules:
       expr: "glass_height / (muntin_rows + 1) - muntin_width"
       note: "Clear glass between two horizontal bars (or a bar and the edge of the glass)."
   checks:
+    frame_in_wall:
+      expr: "(cut_depth > 0 and cut_depth < host.thickness) or (seat_y + lining_depth / 2 <= host.face_front + 0.001 and seat_y - lining_depth / 2 >= -host.face_back - 0.001)"
+      severity: "warning"
+      message: "The frame is deeper than the wall (with its offset): it sticks out of the wall on one or both sides."
     arch_rise_fits_width:
       expr: "not(round_arch) or arch_rise <= opening_width / 2 + 0.000001"
       severity: "error"
