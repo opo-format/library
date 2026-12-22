@@ -58,61 +58,59 @@ parameters:
     description: "Market designation: the first digit is the number of panels, the second the number of convector fins. Illustrative layer sizes, to_verify against maker data."
   length:
     type: "length"
-    default: 1.0
+    default: {value: 1.0, status: to_verify, note: "Illustrative value, to verify. Typical market range 0.4 to 3.0 m in 0.1 m steps (not a norm)."}
     label: "Length"
     group: "Size"
     limits:
       min: 0.3
       max: 6
-    description: "Illustrative default, to_verify. Typical market range 0.4 to 3.0 m in 0.1 m steps (not a norm)."
   height:
     type: "length"
-    default: 0.6
+    default: {value: 0.6, status: to_verify, note: "Illustrative value, to verify. Typical market range 0.3 to 0.9 m; a towel rail is taller."}
     label: "Height"
     group: "Size"
     limits:
       min: 0.1
       max: 2.5
-    description: "Illustrative default, to_verify. Typical market range 0.3 to 0.9 m; a towel rail is taller. For a trench convector the depth of the trench."
+    description: "For a trench convector the depth of the trench."
   column_rows:
     type: "integer"
-    default: 2
+    default: {value: 2, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data."}
+    description: "Tubes are 0.025 m across at 0.046 m along the length and 0.045 m between rows (illustrative)."
     label: "Tube rows"
     group: "Size"
     visible: "kind = \"column\""
     limits:
       min: 2
       max: 6
-    description: "Illustrative default, to_verify. Tubes are 0.025 m across at 0.046 m along the length and 0.045 m between rows (illustrative)."
   trench_width:
     type: "length"
-    default: 0.2
+    default: {value: 0.2, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
     label: "Trench width"
     group: "Size"
     visible: "kind = \"trench\""
     limits:
       min: 0.1
       max: 0.6
-    description: "Illustrative default, to_verify."
   wall_distance:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
     label: "Distance from the wall"
     group: "Placement"
     limits:
       min: 0.01
       max: 0.3
-    description: "Illustrative default, to_verify. From the wall face to the back of the body; for a trench convector, to the edge of the trench."
+    description: "From the wall face to the back of the body; for a trench convector, to the edge of the trench."
   floor_clearance:
     type: "length"
-    default: 0.1
+    default: {value: 0.1, status: to_verify, note: "Illustrative value 0.1 m (4 in), to verify."}
     label: "Clearance above the floor"
     group: "Placement"
     visible: "kind != \"trench\""
     limits:
       min: 0
       max: 0.6
-    description: "Illustrative default 0.1 m (4 in), to_verify. Bottom of the body above the finished floor."
+    description: "Bottom of the body above the finished floor."
   window_sill_height:
     type: "length"
     default: 0
@@ -146,40 +144,39 @@ parameters:
     description: "The end of the body, seen from the front, where the connections are."
   hw_size:
     type: "length"
-    default: 0.015
+    default: {value: 0.015, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
     label: "Heating water connection outside diameter"
     group: "Connection"
     limits:
       min: 0.008
       max: 0.1
-    description: "Illustrative default, to_verify."
   output:
     type: "number"
-    default: 0
+    default: {value: 0, status: to_verify, note: "No value is entered; it comes from the maker's data sheet."}
+    description: "Data only, in W at the EN 442 test conditions of the maker. 0 means not given."
     label: "Heat output (W)"
     group: "Data"
     limits:
       min: 0
       max: 20000
-    description: "Data only, in W at the EN 442 test conditions of the maker. 0 means not given. to_verify: no value is entered; it comes from the maker's data sheet."
   clearance_front:
     type: "length"
-    default: 0.1
+    default: {value: 0.1, status: illustrative, note: "Project or maker value; illustrative default."}
+    description: "Project or maker value."
     label: "Clearance in front"
     group: "Clearance"
     limits:
       min: 0
       max: 3
-    description: "Project or maker value; illustrative default."
   clearance_side:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: illustrative, note: "Project or maker value; illustrative default."}
+    description: "Project or maker value."
     label: "Clearance at the sides"
     group: "Clearance"
     limits:
       min: 0
       max: 1
-    description: "Project or maker value; illustrative default."
   symbol_code:
     type: "text"
     default: "RAD"
