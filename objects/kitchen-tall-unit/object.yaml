@@ -197,30 +197,48 @@ parameters:
     label: "Appliance front"
     group: "Materials"
     options: "materials"
+values:
+  shaker_relief: {value: 0.004, status: illustrative, note: "How far the raised panel of a shaker front stands proud of the front, and so how far a handle moves out; illustrative size."}
+  shaker_inset: {value: 0.06, status: illustrative, note: "Distance of the raised panel of a shaker front from the edges of the front; illustrative size."}
+  oven_microwave_gap: {value: 0.01, status: illustrative, note: "Gap between the oven and the microwave in a combined niche; illustrative size."}
+  fridge_only_share: {value: 0.8, status: illustrative, note: "Height of the niche of a fridge without freezer as a share of the niche of a fridge freezer; illustrative share, to check against maker data."}
+  min_front_height: {value: 0.1, status: illustrative, note: "Least height of a front that is drawn (the check message says 10 cm); illustrative size."}
+  negligible_front_height: {value: 0.01, status: illustrative, note: "Height under which a front is taken as absent (the check message says 1 cm); illustrative size."}
+  handle_edge_offset: {value: 0.15, status: illustrative, note: "Distance of the handle from the edge of the front it is near; illustrative size."}
+  handle_height_single: {value: 1.0, status: illustrative, note: "Height of the handle on a unit without niche and without split front; illustrative size."}
+  min_carcase_height: {value: 0.8, status: illustrative, note: "Least height of the carcase above the plinth (the check message says 80 cm); illustrative check limit."}
+  niche_top_margin: {value: 0.05, status: illustrative, note: "Least wall left above the appliance niche; illustrative check limit."}
+  appliance_front_proud: {value: 0.01, status: illustrative, note: "How far the appliance front stands in front of the unit front plane; illustrative size."}
+  appliance_front_depth: {value: 0.02, status: illustrative, note: "How far the appliance front reaches behind the unit front plane; illustrative size."}
+  bar_half_width: {value: 0.0075, status: illustrative, note: "Half the width of a bar handle; illustrative size."}
+  bar_standoff: {value: 0.03, status: illustrative, note: "How far a bar handle stands out from the front; illustrative size."}
+  knob_half_size: {value: 0.015, status: illustrative, note: "Half the side of a knob handle; illustrative size."}
+  knob_standoff: {value: 0.025, status: illustrative, note: "How far a knob handle stands out from the front; illustrative size."}
+
 rules:
   derived:
-    shaker_t: "if front_style = \"shaker\" then 0.004 else 0"
+    shaker_t: "if front_style = \"shaker\" then shaker_relief else 0"
     has_niche: "housing != \"none\""
     is_fridge: "housing = \"fridge\" or housing = \"fridge_freezer\""
-    niche_h: "if housing = \"oven\" then oven_niche_height else if housing = \"oven_microwave\" then 2 * oven_niche_height + 0.01 else if housing = \"fridge\" then 0.8 * fridge_niche_height else if housing = \"fridge_freezer\" then fridge_niche_height else 0"
+    niche_h: "if housing = \"oven\" then oven_niche_height else if housing = \"oven_microwave\" then 2 * oven_niche_height + oven_microwave_gap else if housing = \"fridge\" then fridge_only_share * fridge_niche_height else if housing = \"fridge_freezer\" then fridge_niche_height else 0"
     niche_z0: "if is_fridge then plinth_height else oven_niche_bottom"
     niche_z1: "niche_z0 + niche_h"
     lower_top: "if has_niche then niche_z0 else if fronts = \"split_2\" then split_height else plinth_height"
     upper_bottom: "if has_niche then niche_z1 else if fronts = \"split_2\" then split_height else plinth_height"
-    has_lower: "lower_top - plinth_height > 0.1"
-    has_upper: "height - upper_bottom > 0.1"
+    has_lower: "lower_top - plinth_height > min_front_height"
+    has_upper: "height - upper_bottom > min_front_height"
     lower_h: "lower_top - plinth_height"
     upper_h: "height - upper_bottom"
-    lower_hz: "lower_top - 0.15"
-    upper_hz: "if has_niche or fronts = \"split_2\" then upper_bottom + 0.15 else 1.0"
+    lower_hz: "lower_top - handle_edge_offset"
+    upper_hz: "if has_niche or fronts = \"split_2\" then upper_bottom + handle_edge_offset else handle_height_single"
     handle_h: "0.2"
   checks:
     carcase_has_height:
-      expr: "height - plinth_height > 0.8"
+      expr: "height - plinth_height > min_carcase_height"
       severity: "error"
       message: "The height leaves less than 80 cm for the carcase."
     niche_fits:
-      expr: "niche_z1 <= height - 0.05"
+      expr: "niche_z1 <= height - niche_top_margin"
       severity: "error"
       message: "The appliance niche reaches above the top of the unit."
     niche_clear_of_plinth:
@@ -228,7 +246,7 @@ rules:
       severity: "error"
       message: "The appliance niche starts below the plinth."
     no_sliver_front:
-      expr: "(lower_h <= 0.01 or lower_h > 0.1) and (upper_h <= 0.01 or upper_h > 0.1)"
+      expr: "(lower_h <= negligible_front_height or lower_h > min_front_height) and (upper_h <= negligible_front_height or upper_h > min_front_height)"
       severity: "warning"
       message: "A front between 1 cm and 10 cm high is left and is not drawn."
 recipe:
@@ -258,8 +276,8 @@ recipe:
     op: "box"
     when: "has_niche"
     args:
-      min: "[-width / 2 + carcase_thickness, -0.01, niche_z0 + front_gap]"
-      max: "[width / 2 - carcase_thickness, 0.02, niche_z1 - front_gap]"
+      min: "[-width / 2 + carcase_thickness, -appliance_front_proud, niche_z0 + front_gap]"
+      max: "[width / 2 - carcase_thickness, appliance_front_depth, niche_z1 - front_gap]"
   front_lower_plain:
     op: "box"
     when: "has_lower"
@@ -276,14 +294,14 @@ recipe:
     op: "box"
     when: "has_lower and front_style = \"shaker\""
     args:
-      min: "[-width / 2 + 0.06, -front_thickness - 0.004, plinth_height + 0.06]"
-      max: "[width / 2 - 0.06, -front_thickness, lower_top - 0.06]"
+      min: "[-width / 2 + shaker_inset, -front_thickness - shaker_relief, plinth_height + shaker_inset]"
+      max: "[width / 2 - shaker_inset, -front_thickness, lower_top - shaker_inset]"
   shaker_upper_plain:
     op: "box"
     when: "has_upper and front_style = \"shaker\""
     args:
-      min: "[-width / 2 + 0.06, -front_thickness - 0.004, upper_bottom + 0.06]"
-      max: "[width / 2 - 0.06, -front_thickness, height - 0.06]"
+      min: "[-width / 2 + shaker_inset, -front_thickness - shaker_relief, upper_bottom + shaker_inset]"
+      max: "[width / 2 - shaker_inset, -front_thickness, height - shaker_inset]"
   pull_recess_lower:
     op: "box"
     when: "has_lower and handle = \"recessed\""
@@ -307,8 +325,8 @@ recipe:
     op: "box"
     when: "has_lower and handle = \"bar\""
     args:
-      min: "[-0.0075, -front_thickness - shaker_t - 0.03, lower_hz - handle_h / 2]"
-      max: "[0.0075, -front_thickness - shaker_t, lower_hz + handle_h / 2]"
+      min: "[-bar_half_width, -front_thickness - shaker_t - bar_standoff, lower_hz - handle_h / 2]"
+      max: "[bar_half_width, -front_thickness - shaker_t, lower_hz + handle_h / 2]"
   pull_recess_upper:
     op: "box"
     when: "has_upper and handle = \"recessed\""
@@ -332,20 +350,20 @@ recipe:
     op: "box"
     when: "has_upper and handle = \"bar\""
     args:
-      min: "[-0.0075, -front_thickness - shaker_t - 0.03, upper_hz - handle_h / 2]"
-      max: "[0.0075, -front_thickness - shaker_t, upper_hz + handle_h / 2]"
+      min: "[-bar_half_width, -front_thickness - shaker_t - bar_standoff, upper_hz - handle_h / 2]"
+      max: "[bar_half_width, -front_thickness - shaker_t, upper_hz + handle_h / 2]"
   handle_knob_lower:
     op: "box"
     when: "has_lower and handle = \"knob\""
     args:
-      min: "[-0.015, -front_thickness - shaker_t - 0.025, lower_hz - 0.015]"
-      max: "[0.015, -front_thickness - shaker_t, lower_hz + 0.015]"
+      min: "[-knob_half_size, -front_thickness - shaker_t - knob_standoff, lower_hz - knob_half_size]"
+      max: "[knob_half_size, -front_thickness - shaker_t, lower_hz + knob_half_size]"
   handle_knob_upper:
     op: "box"
     when: "has_upper and handle = \"knob\""
     args:
-      min: "[-0.015, -front_thickness - shaker_t - 0.025, upper_hz - 0.015]"
-      max: "[0.015, -front_thickness - shaker_t, upper_hz + 0.015]"
+      min: "[-knob_half_size, -front_thickness - shaker_t - knob_standoff, upper_hz - knob_half_size]"
+      max: "[knob_half_size, -front_thickness - shaker_t, upper_hz + knob_half_size]"
   plan_outline:
     op: "rectangle"
     plane: "xy"
