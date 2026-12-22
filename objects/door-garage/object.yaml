@@ -161,6 +161,10 @@ parameters:
     group: "Materials"
     options: "materials"
 slots: {}
+values:
+  track_allowance: {value: 0.5, status: to_verify, note: "Working allowance added to the door height for the length of the horizontal track behind the wall; illustrative, to verify against the maker's track length."}
+  void_margin: {value: 0.01, status: illustrative, note: "How far the cut in the host reaches past the wall faces, so the cut is clean; a design choice, not a norm value."}
+  min_panel_width: {value: 0.8, status: illustrative, note: "Narrowest clear panel the door may have (check limit; the message says 800 mm); illustrative, not from a norm."}
 rules:
   derived:
     opening_width: "nominal_width"
@@ -189,14 +193,14 @@ rules:
       note: "Number of sections."
     sec_h: "panel_h / n"
     track_length:
-      expr: "if roller then 0 else opening_height + 0.5"
+      expr: "if roller then 0 else opening_height + track_allowance"
       note: "Horizontal track behind the wall: the door height plus a working allowance (illustrative, to_verify)."
     drum_d: "headroom"
-    void_from: "y_back - mm(10)"
-    void_to: "y_front + mm(10)"
+    void_from: "y_back - void_margin"
+    void_to: "y_front + void_margin"
   checks:
     panel_min:
-      expr: "panel_x1 - panel_x0 >= mm(800)"
+      expr: "panel_x1 - panel_x0 >= min_panel_width"
       severity: "error"
       message: "The panel is narrower than 800 mm."
     rail_in_wall:
@@ -798,5 +802,12 @@ ifc:
       - "PanelWidth"
       - "PanelOperation"
       - "PanelPosition"
+  quantities:
+    Qto_DoorBaseQuantities:
+      values:
+        Width: "opening_width"
+        Height: "opening_height"
+        Area: "(opening_width) * (opening_height)"
+        Perimeter: "2 * ((opening_width) + (opening_height))"
   parameter_pset: "OPO_Parameters"
   note: "Sectional and up-and-over use USERDEFINED (ObjectType SECTIONAL / UP_AND_OVER) until the IFC definitions of the LIFTING_* values are confirmed to fit (see the sheet)."

@@ -161,6 +161,14 @@ parameters:
     label: "Rail"
     group: "Materials"
     options: "materials"
+values:
+  hinged_door_max_width: {value: 1.0, status: illustrative, note: "Widest hinged door before it is heavy and swings wide; an illustrative limit, not a norm value (the check message says so)."}
+  carcase_min_height: {value: 0.5, status: illustrative, note: "Least height the carcase keeps above the plinth (the check message says 50 cm); illustrative, not from a norm."}
+  rail_clearance: {value: 0.05, status: illustrative, note: "Clear height wanted between the rail and the top panel; illustrative, not from a norm."}
+  back_thickness: {value: 0.006, status: illustrative, note: "Thickness of the back panel, and the setback of the shelves from the back; typical hardboard back, no maker table entered."}
+  rail_half_height: {value: 0.015, status: illustrative, note: "Half the height of the hanging rail, drawn as a box 0.03 m high at the rail height; illustrative size."}
+  hat_shelf_rise: {value: 0.2, status: illustrative, note: "Height of the hat shelf above the rail; illustrative size."}
+  slide_track_gap: {value: 0.005, status: illustrative, note: "Clear gap between the sliding door tracks (rear door offset); illustrative size."}
 rules:
   derived:
     width: "modules * module_width"
@@ -175,18 +183,18 @@ rules:
     shelf_count: "max(0, floor(inner_height / shelf_pitch) - 1)"
     shelf_zs: "for j in 1..shelf_count return plinth_height + panel_thickness + j * shelf_pitch"
     slide_width: "(width + (modules - 1) * slide_overlap) / modules"
-    slide_items: "for i in 1..modules return [-width / 2 + (i - 1) * (slide_width - slide_overlap), if i - 2 * floor(i / 2) = 1 then -door_thickness else -2 * door_thickness - 0.005]"
+    slide_items: "for i in 1..modules return [-width / 2 + (i - 1) * (slide_width - slide_overlap), if i - 2 * floor(i / 2) = 1 then -door_thickness else -2 * door_thickness - slide_track_gap]"
   checks:
     plinth_lower_than_unit:
-      expr: "plinth_height < height - 0.5"
+      expr: "plinth_height < height - carcase_min_height"
       severity: "error"
       message: "The plinth leaves less than 50 cm for the carcase."
     rail_inside_carcase:
-      expr: "rail_height < height - plinth_height - panel_thickness - 0.05"
+      expr: "rail_height < height - plinth_height - panel_thickness - rail_clearance"
       severity: "warning"
       message: "The rail is too close to the top panel."
     hinged_door_width:
-      expr: "doors != \"hinged\" or module_width <= 1.0"
+      expr: "doors != \"hinged\" or module_width <= hinged_door_max_width"
       severity: "warning"
       message: "A hinged door wider than 1.0 m is heavy and swings wide (illustrative limit, not a norm value)."
     sliding_needs_two:
@@ -218,7 +226,7 @@ recipe:
     args:
       items: "module_xs"
       as: "c"
-      do: "box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - 0.006, plinth_height + panel_thickness], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth, height - panel_thickness])"
+      do: "box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - back_thickness, plinth_height + panel_thickness], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth, height - panel_thickness])"
     note: "The back fits between the side panels, the bottom and the top."
   plinth_body:
     op: "box"
@@ -254,19 +262,19 @@ recipe:
     args:
       items: "hang_xs"
       as: "c"
-      do: "box([c - module_width / 2 + panel_thickness, 0.25, rail_height - 0.015], [c + module_width / 2 - panel_thickness, 0.28, rail_height + 0.015])"
+      do: "box([c - module_width / 2 + panel_thickness, 0.25, rail_height - rail_half_height], [c + module_width / 2 - panel_thickness, 0.28, rail_height + rail_half_height])"
   hat_shelves:
     op: "for_each"
     args:
       items: "hang_xs"
       as: "c"
-      do: "box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), 0, rail_height + 0.2], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - 0.006, rail_height + 0.2 + panel_thickness])"
+      do: "box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), 0, rail_height + hat_shelf_rise], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - back_thickness, rail_height + hat_shelf_rise + panel_thickness])"
   shelves:
     op: "for_each"
     args:
       items: "shelf_zs"
       as: "z"
-      do: "union(for c in shelf_xs return box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), 0, z], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - 0.006, z + panel_thickness]))"
+      do: "union(for c in shelf_xs return box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), 0, z], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - back_thickness, z + panel_thickness]))"
   plan_outline:
     op: "rectangle"
     plane: "xy"
