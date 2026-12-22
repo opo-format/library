@@ -49,6 +49,12 @@ parameters:
     limits:
       min: 0.1
       max: 10
+  floor_makes_last_riser:
+    type: "boolean"
+    default: true
+    label: "Upper floor makes the last riser"
+    group: "Geometry"
+    description: "On: the last step of the stair is one riser below the upper floor and the floor edge makes the last riser. Off: every riser has its tread, so the last tread is level with the upper floor and the going is a little shorter. Same name and meaning on every stair."
   max_riser:
     type: "length"
     default: 0.18
@@ -381,8 +387,8 @@ rules:
     risers: "ceiling(total_rise / max_riser)"
     riser: "total_rise / risers"
     treads:
-      expr: "risers - 1"
-      note: "The upper floor level is the top of the last riser, so one tread fewer than risers."
+      expr: "if floor_makes_last_riser then risers - 1 else risers"
+      note: "With the floor making the last riser, one tread fewer than risers; otherwise every riser has its tread and the last tread is level with the upper floor (the going is then shared over one more tread)."
     walkline_length: "length(walkline)"
     arrow_tip: "point_at(walkline, walkline_length)"
     arrow_dir:
