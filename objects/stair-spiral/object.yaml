@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "C-05"
-description: "Spiral stair around a centre column: risers from the rise and the largest riser, fan-shaped open treads of one angle each with a thickness, a landing at the top with its own angle, turning left or right, and a helical handrail on the outer side. The treads are exact sectors with true arcs and the handrail is a round bar swept along a true helix (a revolve with a rise). Risers boards, an outer stringer and balusters are not modelled yet. Defaults are illustrative design values, not norm values; the shared stairs rule sets give UK and US limits."
+description: "Spiral stair around a centre column: risers from the rise and the largest riser, fan-shaped open treads of one angle each with a thickness, a landing at the top with its own angle, turning left or right, and a helical handrail on the outer side. The treads are exact sectors with true arcs and the handrail is a round bar swept along a true helix (a revolve with a rise). Risers boards, an outer stringer and balusters under the handrail are options. Defaults are illustrative design values, not norm values; the shared stairs rule sets give UK and US limits."
 tags:
   - "stair"
   - "spiral"
@@ -17,7 +17,7 @@ references:
     role: "IFC parameters"
     used: "Class, predefined type SPIRAL_STAIR, Pset_StairCommon property names."
 sheet:
-  scope: "Centre column with fan-shaped open treads around it, a landing at the top, and a helical handrail on the outer side. Risers are optional (closed risers); an outer stringer and balusters are not modelled yet."
+  scope: "Centre column with fan-shaped open treads around it, a landing at the top, and a helical handrail on the outer side. Risers are optional (closed risers); an outer stringer and balusters under the handrail are options."
   not_in_scope:
     - "helical stairs without a column (later)"
     - "closed risers, outer stringer and balusters (later)"
@@ -142,6 +142,37 @@ parameters:
       min: 0.01
       max: 0.05
     description: "Thickness of the riser board under the front edge of each tread."
+  balusters:
+    type: "boolean"
+    default: false
+    label: "Balusters under the handrail"
+    group: "Railings"
+    description: "A round post on every tread, from the tread up to the handrail. Needs the handrail."
+  stringer:
+    type: "boolean"
+    default: false
+    label: "Outer stringer"
+    group: "Treads"
+    description: "A helical plate outside the ends of the treads, climbing with them."
+  stringer_thickness:
+    type: "length"
+    default: 0.04
+    label: "Stringer thickness"
+    group: "Treads"
+    visible: "stringer"
+    limits:
+      min: 0.02
+      max: 0.1
+  stringer_depth:
+    type: "length"
+    default: 0.25
+    label: "Stringer depth"
+    group: "Treads"
+    visible: "stringer"
+    limits:
+      min: 0.1
+      max: 0.5
+    description: "Height of the plate. It stands level with the middle of each tread top and hangs this far below."
   handrail:
     type: "boolean"
     default: true
@@ -473,6 +504,31 @@ recipe:
       angle: "turn_sign * turn"
       rise: "treads * riser"
     note: "A round bar along a true helix: the profile turns about the column axis and climbs with the treads."
+  baluster_posts:
+    op: "for_each"
+    when: "handrail and balusters"
+    args:
+      items: "for j in 1..treads return j"
+      as: "j"
+      do: "cylinder([rail_r * cos((a0[j] + a1[j]) / 2), rail_r * sin((a0[j] + a1[j]) / 2), j * riser], [rail_r * cos((a0[j] + a1[j]) / 2), rail_r * sin((a0[j] + a1[j]) / 2), j * riser + handrail_height - handrail_radius], handrail_radius * 0.75)"
+    note: "A round post on each tread under the handrail."
+  stringer_profile:
+    op: "rectangle"
+    plane: "xz"
+    when: "stringer"
+    args:
+      min: "[r_out, riser / 2 - stringer_depth]"
+      max: "[r_out + stringer_thickness, riser / 2]"
+  stringer_body:
+    op: "revolve"
+    when: "stringer"
+    args:
+      profile: "stringer_profile"
+      center: "[0, 0, 0]"
+      axis: "[0, 0, 1]"
+      angle: "turn_sign * turn"
+      rise: "treads * riser"
+    note: "A plate along a true helix outside the ends of the treads."
   outline:
     op: "circle"
     plane: "xy"
@@ -544,6 +600,12 @@ representations:
       - geometry: "handrail_body"
         material: "column_material"
         part: "Handrail"
+      - geometry: "baluster_posts"
+        material: "column_material"
+        part: "Balusters"
+      - geometry: "stringer_body"
+        material: "tread_material"
+        part: "Stringer"
   model.high:
     context: "model"
     lod: "high"
@@ -568,6 +630,12 @@ representations:
       - geometry: "handrail_body"
         material: "column_material"
         part: "Handrail"
+      - geometry: "baluster_posts"
+        material: "column_material"
+        part: "Balusters"
+      - geometry: "stringer_body"
+        material: "tread_material"
+        part: "Stringer"
   plan.low:
     context: "plan"
     lod: "low"
