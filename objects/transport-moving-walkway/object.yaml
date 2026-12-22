@@ -132,6 +132,19 @@ parameters:
     group: "Materials"
     options: "materials"
 slots: {}
+values:
+  max_inclination: {value: 12, status: to_verify, note: "Greatest inclination in degrees as entered from the catalogue sheet. Check against EN 115-1."}
+  band_thickness: {value: 0.05, status: illustrative, note: "Thickness of the pallet band and the deck plates; illustrative size, no maker table entered."}
+  handrail_height: {value: 0.05, status: illustrative, note: "Height of the handrail; illustrative size, no maker table entered."}
+  glass_thickness: {value: 0.012, status: illustrative, note: "Thickness of a glass balustrade panel; illustrative size, no maker table entered."}
+  panel_wall_thickness: {value: 0.02, status: illustrative, note: "Thickness of a balustrade panel that is not glass; illustrative size, no maker table entered."}
+  handrail_half_width: {value: 0.04, status: illustrative, note: "Half the width of the handrail section; illustrative size, no maker table entered."}
+  arrow_start: {value: 0.2, status: illustrative, note: "Distance from the lower end to the start of the direction arrow in the plan; illustrative size, no maker table entered."}
+  arrow_end_gap: {value: 0.1, status: illustrative, note: "Gap between the arrow tip and the upper end in the plan; illustrative size, no maker table entered."}
+  arrow_head_start: {value: 0.25, status: illustrative, note: "Distance from the upper end to where the arrow head starts; illustrative size, no maker table entered."}
+  arrow_head_half_width: {value: 0.075, status: illustrative, note: "Half the width of the arrow head; illustrative size, no maker table entered."}
+  label_offset: {value: 0.12, status: illustrative, note: "Distance from the plan centre line to the direction text; illustrative size, no maker table entered."}
+  code_text_height: {value: 0.0025, status: illustrative, note: "Height of the plan text; illustrative drawing size."}
 rules:
   derived:
     pw: "if pallet_width = \"1.0\" then 1.0 else 0.8"
@@ -139,12 +152,12 @@ rules:
     hw: "hp + side_width"
     rise: "length * tan(inclination)"
     band_t:
-      expr: "0.05"
+      expr: "band_thickness"
       note: "Thickness of the pallet band and the deck plates (illustrative)."
     hr_h:
-      expr: "0.05"
+      expr: "handrail_height"
       note: "Height of the handrail (illustrative)."
-    bal_t: "if balustrade = \"glass\" then 0.012 else 0.02"
+    bal_t: "if balustrade = \"glass\" then glass_thickness else panel_wall_thickness"
     ym: "hp + side_width / 2"
     z_top: "balustrade_height"
     z_glass: "balustrade_height - hr_h"
@@ -156,7 +169,7 @@ rules:
     arrow_label: "if direction = \"reversible\" then \"UP / DOWN\" else \"UP\""
   checks:
     inclination_max:
-      expr: "inclination <= 12"
+      expr: "inclination <= max_inclination"
       severity: "error"
       message: "The inclination is more than 12 degrees (EN 115-1, to_verify)."
 recipe:
@@ -227,15 +240,15 @@ recipe:
     plane: "xz"
     args:
       profile: "rail_profile"
-      from: "ym - 0.04"
-      to: "ym + 0.04"
+      from: "ym - handrail_half_width"
+      to: "ym + handrail_half_width"
   rail_right:
     op: "extrude"
     plane: "xz"
     args:
       profile: "rail_profile"
-      from: "-ym - 0.04"
-      to: "-ym + 0.04"
+      from: "-ym - handrail_half_width"
+      to: "-ym + handrail_half_width"
   landing_bottom:
     op: "box"
     args:
@@ -262,19 +275,19 @@ recipe:
     op: "polyline"
     plane: "xy"
     args:
-      points: "[[0.2, 0], [length - 0.1, 0]]"
+      points: "[[arrow_start, 0], [length - arrow_end_gap, 0]]"
   arrow:
     op: "polyline"
     plane: "xy"
     args:
-      points: "[[length - 0.25, -0.075], [length - 0.1, 0], [length - 0.25, 0.075]]"
+      points: "[[length - arrow_head_start, -arrow_head_half_width], [length - arrow_end_gap, 0], [length - arrow_head_start, arrow_head_half_width]]"
   label:
     op: "text"
     plane: "xy"
     args:
-      at: "[0.2, -0.12]"
+      at: "[arrow_start, -label_offset]"
       value: "arrow_label"
-      height: "0.0025"
+      height: "code_text_height"
 representations:
   model.low:
     context: "model"
