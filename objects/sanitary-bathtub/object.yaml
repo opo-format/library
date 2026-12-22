@@ -119,7 +119,7 @@ parameters:
     default: "front"
     label: "Bath panel"
     group: "Panel"
-    visible: "type != \"freestanding\""
+    visible: "type != \"freestanding\" and shape = \"rectangle\""
     options:
       - "front"
       - "front_end"
@@ -128,13 +128,13 @@ parameters:
       front: "Front"
       front_end: "Front and end"
       none: "None"
-    description: "Panel on the front (away from the wall) and, for front_end, on the end of positive x. Ignored for a freestanding bath."
+    description: "Panel on the front (away from the wall) and, for front_end, on the end of positive x. Ignored for a freestanding bath and for the double-ended and oval shapes, whose curved sides a flat panel would not meet."
   panel_thickness:
     type: "length"
     default: 0.02
     label: "Panel thickness"
     group: "Panel"
-    visible: "type != \"freestanding\" and panel != \"none\""
+    visible: "type != \"freestanding\" and shape = \"rectangle\" and panel != \"none\""
     limits:
       min: 0.005
       max: 0.1
@@ -211,8 +211,8 @@ parameters:
 rules:
   derived:
     foot: "if type = \"freestanding\" then foot_height else 0"
-    has_panel: "type != \"freestanding\" and panel != \"none\""
-    has_end_panel: "type != \"freestanding\" and panel = \"front_end\""
+    has_panel: "type != \"freestanding\" and panel != \"none\" and shape = \"rectangle\""
+    has_end_panel: "has_panel and panel = \"front_end\""
     outer_rx: "if shape = \"oval\" then length / 2 * 0.999 else if shape = \"double_ended\" then min(width / 2, length / 2 * 0.999) else min(corner_radius, length / 2 * 0.999)"
     outer_ry: "if shape = \"oval\" then width / 2 * 0.999 else if shape = \"double_ended\" then width / 2 * 0.999 else min(corner_radius, width / 2 * 0.999)"
     inner_length: "length - 2 * rim_width"
@@ -295,11 +295,18 @@ recipe:
       profile: "bowl_outline"
       from: "bowl_bottom"
       to: "rim_height + 0.01"
+  waste_hole:
+    op: "cylinder"
+    args:
+      start: "[waste_x, width / 2, rim_height + 0.01]"
+      end: "waste_to"
+      radius: "waste_size / 2"
+    note: "The hole in the tub floor that the waste pipe passes through."
   tub:
     op: "difference"
     args:
       a: "shell"
-      b: "bowl_cut"
+      b: "[bowl_cut, waste_hole]"
   panel_front:
     op: "box"
     when: "has_panel"

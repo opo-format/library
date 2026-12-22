@@ -1,6 +1,6 @@
 id: "railing-guard"
 name: "Railing / guard"
-version: "0.8.0"
+version: "0.9.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-07"
@@ -26,7 +26,7 @@ sheet:
   ifc: "IfcRailing · GUARDRAIL / BALUSTRADE · `Pset_RailingCommon` (Height, Diameter, IsExternal)"
   based_on: "Bonsai railing generator (reference: FRAMELESS_PANEL and other types) · IFC · `guards`, `handrails`."
   inputs: "Slot `path` (polyline / curve in plan; on stairs the host stair supplies the 3D pitch path) · host: slab edge, stair flight, ramp."
-  parameters: "`height` (default from rule set: 42\" IBC / 36\" IRC; EU no EN/ISO value, default 1.0 m (project value)) · `infill` balusters | rails | glass | mesh · `baluster_spacing` (max clear gap from rule set: 4\" US, 0.1 m UK where required; EU project value, default 0.1 m) · `post_spacing` (default 1.2 m / 4') · profiles: top rail, posts, balusters (preset sections) · `with_posts` · `post_place`, `infill_place`, `rail_place` (inside, centre or outside the path) with `*_distance` · `rail_lift`, `rail_stop_start`, `rail_stop_end` · `baluster_spread`, `baluster_top_gap` · `post_turn`, `rail_shape` (round, square or drawn outline) and `infill_shape` (round or square) with `rail_turn` and `infill_turn` (degrees) · `mount` top | side (fascia) · `glass_thickness`, `clamp_type`."
+  parameters: "`height` (default from rule set: 42\" IBC / 36\" IRC; EU no EN/ISO value, default 1.0 m (project value)) · `infill` balusters | rails | glass | mesh · `baluster_spacing` (max clear gap from rule set: 4\" US, 0.1 m UK where required; EU project value, default 0.1 m) · `post_spacing` (default 1.2 m / 4') · profiles: top rail, posts, balusters (preset sections) · `with_posts` · `post_place`, `infill_place`, `rail_place` (inside, centre or outside the path) with `*_distance` · `rail_lift`, `rail_stop_start`, `rail_stop_end` · `middle_rail` with `middle_rail_height` and `middle_rail_distance` · `baluster_spread`, `baluster_top_gap` · `post_turn`, `rail_shape` (round, square or drawn outline) and `infill_shape` (round or square) with `rail_turn` and `infill_turn` (degrees) · `mount` top | side (fascia) · `glass_thickness`, `clamp_type`."
   rules: "Height ≥ rule set (on stairs measured from the pitch line) · clear gap ≤ rule set (computed from spacing and baluster width) · if top rail is the handrail: height within handrail range."
   lod: "3D: low panel · medium posts, top rail, balusters/panel · high + fixings, end returns. Plan: line + posts (medium). Elevation: infill pattern."
 parameters:
@@ -544,6 +544,33 @@ parameters:
       min: 0.0
       max: 2.0
     description: "How far the top rail stops before the last point of the path, measured along the rail."
+  middle_rail:
+    type: "boolean"
+    default: false
+    label: "Middle rail"
+    group: "Top rail"
+    visible: "mount != \"wall\""
+    description: "Adds a second horizontal rail between the foot and the top rail, with its own height and its own place across the path. It has the section of the top rail. The infill and the posts stay as they are."
+  middle_rail_height:
+    type: "length"
+    default: 0.5
+    label: "Middle rail: height"
+    group: "Top rail"
+    visible: "mount != \"wall\" and middle_rail"
+    limits:
+      min: 0.05
+      max: 2.0
+    description: "Height of the centre of the middle rail above the guard line. A working default, not a value from a norm."
+  middle_rail_distance:
+    type: "length"
+    default: 0.05
+    label: "Middle rail: distance across"
+    group: "Top rail"
+    visible: "mount != \"wall\" and middle_rail"
+    limits:
+      min: -0.5
+      max: 0.5
+    description: "Sideways distance of the middle rail centre from the guard line; positive is outward (the open side of the path). The default stands the rail against the outer face of the default posts; a working default, not a value from a norm."
   panel_width:
     type: "length"
     default: 1.2
@@ -844,6 +871,12 @@ rules:
     rail_sections:
       expr: "for i in 1..n_seg return {s: for t in rail_angles return for c in 1..3 return rail_path[i][c] + rail_rad * (cos(t) * rail_a[i][c] + sin(t) * rail_v[i][c]) - rail_d[i][c] * rail_rad * (cos(t) * rail_tilt[i].sa + sin(t) * rail_tilt[i].sv), e: for t in rail_angles return for c in 1..3 return rail_path[i + 1][c] + rail_rad * (cos(t) * rail_a[i][c] + sin(t) * rail_v[i][c]) - rail_d[i][c] * rail_rad * (cos(t) * rail_tilt[i].ea + sin(t) * rail_tilt[i].ev)}"
       note: "Two round sections per rail stretch, each cut by the mitre plane at its end, so corners close without a notch."
+    mrail_on:
+      expr: "mount != \"wall\" and middle_rail"
+      note: "Whether the guard has a middle rail."
+    mrail_path:
+      expr: "for i in 1..count(gpath) return [gpath[i][1] + vn[i][1] * middle_rail_distance, gpath[i][2] + vn[i][2] * middle_rail_distance, gpath[i][3] + middle_rail_height]"
+      note: "The line of the middle rail centre: the guard line moved across and up; corners are mitred by the sweep."
     plan_path: "for p in gpath return [p[1], p[2]]"
   checks:
     post_inset_fits:
@@ -951,6 +984,49 @@ recipe:
       as: "q"
       do: "loft([q.s, q.e])"
     note: "Each stretch of the round top rail, mitred at the corners."
+  mrail_profile_drawn:
+    op: "union"
+    plane: "profile"
+    when: "mrail_on and rail_shape = \"drawn\""
+    args:
+      items: "[move(difference(region(rail_outline), for h in rail_holes return region(h)), rail_shift)]"
+    note: "The section of a drawn middle rail in its own plane, the same outline as the top rail."
+  mrail_profile_round:
+    op: "circle"
+    plane: "profile"
+    when: "mrail_on and rail_shape = \"round\""
+    args:
+      center: "[0, 0]"
+      radius: "top_rail_diameter / 2"
+  mrail_profile_square:
+    op: "rectangle"
+    plane: "profile"
+    when: "mrail_on and rail_shape = \"square\""
+    args:
+      min: "[-top_rail_diameter / 2, -top_rail_diameter / 2]"
+      max: "[top_rail_diameter / 2, top_rail_diameter / 2]"
+  middle_rail_drawn:
+    op: "sweep"
+    when: "mrail_on and rail_shape = \"drawn\""
+    args:
+      profile: "mrail_profile_drawn"
+      path: "mrail_path"
+    note: "The middle rail with a drawn outline: one sweep of the top rail outline along the middle rail line."
+  middle_rail_round:
+    op: "sweep"
+    when: "mrail_on and rail_shape = \"round\""
+    args:
+      profile: "mrail_profile_round"
+      path: "mrail_path"
+    note: "The round middle rail: one sweep of the top rail section along the middle rail line."
+  middle_rail_square:
+    op: "sweep"
+    when: "mrail_on and rail_shape = \"square\""
+    args:
+      profile: "mrail_profile_square"
+      path: "mrail_path"
+      roll: "rail_turn"
+    note: "The square middle rail, turned like the top rail."
   balusters:
     op: "for_each"
     when: "infill = \"balusters\" and has_infill and infill_shape != \"drawn\""
@@ -1094,6 +1170,15 @@ representations:
       - geometry: "top_rail_drawn"
         material: "material"
         part: "Top rail"
+      - geometry: "middle_rail_drawn"
+        material: "material"
+        part: "Middle rail"
+      - geometry: "middle_rail_round"
+        material: "material"
+        part: "Middle rail"
+      - geometry: "middle_rail_square"
+        material: "material"
+        part: "Middle rail"
       - geometry: "balusters"
         material: "material"
         part: "Infill"
@@ -1138,6 +1223,15 @@ representations:
       - geometry: "top_rail_drawn"
         material: "material"
         part: "Top rail"
+      - geometry: "middle_rail_drawn"
+        material: "material"
+        part: "Middle rail"
+      - geometry: "middle_rail_round"
+        material: "material"
+        part: "Middle rail"
+      - geometry: "middle_rail_square"
+        material: "material"
+        part: "Middle rail"
       - geometry: "balusters"
         material: "material"
         part: "Infill"

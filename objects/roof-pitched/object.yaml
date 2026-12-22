@@ -203,6 +203,10 @@ slots:
     type: "points"
     default: []
     description: "Form 'A slope for each edge': a list of [edge, angle]. Edge n runs from boundary point n to point n + 1 (the last edge back to point 1). An angle in degrees above 0 up to 90 is the slope of that edge; 90 makes a gable edge (a vertical wall edge that the roof does not slope away from). An edge not in the list has the slope of 'slope'. The first entry for an edge counts."
+  ridge_line:
+    type: "points"
+    default: []
+    description: "Gable on a rectangle: the place and direction of the ridge given by two points [[x1, y1], [x2, y2]] in plan. The line through them must run along x or along y (the ridge of a gable is parallel to a side); the ridge goes there instead of in the middle (it keeps the height it has in the middle, as for 'Ridge offset', which this replaces). Empty = use 'Ridge along' and 'Ridge offset'."
   outline:
     type: "curve"
     default: null
@@ -267,11 +271,16 @@ rules:
       expr: "l_candidate and l_reflex != null and abs(l_w_x - l_w_y) < 0.000001 and size_x - l_w_x > 0.000001 and size_y - l_w_y > 0.000001"
       note: "An L whose two arms have the same width w. Its hip roof has one ridge along each arm, a hip at the end of each arm, and a valley from the inner corner."
     l_w: "if is_l then l_w_x else null"
+    rl_given: "form = \"gable\" and count(ridge_line) = 2"
+    ro_axis_ok:
+      expr: "not(rl_given) or (count(ridge_line[1]) = 2 and count(ridge_line[2]) = 2 and (abs(ridge_line[2][2] - ridge_line[1][2]) < 0.000001 or abs(ridge_line[2][1] - ridge_line[1][1]) < 0.000001) and abs(ridge_line[2][2] - ridge_line[1][2]) + abs(ridge_line[2][1] - ridge_line[1][1]) > 0.000001)"
+      note: "The two ridge points are different and the line through them runs along x or along y."
     along_x:
-      expr: "if form = \"gable\" then (if ridge_along = \"x\" then true else if ridge_along = \"y\" then false else size_x >= size_y) else size_x >= size_y"
+      expr: "if form = \"gable\" then (if rl_given then abs(ridge_line[2][2] - ridge_line[1][2]) <= abs(ridge_line[2][1] - ridge_line[1][1]) else if ridge_along = \"x\" then true else if ridge_along = \"y\" then false else size_x >= size_y) else size_x >= size_y"
       note: "True when the ridge runs along x."
     len_u: "if along_x then size_x else size_y"
     span_v: "if along_x then size_y else size_x"
+    ro: "if rl_given and ro_axis_ok then (if along_x then ridge_line[1][2] - (y0 + y1) / 2 else ridge_line[1][1] - (x0 + x1) / 2) else ridge_offset"
     dir_x: "cos(shed_direction)"
     dir_y: "sin(shed_direction)"
     shed_proj: "for p in bnd return p[1] * dir_x + p[2] * dir_y"
@@ -294,7 +303,7 @@ rules:
       expr: "not(rounded) or (count(index_of(for t in b_turn return t > 0.000001, false)) = 0 and count(index_of(for i in 1..b_n return (core[modulo(i, b_n) + 1][1] - core[i][1]) * b_u[i][1] + (core[modulo(i, b_n) + 1][2] - core[i][2]) * b_u[i][2] > 0.000001, false)) = 0)"
       note: "Rounded corners need a convex boundary (every turn to the left) whose inset polygon keeps every edge pointing the same way."
     offset_gable:
-      expr: "form = \"gable\" and ridge_offset != 0"
+      expr: "form = \"gable\" and ro != 0"
       note: "A gable with the ridge off the middle: its slopes come from roof_planes, with a different angle on each side."
     general:
       expr: "form = \"by_edge\" or offset_gable or (form = \"hip\" and ((not(is_rect) and not(is_l)) or cut_height > 0 or rounded)) or curved"
@@ -305,8 +314,8 @@ rules:
     unit_rise: "if unit_roof = null then 0 else max(for s in unit_roof.slopes return max(s.hz))"
     run: "if form = \"shed\" then shed_run else if form = \"by_edge\" then 0 else if general then unit_rise + (if rounded then corner_radius else 0) else if is_l then l_w / 2 else span_v / 2"
     og_rise: "if slope_mode = \"angle\" then span_v / 2 * tan(slope) else ridge_height"
-    og_low: "atan2(og_rise, span_v / 2 + ridge_offset)"
-    og_high: "atan2(og_rise, span_v / 2 - ridge_offset)"
+    og_low: "atan2(og_rise, span_v / 2 + ro)"
+    og_high: "atan2(og_rise, span_v / 2 - ro)"
     og_slopes:
       expr: "if offset_gable then (for i in 1..count(bnd) return (if along_x then (if abs(bnd[i][2] - bnd[modulo(i, count(bnd)) + 1][2]) < 0.000001 then (if bnd[i][2] < y0 + 0.000001 then og_low else og_high) else 90) else (if abs(bnd[i][1] - bnd[modulo(i, count(bnd)) + 1][1]) < 0.000001 then (if bnd[i][1] < x0 + 0.000001 then og_low else og_high) else 90))) else null"
       note: "The angle of each edge of the rectangle: the low side, the high side, 90 for the gable ends."
@@ -450,8 +459,12 @@ rules:
       expr: "not(rounded) or (edge_cut = \"plumb\" and count(holes) = 0 and count(cut_by) = 0)"
       severity: "error"
       message: "Rounded corners are not done yet with a square edge cut, holes or a roof that cuts this one."
+    ridge_line_ok:
+      expr: "ro_axis_ok and (count(ridge_line) = 0 or count(ridge_line) = 2)"
+      severity: "error"
+      message: "The ridge line is two different points [[x1, y1], [x2, y2]] on a line that runs along x or along y."
     ridge_offset_ok:
-      expr: "not(offset_gable) or (is_rect and abs(ridge_offset) < span_v / 2 - 0.000001 and reference = \"top\" and edge_cut = \"plumb\" and cut_height = 0)"
+      expr: "not(offset_gable) or (is_rect and abs(ro) < span_v / 2 - 0.000001 and reference = \"top\" and edge_cut = \"plumb\" and cut_height = 0)"
       severity: "error"
       message: "A ridge off the middle needs a rectangular boundary, an offset smaller than half the span, the reference 'top', a plumb cut at the eaves and no flat cut-off."
     curved_ok:
