@@ -169,6 +169,9 @@ slots: {}
 rules:
   derived:
     ceil_z: "level.height"
+    fy:
+      expr: "host.face_front"
+      note: "Front face of the host wall: the back of a sidewall head sits on it. Only the sidewall kind uses it."
     r_body: "0.012"
     t_defl: "0.003"
     t_plate: "0.003"
@@ -251,22 +254,22 @@ recipe:
     op: "cylinder"
     when: "kind = \"sidewall\""
     args:
-      start: "[0, 0, base_z]"
-      end: "[0, s1, base_z]"
+      start: "[0, fy, base_z]"
+      end: "[0, fy + s1, base_z]"
       radius: "r_body"
   side_bulb:
     op: "cylinder"
     when: "kind = \"sidewall\""
     args:
-      start: "[0, s1, base_z]"
-      end: "[0, s2, base_z]"
+      start: "[0, fy + s1, base_z]"
+      end: "[0, fy + s2, base_z]"
       radius: "0.003"
   side_deflector:
     op: "cylinder"
     when: "kind = \"sidewall\""
     args:
-      start: "[0, s2, base_z]"
-      end: "[0, s3, base_z]"
+      start: "[0, fy + s2, base_z]"
+      end: "[0, fy + s3, base_z]"
       radius: "deflector_diameter / 2"
   concealed_cup:
     op: "cylinder"
@@ -301,8 +304,8 @@ recipe:
     plane: "xy"
     when: "kind = \"sidewall\""
     args:
-      min: "[-deflector_diameter / 2, 0]"
-      max: "[deflector_diameter / 2, s3]"
+      min: "[-deflector_diameter / 2, fy]"
+      max: "[deflector_diameter / 2, fy + s3]"
   plan_cut_out:
     op: "circle"
     plane: "xy"
@@ -314,14 +317,14 @@ recipe:
     op: "circle"
     plane: "xy"
     args:
-      center: "[0, if kind = \"sidewall\" then s3 else 0]"
+      center: "[0, if kind = \"sidewall\" then fy + s3 else 0]"
       radius: "coverage_radius"
   plan_code:
     op: "text"
     plane: "xy"
     when: "symbol_code != \"\""
     args:
-      at: "[0, if kind = \"sidewall\" then s3 + 0.04 else deflector_diameter / 2 + 0.04]"
+      at: "[0, if kind = \"sidewall\" then fy + s3 + 0.04 else deflector_diameter / 2 + 0.04]"
       value: "symbol_code"
       height: "0.0025"
 representations:
@@ -542,6 +545,11 @@ representations:
       method: "cut"
 host:
   is_host: false
+  inputs:
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
   mounting:
     pendent: "free: body base on the ceiling underside, head hangs below"
     upright: "free: on a pipe stub under the ceiling, at distance drop below the ceiling underside"
@@ -558,7 +566,7 @@ ports:
     flow_direction: "SINK"
     port_type: "PIPE"
     nominal_size: "pipe_size"
-    position: "[0, 0, port_z]"
+    position: "[0, if kind = \"sidewall\" then fy else 0, port_z]"
     direction: "if kind = \"upright\" then [0, 0, -1] else if kind = \"sidewall\" then [0, -1, 0] else [0, 0, 1]"
 materials:
   - "copper"

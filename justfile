@@ -56,11 +56,11 @@ check: build
     if [ ${#dirs[@]} -gt 0 ]; then {{opo}} check --root build --ifc build/ifc/psets.json "${dirs[@]}"; fi
     {{opo}} audit build
     just opo={{opo}} golden
-    just walls-one-solid
+    just layered-one-solid
 
-# A wall is one solid; no layer geometry in its 3D representations (decision 0028).
-walls-one-solid:
-    python3 ci/walls_one_solid.py
+# Every layered element is one solid in 3D; layer solids only with role layer_solid (decisions 0028, 0031).
+layered-one-solid:
+    python3 ci/layered_one_solid.py
 
 # Regression guard: the generated templates equal the frozen fixtures of the conformance suite
 # in the standard repository (checked out at the commit in opo-spec-version into ./opo-spec).

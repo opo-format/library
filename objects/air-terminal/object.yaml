@@ -214,6 +214,9 @@ rules:
     is_round: "kind = \"diffuser\" and shape = \"round\""
     is_slot: "kind = \"linear_slot\""
     ceil_z: "level.height"
+    wy:
+      expr: "host.face_front"
+      note: "Front face of the host wall: the back of a wall grille or louvre sits on it, the neck and plenum box go into the wall from there. Only the wall kinds use it."
     t: "0.01"
     fx: "if is_slot then slot_length else face_size"
     fy: "if is_slot then slot_width else if is_floor then face_height else face_size"
@@ -263,8 +266,8 @@ recipe:
     op: "box"
     when: "is_wall"
     args:
-      min: "[-fx / 2, 0, mount_height - fz / 2]"
-      max: "[fx / 2, t, mount_height + fz / 2]"
+      min: "[-fx / 2, wy, mount_height - fz / 2]"
+      max: "[fx / 2, wy + t, mount_height + fz / 2]"
   face_box_floor:
     op: "box"
     when: "is_floor"
@@ -288,8 +291,8 @@ recipe:
     op: "cylinder"
     when: "is_wall"
     args:
-      start: "[0, -neck_height, mount_height]"
-      end: "[0, 0, mount_height]"
+      start: "[0, wy - neck_height, mount_height]"
+      end: "[0, wy, mount_height]"
       radius: "neck_diameter / 2"
   neck_floor:
     op: "cylinder"
@@ -308,8 +311,8 @@ recipe:
     op: "box"
     when: "is_wall"
     args:
-      min: "[-px, -neck_height - plenum_height, mount_height - pz]"
-      max: "[px, -neck_height, mount_height + pz]"
+      min: "[-px, wy - neck_height - plenum_height, mount_height - pz]"
+      max: "[px, wy - neck_height, mount_height + pz]"
   plenum_floor:
     op: "box"
     when: "is_floor"
@@ -335,8 +338,8 @@ recipe:
     plane: "xy"
     when: "is_wall"
     args:
-      min: "[-fx / 2, 0]"
-      max: "[fx / 2, t]"
+      min: "[-fx / 2, wy]"
+      max: "[fx / 2, wy + t]"
   plan_diag_a:
     op: "line"
     plane: "xy"
@@ -385,7 +388,7 @@ recipe:
     plane: "xy"
     when: "is_wall"
     args:
-      at: "[0, t / 2]"
+      at: "[0, wy + t / 2]"
       value: "sym"
       height: "0.0025"
 representations:
@@ -588,6 +591,11 @@ representations:
       method: "cut"
 host:
   is_host: false
+  inputs:
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
   mounting:
     diffuser: "on_face: face flush with the ceiling underside at the storey height, neck and plenum box in the ceiling void; the ceiling host cuts a hole of the neck/face outline"
     linear_slot: "on_face: face flush with the ceiling underside, neck and plenum box in the ceiling void"
@@ -605,7 +613,7 @@ ports:
     flow_direction: "SINK"
     port_type: "DUCT"
     nominal_size: "neck_diameter"
-    position: "[0, if is_wall then -neck_height - plenum_height else 0, back_z]"
+    position: "[0, if is_wall then wy - neck_height - plenum_height else 0, back_z]"
     direction: "if is_ceil then [0, 0, 1] else if is_floor then [0, 0, -1] else [0, -1, 0]"
 materials:
   - "steel"
