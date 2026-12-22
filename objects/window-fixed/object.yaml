@@ -1,14 +1,902 @@
-id: "window-fixed"
-name: "Fixed window"
-status: "planned"
-priority: "P2"
-catalogue_id: "O-11"
-ifc:
-  class: "IfcWindow"
-  predefinedType: "WINDOW"
+id: window-fixed
+name: Fixed window
+version: 0.1.0
+status: draft
+priority: P2
+catalogue_id: O-11
+description: 'Fixed window in a wall opening: a frame with one pane that does not open, glazed directly into the frame or held in a fixed sash, with an optional grid of glazing bars, interior and exterior sills, lintel and surround as in window-casement. Also usable as the glazed panel inside a larger window. Defaults are illustrative design values, not maker or norm values.'
+tags:
+- window
+- fixed
+- picture-window
+- glazing
+- openings
+template: IfcWindow
+references:
+- ref: ifc-4.3-add2-ifcwindow
+  role: IFC parameters
+  used: Class, PartitioningType SINGLE_PANEL, panel OperationType FIXEDCASEMENT, Pset_WindowLiningProperties and Pset_WindowPanelProperties names.
+- ref: us-irc
+  role: rules
+  used: Guard height check through the shared rule set.
 sheet:
-  scope: "Fixed glazing in a frame (direct glazed or in a fixed sash), optional grid of fixed panes. Also used as the glazed panel inside O-06."
-  ifc: "IfcWindow · WINDOW · SINGLE_PANEL (or grid) · FIXEDCASEMENT"
-  based_on: "FreeCAD \"Fixed\" preset (reference) · IFC."
-  parameters: "as O-08 without operations; `direct_glazed` (bool)."
-  sizes: "US picture windows: widths 24\"–96\", heights 12\"–60\"; common 36\" × 24\", 48\" × 36\", 48\" × 60\", 60\" × 36\", 72\" × 48\", 96\" × 60\" · EU: as O-08."
+  scope: Fixed glazing in a frame (direct glazed or in a fixed sash), optional grid of fixed panes. Also used as the glazed panel inside O-06.
+  ifc: IfcWindow · WINDOW · SINGLE_PANEL (or grid) · FIXEDCASEMENT
+  based_on: FreeCAD "Fixed" preset (reference) · IFC.
+  parameters: as O-08 without operations; `direct_glazed` (bool).
+  sizes: 'US picture windows: widths 24"–96", heights 12"–60"; common 36" × 24", 48" × 36", 48" × 60", 60" × 36", 72" × 48", 96" × 60" · EU: as O-08.'
+parameters:
+  width:
+    type: length
+    default: 1.2
+    label: Width
+    group: Size
+    limits:
+      min: 0.3
+      max: 50
+  height:
+    type: length
+    default: 1.2
+    label: Height
+    group: Size
+    limits:
+      min: 0.5
+      max: 50
+  sill_height:
+    type: length
+    default: 0.9
+    label: Bottom above host base
+    group: Placement
+    limits:
+      min: -5
+      max: 50
+  nominal_reference:
+    type: choice
+    default: opening
+    label: Width and height refer to
+    group: Size
+    options:
+    - opening
+    - frame_outside
+    - rough_opening
+    option_labels:
+      opening: Wall opening
+      frame_outside: Frame outside
+      rough_opening: Rough opening (US framing; the same as the wall opening here)
+  fitting_gap:
+    type: length
+    default: 0.0
+    label: Fitting gap round the frame
+    group: Frame
+    limits:
+      min: 0.0
+      max: 0.05
+  direct_glazed:
+    type: boolean
+    default: false
+    label: Glazed directly into the frame
+    group: Glazing
+    description: 'On: the glass sits in the frame with no sash. Off: the glass is held in a fixed sash inside the frame.'
+  frame_width:
+    type: length
+    default: 0.07
+    label: Frame width (lining thickness)
+    group: Frame
+    limits:
+      min: 0.02
+      max: 0.3
+  frame_depth:
+    type: length
+    default: 0.08
+    label: Frame depth
+    group: Frame
+    limits:
+      min: 0.05
+      max: 0.4
+  sash_width:
+    type: length
+    default: 0.05
+    label: Sash width
+    group: Fixed sash
+    limits:
+      min: 0.03
+      max: 0.15
+    visible: direct_glazed = false
+  sash_depth:
+    type: length
+    default: 0.04
+    label: Sash depth
+    group: Fixed sash
+    limits:
+      min: 0.02
+      max: 0.15
+    visible: direct_glazed = false
+  glass_thickness:
+    type: length
+    default: 0.024
+    label: Glazing unit thickness
+    group: Glazing
+    limits:
+      min: 0.004
+      max: 0.08
+  bar_rows:
+    type: integer
+    default: 0
+    label: Glazing bar rows
+    group: Glazing bars
+    limits:
+      min: 0
+      max: 8
+    description: Rows and columns of bars divide the pane into a grid of fixed panes (0 = one undivided pane).
+  bar_columns:
+    type: integer
+    default: 0
+    label: Glazing bar columns
+    group: Glazing bars
+    limits:
+      min: 0
+      max: 8
+  bar_width:
+    type: length
+    default: 0.025
+    label: Glazing bar width
+    group: Glazing bars
+    visible: bar_rows > 0 or bar_columns > 0
+    limits:
+      min: 0.01
+      max: 0.06
+  reveal_offset:
+    type: length
+    default: 0.0
+    label: Frame offset from the wall centre
+    group: Placement
+    limits:
+      min: -0.3
+      max: 0.3
+    description: Positive towards the outside (+y).
+  interior_sill:
+    type: boolean
+    default: true
+    label: Interior sill board
+    group: Sills
+  exterior_sill:
+    type: boolean
+    default: true
+    label: Exterior sill
+    group: Sills
+  sill_projection:
+    type: length
+    default: 0.04
+    label: Sill projection beyond the wall face
+    group: Sills
+    limits:
+      min: 0.0
+      max: 0.15
+  frame_material:
+    type: material
+    default: painted_timber
+    label: Frame
+    group: Materials
+    options: materials
+  lintel:
+    type: boolean
+    default: false
+    label: Lintel over the opening
+    group: Lintel
+    description: A nested IfcBeam (LINTEL) the width of the wall, bearing on each side of the opening.
+  lintel_height:
+    type: length
+    default: 0.2
+    label: Lintel height
+    group: Lintel
+    visible: lintel
+    limits:
+      min: 0.05
+      max: 1.0
+  lintel_bearing:
+    type: length
+    default: 0.15
+    label: Bearing on each side
+    group: Lintel
+    visible: lintel
+    limits:
+      min: 0.05
+      max: 0.5
+  lintel_profile:
+    type: choice
+    default: rectangle
+    label: Lintel profile
+    group: Lintel
+    options:
+    - rectangle
+    - angle
+    - channel
+    - i_section
+    visible: lintel
+    option_labels:
+      rectangle: Solid rectangle (concrete, timber, stone)
+      angle: Steel angle
+      channel: Steel channel
+      i_section: Steel I-section
+  lintel_width:
+    type: length
+    default: 0.1
+    label: Lintel width (steel profiles)
+    group: Lintel
+    visible: lintel and lintel_profile != "rectangle"
+    limits:
+      min: 0.03
+      max: 0.6
+    description: A solid lintel takes the full wall thickness.
+  surround:
+    type: boolean
+    default: false
+    label: Surround on the outside face
+    group: Surround
+    description: 'A frame round the opening on the outside of the wall (stone, render band, precast): its profile swept along the outline of the opening, so it follows arched and other outlines too.'
+  surround_profile:
+    type: choice
+    default: flat
+    label: Surround profile
+    group: Surround
+    options:
+    - flat
+    - stepped
+    visible: surround
+    option_labels:
+      flat: Flat band
+      stepped: Stepped (two bands)
+  surround_width:
+    type: length
+    default: 0.15
+    label: Surround width
+    group: Surround
+    visible: surround
+    limits:
+      min: 0.02
+      max: 0.6
+  surround_depth:
+    type: length
+    default: 0.04
+    label: Surround projection from the wall
+    group: Surround
+    visible: surround
+    limits:
+      min: 0.005
+      max: 0.3
+  surround_material:
+    type: material
+    default: render
+    label: Surround material
+    group: Surround
+    options: materials
+    visible: surround
+  lintel_material:
+    type: material
+    default: reinforced_concrete
+    label: Lintel material
+    group: Lintel
+    options: materials
+    visible: lintel
+  Pset_DoorWindowGlazingType:
+    type: property_set
+    default: {}
+    label: Pset_DoorWindowGlazingType
+    group: IFC data
+    properties:
+    - name: GlassLayers
+      measure: IfcCountMeasure
+    - name: GlassThickness1
+      measure: IfcPositiveLengthMeasure
+    - name: GlassThickness2
+      measure: IfcPositiveLengthMeasure
+    - name: GlassThickness3
+      measure: IfcPositiveLengthMeasure
+    - name: FillGas
+      measure: IfcLabel
+    - name: GlassColour
+      measure: IfcLabel
+    - name: IsTempered
+      measure: IfcBoolean
+    - name: IsLaminated
+      measure: IfcBoolean
+    - name: IsCoated
+      measure: IfcBoolean
+    - name: IsWired
+      measure: IfcBoolean
+    - name: VisibleLightReflectance
+      measure: IfcNormalisedRatioMeasure
+    - name: VisibleLightTransmittance
+      measure: IfcNormalisedRatioMeasure
+    - name: SolarAbsorption
+      measure: IfcNormalisedRatioMeasure
+    - name: SolarReflectance
+      measure: IfcNormalisedRatioMeasure
+    - name: SolarTransmittance
+      measure: IfcNormalisedRatioMeasure
+    - name: SolarHeatGainTransmittance
+      measure: IfcNormalisedRatioMeasure
+    - name: ShadingCoefficient
+      measure: IfcNormalisedRatioMeasure
+    - name: ThermalTransmittanceSummer
+      measure: IfcThermalTransmittanceMeasure
+    - name: ThermalTransmittanceWinter
+      measure: IfcThermalTransmittanceMeasure
+    optional: false
+  Pset_WindowCommon:
+    type: property_set
+    default: {}
+    label: Pset_WindowCommon
+    group: IFC data
+    properties:
+    - name: Reference
+      measure: IfcIdentifier
+    - name: Status
+      measure: IfcLabel
+      enum:
+      - DEMOLISH
+      - EXISTING
+      - NEW
+      - TEMPORARY
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    - name: AcousticRating
+      measure: IfcLabel
+    - name: FireRating
+      measure: IfcLabel
+    - name: SecurityRating
+      measure: IfcLabel
+    - name: IsExternal
+      measure: IfcBoolean
+    - name: Infiltration
+      measure: IfcVolumetricFlowRateMeasure
+    - name: ThermalTransmittance
+      measure: IfcThermalTransmittanceMeasure
+    - name: GlazingAreaFraction
+      measure: IfcPositiveRatioMeasure
+    - name: HasSillExternal
+      measure: IfcBoolean
+    - name: HasSillInternal
+      measure: IfcBoolean
+    - name: HasDrive
+      measure: IfcBoolean
+    - name: SmokeStop
+      measure: IfcBoolean
+    - name: FireExit
+      measure: IfcBoolean
+    - name: WaterTightnessRating
+      measure: IfcLabel
+    - name: MechanicalLoadRating
+      measure: IfcLabel
+    - name: WindLoadRating
+      measure: IfcLabel
+    optional: false
+  Pset_WindowLiningProperties:
+    type: property_set
+    default: {}
+    label: Pset_WindowLiningProperties
+    group: IFC data
+    properties:
+    - name: LiningDepth
+      measure: IfcPositiveLengthMeasure
+    - name: LiningThickness
+      measure: IfcNonNegativeLengthMeasure
+    - name: TransomThickness
+      measure: IfcNonNegativeLengthMeasure
+    - name: MullionThickness
+      measure: IfcNonNegativeLengthMeasure
+    - name: FirstTransomOffset
+      measure: IfcNormalisedRatioMeasure
+    - name: SecondTransomOffset
+      measure: IfcNormalisedRatioMeasure
+    - name: FirstMullionOffset
+      measure: IfcNormalisedRatioMeasure
+    - name: SecondMullionOffset
+      measure: IfcNormalisedRatioMeasure
+    - name: LiningOffset
+      measure: IfcLengthMeasure
+    - name: LiningToPanelOffsetX
+      measure: IfcLengthMeasure
+    - name: LiningToPanelOffsetY
+      measure: IfcLengthMeasure
+    optional: false
+  Pset_WindowPanelProperties:
+    type: property_set
+    default: {}
+    label: Pset_WindowPanelProperties
+    group: IFC data
+    properties:
+    - name: OperationType
+      measure: IfcLabel
+      enum:
+      - BOTTOMHUNG
+      - FIXEDCASEMENT
+      - OTHEROPERATION
+      - PIVOTHORIZONTAL
+      - PIVOTVERTICAL
+      - REMOVABLECASEMENT
+      - SIDEHUNGLEFTHAND
+      - SIDEHUNGRIGHTHAND
+      - SLIDINGHORIZONTAL
+      - SLIDINGVERTICAL
+      - TILTANDTURNLEFTHAND
+      - TILTANDTURNRIGHTHAND
+      - TOPHUNG
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    - name: PanelPosition
+      measure: IfcLabel
+      enum:
+      - BOTTOM
+      - LEFT
+      - MIDDLE
+      - RIGHT
+      - TOP
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    - name: FrameDepth
+      measure: IfcPositiveLengthMeasure
+    - name: FrameThickness
+      measure: IfcPositiveLengthMeasure
+    optional: false
+rules:
+  derived:
+    ow:
+      expr: if nominal_reference = "frame_outside" then width + 2 * fitting_gap else width
+      note: Width of the wall opening.
+    oh:
+      expr: if nominal_reference = "frame_outside" then height + 2 * fitting_gap else height
+      note: Height of the wall opening.
+    is_recess: 'false'
+    y_from: host.y_min - 0.01
+    y_to: host.y_max + 0.01
+    z_from: host.bottom - 0.01
+    z_to: host.top + 0.01
+    depth: host.thickness
+    profile_points: '[[-ow / 2, sill_height], [ow / 2, sill_height], [ow / 2, sill_height + oh], [-ow / 2, sill_height + oh]]'
+    open_width: ow
+    open_height: oh
+    area: ow * oh
+    above_cut:
+      expr: sill_height > view.cut_height
+      note: 'Opening starts above the plan cut: drawn dashed.'
+    top: sill_height + oh
+    fy: reveal_offset
+    fd2: frame_depth / 2
+    x0: -ow / 2 + fitting_gap
+    x1: ow / 2 - fitting_gap
+    z0: sill_height + fitting_gap
+    z1: sill_height + oh - fitting_gap
+    xs0:
+      expr: x0 + frame_width
+      note: 'Inner left edge of the frame: the glazing zone runs between xs0 and xs1.'
+    xs1: x1 - frame_width
+    zb:
+      expr: z0 + frame_width
+      note: Bottom of the glazing zone.
+    zt:
+      expr: z1 - frame_width
+      note: Top of the glazing zone.
+    outline_closed: append(profile_points, profile_points[1])
+    band_path:
+      expr: concatenate([[(profile_points[1][1] + profile_points[2][1]) / 2, (profile_points[1][2] + profile_points[2][2]) / 2]], sublist(outline_closed, 2, count(outline_closed) - 1), [[(profile_points[1][1] + profile_points[2][1]) / 2, (profile_points[1][2] + profile_points[2][2]) / 2]])
+      note: The outline as a path starting mid-edge, so the band closes without a corner at its ends.
+    outline_ccw:
+      expr: sum(for i in 1..count(profile_points) return profile_points[i][1] * profile_points[modulo(i, count(profile_points)) + 1][2] - profile_points[modulo(i, count(profile_points)) + 1][1] * profile_points[i][2]) > 0
+      note: Counter-clockwise outlines have their inside on the left.
+    sw:
+      expr: if direct_glazed then 0 else sash_width
+      note: Sash stile and rail width; zero when glazed directly.
+    gx0: xs0 + sw
+    gx1: xs1 - sw
+    gz0: zb + sw
+    gz1: zt - sw
+    clear_width: gx1 - gx0
+    clear_height: gz1 - gz0
+    glass_area:
+      expr: clear_width * clear_height
+      note: Glazed area of the pane.
+    glazing_fraction:
+      expr: glass_area / area
+      note: Glazed area over opening area (Pset_WindowCommon GlazingAreaFraction).
+    arrow_x: (xs0 + xs1) / 2
+  checks:
+    glass_positive:
+      expr: ow > 2 * frame_width and oh > 2 * frame_width
+      severity: error
+      message: The frame is wider than the opening.
+    glazing_fits:
+      expr: clear_width > 0.05 and clear_height > 0.05
+      severity: error
+      message: The frame and sash leave no room for the glass.
+    sash_fits:
+      expr: direct_glazed or sash_depth <= frame_depth
+      severity: error
+      message: The fixed sash is deeper than the frame.
+    glass_fits_depth:
+      expr: glass_thickness <= (if direct_glazed then frame_depth else sash_depth)
+      severity: error
+      message: The glazing unit is thicker than the frame or sash it sits in.
+    guard_needed:
+      expr: rules.guards = null or rules.guards.height_min = null or sill_height >= rules.guards.height_min
+      severity: warning
+      message: 'The sill is below the guard height: a guard or safety glazing is needed.'
+  rulesets:
+    guards:
+      default: null
+      note: Off by default. Shared variants (library rulesets/guards).
+      fields:
+        height_min: length
+recipe:
+  profile:
+    op: polygon
+    plane: xz
+    args:
+      points: profile_points
+  void_wall:
+    op: extrude
+    plane: xz
+    args:
+      profile: profile
+      from: y_from
+      to: y_to
+  void_sill_inside:
+    op: box
+    when: interior_sill
+    args:
+      min: '[x0 - 0.02, y_from, sill_height - 0.02]'
+      max: '[x1 + 0.02, fy - fd2, sill_height]'
+  void_sill_outside:
+    op: box
+    when: exterior_sill
+    args:
+      min: '[x0 - 0.03, fy + fd2, sill_height - 0.03]'
+      max: '[x1 + 0.03, y_to, sill_height]'
+  void:
+    op: union
+    args:
+      items: '[void_wall, if interior_sill then void_sill_inside else null, if exterior_sill then void_sill_outside else null]'
+    note: The opening, plus the notches the sill boards sit in, so the boards and the wall never share space.
+  elev_outline:
+    op: boundary_curves
+    plane: xz
+    args:
+      region: profile
+  sill_inside:
+    op: box
+    when: interior_sill
+    args:
+      min: '[x0 - 0.02, host.y_min - sill_projection, sill_height - 0.02]'
+      max: '[x1 + 0.02, fy - fd2, sill_height]'
+  sill_outside:
+    op: box
+    when: exterior_sill
+    args:
+      min: '[x0 - 0.03, fy + fd2, sill_height - 0.03]'
+      max: '[x1 + 0.03, host.y_max + sill_projection, sill_height]'
+  plan_sills:
+    op: union
+    plane: xy
+    args:
+      items: '[if interior_sill then rectangle([x0 - 0.02, host.y_min - sill_projection], [x1 + 0.02, fy - fd2]) else null, if exterior_sill then rectangle([x0 - 0.03, fy + fd2], [x1 + 0.03, host.y_max + sill_projection]) else null]'
+  surround_2d:
+    op: band
+    plane: xz
+    when: surround
+    args:
+      path: band_path
+      left: if outline_ccw then 0 else surround_width
+      right: if outline_ccw then -surround_width else 0
+  surround_outer_2d:
+    op: band
+    plane: xz
+    when: surround and surround_profile = "stepped"
+    args:
+      path: band_path
+      left: if outline_ccw then -surround_width / 2 else surround_width
+      right: if outline_ccw then -surround_width else surround_width / 2
+  surround_body:
+    op: extrude
+    plane: xz
+    when: surround
+    args:
+      profile: surround_2d
+      from: host.y_max
+      to: host.y_max + (if surround_profile = "stepped" then surround_depth / 2 else surround_depth)
+  surround_step:
+    op: extrude
+    plane: xz
+    when: surround and surround_profile = "stepped"
+    args:
+      profile: surround_outer_2d
+      from: host.y_max
+      to: host.y_max + surround_depth
+  lintel_obj:
+    op: instance
+    when: lintel
+    args:
+      object: '"opo-format.org/library/templates/IfcBeam"'
+      values: '{predefined_type: "LINTEL", profile_kind: lintel_profile, ow: if lintel_profile = "rectangle" then host.thickness else lintel_width, depth: lintel_height, justification_v: "bottom", material: lintel_material}'
+      inputs: '{path: [[x0 - fitting_gap - lintel_bearing, (host.y_min + host.y_max) / 2, z1 + fitting_gap], [x1 + fitting_gap + lintel_bearing, (host.y_min + host.y_max) / 2, z1 + fitting_gap]]}'
+    note: 'Optional: the lintel belongs to the wall, but placing it with the window keeps it sized to the opening.'
+  frame:
+    op: union
+    args:
+      items: '[box([x0, fy - fd2, z0], [xs0, fy + fd2, z1]), box([xs1, fy - fd2, z0], [x1, fy + fd2, z1]), box([xs0, fy - fd2, zt], [xs1, fy + fd2, z1]), box([xs0, fy - fd2, z0], [xs1, fy + fd2, zb])]'
+    note: Jambs, head and sill rail.
+  sash:
+    op: union
+    when: direct_glazed = false
+    args:
+      items: '[box([xs0, fy - sash_depth / 2, zb], [gx0, fy + sash_depth / 2, zt]), box([gx1, fy - sash_depth / 2, zb], [xs1, fy + sash_depth / 2, zt]), box([gx0, fy - sash_depth / 2, gz1], [gx1, fy + sash_depth / 2, zt]), box([gx0, fy - sash_depth / 2, zb], [gx1, fy + sash_depth / 2, gz0])]'
+    note: 'Fixed sash: stiles and rails round the glass. It does not move.'
+  pane:
+    op: box
+    args:
+      min: '[gx0, fy - glass_thickness / 2, gz0]'
+      max: '[gx1, fy + glass_thickness / 2, gz1]'
+  pane_low:
+    op: box
+    args:
+      min: '[xs0, fy - glass_thickness / 2, zb]'
+      max: '[xs1, fy + glass_thickness / 2, zt]'
+  bars:
+    op: union
+    when: bar_rows > 0 or bar_columns > 0
+    args:
+      items: concatenate(for r in 1..max(bar_rows, 1) return if bar_rows > 0 then box([gx0, fy - glass_thickness, gz0 + r * (gz1 - gz0) / (bar_rows + 1) - bar_width / 2], [gx1, fy + glass_thickness, gz0 + r * (gz1 - gz0) / (bar_rows + 1) + bar_width / 2]) else null, for c in 1..max(bar_columns, 1) return if bar_columns > 0 then box([gx0 + c * (gx1 - gx0) / (bar_columns + 1) - bar_width / 2, fy - glass_thickness, gz0], [gx0 + c * (gx1 - gx0) / (bar_columns + 1) + bar_width / 2, fy + glass_thickness, gz1]) else null)
+    note: Glazing bars across the glass on both faces; they stop at the glass edge and divide it into a grid of fixed panes.
+  beads:
+    op: union
+    args:
+      items: '[box([gx0, fy - glass_thickness / 2 - 0.012, gz0], [gx0 + 0.02, fy - glass_thickness / 2, gz1]), box([gx1 - 0.02, fy - glass_thickness / 2 - 0.012, gz0], [gx1, fy - glass_thickness / 2, gz1]), box([gx0 + 0.02, fy - glass_thickness / 2 - 0.012, gz1 - 0.02], [gx1 - 0.02, fy - glass_thickness / 2, gz1]), box([gx0 + 0.02, fy - glass_thickness / 2 - 0.012, gz0], [gx1 - 0.02, fy - glass_thickness / 2, gz0 + 0.02])]'
+    note: Glazing beads on the room side holding the glass (high LOD).
+  plan_glass:
+    op: union
+    plane: xy
+    args:
+      items: '[line([gx0, fy], [gx1, fy])]'
+    note: The glass line in the plan.
+  elev_glass:
+    op: union
+    plane: xz
+    args:
+      items: '[polyline([[gx0, gz0], [gx1, gz0], [gx1, gz1], [gx0, gz1], [gx0, gz0]])]'
+    note: 'Outline of the fixed pane. No opening symbol: nothing opens.'
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: void
+      role: void
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: pane_low
+      material: '"glass"'
+    note: The void is not drawn; it cuts the host.
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: void
+      role: void
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: sash
+      material: frame_material
+      part: Sash
+    - geometry: pane
+      material: '"glass"'
+      part: Glazing
+    - geometry: bars
+      material: frame_material
+      part: Glazing bars
+    - geometry: sill_inside
+      material: frame_material
+      part: Sill
+    - geometry: sill_outside
+      material: '"aluminium"'
+      part: Sill
+    - geometry: lintel_obj
+      part: Lintel
+    - geometry: surround_body
+      material: surround_material
+      part: Surround
+    - geometry: surround_step
+      material: surround_material
+      part: Surround
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: void
+      role: void
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: sash
+      material: frame_material
+      part: Sash
+    - geometry: pane
+      material: '"glass"'
+      part: Glazing
+    - geometry: bars
+      material: frame_material
+      part: Glazing bars
+    - geometry: sill_inside
+      material: frame_material
+      part: Sill
+    - geometry: sill_outside
+      material: '"aluminium"'
+      part: Sill
+    - geometry: lintel_obj
+      part: Lintel
+    - geometry: surround_body
+      material: surround_material
+      part: Surround
+    - geometry: surround_step
+      material: surround_material
+      part: Surround
+    - geometry: beads
+      material: frame_material
+      part: Hardware
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    source: derived
+    derive:
+      from: model.low
+      method: cut
+    overlay:
+    - geometry: plan_glass
+      class: projected
+      role: glass_line
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    source: derived
+    derive:
+      from: model.medium
+      method: cut_or_project
+      exclude_parts:
+      - Glazing
+      - Glazing bars
+      - Hardware
+    overlay:
+    - geometry: plan_glass
+      class: projected
+      role: glass_line
+    note: Cut from the 3D model at the plan height; the glass is drawn as a line.
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    source: derived
+    derive:
+      from: model.high
+      method: cut_or_project
+  elevation:
+    context: elevation
+    lod: all
+    source: authored
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    items:
+    - geometry: elev_glass
+      class: annotation
+      role: opening
+host:
+  hosts:
+  - IfcWall
+  - IfcSlab
+  - IfcRoof
+  - IfcCovering
+  - IfcPlate
+  - IfcCurtainWall
+  - IfcBeam
+  - IfcColumn
+  - IfcMember
+  inputs:
+    thickness:
+      type: length
+      default: 0.2
+    y_min:
+      type: length
+      default: -0.1
+    y_max:
+      type: length
+      default: 0.1
+    bottom:
+      type: length
+      default: 0.0
+    top:
+      type: length
+      default: 3.0
+  void:
+    geometry: void
+    ifc: this element (IfcRelVoidsElement to the host)
+  insertion:
+    point: '[0, 0, 0]'
+    description: 'Wall: centre of the width on the host axis at the host base. Slab: the outline''s own coordinates on the slab.'
+handles:
+- parameter: width
+  view:
+  - elevation
+  - model
+  at: '[ow / 2, 0, sill_height + oh / 2]'
+  axis: x
+  symmetric: true
+- parameter: height
+  view:
+  - elevation
+  - model
+  at: '[0, 0, sill_height + oh]'
+  axis: z
+materials:
+- painted_timber
+- glass
+- aluminium
+- reinforced_concrete
+- steel
+- render
+ifc:
+  class: IfcWindow
+  predefinedType: '"WINDOW"'
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties:
+    bsi::ifc::prop::OverallWidth: open_width
+    bsi::ifc::prop::OverallHeight: open_height
+    bsi::ifc::prop::PartitioningType: '"SINGLE_PANEL"'
+    Pset_WindowLiningProperties.LiningDepth: frame_depth
+    Pset_WindowLiningProperties.LiningThickness: frame_width
+  quantities:
+    Qto_WindowBaseQuantities:
+      values:
+        Width: open_width
+        Height: open_height
+        Area: area
+      from_geometry:
+      - Perimeter
+  parameter_pset: OPO_Parameters
+  decomposition: 'IfcWindow with one Pset_WindowPanelProperties: OperationType FIXEDCASEMENT, PanelPosition NOTKNOWN (a single fixed panel).'
