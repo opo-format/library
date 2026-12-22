@@ -1,11 +1,15 @@
 id: "sanitary-kitchen-sink"
 name: "Kitchen sink"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "F-07"
-ifc:
-  class: "IfcSanitaryTerminal"
-  predefinedType: "SINK"
+description: "Kitchen sink with one, one and a half or two bowls and an optional drainer on the left or the right. Three ways to mount it: inset (rim on the worktop), undermount (rim under the worktop) or integrated (the sink is the worktop surface). It has a tap hole on the rear deck, cold, hot and waste connections and a plan symbol with a front clearance zone. It declares a cut-out as a void to the host worktop. All sizes are illustrative design values, not maker or norm values; none is cited."
+tags:
+  - "sanitary"
+  - "kitchen"
+  - "sink"
+template: "IfcSanitaryTerminal"
 sheet:
   scope: "Inset, undermount or integrated sink, 1–2 bowls + optional drainer, tap position; cut-out declared to the host worktop (F-11) as a void."
   ifc: "IfcSanitaryTerminal · SINK"
@@ -13,3 +17,583 @@ sheet:
   inputs: "Host worktop (F-11)."
   parameters: "`mount` inset | undermount | integrated · `bowls` 1 | 1.5 | 2 · `drainer` none | left | right · `width`, `depth`, `bowl_depth` · `tap_hole` position."
   sizes: "EU: to suit base unit widths 450–900 mm *(typical, to verify)* · US: for sink bases 30\"–36\" (single 30\", double 33\"–36\")."
+  not_in_scope:
+    - "corner, round and farmhouse sinks, and sinks with more than two bowls"
+    - "the worktop itself and the base unit (F-11, F-09)"
+    - "waste disposer, waste strainer detail and overflow channel"
+    - "maker catalogue sizes and EN 1116 base-unit widths (to_verify: no source entered)"
+parameters:
+  mount:
+    type: "choice"
+    default: "inset"
+    label: "Mounting"
+    group: "Type"
+    options: ["inset", "undermount", "integrated"]
+    option_labels:
+      inset: "Inset (rim on the worktop)"
+      undermount: "Undermount (rim under the worktop)"
+      integrated: "Integrated (sink is the worktop surface)"
+    description: "Inset: a flange rests on the worktop. Undermount: the bowls hang from the underside of the worktop. Integrated: the sink replaces the worktop over its whole outline."
+  bowls:
+    type: "choice"
+    default: "1"
+    label: "Bowls"
+    group: "Type"
+    options: ["1", "1.5", "2"]
+    description: "1: one bowl; 1.5: a main bowl and a small bowl (two thirds and one third of the width, illustrative); 2: two equal bowls."
+  drainer:
+    type: "choice"
+    default: "left"
+    label: "Drainer"
+    group: "Type"
+    options: ["none", "left", "right"]
+    option_labels:
+      none: "None"
+      left: "Left"
+      right: "Right"
+    description: "Side of the drainer seen from the front. The main bowl is next to the drainer."
+  width:
+    type: "length"
+    default: 0.9
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.4
+      max: 2
+    description: "Illustrative default, to_verify against base unit widths (EN 1116 and maker sizes are not entered)."
+  depth:
+    type: "length"
+    default: 0.5
+    label: "Depth, front to back"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.8
+    description: "Illustrative default, to_verify."
+  bowl_depth:
+    type: "length"
+    default: 0.18
+    label: "Bowl depth"
+    group: "Size"
+    limits:
+      min: 0.08
+      max: 0.4
+    description: "Illustrative default, to_verify."
+  small_bowl_depth:
+    type: "length"
+    default: 0.12
+    label: "Small bowl depth"
+    group: "Size"
+    visible: "bowls = \"1.5\""
+    limits:
+      min: 0.06
+      max: 0.3
+    description: "Illustrative default, to_verify."
+  drainer_width:
+    type: "length"
+    default: 0.3
+    label: "Drainer width"
+    group: "Size"
+    visible: "drainer != \"none\""
+    limits:
+      min: 0.15
+      max: 0.8
+    description: "Illustrative default, to_verify."
+  rim_margin:
+    type: "length"
+    default: 0.04
+    label: "Rim width around the bowls"
+    group: "Size"
+    limits:
+      min: 0.015
+      max: 0.15
+    description: "Illustrative default, to_verify. Flat rim between the outline and the bowls at the sides and the front."
+  deck:
+    type: "length"
+    default: 0.09
+    label: "Tap deck behind the bowls"
+    group: "Size"
+    limits:
+      min: 0.03
+      max: 0.25
+    description: "Illustrative default, to_verify."
+  divider:
+    type: "length"
+    default: 0.04
+    label: "Divider between two bowls"
+    group: "Size"
+    visible: "bowls != \"1\""
+    limits:
+      min: 0.01
+      max: 0.15
+    description: "Illustrative default, to_verify."
+  wall_thickness:
+    type: "length"
+    default: 0.003
+    label: "Bowl wall thickness"
+    group: "Size"
+    limits:
+      min: 0.001
+      max: 0.03
+    description: "Illustrative default, to_verify."
+  plate_thickness:
+    type: "length"
+    default: 0.004
+    label: "Rim plate thickness"
+    group: "Size"
+    limits:
+      min: 0.001
+      max: 0.03
+    description: "Illustrative default, to_verify."
+  tap_hole:
+    type: "boolean"
+    default: true
+    label: "Tap hole"
+    group: "Tap"
+    description: "A mixer tap on the rear deck. Off: the tap sits on the wall or the worktop and none is drawn."
+  tap_x:
+    type: "length"
+    default: 0
+    label: "Tap hole position along the width"
+    group: "Tap"
+    visible: "tap_hole"
+    limits:
+      min: -1
+      max: 1
+    description: "Illustrative default, to_verify. Measured from the middle of the width, positive to the right seen from the front."
+  water_height:
+    type: "length"
+    default: 0.5
+    label: "Water connections above the floor"
+    group: "Connections"
+    limits:
+      min: 0.1
+      max: 1.2
+    description: "Illustrative default, to_verify."
+  water_size:
+    type: "length"
+    default: 0.015
+    label: "Water connection outside diameter"
+    group: "Connections"
+    limits:
+      min: 0.008
+      max: 0.1
+    description: "Illustrative default, to_verify."
+  waste_size:
+    type: "length"
+    default: 0.04
+    label: "Waste connection outside diameter"
+    group: "Connections"
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Illustrative default, to_verify."
+  clearance_front:
+    type: "length"
+    default: 0.6
+    label: "Clearance in front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 3
+    description: "Project or maker value; illustrative default."
+  symbol_code:
+    type: "text"
+    default: "SNK"
+    label: "Plan symbol code"
+    group: "Drawing"
+  sink_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Sink"
+    group: "Materials"
+    options: "materials"
+  tap_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Tap (stand-in for chrome)"
+    group: "Materials"
+    options: "materials"
+  connection_material:
+    type: "material"
+    default: "copper"
+    label: "Connections"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    n_bowls: "if bowls = \"1\" then 1 else 2"
+    dir: "if drainer = \"right\" then -1 else 1"
+    dw: "if drainer = \"none\" then 0 else drainer_width"
+    bx0: "if drainer = \"left\" then -width / 2 + dw else -width / 2"
+    bx1: "if drainer = \"right\" then width / 2 - dw else width / 2"
+    usable: "bx1 - bx0 - 2 * rim_margin - (n_bowls - 1) * divider"
+    share: "if bowls = \"1\" then 1 else (if bowls = \"1.5\" then 2 / 3 else 1 / 2)"
+    w1: "usable * share"
+    w2: "usable - w1"
+    d1: "bowl_depth"
+    d2: "if bowls = \"1.5\" then small_bowl_depth else bowl_depth"
+    x1a: "if dir = 1 then bx0 + rim_margin else bx1 - rim_margin - w1"
+    x1b: "x1a + w1"
+    x2a: "if dir = 1 then bx1 - rim_margin - w2 else bx0 + rim_margin"
+    x2b: "x2a + w2"
+    y_a: "deck"
+    y_b: "depth - rim_margin"
+    top: "host.top"
+    bowl_top: "if mount = \"inset\" then top + plate_thickness else (if mount = \"undermount\" then top - host.thickness else top)"
+    floor1: "bowl_top - d1 - wall_thickness"
+    floor2: "bowl_top - d2 - wall_thickness"
+    lowest: "if n_bowls = 1 then floor1 else min(floor1, floor2)"
+    lip: "0.02"
+    plate_min:
+      expr: "if mount = \"undermount\" then [bx0 + rim_margin - lip, deck - lip] else [-width / 2, 0]"
+      note: "Outline of the rim plate. Undermount has a narrow lip around the bowls; the other mounts cover the whole outline."
+    plate_max: "if mount = \"undermount\" then [bx1 - rim_margin + lip, depth - rim_margin + lip] else [width / 2, depth]"
+    cut_min:
+      expr: "if mount = \"integrated\" then [-width / 2, 0] else [bx0 + rim_margin - (if mount = \"inset\" then wall_thickness else 0), deck - (if mount = \"inset\" then wall_thickness else 0)]"
+      note: "Cut-out in the host worktop. Inset: the outer shell of the bowls. Undermount: the bowl opening. Integrated: the whole outline."
+    cut_max: "if mount = \"integrated\" then [width / 2, depth] else [bx1 - rim_margin + (if mount = \"inset\" then wall_thickness else 0), y_b + (if mount = \"inset\" then wall_thickness else 0)]"
+    cut_width: "cut_max[1] - cut_min[1]"
+    cut_depth: "cut_max[2] - cut_min[2]"
+    tap_z: "if mount = \"inset\" then bowl_top else top"
+    tap_y: "deck / 2"
+    waste_x: "(x1a + x1b) / 2"
+    waste_y: "(y_a + y_b) / 2"
+    connections:
+      expr: "[{from: [tap_x - 0.1, 0, water_height], to: [tap_x - 0.1, -0.05, water_height], d: water_size}, {from: [tap_x + 0.1, 0, water_height], to: [tap_x + 0.1, -0.05, water_height], d: water_size}, {from: [waste_x, waste_y, floor1 + 0.01], to: [waste_x, waste_y, floor1 - 0.1], d: waste_size}]"
+      note: "Cold and hot water stubs through the wall at 0.2 m centres either side of the tap (illustrative), and the waste below the main bowl."
+  checks:
+    bowls_fit:
+      expr: "w1 >= 0.15 and (n_bowls = 1 or w2 >= 0.15)"
+      severity: "error"
+      message: "The width leaves a bowl narrower than 0.15 m (illustrative limit); widen the sink or take away the drainer or a bowl."
+    deck_fits:
+      expr: "y_b - y_a >= 0.2"
+      severity: "error"
+      message: "The tap deck and the rim leave a bowl shallower than 0.2 m from front to back (illustrative limit)."
+    above_floor:
+      expr: "lowest > 0"
+      severity: "error"
+      message: "The sink reaches below the floor; raise the worktop or make the bowls shallower."
+    thin_host:
+      expr: "mount != \"undermount\" or host.thickness > 0"
+      severity: "error"
+      message: "An undermount sink needs a host worktop with a thickness."
+    tap_on_sink:
+      expr: "not(tap_hole) or abs(tap_x) <= width / 2 - 0.03"
+      severity: "warning"
+      message: "The tap hole is too close to the end of the sink or beyond it."
+    fits_storey:
+      expr: "top < level.height"
+      severity: "warning"
+      message: "The worktop is above the storey height."
+  rulesets: {}
+recipe:
+  plate_outer:
+    op: "box"
+    args:
+      min: "[plate_min[1], plate_min[2], bowl_top - plate_thickness]"
+      max: "[plate_max[1], plate_max[2], bowl_top]"
+  shell1:
+    op: "box"
+    args:
+      min: "[x1a - wall_thickness, y_a - wall_thickness, bowl_top - d1 - wall_thickness]"
+      max: "[x1b + wall_thickness, y_b + wall_thickness, bowl_top]"
+  shell2:
+    op: "box"
+    when: "n_bowls = 2"
+    args:
+      min: "[x2a - wall_thickness, y_a - wall_thickness, bowl_top - d2 - wall_thickness]"
+      max: "[x2b + wall_thickness, y_b + wall_thickness, bowl_top]"
+  cavity1:
+    op: "box"
+    args:
+      min: "[x1a, y_a, bowl_top - d1]"
+      max: "[x1b, y_b, bowl_top + 0.01]"
+  cavity2:
+    op: "box"
+    when: "n_bowls = 2"
+    args:
+      min: "[x2a, y_a, bowl_top - d2]"
+      max: "[x2b, y_b, bowl_top + 0.01]"
+  body_outer:
+    op: "union"
+    args:
+      items: "[plate_outer, shell1, shell2]"
+  body:
+    op: "difference"
+    args:
+      a: "[body_outer]"
+      b: "[cavity1, cavity2]"
+  mixer:
+    op: "union"
+    when: "tap_hole"
+    args:
+      items: "[cylinder([tap_x, tap_y, tap_z], [tap_x, tap_y, tap_z + 0.2], 0.018), cylinder([tap_x, tap_y, tap_z + 0.2], [tap_x, tap_y + 0.18, tap_z + 0.2], 0.012)]"
+  stubs:
+    op: "for_each"
+    args:
+      items: "connections"
+      as: "c"
+      do: "cylinder(c.from, c.to, c.d / 2)"
+  void:
+    op: "box"
+    args:
+      min: "[cut_min[1], cut_min[2], top - host.thickness - 0.01]"
+      max: "[cut_max[1], cut_max[2], top + 0.01]"
+    note: "Cut-out in the host worktop; not drawn, it cuts the host."
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, 0]"
+      max: "[width / 2, depth]"
+  plan_outline_hidden:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "plate_min"
+      max: "plate_max"
+  plan_bowl1:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[x1a, y_a]"
+      max: "[x1b, y_b]"
+  plan_bowl2:
+    op: "rectangle"
+    plane: "xy"
+    when: "n_bowls = 2"
+    args:
+      min: "[x2a, y_a]"
+      max: "[x2b, y_b]"
+  plan_drainer:
+    op: "for_each"
+    when: "drainer != \"none\""
+    args:
+      items: "[1, 2, 3, 4, 5]"
+      as: "k"
+      do: "line([(if drainer = \"left\" then -width / 2 else bx1) + 0.02 + (k - 1) * (dw - 0.04) / 4, 0.05], [(if drainer = \"left\" then -width / 2 else bx1) + 0.02 + (k - 1) * (dw - 0.04) / 4, depth - 0.08])"
+    note: "Drainer grooves, five lines along the depth."
+  plan_tap:
+    op: "circle"
+    plane: "xy"
+    when: "tap_hole"
+    args:
+      center: "[tap_x, tap_y]"
+      radius: "0.018"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, depth]"
+      max: "[width / 2, depth + clearance_front]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[(x1a + x1b) / 2, (y_a + y_b) / 2 + 0.06]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "sink_material"
+        part: "Sink"
+      - geometry: "void"
+        role: "void"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "sink_material"
+        part: "Sink"
+      - geometry: "mixer"
+        material: "tap_material"
+        part: "Tap"
+      - geometry: "void"
+        role: "void"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "sink_material"
+        part: "Sink"
+      - geometry: "mixer"
+        material: "tap_material"
+        part: "Tap"
+      - geometry: "stubs"
+        material: "connection_material"
+        part: "Connections"
+      - geometry: "void"
+        role: "void"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_bowl1"
+        class: "projected"
+      - geometry: "plan_bowl2"
+        class: "projected"
+      - geometry: "plan_drainer"
+        class: "projected"
+      - geometry: "plan_tap"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_bowl1"
+        class: "projected"
+      - geometry: "plan_bowl2"
+        class: "projected"
+      - geometry: "plan_drainer"
+        class: "projected"
+      - geometry: "plan_tap"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  hosts:
+    - "IfcSystemFurnitureElement"
+  inputs:
+    thickness:
+      type: "length"
+      default: 0.03
+    top:
+      type: "length"
+      default: 0.9
+  void:
+    geometry: "void"
+    ifc: "IfcOpeningElement (IfcRelVoidsElement to the host worktop)"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the back edge at floor level; y points away from the wall, z up. The worktop top is at host.top."
+  clearance: "plan_clearance (annotation zone, used for clash checks; not exported as geometry)"
+ports:
+  - name: "cold_water"
+    system_type: "DOMESTICCOLDWATER"
+    flow_direction: "SINK"
+    port_type: "PIPE"
+    nominal_size: "water_size"
+    position: "connections[1].to"
+    direction: "[0, -1, 0]"
+  - name: "hot_water"
+    system_type: "DOMESTICHOTWATER"
+    flow_direction: "SINK"
+    port_type: "PIPE"
+    nominal_size: "water_size"
+    position: "connections[2].to"
+    direction: "[0, -1, 0]"
+  - name: "waste"
+    system_type: "WASTEWATER"
+    flow_direction: "SOURCE"
+    port_type: "PIPE"
+    nominal_size: "waste_size"
+    position: "connections[3].to"
+    direction: "[0, 0, -1]"
+handles:
+  - parameter: "width"
+    view:
+      - "plan"
+      - "model"
+    at: "[width / 2, depth / 2, top]"
+    axis: "x"
+    symmetric: true
+  - parameter: "depth"
+    view:
+      - "plan"
+      - "model"
+    at: "[0, depth, top]"
+    axis: "y"
+materials:
+  - "stainless_steel"
+  - "copper"
+ifc:
+  class: "IfcSanitaryTerminal"
+  predefinedType: "\"SINK\""
+  parameter_pset: "OPO_Parameters"
