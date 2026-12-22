@@ -1,6 +1,6 @@
 id: "window-casement"
 name: "Casement / tilt-turn window"
-version: "0.6.0"
+version: "0.7.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-08"
@@ -532,6 +532,21 @@ parameters:
       side_left: "Side-hung, hinges on the left"
       side_right: "Side-hung, hinges on the right"
     description: "Arched mode: the pane can be a sash that follows the arch and turns on hinges on one straight side. Its frame is sash_width wide, the same all round."
+  round_sash:
+    type: "choice"
+    default: "fixed"
+    label: "Sash in a round window"
+    group: "Panels"
+    visible: "outline_mode = \"round\""
+    options:
+      - "fixed"
+      - "pivot_v"
+      - "pivot_h"
+    option_labels:
+      fixed: "Fixed pane"
+      pivot_v: "Pivots about a vertical line through the middle"
+      pivot_h: "Pivots about a horizontal line through the middle"
+    description: "Round mode: the pane can be a round sash that turns about its middle, the same width all round as the frame. The sash opening angle in 3D (sash_angle) turns it."
   sash_angle:
     type: "angle"
     default: 0.0
@@ -1038,8 +1053,9 @@ rules:
     rect: "outline_mode = \"rectangle\""
     n: "if rect then panels else 1"
     arch_win: "outline_mode = \"arch\""
+    round_win: "outline_mode = \"round\""
     ops:
-      expr: "if rect then sublist([panel_1_operation, panel_2_operation, panel_3_operation, panel_4_operation, panel_5_operation, panel_6_operation, panel_7_operation, panel_8_operation], 1, n) else if arch_win then [arch_sash] else [\"fixed\"]"
+      expr: "if rect then sublist([panel_1_operation, panel_2_operation, panel_3_operation, panel_4_operation, panel_5_operation, panel_6_operation, panel_7_operation, panel_8_operation], 1, n) else if arch_win then [arch_sash] else if round_win then [round_sash] else [\"fixed\"]"
       note: "A custom outline has one fixed panel: sashes need straight hinge edges."
     fy: "reveal_offset"
     fd2: "frame_depth / 2"
@@ -1089,20 +1105,26 @@ rules:
     sash_sign:
       expr: "for i in 1..n return (if hinge_left[i] then 1 else -1) * (if opening_direction = \"out\" then 1 else -1)"
       note: "Turning direction of each side-hung sash: counter-clockwise from above is positive."
+    pivots: "for o in ops return o = \"pivot_v\" or o = \"pivot_h\""
+    round_centre:
+      expr: "[(opening_box.min[1] + opening_box.max[1]) / 2, (opening_box.min[2] + opening_box.max[2]) / 2]"
+      note: "The middle of a round window: the pivot of its sash."
     level_hinge: "for o in ops return o = \"tilt\" or o = \"top_hung\""
     sash_rot:
-      expr: "for i in 1..n return if side_hung[i] then sash_sign[i] * sash_angle else if level_hinge[i] then sash_angle else 0"
+      expr: "for i in 1..n return if side_hung[i] then sash_sign[i] * sash_angle else if level_hinge[i] or pivots[i] then sash_angle else 0"
       note: "Turn of each opening sash in degrees. Bottom-hung sashes tilt in and top-hung sashes project out, whatever the side the frame opens to: a positive angle about the x axis moves the free edge towards -y (bottom-hung) or +y (top-hung), proposal 0020."
     sash_hx: "for i in 1..n return if hinge_left[i] then px[i] else px[i] + pws[i]"
     sash_hc:
-      expr: "for i in 1..n return if ops[i] = \"tilt\" then [px[i], sy_p[i], z0 + frame_width] else if ops[i] = \"top_hung\" then [px[i], sy_p[i], zi1] else [sash_hx[i], sy_p[i], 0]"
+      expr: "for i in 1..n return if ops[i] = \"tilt\" then [px[i], sy_p[i], z0 + frame_width] else if ops[i] = \"top_hung\" then [px[i], sy_p[i], zi1] else if pivots[i] then [round_centre[1], sy_p[i], round_centre[2]] else [sash_hx[i], sy_p[i], 0]"
       note: "A point on the hinge line of each sash: its x edge at the bottom (bottom-hung) or top (top-hung) of the sash, or the hinge edge of a side-hung sash."
     sash_ax:
-      expr: "for i in 1..n return if level_hinge[i] then [1, 0, 0] else [0, 0, 1]"
+      expr: "for i in 1..n return if level_hinge[i] or ops[i] = \"pivot_h\" then [1, 0, 0] else [0, 0, 1]"
       note: "Direction of the hinge line: along x for bottom-hung and top-hung sashes, vertical for the others."
     sash_mv: "for i in 1..n return [if sliding[i] then slide_dir[i] * min(slide_distance, pws[i]) else 0, 0, 0]"
     opens: "for o in ops return o != \"fixed\""
-    arch_open: "arch_win and arch_sash != \"fixed\""
+    arch_open:
+      expr: "(arch_win and arch_sash != \"fixed\") or (round_win and round_sash != \"fixed\")"
+      note: "The pane is a sash in a shaped frame: an arched sash on hinges, or a round sash that pivots."
     sash_inner_outline:
       expr: "offset(inner_outline, -sash_width)"
       note: "The edge of the glass of a sash in an arch: the sash is as wide all round as the frame is."
@@ -1306,7 +1328,7 @@ recipe:
     note: "Glazing bars across each panel, over the glass on both faces. They stop at the glass edge: the sash on an opening panel, the frame on a fixed one, and sit on the glass of the sash."
   handles:
     op: "for_each"
-    when: "rect"
+    when: "rect or arch_win"
     args:
       items: "for i in 1..n return i"
       as: "i"
@@ -1442,6 +1464,14 @@ recipe:
       as: "i"
       do: "if not(side_hung[i]) then null else union([line([if hinge_left[i] then px[i] else px[i] + pws[i], sy_p[i]], [(if hinge_left[i] then px[i] + pws[i] * cos(opening_angle) else px[i] + pws[i] - pws[i] * cos(opening_angle)), sy_p[i] + (if opening_direction = \"in\" then -1 else 1) * pws[i] * sin(opening_angle)]), if opening_angle > 0 then arc([if hinge_left[i] then px[i] else px[i] + pws[i], sy_p[i]], pws[i], (if hinge_left[i] then (if opening_direction = \"in\" then -opening_angle else 0) else (if opening_direction = \"in\" then 180 else 180 - opening_angle)), (if hinge_left[i] then (if opening_direction = \"in\" then 0 else opening_angle) else (if opening_direction = \"in\" then 180 + opening_angle else 180))) else null])"
     note: "The open sash at the plan opening angle and its swing as a true arc, dashed in drawings (role opening)."
+  plan_pivot:
+    op: "line"
+    plane: "xy"
+    when: "round_win and round_sash = \"pivot_v\""
+    args:
+      start: "[round_centre[1] - (opening_box.size[1] / 2 - frame_width - sash_width) * cos(opening_angle), sy - (opening_box.size[1] / 2 - frame_width - sash_width) * sin(opening_angle)]"
+      end: "[round_centre[1] + (opening_box.size[1] / 2 - frame_width - sash_width) * cos(opening_angle), sy + (opening_box.size[1] / 2 - frame_width - sash_width) * sin(opening_angle)]"
+    note: "A round sash pivoting about a vertical line: its glass line in plan turned by the plan opening angle about the middle, dashed (role opening)."
   plan_slides:
     op: "for_each"
     plane: "xy"
@@ -1689,6 +1719,9 @@ representations:
       - geometry: "plan_slides"
         class: "annotation"
         role: "opening"
+      - geometry: "plan_pivot"
+        class: "annotation"
+        role: "opening"
       - geometry: "plan_glass"
         class: "projected"
         role: "glass_line"
@@ -1718,6 +1751,9 @@ representations:
       - geometry: "plan_slides"
         class: "annotation"
         role: "opening"
+      - geometry: "plan_pivot"
+        class: "annotation"
+        role: "opening"
       - geometry: "plan_glass"
         class: "projected"
         role: "glass_line"
@@ -1738,6 +1774,9 @@ representations:
         class: "annotation"
         role: "opening"
       - geometry: "plan_slides"
+        class: "annotation"
+        role: "opening"
+      - geometry: "plan_pivot"
         class: "annotation"
         role: "opening"
   elevation:
