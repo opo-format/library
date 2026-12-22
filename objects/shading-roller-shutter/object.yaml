@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "S-04"
-description: "Roller shutter on the outside of a window or door opening: a coil box above the opening, two guide rails and a curtain of slats that runs down from the box. The box is surface-mounted on the wall face, mounted on top of the window frame in the reveal, or built into the lintel (the box then cuts a recess in its host). The box size comes from the slat height, slat thickness and the opening height (wound curtain). The lowered parameter (0 open, 1 fully down) sets how far the curtain is drawn in 3D, plan and elevation; slats are drawn individually at high detail, with optional ventilation gaps. Defaults are illustrative design values, not maker or norm values; wind class is data only."
+description: "Roller shutter on the outside of a window or door opening: a coil box above the opening, two guide rails and a curtain of slats that runs down from the box. The box is surface-mounted on the wall face, mounted on top of the window frame in the reveal, or built into the lintel (the box then cuts a recess in its host). The box size comes from the slat height, slat thickness and the opening height (wound curtain). The lowered parameter (0 open, 1 fully down) sets how far the curtain is drawn in 3D, plan and elevation; slats are drawn individually at high detail, with optional ventilation gaps. The status of each default (to verify) is in its status field; none is a maker or norm value. Wind class is data only."
 tags:
   - "shading"
   - "roller-shutter"
@@ -38,22 +38,22 @@ sheet:
 parameters:
   width:
     type: "length"
-    default: 1.2
+    default: {value: 1.2, status: to_verify, note: "Illustrative default, to verify against maker ranges."}
     label: "Opening width"
     group: "Size"
     limits:
       min: 0.3
       max: 6
-    description: "Width of the window or door opening the shutter covers. Illustrative default, to_verify against maker ranges."
+    description: "Width of the window or door opening the shutter covers."
   height:
     type: "length"
-    default: 1.4
+    default: {value: 1.4, status: to_verify, note: "Illustrative default, to verify against maker ranges."}
     label: "Opening height"
     group: "Size"
     limits:
       min: 0.3
       max: 4
-    description: "Height of the opening the curtain covers. Illustrative default, to_verify against maker ranges."
+    description: "Height of the opening the curtain covers."
   sill_height:
     type: "length"
     default: 0.9
@@ -85,40 +85,37 @@ parameters:
       lintel: "Lintel: built into the wall above the opening (cuts a recess in the host)"
   axle_diameter:
     type: "length"
-    default: 0.06
+    default: {value: 0.06, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Axle (winding shaft) diameter"
     group: "Box"
     limits:
       min: 0.04
       max: 0.15
-    description: "Illustrative default, to_verify against maker data sheets."
   box_clearance:
     type: "length"
-    default: 0.02
+    default: {value: 0.02, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Clearance round the wound curtain"
     group: "Box"
     limits:
       min: 0.005
       max: 0.08
-    description: "Illustrative default, to_verify against maker data sheets."
   slat_height:
     type: "length"
-    default: 0.045
+    default: {value: 0.045, status: to_verify, note: "45 mm here is an illustrative default; to verify against maker data sheets."}
     label: "Slat height"
     group: "Curtain"
     limits:
       min: 0.03
       max: 0.08
-    description: "Common slat heights are about 37 to 55 mm; 45 mm here is an illustrative default, to_verify against maker data sheets."
+    description: "Common slat heights are about 37 to 55 mm."
   slat_thickness:
     type: "length"
-    default: 0.009
+    default: {value: 0.009, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Slat thickness"
     group: "Curtain"
     limits:
       min: 0.004
       max: 0.02
-    description: "Illustrative default, to_verify against maker data sheets."
   ventilated:
     type: "boolean"
     default: false
@@ -126,14 +123,13 @@ parameters:
     group: "Curtain"
   gap_height:
     type: "length"
-    default: 0.008
+    default: {value: 0.008, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Ventilation gap height"
     group: "Curtain"
     visible: "ventilated"
     limits:
       min: 0.002
       max: 0.03
-    description: "Illustrative default, to_verify against maker data sheets."
   lowered:
     type: "number"
     default: 1.0
@@ -147,28 +143,26 @@ parameters:
         imperial: 0.25
   guide_rail_width:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Guide rail width"
     group: "Guide rails"
     limits:
       min: 0.02
       max: 0.1
-    description: "Illustrative default, to_verify against maker data sheets."
   guide_rail_depth:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Guide rail depth"
     group: "Guide rails"
     limits:
       min: 0.02
       max: 0.1
-    description: "Illustrative default, to_verify against maker data sheets."
   wind_class:
     type: "text"
-    default: "unset"
+    default: {value: "unset", status: to_verify, note: "No class is entered: the classes and their values are to verify against EN 13659 and the maker's data sheet."}
     label: "Wind resistance class (EN 13659)"
     group: "Data"
-    description: "Data only, not checked. The classes and their values are not entered here: to_verify against EN 13659 and the maker's data sheet."
+    description: "Data only, not checked."
   box_material:
     type: "material"
     default: "aluminium"
