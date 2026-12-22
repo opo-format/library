@@ -189,8 +189,11 @@ rules:
     l_reflex:
       expr: "if l_candidate then boundary[index_of(for p in boundary return p[1] != x0 and p[1] != x1 and p[2] != y0 and p[2] != y1, true)[1]] else null"
       note: "The inner corner of the L: the one point that is not on the box around the boundary."
-    l_miss_x: "if l_candidate and l_reflex != null then (if l_reflex[1] - x0 < x1 - l_reflex[1] then x1 else x0) else null"
-    l_miss_y: "if l_candidate and l_reflex != null then (if l_reflex[2] - y0 < y1 - l_reflex[2] then y1 else y0) else null"
+    l_miss:
+      expr: "if l_candidate and l_reflex != null then [[x0, y0], [x1, y0], [x1, y1], [x0, y1]][index_of(for c in [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] return count(index_of(for p in boundary return p[1] = c[1] and p[2] = c[2], true)) = 0, true)[1]] else null"
+      note: "The corner of the box around the boundary that is not a point of the boundary: the corner the L lacks. It does not depend on how wide the arms are."
+    l_miss_x: "if l_miss = null then null else l_miss[1]"
+    l_miss_y: "if l_miss = null then null else l_miss[2]"
     l_sx: "if l_miss_x = x1 then 1 else -1"
     l_sy: "if l_miss_y = y1 then 1 else -1"
     l_w_x: "if l_reflex = null then null else (if l_sx = 1 then l_reflex[1] - x0 else x1 - l_reflex[1])"
