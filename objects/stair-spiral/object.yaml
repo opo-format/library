@@ -1,6 +1,6 @@
 id: "stair-spiral"
 name: "Spiral stair"
-version: "0.1.0"
+version: "0.2.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "C-05"
@@ -23,7 +23,7 @@ sheet:
     - "closed risers, outer stringer and balusters (later)"
   ifc: "IfcStair · SPIRAL_STAIR"
   based_on: "— · IFC `Pset_StairCommon`. No EN/ISO stair geometry norm exists; no spiral stair limits are entered (decision 0017)."
-  inputs: "Levels (or `rise_value`) · placement at the centre of the column."
+  inputs: "Levels (or `rise_value`) · placement at the centre of the column (the foot) · optional `turn_points`: the start and the end of the turn."
   parameters: "`rise_mode` and `rise_value` · `max_riser` (default 0.2 m, a design value) · `outer_diameter` (default 1.6 m) and `column_diameter` (default 0.1 m) · `direction` ccw | cw · `tread_angle` (default 24°) and `landing_angle` (default 24°) · `tread_thickness` · `handrail`, `handrail_height`, `handrail_radius`, `handrail_inset`."
   rules: "Risers from the rise (ceiling of rise over the largest riser) · the stairs rule sets check riser and clear width where they have limits · the outer radius must exceed the column radius."
   sizes: "Makers' standard diameters *(to collect, metric and imperial)*."
@@ -377,7 +377,12 @@ parameters:
       - name: "FireExit"
         measure: "IfcBoolean"
     optional: false
-slots: {}
+slots:
+  turn_points:
+    type: "polyline"
+    plane: "xy"
+    default: []
+    description: "Optional: the turn by points, from the foot of the stair (the column centre, where the stair is placed): the start of the turn, then its end. The treads start in the direction of the first point and turn in the direction chosen above until the direction of the second point; the angle of one tread is then the turn divided by the number of treads, and `tread_angle` is not used. Without points (the default) the treads start along +x and turn by `tread_angle` each."
 rules:
   derived:
     total_rise: "if rise_mode = \"storey\" then level.height else rise_value"
@@ -387,6 +392,16 @@ rules:
       expr: "risers - 1"
       note: "The upper floor level is reached by the landing, which takes the place of the last tread."
     turn_sign: "if direction = \"ccw\" then 1 else -1"
+    pts_on: "count(turn_points) >= 2"
+    sa:
+      expr: "if pts_on then atan2(turn_points[1][2], turn_points[1][1]) else 0"
+      note: "Direction of the start of the turn, in degrees from +x. Zero without turn points."
+    pts_turn:
+      expr: "if pts_on then (if modulo(turn_sign * (atan2(turn_points[2][2], turn_points[2][1]) - atan2(turn_points[1][2], turn_points[1][1])), 360) < 0.001 then 360 else modulo(turn_sign * (atan2(turn_points[2][2], turn_points[2][1]) - atan2(turn_points[1][2], turn_points[1][1])), 360)) else 0"
+      note: "The angle of the treads from the first turn point to the second, in the direction of the turn, over 0 and up to 360 degrees."
+    ta:
+      expr: "if pts_on then pts_turn / treads else tread_angle"
+      note: "The angle of one tread: from the turn points, or the parameter."
     r_out: "outer_diameter / 2"
     r_in: "column_diameter / 2"
     r_walk:
@@ -396,21 +411,21 @@ rules:
       expr: "r_out - r_in"
       note: "Between the column and the outer edge of the treads."
     turn:
-      expr: "treads * tread_angle"
+      expr: "treads * ta"
       note: "Total angle of the treads."
     tread_going:
-      expr: "r_walk * tread_angle * 3.141592653589793 / 180"
+      expr: "r_walk * ta * 3.141592653589793 / 180"
       note: "Depth of a tread along the walkline."
     inner_going:
-      expr: "r_in * tread_angle * 3.141592653589793 / 180"
+      expr: "r_in * ta * 3.141592653589793 / 180"
       note: "Depth of a tread at the column."
-    outer_going: "r_out * tread_angle * 3.141592653589793 / 180"
+    outer_going: "r_out * ta * 3.141592653589793 / 180"
     a0:
-      expr: "for j in 1..treads return turn_sign * (j - 1) * tread_angle"
+      expr: "for j in 1..treads return sa + turn_sign * (j - 1) * ta"
       note: "Angle where each tread starts."
-    a1: "for j in 1..treads return turn_sign * j * tread_angle"
-    landing_a0: "turn_sign * turn"
-    landing_a1: "turn_sign * (turn + landing_angle)"
+    a1: "for j in 1..treads return sa + turn_sign * j * ta"
+    landing_a0: "sa + turn_sign * turn"
+    landing_a1: "sa + turn_sign * (turn + landing_angle)"
     rail_r: "r_out - handrail_inset"
     j_cut:
       expr: "floor(view.cut_height / riser + 0.001)"
@@ -497,9 +512,18 @@ recipe:
     args:
       center: "[rail_r, riser / 2 + handrail_height]"
       radius: "handrail_radius"
+  handrail_body_placed:
+    op: "for_each"
+    plane: "xz"
+    when: "handrail and pts_on"
+    args:
+      items: "[1]"
+      as: "k"
+      do: "rotate(revolve(circle([rail_r, riser / 2 + handrail_height], handrail_radius), [0, 0, 0], [0, 0, 1], turn_sign * turn, 48, treads * riser), [0, 0, 0], sa, [0, 0, 1])"
+    note: "The handrail when the turn is given by points: the helix turned to the start of the turn."
   handrail_body:
     op: "revolve"
-    when: "handrail"
+    when: "handrail and not(pts_on)"
     args:
       profile: "rail_profile"
       center: "[0, 0, 0]"
@@ -522,9 +546,18 @@ recipe:
     args:
       min: "[r_out, riser / 2 - stringer_depth]"
       max: "[r_out + stringer_thickness, riser / 2]"
+  stringer_body_placed:
+    op: "for_each"
+    plane: "xz"
+    when: "stringer and pts_on"
+    args:
+      items: "[1]"
+      as: "k"
+      do: "rotate(revolve(rectangle([r_out, riser / 2 - stringer_depth], [r_out + stringer_thickness, riser / 2]), [0, 0, 0], [0, 0, 1], turn_sign * turn, 48, treads * riser), [0, 0, 0], sa, [0, 0, 1])"
+    note: "The stringer when the turn is given by points: the helix turned to the start of the turn."
   stringer_body:
     op: "revolve"
-    when: "stringer"
+    when: "stringer and not(pts_on)"
     args:
       profile: "stringer_profile"
       center: "[0, 0, 0]"
@@ -564,15 +597,15 @@ recipe:
     args:
       items: "for j in 1..min(treads, j_cut) + 1 return j"
       as: "j"
-      do: "line([r_in * cos(turn_sign * (j - 1) * tread_angle), r_in * sin(turn_sign * (j - 1) * tread_angle)], [r_out * cos(turn_sign * (j - 1) * tread_angle), r_out * sin(turn_sign * (j - 1) * tread_angle)])"
+      do: "line([r_in * cos(sa + turn_sign * (j - 1) * ta), r_in * sin(sa + turn_sign * (j - 1) * ta)], [r_out * cos(sa + turn_sign * (j - 1) * ta), r_out * sin(sa + turn_sign * (j - 1) * ta)])"
   walk_line:
     op: "arc"
     plane: "xy"
     args:
       center: "[0, 0]"
       radius: "r_walk"
-      start_angle: "tread_angle * turn_sign / 2"
-      end_angle: "turn_sign * (turn + landing_angle / 2)"
+      start_angle: "sa + ta * turn_sign / 2"
+      end_angle: "sa + turn_sign * (turn + landing_angle / 2)"
 representations:
   model.low:
     context: "model"
@@ -617,10 +650,16 @@ representations:
       - geometry: "handrail_body"
         material: "column_material"
         part: "Handrail"
+      - geometry: "handrail_body_placed"
+        material: "column_material"
+        part: "Handrail"
       - geometry: "baluster_posts"
         material: "column_material"
         part: "Balusters"
       - geometry: "stringer_body"
+        material: "tread_material"
+        part: "Stringer"
+      - geometry: "stringer_body_placed"
         material: "tread_material"
         part: "Stringer"
   model.high:
@@ -647,10 +686,16 @@ representations:
       - geometry: "handrail_body"
         material: "column_material"
         part: "Handrail"
+      - geometry: "handrail_body_placed"
+        material: "column_material"
+        part: "Handrail"
       - geometry: "baluster_posts"
         material: "column_material"
         part: "Balusters"
       - geometry: "stringer_body"
+        material: "tread_material"
+        part: "Stringer"
+      - geometry: "stringer_body_placed"
         material: "tread_material"
         part: "Stringer"
   plan.low:
