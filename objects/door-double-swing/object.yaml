@@ -1,6 +1,6 @@
 id: "door-double-swing"
 name: "Double swing door"
-version: "0.4.0"
+version: "0.5.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-02"
@@ -69,7 +69,7 @@ parameters:
     limits:
       min: 0.05
       max: 1.5
-    description: "Height of the head above its springing line. Arch: half the opening width is a half circle, less is a segmental arch. Pointed: the height of the apex above the springing line."
+    description: "Height of the head above its springing line. Arch: half the opening width is a half circle, less is a segmental arch. Pointed: the height of the apex above the springing line; at least half the opening width, because below that the two arcs would cross under their tops and leave a notch, so the head is drawn with half the opening width and a check warns."
   slant_rise:
     type: "length"
     default: 0.3
@@ -285,6 +285,22 @@ parameters:
     limits:
       min: 0.0
       max: 0.01
+  fixed_leaf:
+    type: "choice"
+    default: "none"
+    label: "Fixed leaf"
+    group: "Leaf"
+    options:
+      - "none"
+      - "first"
+      - "second"
+      - "both"
+    option_labels:
+      none: "All leaves open"
+      first: "First (hinge-side) leaf fixed"
+      second: "Second leaf fixed"
+      both: "Both leaves fixed"
+    description: "A fixed leaf has no handle, no swing in plan and stays closed whatever the opening angle. The first leaf is the one on the hinge side before flipping."
   leaf_split:
     type: "choice"
     default: "equal"
@@ -556,14 +572,17 @@ rules:
     slant_k:
       expr: "sqrt(1 + slant_slope ** 2)"
       note: "Moving the sloped head in by d moves it down by d times this."
+    pointed_rise:
+      expr: "if pointed then max(arch_rise, opening_width / 2) else null"
+      note: "Rise of a pointed arch as drawn: at least half the opening width, because below that the two arcs cross under their tops and leave a notch, not an apex."
     arch_radius:
       expr: "if round_arch then (opening_width ** 2 / 4 + arch_rise ** 2) / (2 * arch_rise) else null"
       note: "Round arch: radius of the arch of the opening."
     arch_pointed_radius:
-      expr: "if pointed then (opening_width ** 2 / 4 + arch_rise ** 2) / opening_width else null"
+      expr: "if pointed then (opening_width ** 2 / 4 + pointed_rise ** 2) / opening_width else null"
       note: "Pointed arch: the radius of each of its two arcs, with its centre on the springing line."
     arch_zc:
-      expr: "if round_arch then opening_height - arch_radius else if pointed then opening_height - arch_rise else null"
+      expr: "if round_arch then opening_height - arch_radius else if pointed then opening_height - pointed_rise else null"
       note: "Round arch: height of the centre. Pointed arch: height of the springing line."
     lining_a:
       expr: "opening_width / 2 - (fit_gap + lt / 2)"
@@ -721,13 +740,20 @@ rules:
       note: "Back end of the opening (y). A cut depth of 0, or one at least the host's thickness, cuts through; a smaller one cuts that deep from the swing-side face."
     hinge1: "[x1_min, leaf_front]"
     hinge2: "[x2_max, leaf_front]"
-    leaf_tip1: "[hinge1[1] + w1 * cos(opening_angle), hinge1[2] + w1 * sin(opening_angle)]"
-    leaf_tip2: "[hinge2[1] - w2 * cos(second_opening_angle), hinge2[2] + w2 * sin(second_opening_angle)]"
+    fixed1: "fixed_leaf = \"first\" or fixed_leaf = \"both\""
+    fixed2: "fixed_leaf = \"second\" or fixed_leaf = \"both\""
+    has_handle1: "not(fixed1)"
+    has_handle2: "(leaf_split = \"equal\" or standing_leaf_handle) and not(fixed2)"
+    la1: "if fixed1 then 0 else leaf_angle"
+    pa1: "if fixed1 then 0 else opening_angle"
+    la2: "if fixed2 then 0 else second_leaf_angle"
+    pa2: "if fixed2 then 0 else second_opening_angle"
+    leaf_tip1: "[hinge1[1] + w1 * cos(pa1), hinge1[2] + w1 * sin(pa1)]"
+    leaf_tip2: "[hinge2[1] - w2 * cos(pa2), hinge2[2] + w2 * sin(pa2)]"
     hinge_sym1:
       expr: "[hinge1[1], frame_front]"
       note: "Hinge of the plan symbols, on the frame face, so the drawn leaf touches the frame."
     hinge_sym2: "[hinge2[1], frame_front]"
-    has_handle2: "leaf_split = \"equal\" or standing_leaf_handle"
     handle_x1: "x1_max - backset"
     handle_x2: "x2_min + backset"
     hinge_leaf_height:
@@ -738,12 +764,16 @@ rules:
       expr: "[bottom_gap + mm(250), bottom_gap + hinge_leaf_height - mm(250), bottom_gap + hinge_leaf_height / 2]"
       note: "Typical hinge positions (250 mm from leaf ends, third hinge centred). Not a norm value."
   checks:
+    pointed_rise_makes_apex:
+      expr: "not(pointed) or arch_rise >= opening_width / 2 - 0.000001"
+      severity: "warning"
+      message: "The rise of the pointed arch is less than half the width of the opening: the two arcs would cross below their tops and leave a notch, so the head is drawn with a rise of half the opening width."
     arch_rise_fits_width:
       expr: "not(round_arch) or arch_rise <= opening_width / 2 + 0.000001"
       severity: "error"
       message: "The rise of the arch is more than half the width of the opening: it would be more than a half circle."
     shaped_head_leaves_straight_sides:
-      expr: "not(arched) or opening_height - arch_rise > bottom_gap + mm(500)"
+      expr: "not(arched) or opening_height - (if pointed then pointed_rise else arch_rise) > bottom_gap + mm(500)"
       severity: "error"
       message: "The arch is too high for the door: the straight sides must be at least 500 mm above the leaf's bottom."
     pointed_needs_equal_leaves:
@@ -771,7 +801,7 @@ rules:
       severity: "error"
       message: "Leaf and stop do not fit in the frame depth."
     handle_on_leaf:
-      expr: "handle_height + mm(30) < bottom_gap + leaf_height and backset < w1 / 2 and (has_handle2 = false or backset < w2 / 2)"
+      expr: "handle_height + mm(30) < bottom_gap + leaf_height and (has_handle1 = false or backset < w1 / 2) and (has_handle2 = false or backset < w2 / 2)"
       severity: "error"
       message: "Handle lies outside the leaf."
     clear_width:
@@ -1241,7 +1271,7 @@ recipe:
     args:
       geometry: "leaf_closed_1"
       center: "[hinge1[1], hinge1[2], 0]"
-      angle: "leaf_angle"
+      angle: "la1"
     note: "The leaf turned about its hinge line by the 3D opening angle (0: closed)."
   panel_low_1:
     op: "extrude"
@@ -1252,6 +1282,7 @@ recipe:
   rose_front_1:
     op: "extrude"
     plane: "xz"
+    when: "has_handle1"
     args:
       profile: "circle([handle_x1, handle_height], mm(26))"
       from: "leaf_front"
@@ -1259,6 +1290,7 @@ recipe:
   neck_front_1:
     op: "extrude"
     plane: "xz"
+    when: "has_handle1"
     args:
       profile: "circle([handle_x1, handle_height], mm(9.5))"
       from: "leaf_front + mm(8)"
@@ -1266,6 +1298,7 @@ recipe:
   lever_front_1:
     op: "extrude"
     plane: "yz"
+    when: "has_handle1"
     args:
       profile: "circle([leaf_front + mm(45.5), handle_height], mm(9.5))"
       from: "handle_x1 - mm(130)"
@@ -1273,6 +1306,7 @@ recipe:
   rose_back_1:
     op: "extrude"
     plane: "xz"
+    when: "has_handle1"
     args:
       profile: "circle([handle_x1, handle_height], mm(26))"
       from: "leaf_back - mm(8)"
@@ -1280,6 +1314,7 @@ recipe:
   neck_back_1:
     op: "extrude"
     plane: "xz"
+    when: "has_handle1"
     args:
       profile: "circle([handle_x1, handle_height], mm(9.5))"
       from: "leaf_back - mm(55)"
@@ -1287,6 +1322,7 @@ recipe:
   lever_back_1:
     op: "extrude"
     plane: "yz"
+    when: "has_handle1"
     args:
       profile: "circle([leaf_back - mm(45.5), handle_height], mm(9.5))"
       from: "handle_x1 - mm(130)"
@@ -1294,7 +1330,7 @@ recipe:
   key_rose_front_1:
     op: "extrude"
     plane: "xz"
-    when: "key_rose"
+    when: "(key_rose) and has_handle1"
     args:
       profile: "circle([handle_x1, handle_height - key_distance], mm(20))"
       from: "leaf_front"
@@ -1302,37 +1338,42 @@ recipe:
   key_rose_back_1:
     op: "extrude"
     plane: "xz"
-    when: "key_rose"
+    when: "(key_rose) and has_handle1"
     args:
       profile: "circle([handle_x1, handle_height - key_distance], mm(20))"
       from: "leaf_back - mm(8)"
       to: "leaf_back"
   handle_closed_1:
     op: "union"
+    when: "has_handle1"
     args:
       items: "[rose_front_1, neck_front_1, lever_front_1, rose_back_1, neck_back_1, lever_back_1, key_rose_front_1, key_rose_back_1]"
   handle_1:
     op: "rotate"
+    when: "has_handle1"
     args:
       geometry: "handle_closed_1"
       center: "[hinge1[1], hinge1[2], 0]"
-      angle: "leaf_angle"
+      angle: "la1"
   lever_simple_profile_1:
     op: "rectangle"
     plane: "xz"
+    when: "has_handle1"
     args:
       min: "[handle_x1 - mm(10), handle_height - mm(10)]"
       max: "[handle_x1 + mm(10), handle_height + mm(10)]"
   handle_simple_closed_1:
     op: "union"
+    when: "has_handle1"
     args:
       items: "[extrude(lever_simple_profile_1, leaf_front, leaf_front + mm(55)), extrude(lever_simple_profile_1, leaf_back - mm(55), leaf_back)]"
   handle_simple_1:
     op: "rotate"
+    when: "has_handle1"
     args:
       geometry: "handle_simple_closed_1"
       center: "[hinge1[1], hinge1[2], 0]"
-      angle: "leaf_angle"
+      angle: "la1"
   leaf_closed_plan_1:
     op: "rectangle"
     plane: "xy"
@@ -1344,41 +1385,44 @@ recipe:
     args:
       geometry: "leaf_closed_plan_1"
       center: "hinge1"
-      angle: "opening_angle"
+      angle: "pa1"
   leaf_line_sym_1:
     op: "line"
     plane: "xy"
     args:
       start: "hinge_sym1"
-      end: "[hinge_sym1[1] + w1 * cos(opening_angle), hinge_sym1[2] + w1 * sin(opening_angle)]"
+      end: "[hinge_sym1[1] + w1 * cos(pa1), hinge_sym1[2] + w1 * sin(pa1)]"
     note: "Low detail: the open leaf as a line from the frame face."
   leaf_open_sym_1:
     op: "rotate"
     args:
       geometry: "move(leaf_closed_plan_1, [0, frame_front - leaf_front])"
       center: "hinge_sym1"
-      angle: "opening_angle"
+      angle: "pa1"
     note: "Medium detail: the open leaf, touching the frame face."
   swing_arc_sym_1:
     op: "arc"
     plane: "xy"
+    when: "not(fixed1)"
     args:
       center: "hinge_sym1"
       radius: "w1"
       start_angle: "0"
-      end_angle: "opening_angle"
+      end_angle: "pa1"
     note: "Swing of the plan symbols, from the frame face."
   swing_arc_plan_1:
     op: "arc"
     plane: "xy"
+    when: "not(fixed1)"
     args:
       center: "hinge1"
       radius: "w1"
       start_angle: "0"
-      end_angle: "opening_angle"
+      end_angle: "pa1"
   swing_indicator_1:
     op: "polyline"
     plane: "xz"
+    when: "not(fixed1)"
     args:
       points: "[[x1_min, bottom_gap], [x1_max, bottom_gap + leaf_height / 2], [x1_min, bottom_gap + leaf_height]]"
     note: "Two corners on the hinge side, the point on the opening (handle) side."
@@ -1428,7 +1472,7 @@ recipe:
     args:
       geometry: "leaf_closed_2"
       center: "[hinge2[1], hinge2[2], 0]"
-      angle: "-second_leaf_angle"
+      angle: "-la2"
     note: "The leaf turned about its hinge line by the 3D opening angle (0: closed)."
   panel_low_2:
     op: "extrude"
@@ -1494,7 +1538,7 @@ recipe:
     args:
       geometry: "handle_closed_2"
       center: "[hinge2[1], hinge2[2], 0]"
-      angle: "-second_leaf_angle"
+      angle: "-la2"
   lever_simple_profile_2:
     op: "rectangle"
     plane: "xz"
@@ -1513,7 +1557,7 @@ recipe:
     args:
       geometry: "handle_simple_closed_2"
       center: "[hinge2[1], hinge2[2], 0]"
-      angle: "-second_leaf_angle"
+      angle: "-la2"
   leaf_closed_plan_2:
     op: "rectangle"
     plane: "xy"
@@ -1525,41 +1569,44 @@ recipe:
     args:
       geometry: "leaf_closed_plan_2"
       center: "hinge2"
-      angle: "-second_opening_angle"
+      angle: "-pa2"
   leaf_line_sym_2:
     op: "line"
     plane: "xy"
     args:
       start: "hinge_sym2"
-      end: "[hinge_sym2[1] - w2 * cos(second_opening_angle), hinge_sym2[2] + w2 * sin(second_opening_angle)]"
+      end: "[hinge_sym2[1] - w2 * cos(pa2), hinge_sym2[2] + w2 * sin(pa2)]"
     note: "Low detail: the open leaf as a line from the frame face."
   leaf_open_sym_2:
     op: "rotate"
     args:
       geometry: "move(leaf_closed_plan_2, [0, frame_front - leaf_front])"
       center: "hinge_sym2"
-      angle: "-second_opening_angle"
+      angle: "-pa2"
     note: "Medium detail: the open leaf, touching the frame face."
   swing_arc_sym_2:
     op: "arc"
     plane: "xy"
+    when: "not(fixed2)"
     args:
       center: "hinge_sym2"
       radius: "w2"
-      start_angle: "180 - second_opening_angle"
+      start_angle: "180 - pa2"
       end_angle: "180"
     note: "Swing of the plan symbols, from the frame face."
   swing_arc_plan_2:
     op: "arc"
     plane: "xy"
+    when: "not(fixed2)"
     args:
       center: "hinge2"
       radius: "w2"
-      start_angle: "180 - second_opening_angle"
+      start_angle: "180 - pa2"
       end_angle: "180"
   swing_indicator_2:
     op: "polyline"
     plane: "xz"
+    when: "not(fixed2)"
     args:
       points: "[[x2_max, bottom_gap], [x2_min, bottom_gap + leaf_height / 2], [x2_max, bottom_gap + leaf_height]]"
     note: "Two corners on the hinge side, the point on the opening (handle) side."

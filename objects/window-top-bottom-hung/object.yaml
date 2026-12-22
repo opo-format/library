@@ -1,6 +1,6 @@
 id: window-top-bottom-hung
 name: Top / bottom hung window
-version: "0.2.0"
+version: "0.2.1"
 status: draft
 priority: P3
 catalogue_id: O-12
@@ -641,6 +641,10 @@ rules:
       expr: if hinge = "top" then "TOPHUNG" else if hinge = "bottom" then "BOTTOMHUNG" else "PIVOTHORIZONTAL"
       note: IFC panel OperationType.
   checks:
+    frame_in_wall:
+      expr: "is_recess or abs(fy) + fd2 <= host.thickness / 2 + 0.001"
+      severity: "warning"
+      message: "The frame is deeper than the wall (with its offset): it sticks out of the wall on one or both sides."
     frame_outline_area:
       expr: not(frame_drawn) or (area(frame_outline) != null and area(frame_outline) - sum(concatenate([0], for h in frame_holes return area(h))) > 0)
       severity: error

@@ -414,7 +414,7 @@ rules:
     u_cut2: "min(run2, max(0, (j_cut - k - 0.5) * going))"
     rail_y: "hw - 0.05"
     rail_outer:
-      expr: "concatenate(for j in 1..k - 1 return [(j - 1) * going, -rail_y, j * riser + handrail_height], [[run1, -rail_y, z_land + handrail_height], [run1 + land_len - 0.05, -rail_y, z_land + handrail_height], [run1 + land_len - 0.05, land_w - hw - 0.05 + 0 * hw, z_land + handrail_height], [run1, land_w - hw - 0.05, z_land + handrail_height]], for j in 1..n2 - 1 return [run1 - (j - 1) * going, land_w - hw - 0.05, z_land + j * riser + handrail_height], [[run1 - run2, land_w - hw - 0.05, total_rise + handrail_height]])"
+      expr: "concatenate(for j in 1..k - 1 return [(j - 1) * going, -rail_y, j * riser + handrail_height], [[run1, -rail_y, z_land + handrail_height], [run1 + land_len - 0.05, -rail_y, z_land + handrail_height], [run1 + land_len - 0.05, land_w - hw - 0.05 + 0 * hw, z_land + handrail_height], [run1 + min(going, (land_len - 0.05) / 2), land_w - hw - 0.05, z_land + handrail_height]], for j in 1..n2 - 1 return [run1 - (j - 1) * going, land_w - hw - 0.05, z_land + j * riser + handrail_height], [[run1 - run2, land_w - hw - 0.05, total_rise + handrail_height]])"
       note: "Outer handrail: flight 1, round the landing, flight 2."
     rail_inner: "concatenate(for j in 1..k - 1 return [(j - 1) * going, rail_y, j * riser + handrail_height], [[run1, rail_y, z_land + handrail_height]])"
     rail_outer_m: "if mirror_y then for p in rail_outer return [p[1], -p[2], p[3]] else rail_outer"
