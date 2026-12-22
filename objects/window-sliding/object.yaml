@@ -842,11 +842,18 @@ recipe:
     args:
       min: "[x0 - 0.03, fy + fd2, sill_height - 0.03]"
       max: "[x1 + 0.03, y_to, sill_height]"
+  void_lintel:
+    op: "box"
+    when: "lintel and lintel_profile = \"rectangle\""
+    args:
+      min: "[x0 - fitting_gap - lintel_bearing, y_from, z1 + fitting_gap]"
+      max: "[x1 + fitting_gap + lintel_bearing, y_to, z1 + fitting_gap + lintel_height]"
+    note: "The notch a solid lintel sits in; the lintel takes the full wall thickness."
   void:
     op: "union"
     args:
-      items: "[void_wall, if interior_sill then void_sill_inside else null, if exterior_sill then void_sill_outside else null]"
-    note: "The opening, plus the notches the sill boards sit in, so the boards and the wall never share space."
+      items: "[void_wall, if interior_sill then void_sill_inside else null, if exterior_sill then void_sill_outside else null, if lintel and lintel_profile = \"rectangle\" then void_lintel else null]"
+    note: "The opening, plus the notches the sill boards and a solid lintel sit in, so they and the wall never share space."
   elev_outline:
     op: "boundary_curves"
     plane: "xz"
