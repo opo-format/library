@@ -37,7 +37,7 @@ parameters:
       grille: "Wall grille"
       register: "Floor register"
       louvre: "External louvre"
-    description: "The sheet name of this choice is `kind` (IFC DIFFUSER / GRILLE / REGISTER / LOUVRE). Ceiling kinds sit flush with the ceiling underside at the storey height; wall kinds sit on the wall face at mount_height; the register sits in the floor."
+    description: "The sheet name of this choice is `kind` (IFC DIFFUSER / GRILLE / REGISTER / LOUVRE). Ceiling kinds sit flush with the ceiling underside (at the storey height, or at the underside of the ceiling they are placed in); wall kinds sit on the wall face at mount_height; the register sits in the floor."
   shape:
     type: "choice"
     default: "square"
@@ -222,7 +222,10 @@ rules:
     is_floor: "kind = \"register\""
     is_round: "kind = \"diffuser\" and shape = \"round\""
     is_slot: "kind = \"linear_slot\""
-    ceil_z: "level.height"
+    underside:
+      expr: "if host.underside = null then level.height else host.underside"
+      note: "The lower face of the ceiling the terminal is placed in; with no ceiling host, the storey height (the object as before proposal 0048)."
+    ceil_z: "underside"
     wy:
       expr: "host.face_front"
       note: "Front face of the host wall: the back of a wall grille or louvre sits on it, the neck and plenum box go into the wall from there. Only the wall kinds use it."
@@ -310,6 +313,24 @@ recipe:
       start: "[0, 0, -neck_height]"
       end: "[0, 0, 0]"
       radius: "neck_diameter / 2"
+  void_round:
+    op: "cylinder"
+    when: "is_ceil and not(is_slot)"
+    args:
+      start: "[0, 0, ceil_z - 0.01]"
+      end: "[0, 0, ceil_z + host.host_thickness + 0.01]"
+      radius: "neck_diameter / 2"
+  void_slot:
+    op: "box"
+    when: "is_slot"
+    args:
+      min: "[-nx, -ny, ceil_z - 0.01]"
+      max: "[nx, ny, ceil_z + host.host_thickness + 0.01]"
+  void:
+    op: "union"
+    when: "is_ceil"
+    args:
+      items: "if is_slot then [void_slot] else [void_round]"
   plenum_ceil:
     op: "box"
     when: "is_ceil"
@@ -423,6 +444,8 @@ representations:
       - geometry: "face_box_floor"
         material: "face_material"
         part: "Face"
+      - geometry: "void"
+        role: "void"
   model.medium:
     context: "model"
     lod: "medium"
@@ -458,6 +481,8 @@ representations:
       - geometry: "neck_floor"
         material: "duct_material"
         part: "Neck"
+      - geometry: "void"
+        role: "void"
   model.high:
     context: "model"
     lod: "high"
@@ -501,6 +526,8 @@ representations:
       - geometry: "plenum_floor"
         material: "duct_material"
         part: "Plenum box"
+      - geometry: "void"
+        role: "void"
   plan.low:
     context: "plan"
     lod: "low"
@@ -600,14 +627,29 @@ representations:
       method: "cut"
 host:
   is_host: false
+  hosts:
+    - "IfcSlab"
+    - "IfcCovering"
   inputs:
+    underside:
+      type: "length"
+      from: "bottom"
+      default: null
+    host_thickness:
+      type: "length"
+      from: "thickness"
+      default: 0.0
     face_front:
       type: "length"
       from: "face_front"
       default: 0.0575
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to the ceiling it is placed in; not exported by opo-rs yet)"
+    note: "Ceiling kinds only. The neck outline (round neck, or the slot's neck box) from 0.01 m below the underside to 0.01 m above the top of the ceiling host. Only an element named as the host is cut; with no host the terminal sits at the storey height and cuts nothing."
   mounting:
-    diffuser: "on_face: face flush with the ceiling underside at the storey height, neck and plenum box in the ceiling void; the ceiling host cuts a hole of the neck/face outline"
-    linear_slot: "on_face: face flush with the ceiling underside, neck and plenum box in the ceiling void"
+    diffuser: "on_face: face flush with the ceiling underside (the underside of the ceiling it is placed in, else the storey height), neck and plenum box in the ceiling void; the ceiling it is placed in (slab, covering or suspended-ceiling tiles) is cut by the neck outline, through its whole thickness"
+    linear_slot: "on_face: face flush with the ceiling underside (the underside of the ceiling it is placed in, else the storey height), neck and plenum box in the ceiling void; the ceiling it is placed in is cut by the slot neck outline, through its whole thickness"
     grille: "on_face: back of the face on the wall face, centre at mount_height, neck into the wall"
     register: "in_face: face on the finished floor, neck and plenum box below it"
     louvre: "on_face: back of the face on the external wall face, centre at mount_height, neck into the wall"

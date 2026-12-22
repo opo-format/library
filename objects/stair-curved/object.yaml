@@ -49,6 +49,12 @@ parameters:
     limits:
       min: 0.1
       max: 10
+  floor_makes_last_riser:
+    type: "boolean"
+    default: true
+    label: "Upper floor makes the last riser"
+    group: "Geometry"
+    description: "On: the last step of the stair is one riser below the upper floor and the floor edge makes the last riser. Off: every riser has its tread, so the last tread is level with the upper floor and the going is a little shorter. Same name and meaning on every stair."
   max_riser:
     type: "length"
     default: 0.18
@@ -381,9 +387,12 @@ rules:
     risers: "ceiling(total_rise / max_riser)"
     riser: "total_rise / risers"
     treads:
-      expr: "risers - 1"
-      note: "The upper floor level is the top of the last riser, so one tread fewer than risers."
+      expr: "if floor_makes_last_riser then risers - 1 else risers"
+      note: "With the floor making the last riser, one tread fewer than risers; otherwise every riser has its tread and the last tread is level with the upper floor (the going is then shared over one more tread)."
     walkline_length: "length(walkline)"
+    j_cut:
+      expr: "floor(view.cut_height / riser)"
+      note: "The number of the last tread below the plan cut height; the treads above it are drawn dashed."
     arrow_tip: "point_at(walkline, walkline_length)"
     arrow_dir:
       expr: "{x: (arrow_tip[1] - point_at(walkline, walkline_length - 0.2)[1]) / sqrt((arrow_tip[1] - point_at(walkline, walkline_length - 0.2)[1]) ** 2 + (arrow_tip[2] - point_at(walkline, walkline_length - 0.2)[2]) ** 2), y: (arrow_tip[2] - point_at(walkline, walkline_length - 0.2)[2]) / sqrt((arrow_tip[1] - point_at(walkline, walkline_length - 0.2)[1]) ** 2 + (arrow_tip[2] - point_at(walkline, walkline_length - 0.2)[2]) ** 2)}"
@@ -537,8 +546,16 @@ recipe:
     args:
       items: "if going > 0.05 then for k in 1..treads return k else []"
       as: "n"
-      do: "band(sub_curve(walkline, first_tread_offset + (n - 1) * going, first_tread_offset + n * going), left_width, -right_width)"
-    note: "Plan outline of each tread."
+      do: "if n <= j_cut then band(sub_curve(walkline, first_tread_offset + (n - 1) * going, first_tread_offset + n * going), left_width, -right_width) else null"
+    note: "Plan outline of each tread below the plan cut."
+  treads_above:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "if going > 0.05 and j_cut < treads then (for k in j_cut..treads - 1 return k) else []"
+      as: "n"
+      do: "if n = j_cut then band(sub_curve(walkline, first_tread_offset + j_cut * going, first_tread_offset + treads * going), left_width, -right_width) else line([point_at(walkline, first_tread_offset + n * going)[1] - (point_at(walkline, first_tread_offset + n * going + 0.005)[2] - point_at(walkline, first_tread_offset + n * going - 0.005)[2]) / sqrt((point_at(walkline, first_tread_offset + n * going + 0.005)[1] - point_at(walkline, first_tread_offset + n * going - 0.005)[1]) ** 2 + (point_at(walkline, first_tread_offset + n * going + 0.005)[2] - point_at(walkline, first_tread_offset + n * going - 0.005)[2]) ** 2) * left_width, point_at(walkline, first_tread_offset + n * going)[2] + (point_at(walkline, first_tread_offset + n * going + 0.005)[1] - point_at(walkline, first_tread_offset + n * going - 0.005)[1]) / sqrt((point_at(walkline, first_tread_offset + n * going + 0.005)[1] - point_at(walkline, first_tread_offset + n * going - 0.005)[1]) ** 2 + (point_at(walkline, first_tread_offset + n * going + 0.005)[2] - point_at(walkline, first_tread_offset + n * going - 0.005)[2]) ** 2) * left_width], [point_at(walkline, first_tread_offset + n * going)[1] + (point_at(walkline, first_tread_offset + n * going + 0.005)[2] - point_at(walkline, first_tread_offset + n * going - 0.005)[2]) / sqrt((point_at(walkline, first_tread_offset + n * going + 0.005)[1] - point_at(walkline, first_tread_offset + n * going - 0.005)[1]) ** 2 + (point_at(walkline, first_tread_offset + n * going + 0.005)[2] - point_at(walkline, first_tread_offset + n * going - 0.005)[2]) ** 2) * right_width, point_at(walkline, first_tread_offset + n * going)[2] - (point_at(walkline, first_tread_offset + n * going + 0.005)[1] - point_at(walkline, first_tread_offset + n * going - 0.005)[1]) / sqrt((point_at(walkline, first_tread_offset + n * going + 0.005)[1] - point_at(walkline, first_tread_offset + n * going - 0.005)[1]) ** 2 + (point_at(walkline, first_tread_offset + n * going + 0.005)[2] - point_at(walkline, first_tread_offset + n * going - 0.005)[2]) ** 2) * right_width])"
+    note: "The treads above the plan cut as one outline with a line between treads, so that the dashes of neighbouring treads do not run over each other."
   walk_line:
     op: "polyline"
     plane: "xy"
@@ -652,6 +669,8 @@ representations:
     overlay:
       - geometry: "tread_plans"
         class: "annotation"
+      - geometry: "treads_above"
+        class: "overhead"
       - geometry: "walk_line"
         class: "annotation"
         role: "walking_line"
@@ -676,6 +695,8 @@ representations:
     overlay:
       - geometry: "tread_plans"
         class: "annotation"
+      - geometry: "treads_above"
+        class: "overhead"
       - geometry: "walk_line"
         class: "annotation"
         role: "walking_line"
@@ -702,6 +723,8 @@ representations:
     overlay:
       - geometry: "tread_plans"
         class: "annotation"
+      - geometry: "treads_above"
+        class: "overhead"
       - geometry: "walk_line"
         class: "annotation"
         role: "walking_line"
