@@ -1,6 +1,6 @@
 id: "curtain-wall-unitised"
 name: "Unitised curtain wall"
-version: "0.1.1"
+version: "0.1.2"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-17"
@@ -720,8 +720,8 @@ rules:
       expr: "if drawn_t then t_box.size[2] else transom_width"
       note: "Face width of the transom profile: the width of the box around a drawn outline, else the face width."
     td:
-      expr: "if drawn_t then t_box.size[1] else transom_depth"
-      note: "Depth of the transom profile: the depth of the box around a drawn outline, else the depth."
+      expr: "if drawn_t then t_box.size[1] else (if has_mullions then min(transom_depth, md) else transom_depth)"
+      note: "Depth of the transom profile: the depth of the box around a drawn outline, else the depth, but never more than the mullion depth (a deeper transom would stand out past the mullion and overlap it)."
     t_kind: "if drawn_t then \"drawn\" else \"box\""
     drawn_e: "edge_profile and edge_profile_kind = \"drawn\""
     e_box:
@@ -816,8 +816,8 @@ rules:
       expr: "if rows_mode = \"sections\" then [0, lower_height] else for k in 1..max(1, ceiling(height / storey_height - 0.001)) return (k - 1) * storey_height"
       note: "Floor levels above the base inside the wall. With the rows in sections the lower part is the first storey and the upper part starts at the next floor."
     levels_within:
-      expr: "for f in floors return if f > 0 then f else null"
-      note: "Break points of the vertical layout."
+      expr: "for f in floors return if f > 0 and height - f > spandrel_height + 0.001 then f else null"
+      note: "Break points of the vertical layout. A floor with less than a spandrel zone above it (a storey height that is not a whole number of times in the wall's height) is not a break: its last stretch joins the storey below."
     top_storey:
       expr: "height - max(floors)"
       note: "Height of the top storey, which can be lower than the others."
@@ -831,6 +831,10 @@ rules:
       expr: "if spandrel_height > 0 then [{size: spandrel_height, cls: \"spandrel\"}, {size: storey_height - spandrel_height, flexible: true, cls: \"vision\"}] else [{size: storey_height, flexible: true, cls: \"vision\"}]"
       note: "Per storey: a spandrel zone, then vision."
   checks:
+    transom_not_deeper:
+      expr: "not(has_mullions) or drawn_t or td >= transom_depth - 0.0001"
+      severity: "warning"
+      message: "The transoms are deeper than the mullions. They are made as deep as the mullions, so the members do not overlap; set the transom depth no more than the mullion depth."
     levels_in_units:
       expr: "has_transoms or height <= storey_height + 0.001"
       severity: "warning"
@@ -939,7 +943,7 @@ recipe:
     plane: "xy"
     when: "fire_stops and slab_edge_gap > 0 and is_face = false"
     args:
-      items: "flatten(for f in levels_within return if f = null then [] else [f])"
+      items: "flatten(for f in floors return if f > 0 then [f] else [])"
       as: "f"
       do: "extrude(band(for p in surface.baseline return [p[1], p[2]], max(frame_rear, spandrel_rear - panel_shift) + slab_edge_gap, max(frame_rear, spandrel_rear - panel_shift)), base + f, base + f + fire_stop_depth)"
     note: "Behind the frame at each floor above the base, in the spandrel zone (hidden behind the spandrel panels), mitred at the corners."
