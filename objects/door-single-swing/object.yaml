@@ -1,11 +1,11 @@
 id: "door-single-swing"
 name: "Single swing door"
-version: "0.5.0"
+version: "0.6.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-01"
 type_name: "Single swing door 900 × 2100 opening"
-description: "Single swing door with frame, rebated or flush leaf, lever handle, three levels of detail and size catalogues for generic metric, UK and US."
+description: "Single swing door with frame, rebated or flush leaf, lever handle, three levels of detail and size catalogues for generic metric, UK and US. The head may be an arch (round or segmental): opening, frame, stop, casing and leaf follow it with true arcs, the same width all round, and the leaf keeps its hinges on a straight side."
 tags:
   - "door"
   - "single swing"
@@ -55,6 +55,28 @@ parameters:
       leaf: "Door leaf"
       clear_passage: "Clear passage (frame)"
     description: "Which measure the nominal width/height describe. UK and US sizes name the leaf."
+  top_shape:
+    type: "choice"
+    default: "flat"
+    label: "Top of the opening"
+    group: "Size"
+    options:
+      - "flat"
+      - "arch"
+    option_labels:
+      flat: "Flat"
+      arch: "Arch (round or segmental)"
+    description: "Arch: the head of the opening, the frame, the stop, the casing and the leaf end in a circular arc, the same width all round (concentric arcs); the sides stay straight, so the leaf keeps its hinges on a straight upright side. The nominal height is the height to the top of the arch. In an arch the top gaps and the top lap of the leaf are the same as the side ones (fit_gap, leaf_lap), and a leaf with full glazing is refused (use a vision panel)."
+  arch_rise:
+    type: "length"
+    default: 0.3
+    label: "Rise of the arch"
+    group: "Size"
+    visible: "top_shape = \"arch\""
+    limits:
+      min: 0.05
+      max: 1.5
+    description: "Height of the arch above its springing line, on the wall opening. Half the opening width is a half circle (round arch); less is a segmental arch."
   nominal_width:
     type: "length"
     default: 0.9
@@ -443,21 +465,51 @@ parameters:
 slots: {}
 rules:
   derived:
+    arched: "top_shape = \"arch\""
+    gap_top:
+      expr: "if arched then fit_gap else fit_gap_top"
+      note: "Fitting gap at the top: in an arch the same as at the sides."
+    lap_top:
+      expr: "if arched then leaf_lap else leaf_lap_top"
+      note: "Lap of a rebated leaf at the top: in an arch the same as at the sides."
     bottom_gap:
       expr: "floor_gap + (if threshold then threshold_thickness else 0)"
       note: "Finished floor to underside of leaf."
     opening_width: "if nominal_reference = \"opening\" then nominal_width else if nominal_reference = \"frame_outside\" then nominal_width + 2 * fit_gap else if nominal_reference = \"leaf\" then (if leaf_type = \"rebated\" then nominal_width - 2 * leaf_lap else nominal_width + 2 * leaf_gap) + 2 * lining_thickness + 2 * fit_gap else nominal_width + 2 * stop_width + 2 * lining_thickness + 2 * fit_gap"
-    opening_height: "if nominal_reference = \"opening\" then nominal_height else if nominal_reference = \"frame_outside\" then nominal_height + fit_gap_top else if nominal_reference = \"leaf\" then (if leaf_type = \"rebated\" then nominal_height - leaf_lap_top + bottom_gap else nominal_height + leaf_gap + bottom_gap) + lining_thickness + fit_gap_top else nominal_height + stop_width + lining_thickness + fit_gap_top"
+    opening_height: "if nominal_reference = \"opening\" then nominal_height else if nominal_reference = \"frame_outside\" then nominal_height + gap_top else if nominal_reference = \"leaf\" then (if leaf_type = \"rebated\" then nominal_height - lap_top + bottom_gap else nominal_height + leaf_gap + bottom_gap) + lining_thickness + gap_top else nominal_height + stop_width + lining_thickness + gap_top"
     frame_width: "opening_width - 2 * fit_gap"
-    frame_height: "opening_height - fit_gap_top"
+    frame_height: "opening_height - gap_top"
     rebate_width: "frame_width - 2 * lining_thickness"
     rebate_height: "frame_height - lining_thickness"
     clear_width:
       expr: "rebate_width - 2 * stop_width"
       note: "Clear passage of the frame, door closed."
     clear_height: "rebate_height - stop_width"
+    arch_radius:
+      expr: "if arched then (opening_width ** 2 / 4 + arch_rise ** 2) / (2 * arch_rise) else null"
+      note: "Radius of the arch of the opening."
+    arch_zc:
+      expr: "if arched then opening_height - arch_radius else null"
+      note: "Height of the centre of the arch. Every outline of the door is an arc about this point, moved in or out by its distance from the opening."
+    d_rebate: "fit_gap + lining_thickness"
+    d_leaf: "if leaf_type = \"rebated\" then d_rebate - leaf_lap else d_rebate + leaf_gap"
+    jamb_height:
+      expr: "if arched then arch_zc + sqrt(max(0, (arch_radius - d_rebate) ** 2 - (rebate_width / 2) ** 2)) else rebate_height"
+      note: "Height of the straight jambs: the springing line of the rebate in an arch."
+    leaf_spring:
+      expr: "if arched then arch_zc + sqrt(max(0, (arch_radius - d_leaf) ** 2 - (opening_width / 2 - d_leaf) ** 2)) else null"
+      note: "Height where the straight sides of the leaf end and its arch begins."
+    opening_curve:
+      expr: "if arched then {start: [-(opening_width / 2 - (0)), 0], segments: [{line: {to: [(opening_width / 2 - (0)), 0]}}, {line: {to: [(opening_width / 2 - (0)), arch_zc + sqrt(max(0, (arch_radius - (0)) ** 2 - (opening_width / 2 - (0)) ** 2))]}}, {arc: {through: [0, arch_zc + (arch_radius - (0))], to: [-(opening_width / 2 - (0)), arch_zc + sqrt(max(0, (arch_radius - (0)) ** 2 - (opening_width / 2 - (0)) ** 2))]}}], closed: true} else [[-opening_width / 2, 0], [opening_width / 2, 0], [opening_width / 2, opening_height], [-opening_width / 2, opening_height]]"
+      note: "The outline of the wall opening as a curve."
+    opening_area:
+      expr: "area(opening_curve)"
+      note: "Area of the wall opening from the true curve."
+    taken_from_host:
+      expr: "opening_area * (if cut_depth > 0 and cut_depth < host.thickness then cut_depth else host.thickness)"
+      note: "Volume the opening takes out of the host."
     leaf_width: "if leaf_type = \"rebated\" then rebate_width + 2 * leaf_lap else rebate_width - 2 * leaf_gap"
-    leaf_height: "if leaf_type = \"rebated\" then rebate_height + leaf_lap_top - bottom_gap else rebate_height - leaf_gap - bottom_gap"
+    leaf_height: "if leaf_type = \"rebated\" then rebate_height + lap_top - bottom_gap else rebate_height - leaf_gap - bottom_gap"
     usable_clear_width:
       expr: "clear_width - leaf_thickness"
       note: "Clear width with the leaf open at 90°: the open leaf takes its thickness off the hinge side."
@@ -503,6 +555,22 @@ rules:
     glass_height: "glass_z1 - glass_z0"
     glass_area: "glass_width * glass_height"
   checks:
+    arch_rise_fits_width:
+      expr: "not(arched) or arch_rise <= opening_width / 2 + 0.000001"
+      severity: "error"
+      message: "The rise of the arch is more than half the width of the opening: it would be more than a half circle."
+    arch_leaves_straight_sides:
+      expr: "not(arched) or opening_height - arch_rise > bottom_gap + mm(500)"
+      severity: "error"
+      message: "The arch is too high for the door: the straight sides must be at least 500 mm above the leaf's bottom."
+    arch_not_full_glazing:
+      expr: "not(arched) or leaf_glazing != \"full\""
+      severity: "error"
+      message: "A leaf in an arched opening cannot be fully glazed yet: use a vision panel."
+    vision_in_arch:
+      expr: "not(arched and glazed) or glass_z1 <= leaf_spring - mm(30) or sqrt(max(abs(glass_x0), abs(glass_x1)) ** 2 + (glass_z1 - arch_zc) ** 2) <= arch_radius - d_leaf - mm(30)"
+      severity: "error"
+      message: "The vision panel reaches the arch of the leaf: lower it or make it narrower (30 mm of leaf round the glass)."
     glass_fits_leaf:
       expr: "not(glazed) or (glass_width > 0 and glass_height > 0 and glass_x0 >= -leaf_width / 2 + mm(30) and glass_x1 <= leaf_width / 2 - mm(30) and glass_z0 >= bottom_gap + mm(30) and glass_z1 <= bottom_gap + leaf_height - mm(30) and (leaf_type = \"flush\" or glass_x0 >= -leaf_width / 2 + leaf_lap + mm(30) and glass_x1 <= leaf_width / 2 - leaf_lap - mm(30) and glass_z1 <= bottom_gap + leaf_height - leaf_lap_top - mm(30)))"
       severity: "error"
@@ -546,62 +614,53 @@ rules:
         handle_max: "length"
 recipe:
   opening:
-    op: "rectangle"
+    op: "region"
     plane: "xz"
     args:
-      min: "[-opening_width / 2, 0]"
-      max: "[opening_width / 2, opening_height]"
+      curve: "if arched then {start: [-(opening_width / 2 - (0)), 0], segments: [{line: {to: [(opening_width / 2 - (0)), 0]}}, {line: {to: [(opening_width / 2 - (0)), arch_zc + sqrt(max(0, (arch_radius - (0)) ** 2 - (opening_width / 2 - (0)) ** 2))]}}, {arc: {through: [0, arch_zc + (arch_radius - (0))], to: [-(opening_width / 2 - (0)), arch_zc + sqrt(max(0, (arch_radius - (0)) ** 2 - (opening_width / 2 - (0)) ** 2))]}}], closed: true} else [[-opening_width / 2, 0], [opening_width / 2, 0], [opening_width / 2, opening_height], [-opening_width / 2, opening_height]]"
   frame_outline:
-    op: "rectangle"
+    op: "region"
     plane: "xz"
     args:
-      min: "[-frame_width / 2, 0]"
-      max: "[frame_width / 2, frame_height]"
+      curve: "if arched then {start: [-(opening_width / 2 - (fit_gap)), 0], segments: [{line: {to: [(opening_width / 2 - (fit_gap)), 0]}}, {line: {to: [(opening_width / 2 - (fit_gap)), arch_zc + sqrt(max(0, (arch_radius - (fit_gap)) ** 2 - (opening_width / 2 - (fit_gap)) ** 2))]}}, {arc: {through: [0, arch_zc + (arch_radius - (fit_gap))], to: [-(opening_width / 2 - (fit_gap)), arch_zc + sqrt(max(0, (arch_radius - (fit_gap)) ** 2 - (opening_width / 2 - (fit_gap)) ** 2))]}}], closed: true} else [[-frame_width / 2, 0], [frame_width / 2, 0], [frame_width / 2, frame_height], [-frame_width / 2, frame_height]]"
   rebate_outline:
-    op: "rectangle"
+    op: "region"
     plane: "xz"
     args:
-      min: "[-rebate_width / 2, -mm(1)]"
-      max: "[rebate_width / 2, rebate_height]"
+      curve: "if arched then {start: [-(opening_width / 2 - (d_rebate)), -mm(1)], segments: [{line: {to: [(opening_width / 2 - (d_rebate)), -mm(1)]}}, {line: {to: [(opening_width / 2 - (d_rebate)), arch_zc + sqrt(max(0, (arch_radius - (d_rebate)) ** 2 - (opening_width / 2 - (d_rebate)) ** 2))]}}, {arc: {through: [0, arch_zc + (arch_radius - (d_rebate))], to: [-(opening_width / 2 - (d_rebate)), arch_zc + sqrt(max(0, (arch_radius - (d_rebate)) ** 2 - (opening_width / 2 - (d_rebate)) ** 2))]}}], closed: true} else [[-rebate_width / 2, -mm(1)], [rebate_width / 2, -mm(1)], [rebate_width / 2, rebate_height], [-rebate_width / 2, rebate_height]]"
   stop_outline:
-    op: "rectangle"
+    op: "region"
     plane: "xz"
     args:
-      min: "[-rebate_width / 2, 0]"
-      max: "[rebate_width / 2, rebate_height]"
+      curve: "if arched then {start: [-(opening_width / 2 - (d_rebate)), 0], segments: [{line: {to: [(opening_width / 2 - (d_rebate)), 0]}}, {line: {to: [(opening_width / 2 - (d_rebate)), arch_zc + sqrt(max(0, (arch_radius - (d_rebate)) ** 2 - (opening_width / 2 - (d_rebate)) ** 2))]}}, {arc: {through: [0, arch_zc + (arch_radius - (d_rebate))], to: [-(opening_width / 2 - (d_rebate)), arch_zc + sqrt(max(0, (arch_radius - (d_rebate)) ** 2 - (opening_width / 2 - (d_rebate)) ** 2))]}}], closed: true} else [[-rebate_width / 2, 0], [rebate_width / 2, 0], [rebate_width / 2, rebate_height], [-rebate_width / 2, rebate_height]]"
   clear_outline:
-    op: "rectangle"
+    op: "region"
     plane: "xz"
     args:
-      min: "[-clear_width / 2, -mm(1)]"
-      max: "[clear_width / 2, clear_height]"
+      curve: "if arched then {start: [-(opening_width / 2 - (d_rebate + stop_width)), -mm(1)], segments: [{line: {to: [(opening_width / 2 - (d_rebate + stop_width)), -mm(1)]}}, {line: {to: [(opening_width / 2 - (d_rebate + stop_width)), arch_zc + sqrt(max(0, (arch_radius - (d_rebate + stop_width)) ** 2 - (opening_width / 2 - (d_rebate + stop_width)) ** 2))]}}, {arc: {through: [0, arch_zc + (arch_radius - (d_rebate + stop_width))], to: [-(opening_width / 2 - (d_rebate + stop_width)), arch_zc + sqrt(max(0, (arch_radius - (d_rebate + stop_width)) ** 2 - (opening_width / 2 - (d_rebate + stop_width)) ** 2))]}}], closed: true} else [[-clear_width / 2, -mm(1)], [clear_width / 2, -mm(1)], [clear_width / 2, clear_height], [-clear_width / 2, clear_height]]"
   casing_outline:
-    op: "rectangle"
+    op: "region"
     plane: "xz"
     when: "has_casing"
     args:
-      min: "[-frame_width / 2 - casing_width, 0]"
-      max: "[frame_width / 2 + casing_width, frame_height + casing_width]"
+      curve: "if arched then {start: [-(opening_width / 2 - (fit_gap - casing_width)), 0], segments: [{line: {to: [(opening_width / 2 - (fit_gap - casing_width)), 0]}}, {line: {to: [(opening_width / 2 - (fit_gap - casing_width)), arch_zc + sqrt(max(0, (arch_radius - (fit_gap - casing_width)) ** 2 - (opening_width / 2 - (fit_gap - casing_width)) ** 2))]}}, {arc: {through: [0, arch_zc + (arch_radius - (fit_gap - casing_width))], to: [-(opening_width / 2 - (fit_gap - casing_width)), arch_zc + sqrt(max(0, (arch_radius - (fit_gap - casing_width)) ** 2 - (opening_width / 2 - (fit_gap - casing_width)) ** 2))]}}], closed: true} else [[-frame_width / 2 - casing_width, 0], [frame_width / 2 + casing_width, 0], [frame_width / 2 + casing_width, frame_height + casing_width], [-frame_width / 2 - casing_width, frame_height + casing_width]]"
   front_casing_hole:
-    op: "rectangle"
+    op: "region"
     plane: "xz"
     when: "has_casing"
     args:
-      min: "[-rebate_width / 2 - front_casing_inset, -mm(1)]"
-      max: "[rebate_width / 2 + front_casing_inset, rebate_height + front_casing_inset]"
+      curve: "if arched then {start: [-(opening_width / 2 - (d_rebate - front_casing_inset)), -mm(1)], segments: [{line: {to: [(opening_width / 2 - (d_rebate - front_casing_inset)), -mm(1)]}}, {line: {to: [(opening_width / 2 - (d_rebate - front_casing_inset)), arch_zc + sqrt(max(0, (arch_radius - (d_rebate - front_casing_inset)) ** 2 - (opening_width / 2 - (d_rebate - front_casing_inset)) ** 2))]}}, {arc: {through: [0, arch_zc + (arch_radius - (d_rebate - front_casing_inset))], to: [-(opening_width / 2 - (d_rebate - front_casing_inset)), arch_zc + sqrt(max(0, (arch_radius - (d_rebate - front_casing_inset)) ** 2 - (opening_width / 2 - (d_rebate - front_casing_inset)) ** 2))]}}], closed: true} else [[-rebate_width / 2 - front_casing_inset, -mm(1)], [rebate_width / 2 + front_casing_inset, -mm(1)], [rebate_width / 2 + front_casing_inset, rebate_height + front_casing_inset], [-rebate_width / 2 - front_casing_inset, rebate_height + front_casing_inset]]"
   leaf_outline:
-    op: "rectangle"
+    op: "region"
     plane: "xz"
     args:
-      min: "[-leaf_width / 2, bottom_gap]"
-      max: "[leaf_width / 2, bottom_gap + leaf_height]"
+      curve: "if arched then {start: [-(opening_width / 2 - (d_leaf)), bottom_gap], segments: [{line: {to: [(opening_width / 2 - (d_leaf)), bottom_gap]}}, {line: {to: [(opening_width / 2 - (d_leaf)), arch_zc + sqrt(max(0, (arch_radius - (d_leaf)) ** 2 - (opening_width / 2 - (d_leaf)) ** 2))]}}, {arc: {through: [0, arch_zc + (arch_radius - (d_leaf))], to: [-(opening_width / 2 - (d_leaf)), arch_zc + sqrt(max(0, (arch_radius - (d_leaf)) ** 2 - (opening_width / 2 - (d_leaf)) ** 2))]}}], closed: true} else [[-leaf_width / 2, bottom_gap], [leaf_width / 2, bottom_gap], [leaf_width / 2, bottom_gap + leaf_height], [-leaf_width / 2, bottom_gap + leaf_height]]"
   leaf_core_outline:
-    op: "rectangle"
+    op: "region"
     plane: "xz"
     when: "leaf_type = \"rebated\""
     args:
-      min: "[-rebate_width / 2 + leaf_gap, bottom_gap]"
-      max: "[rebate_width / 2 - leaf_gap, rebate_height - leaf_gap]"
+      curve: "if arched then {start: [-(opening_width / 2 - (d_rebate + leaf_gap)), bottom_gap], segments: [{line: {to: [(opening_width / 2 - (d_rebate + leaf_gap)), bottom_gap]}}, {line: {to: [(opening_width / 2 - (d_rebate + leaf_gap)), arch_zc + sqrt(max(0, (arch_radius - (d_rebate + leaf_gap)) ** 2 - (opening_width / 2 - (d_rebate + leaf_gap)) ** 2))]}}, {arc: {through: [0, arch_zc + (arch_radius - (d_rebate + leaf_gap))], to: [-(opening_width / 2 - (d_rebate + leaf_gap)), arch_zc + sqrt(max(0, (arch_radius - (d_rebate + leaf_gap)) ** 2 - (opening_width / 2 - (d_rebate + leaf_gap)) ** 2))]}}], closed: true} else [[-rebate_width / 2 + leaf_gap, bottom_gap], [rebate_width / 2 - leaf_gap, bottom_gap], [rebate_width / 2 - leaf_gap, rebate_height - leaf_gap], [-rebate_width / 2 + leaf_gap, rebate_height - leaf_gap]]"
   lining_profile:
     op: "difference"
     args:
@@ -723,7 +782,7 @@ recipe:
   frame_low:
     op: "union"
     args:
-      items: "[box([-frame_width / 2, -lining_depth / 2, 0], [-rebate_width / 2, lining_depth / 2, rebate_height]), box([rebate_width / 2, -lining_depth / 2, 0], [frame_width / 2, lining_depth / 2, rebate_height])]"
+      items: "[box([-frame_width / 2, -lining_depth / 2, 0], [-rebate_width / 2, lining_depth / 2, jamb_height]), box([rebate_width / 2, -lining_depth / 2, 0], [frame_width / 2, lining_depth / 2, jamb_height])]"
     note: "Low detail: the frame as two jambs."
   rose_front:
     op: "extrude"
