@@ -206,6 +206,15 @@ parameters:
     group: "Materials"
     options: "materials"
 slots: {}
+values:
+  face_thickness: {value: 0.01, status: illustrative, note: "Thickness of the visible face of the terminal; illustrative size, no maker table entered."}
+  face_inset: {value: 0.02, status: illustrative, note: "Distance from the edge of the face to the neck opening and the pattern; illustrative size, no maker table entered."}
+  slot_edge_inset: {value: 0.01, status: illustrative, note: "Distance from the long edge of a linear slot to its blade pattern; illustrative size, no maker table entered."}
+  plenum_margin_x: {value: 0.05, status: illustrative, note: "How much smaller the plenum box is than the face on each side along x; illustrative size, no maker table entered."}
+  plenum_margin_y: {value: 0.03, status: illustrative, note: "How much smaller the plenum box is than the face on each side along y; illustrative size, no maker table entered."}
+  module_tolerance: {value: 0.0005, status: illustrative, note: "Tolerance when a face size is compared with the ceiling module (0.5 mm); illustrative, not from a norm."}
+  plenum_void_limit: {value: 0.6, status: to_verify, note: "Neck and plenum height taken as a typical ceiling void (the check message says so); illustrative limit, to verify against the ceiling host and a maker."}
+  code_text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code text in the plan; illustrative drawing size."}
 rules:
   derived:
     is_ceil: "kind = \"diffuser\" or kind = \"linear_slot\""
@@ -217,17 +226,17 @@ rules:
     wy:
       expr: "host.face_front"
       note: "Front face of the host wall: the back of a wall grille or louvre sits on it, the neck and plenum box go into the wall from there. Only the wall kinds use it."
-    t: "0.01"
+    t: "face_thickness"
     fx: "if is_slot then slot_length else face_size"
     fy: "if is_slot then slot_width else if is_floor then face_height else face_size"
     fz: "face_height"
-    inset: "0.02"
+    inset: "face_inset"
     px: "fx / 2 - inset"
-    py: "fy / 2 - (if is_slot then 0.01 else inset)"
+    py: "fy / 2 - (if is_slot then slot_edge_inset else inset)"
     pw: "fx / 2 - inset"
     pz: "fz / 2 - inset"
-    nx: "fx / 2 - 0.05"
-    ny: "fy / 2 - 0.03"
+    nx: "fx / 2 - plenum_margin_x"
+    ny: "fy / 2 - plenum_margin_y"
     sym: "if symbol_code != \"\" then symbol_code else if system = \"supply\" then \"S\" else if system = \"extract\" then \"E\" else \"R\""
     back_z: "if is_ceil then ceil_z + neck_height + plenum_height else if is_floor then -neck_height - plenum_height else mount_height"
   checks:
@@ -236,11 +245,11 @@ rules:
       severity: "error"
       message: "The neck is as wide as the plenum box or the face; the spigot would not fit behind the face."
     matches_module:
-      expr: "kind != \"diffuser\" or abs(face_size - ceiling_module) < 0.0005 or face_size < ceiling_module"
+      expr: "kind != \"diffuser\" or abs(face_size - ceiling_module) < module_tolerance or face_size < ceiling_module"
       severity: "warning"
       message: "A lay-in diffuser larger than the ceiling module does not fit the grid; check it against the ceiling host."
     plenum_fits_void:
-      expr: "not(is_ceil) or neck_height + plenum_height <= 0.6"
+      expr: "not(is_ceil) or neck_height + plenum_height <= plenum_void_limit"
       severity: "warning"
       message: "The neck and plenum box are deeper than a typical ceiling void; check them against the ceiling host (illustrative limit, to_verify)."
     wall_fits_storey:
@@ -382,7 +391,7 @@ recipe:
     args:
       at: "[0, 0]"
       value: "sym"
-      height: "0.0025"
+      height: "code_text_height"
   plan_code_wall:
     op: "text"
     plane: "xy"
@@ -390,7 +399,7 @@ recipe:
     args:
       at: "[0, wy + t / 2]"
       value: "sym"
-      height: "0.0025"
+      height: "code_text_height"
 representations:
   model.low:
     context: "model"
