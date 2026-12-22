@@ -1,19 +1,634 @@
 id: "shading-venetian-blind"
 name: "External venetian blind"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "S-03"
-ifc:
-  class: "IfcShadingDevice"
-  predefinedType: "JALOUSIE"
+description: "Retractable slat blind on the outside face of a window or door: a headbox (exposed above the opening, concealed in the lintel, or none), slats (flat, curved C or Z profile) at a set tilt angle, two guide rails or guide wires, and a bottom rail. The blind hangs from the head of the opening down to a lowered fraction of its height; fully lowered, its bottom rail rests on the sill line, so the sill and anything below it stay clear. Every part starts on the host's outer face or on the neighbouring part, with no gaps and no overlaps; a concealed headbox cuts exactly its own slot in the lintel. All sizes are illustrative design values, not maker or norm values."
+tags:
+  - "shading"
+  - "blind"
+  - "venetian"
+  - "slats"
+template: "IfcShadingDevice"
 sheet:
-  scope: "Retractable slat blind outside a window: headbox (exposed, concealed in the lintel, or in an insulated box), slats (flat, curved C or Z profile), guide rails or guide wires, bottom rail. Slat tilt angle and lowered height shown."
+  scope: "Retractable slat blind outside a window: headbox (exposed, concealed in the lintel, or none), slats (flat, curved C or Z profile), guide rails or guide wires, bottom rail. Slat tilt angle and lowered height shown."
   not_in_scope:
     - "drive and tilt mechanics"
+    - "insulated box variant (later)"
   ifc: "IfcShadingDevice · JALOUSIE"
   based_on: "— · EN 13659 · EN 12216 (terms)."
   inputs: "Host window or door (default), or a drawn rectangle."
   parameters: "`slat_profile` flat | C | Z · `slat_width` (default 0.08 m; common 60, 80, 90 mm) · `guide` rails | wires · `box` exposed | concealed | none · `box_height` (stack height derived from blind height and slat width *(formula from maker data, to collect)*) · `lowered` (0–1) · `slat_angle` (0–90°) · `wind_class` (data, EN 13659)."
-  rules: "Shared rules + lintel depth ≥ stack height when `box` = concealed (check)."
+  rules: "Shared rules + lintel depth ≥ stack height when `box` = concealed (check). The headbox must be deep enough for the slats; the stack estimate must fit the headbox (warning)."
   sizes: "Maker min/max widths and heights per slat type *(to collect from public maker data)*."
   lod: "Medium: box, rails, slats as a surface with lines at the slat pitch · high: individual slats at the set angle."
+parameters:
+  width:
+    type: "length"
+    default: 1.2
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 6
+    description: "Overall width of the blind, outside the guides, centred on the opening. Illustrative default."
+  height:
+    type: "length"
+    default: 1.2
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 6
+    description: "Height from the sill line to the head of the opening, under the headbox. Illustrative default."
+  sill_height:
+    type: "length"
+    default: 0.9
+    label: "Bottom above host base"
+    group: "Placement"
+    limits:
+      min: -5
+      max: 50
+    description: "The blind's lowest point when fully lowered: the bottom rail rests here, on the top of the sill, so the sill and everything below it is clear."
+  host_kind:
+    type: "choice"
+    default: "wall"
+    label: "Host"
+    group: "Placement"
+    options:
+      - "wall"
+      - "slab"
+    description: "Set by the application from the host."
+  slat_profile:
+    type: "choice"
+    default: "flat"
+    label: "Slat profile"
+    group: "Slats"
+    options:
+      - "flat"
+      - "C"
+      - "Z"
+    option_labels:
+      flat: "Flat"
+      C: "Curved (C)"
+      Z: "Z profile"
+  slat_width:
+    type: "length"
+    default: 0.08
+    label: "Slat width"
+    group: "Slats"
+    limits:
+      min: 0.03
+      max: 0.15
+    description: "Illustrative default; common slat widths of 60, 80 and 90 mm are to_verify against public maker data."
+  slat_thickness:
+    type: "length"
+    default: 0.001
+    label: "Slat thickness"
+    group: "Slats"
+    limits:
+      min: 0.0003
+      max: 0.01
+    description: "Illustrative default, to_verify."
+  slat_rise:
+    type: "length"
+    default: 0.008
+    label: "Slat curve rise"
+    group: "Slats"
+    visible: "slat_profile != \"flat\""
+    limits:
+      min: 0.001
+      max: 0.05
+    description: "Height of the C curve or the Z step. Illustrative default, to_verify."
+  slat_angle:
+    type: "angle"
+    default: 30.0
+    label: "Slat tilt"
+    group: "Slats"
+    limits:
+      min: 0.0
+      max: 90.0
+      step:
+        metric: 5.0
+        imperial: 5.0
+    description: "0° is horizontal (open); 90° is vertical. The slat pitch grows with the tilt so that slats never overlap."
+  lowered:
+    type: "number"
+    default: 1.0
+    label: "Lowered"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 1.0
+    description: "0 is raised into the headbox, 1 is fully lowered to the sill line."
+  guide:
+    type: "choice"
+    default: "rails"
+    label: "Guides"
+    group: "Guides"
+    options:
+      - "rails"
+      - "wires"
+    option_labels:
+      rails: "Guide rails"
+      wires: "Guide wires"
+  rail_width:
+    type: "length"
+    default: 0.03
+    label: "Guide rail width"
+    group: "Guides"
+    visible: "guide = \"rails\""
+    limits:
+      min: 0.01
+      max: 0.15
+    description: "Illustrative default, to_verify."
+  rail_depth:
+    type: "length"
+    default: 0.03
+    label: "Guide rail depth"
+    group: "Guides"
+    visible: "guide = \"rails\""
+    limits:
+      min: 0.01
+      max: 0.15
+    description: "Illustrative default, to_verify."
+  wire_diameter:
+    type: "length"
+    default: 0.004
+    label: "Guide wire size"
+    group: "Guides"
+    visible: "guide = \"wires\""
+    limits:
+      min: 0.002
+      max: 0.02
+    description: "Drawn as a square wire of this size. Illustrative default, to_verify."
+  box:
+    type: "choice"
+    default: "exposed"
+    label: "Headbox"
+    group: "Headbox"
+    options:
+      - "exposed"
+      - "concealed"
+      - "none"
+    option_labels:
+      exposed: "Exposed, on the wall above the opening"
+      concealed: "Concealed in the lintel"
+      none: "None"
+  box_height:
+    type: "length"
+    default: 0.15
+    label: "Headbox height"
+    group: "Headbox"
+    visible: "box != \"none\""
+    limits:
+      min: 0.05
+      max: 0.5
+    description: "Illustrative default, to_verify. The stack height of a real blind is derived from the blind height and slat width using maker data (to collect)."
+  box_depth:
+    type: "length"
+    default: 0.12
+    label: "Headbox depth"
+    group: "Headbox"
+    visible: "box != \"none\""
+    limits:
+      min: 0.05
+      max: 0.5
+    description: "Illustrative default, to_verify."
+  packed_thickness:
+    type: "length"
+    default: 0.003
+    label: "Packed thickness per slat"
+    group: "Headbox"
+    visible: "box != \"none\""
+    limits:
+      min: 0.0005
+      max: 0.02
+    description: "Stack height per slat when raised, used only for the headbox fit check. Illustrative default, to_verify."
+  bottom_rail_height:
+    type: "length"
+    default: 0.03
+    label: "Bottom rail height"
+    group: "Slats"
+    limits:
+      min: 0.01
+      max: 0.1
+    description: "Illustrative default, to_verify."
+  bottom_rail_depth:
+    type: "length"
+    default: 0.03
+    label: "Bottom rail depth"
+    group: "Slats"
+    limits:
+      min: 0.01
+      max: 0.15
+    description: "Illustrative default, to_verify."
+  wind_class:
+    type: "choice"
+    default: "unspecified"
+    label: "Wind resistance class"
+    group: "Data"
+    options:
+      - "unspecified"
+      - "0"
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+      - "6"
+    description: "Data only (EN 13659 wind resistance classes). It does not change the geometry. The class values and their wind pressures are to_verify; none is entered."
+  body_material:
+    type: "material"
+    default: "aluminium"
+    label: "Material"
+    group: "Materials"
+    options: "materials"
+    description: "Illustrative default."
+rules:
+  derived:
+    x0: "-width / 2"
+    x1: "width / 2"
+    z_sill: "sill_height"
+    z_head: "sill_height + height"
+    concealed: "box = \"concealed\""
+    has_box: "box != \"none\""
+    rails: "guide = \"rails\""
+    gw: "if rails then rail_width else wire_diameter"
+    gd: "if rails then rail_depth else wire_diameter"
+    cx0: "x0 + gw"
+    cx1: "x1 - gw"
+    lowered_h: "lowered * height"
+    z_bot: "z_head - lowered_h"
+    rail_h: "bottom_rail_height"
+    y_face: "host.y_max"
+    t: "slat_thickness"
+    sw: "slat_width"
+    ln: "if slat_profile = \"flat\" then 0 else slat_rise"
+    slat_local:
+      expr: "if slat_profile = \"flat\" then [[-sw / 2, 0], [sw / 2, 0], [sw / 2, t], [-sw / 2, t]] else if slat_profile = \"C\" then [[-sw / 2, 0], [-sw / 3, ln * 0.55], [-sw / 6, ln * 0.9], [0, ln], [sw / 6, ln * 0.9], [sw / 3, ln * 0.55], [sw / 2, 0], [sw / 2, t], [sw / 3, ln * 0.55 + t], [sw / 6, ln * 0.9 + t], [0, ln + t], [-sw / 6, ln * 0.9 + t], [-sw / 3, ln * 0.55 + t], [-sw / 2, t]] else [[-sw / 2, 0], [-sw / 6, 0], [sw / 6, ln], [sw / 2, ln], [sw / 2, ln + t], [sw / 6, ln + t], [-sw / 6, t], [-sw / 2, t]]"
+      note: "Slat section as [across the slat, normal to it], before tilting. The section is centred on its width."
+    slat_tilted: "for p in slat_local return [p[1] * cos(slat_angle) - p[2] * sin(slat_angle), p[1] * sin(slat_angle) + p[2] * cos(slat_angle)]"
+    sy_min: "min(for p in slat_tilted return p[1])"
+    sy_max: "max(for p in slat_tilted return p[1])"
+    sz_min: "min(for p in slat_tilted return p[2])"
+    sz_max: "max(for p in slat_tilted return p[2])"
+    slat_ext_y: "sy_max - sy_min"
+    slat_ext_z: "sz_max - sz_min"
+    slat_dy: "y_face - sy_min"
+    n_slats: "max(0, floor((lowered_h - rail_h) / slat_ext_z))"
+    pitch: "if n_slats > 0 then (lowered_h - rail_h) / n_slats else slat_ext_z"
+    curtain_top: "z_head"
+    curtain_bottom: "z_bot + rail_h"
+    curtain_depth: "max(slat_ext_y, 0.001)"
+    guide_depth: "max(gd, bottom_rail_depth)"
+    stack_height: "(floor(height / slat_ext_z) + 1) * packed_thickness"
+    lintel_depth: "host.top - z_head"
+    box_y0: "if concealed then y_face - box_depth else y_face"
+    box_y1: "if concealed then y_face else y_face + box_depth"
+    slat_index: "for k in 1..n_slats return k"
+    area: "width * height"
+    is_recess: "false"
+    open_width: "width"
+    open_height: "height"
+  checks:
+    box_fits_slats:
+      expr: "not(has_box) or box_depth >= slat_ext_y"
+      severity: "error"
+      message: "The headbox must be at least as deep as the tilted slats."
+    stack_fits_box:
+      expr: "not(has_box) or stack_height <= box_height"
+      severity: "warning"
+      message: "The raised slats may not fit in the headbox (stack estimate is illustrative)."
+    concealed_fits_lintel:
+      expr: "not(concealed) or lintel_depth >= box_height"
+      severity: "error"
+      message: "A concealed headbox needs a lintel at least as high as the box."
+    concealed_fits_wall:
+      expr: "not(concealed) or box_depth < host.thickness"
+      severity: "error"
+      message: "A concealed headbox must be shallower than its host."
+    rail_depth_ok:
+      expr: "not(rails) or rail_width * 2 < width"
+      severity: "error"
+      message: "The guides must leave room for the slats between them."
+    sill_clear:
+      expr: "lowered_h >= rail_h or lowered = 0"
+      severity: "error"
+      message: "Lowered height must be at least the bottom rail height."
+  rulesets: {}
+recipe:
+  guide_left:
+    op: "box"
+    args:
+      min: "[x0, y_face, z_sill]"
+      max: "[cx0, y_face + gd, z_head]"
+    note: "Left guide, from the sill line to the head, on the host face."
+  guide_right:
+    op: "box"
+    args:
+      min: "[cx1, y_face, z_sill]"
+      max: "[x1, y_face + gd, z_head]"
+  guides:
+    op: "union"
+    args:
+      items: "[guide_left, guide_right]"
+  head_box_exposed:
+    op: "box"
+    when: "box = \"exposed\""
+    args:
+      min: "[x0, y_face, z_head]"
+      max: "[x1, y_face + box_depth, z_head + box_height]"
+    note: "Sits on the head of the opening, on the host face; it touches the guides at the head line."
+  head_box_concealed:
+    op: "box"
+    when: "concealed"
+    args:
+      min: "[x0, y_face - box_depth, z_head]"
+      max: "[x1, y_face, z_head + box_height]"
+    note: "Fills exactly the slot cut in the lintel; its outer face is the host face."
+  head_box:
+    op: "union"
+    args:
+      items: "[head_box_exposed, head_box_concealed]"
+  void:
+    op: "box"
+    when: "concealed"
+    args:
+      min: "[x0, y_face - box_depth, z_head]"
+      max: "[x1, y_face, z_head + box_height]"
+    note: "The slot in the lintel: the concealed headbox's own outline, nothing more."
+  bottom_rail:
+    op: "box"
+    args:
+      min: "[cx0, y_face, z_bot]"
+      max: "[cx1, y_face + bottom_rail_depth, z_bot + rail_h]"
+    note: "Between the guides, at the lowered position; fully lowered it sits on the sill line."
+  curtain_env:
+    op: "box"
+    when: "n_slats > 0"
+    args:
+      min: "[cx0, y_face, curtain_bottom]"
+      max: "[cx1, y_face + curtain_depth, curtain_top]"
+    note: "The envelope of the slats between the guides, from the bottom rail to the head."
+  slat_sections:
+    op: "for_each"
+    plane: "yz"
+    when: "n_slats > 0"
+    args:
+      items: "slat_index"
+      as: "i"
+      do: "polygon(for p in slat_tilted return [p[1] + slat_dy, p[2] + z_head - (i - 0.5) * pitch - (sz_min + sz_max) / 2])"
+    note: "The tilted section of each slat, evenly pitched between the head and the bottom rail."
+  slats:
+    op: "extrude"
+    plane: "yz"
+    when: "n_slats > 0"
+    args:
+      profile: "slat_sections"
+      from: "cx0"
+      to: "cx1"
+    note: "Every slat runs between the guides."
+  plan_box:
+    op: "rectangle"
+    plane: "xy"
+    when: "box = \"exposed\""
+    args:
+      min: "[x0, y_face]"
+      max: "[x1, y_face + box_depth]"
+  plan_guides:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[rectangle([x0, y_face], [cx0, y_face + gd]), rectangle([cx1, y_face], [x1, y_face + gd])]"
+  plan_curtain:
+    op: "rectangle"
+    plane: "xy"
+    when: "n_slats > 0"
+    args:
+      min: "[cx0, y_face]"
+      max: "[cx1, y_face + curtain_depth]"
+  elev_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[x0, z_bot]"
+      max: "[x1, if box = \"exposed\" then z_head + box_height else z_head]"
+  elev_guides:
+    op: "union"
+    plane: "xz"
+    args:
+      items: "[line([cx0, z_sill], [cx0, z_head]), line([cx1, z_sill], [cx1, z_head])]"
+  elev_slat_lines:
+    op: "for_each"
+    plane: "xz"
+    when: "n_slats > 0"
+    args:
+      items: "slat_index"
+      as: "i"
+      do: "line([cx0, z_head - (i - 1) * pitch], [cx1, z_head - (i - 1) * pitch])"
+    note: "A line at each slat pitch."
+  elev_box_line:
+    op: "line"
+    plane: "xz"
+    when: "has_box"
+    args:
+      start: "[x0, z_head]"
+      end: "[x1, z_head]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "void"
+        role: "void"
+      - geometry: "head_box"
+        material: "body_material"
+        part: "Headbox"
+      - geometry: "guides"
+        material: "body_material"
+        part: "Guides"
+      - geometry: "curtain_env"
+        material: "body_material"
+        part: "Slats"
+      - geometry: "bottom_rail"
+        material: "body_material"
+        part: "Bottom rail"
+    note: "The void is the slot of a concealed headbox; it cuts the host."
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "void"
+        role: "void"
+      - geometry: "head_box"
+        material: "body_material"
+        part: "Headbox"
+      - geometry: "guides"
+        material: "body_material"
+        part: "Guides"
+      - geometry: "curtain_env"
+        material: "body_material"
+        part: "Slats"
+      - geometry: "bottom_rail"
+        material: "body_material"
+        part: "Bottom rail"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "void"
+        role: "void"
+      - geometry: "head_box"
+        material: "body_material"
+        part: "Headbox"
+      - geometry: "guides"
+        material: "body_material"
+        part: "Guides"
+      - geometry: "slats"
+        material: "body_material"
+        part: "Slats"
+      - geometry: "bottom_rail"
+        material: "body_material"
+        part: "Bottom rail"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "overhead"
+      - geometry: "plan_guides"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "overhead"
+      - geometry: "plan_guides"
+        class: "projected"
+      - geometry: "plan_curtain"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "overhead"
+      - geometry: "plan_guides"
+        class: "projected"
+      - geometry: "plan_curtain"
+        class: "projected"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "elev_outline"
+        class: "projected"
+      - geometry: "elev_guides"
+        class: "projected"
+      - geometry: "elev_box_line"
+        class: "projected"
+      - geometry: "elev_slat_lines"
+        class: "annotation"
+host:
+  hosts:
+    - "IfcWall"
+    - "IfcSlab"
+    - "IfcRoof"
+    - "IfcCovering"
+    - "IfcPlate"
+    - "IfcCurtainWall"
+    - "IfcBeam"
+    - "IfcColumn"
+    - "IfcMember"
+  inputs:
+    thickness:
+      type: "length"
+      default: 0.2
+    y_min:
+      type: "length"
+      default: -0.1
+    y_max:
+      type: "length"
+      default: 0.1
+    bottom:
+      type: "length"
+      default: 0.0
+    top:
+      type: "length"
+      default: 3.0
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to the host), only for a concealed headbox: the slot in the lintel"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the width on the host axis at the host base; the blind sits on the host's outer face (y_max)."
+handles:
+  - parameter: "width"
+    view:
+      - "elevation"
+      - "model"
+    at: "[width / 2, 0, sill_height + height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, sill_height + height]"
+    axis: "z"
+materials:
+  - "aluminium"
+  - "steel"
+  - "stainless_steel"
+ifc:
+  class: "IfcShadingDevice"
+  predefinedType: "\"JALOUSIE\""
+  property_sets: "all parameters of type property_set, with the values set by `value` formulas"
+  properties: {}
+  quantities: {}
+  parameter_pset: "OPO_Parameters"

@@ -204,6 +204,7 @@ parameters:
     options: "materials"
 rules:
   derived:
+    shaker_t: "if front_style = \"shaker\" then 0.004 else 0"
     has_niche: "housing != \"none\""
     is_fridge: "housing = \"fridge\" or housing = \"fridge_freezer\""
     niche_h: "if housing = \"oven\" then oven_niche_height else if housing = \"oven_microwave\" then 2 * oven_niche_height + 0.01 else if housing = \"fridge\" then 0.8 * fridge_niche_height else if housing = \"fridge_freezer\" then fridge_niche_height else 0"
@@ -236,11 +237,23 @@ rules:
       severity: "warning"
       message: "A front between 1 cm and 10 cm high is left and is not drawn."
 recipe:
-  carcase_body:
+  carcase_box:
     op: "box"
     args:
       min: "[-width / 2, 0, plinth_height]"
       max: "[width / 2, depth, height]"
+  carcase_niche:
+    op: "box"
+    when: "has_niche"
+    args:
+      min: "[-width / 2 + carcase_thickness, -0.1, niche_z0]"
+      max: "[width / 2 - carcase_thickness, depth - carcase_thickness, niche_z1]"
+    note: "The niche for the appliance, open at the front, so the appliance stands in air and not in solid timber."
+  carcase_body:
+    op: "difference"
+    args:
+      a: "carcase_box"
+      b: "if has_niche then carcase_niche else null"
   plinth_body:
     op: "box"
     args:
@@ -280,26 +293,26 @@ recipe:
     op: "box"
     when: "has_lower and handle = \"bar\""
     args:
-      min: "[-0.0075, -front_thickness - 0.03, lower_hz - handle_h / 2]"
-      max: "[0.0075, -front_thickness, lower_hz + handle_h / 2]"
+      min: "[-0.0075, -front_thickness - shaker_t - 0.03, lower_hz - handle_h / 2]"
+      max: "[0.0075, -front_thickness - shaker_t, lower_hz + handle_h / 2]"
   handle_bar_upper:
     op: "box"
     when: "has_upper and handle = \"bar\""
     args:
-      min: "[-0.0075, -front_thickness - 0.03, upper_hz - handle_h / 2]"
-      max: "[0.0075, -front_thickness, upper_hz + handle_h / 2]"
+      min: "[-0.0075, -front_thickness - shaker_t - 0.03, upper_hz - handle_h / 2]"
+      max: "[0.0075, -front_thickness - shaker_t, upper_hz + handle_h / 2]"
   handle_knob_lower:
     op: "box"
     when: "has_lower and handle = \"knob\""
     args:
-      min: "[-0.015, -front_thickness - 0.025, lower_hz - 0.015]"
-      max: "[0.015, -front_thickness, lower_hz + 0.015]"
+      min: "[-0.015, -front_thickness - shaker_t - 0.025, lower_hz - 0.015]"
+      max: "[0.015, -front_thickness - shaker_t, lower_hz + 0.015]"
   handle_knob_upper:
     op: "box"
     when: "has_upper and handle = \"knob\""
     args:
-      min: "[-0.015, -front_thickness - 0.025, upper_hz - 0.015]"
-      max: "[0.015, -front_thickness, upper_hz + 0.015]"
+      min: "[-0.015, -front_thickness - shaker_t - 0.025, upper_hz - 0.015]"
+      max: "[0.015, -front_thickness - shaker_t, upper_hz + 0.015]"
   plan_outline:
     op: "rectangle"
     plane: "xy"
