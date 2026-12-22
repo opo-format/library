@@ -561,12 +561,19 @@ recipe:
       min: "[0, -hw]"
       max: "[if cut_in_1 then x_cut1 else run1, hw]"
   p1_above:
-    op: "rectangle"
+    op: "polyline"
     plane: "xy"
     when: "cut_in_1"
     args:
-      min: "[x_cut1, -hw]"
-      max: "[run1, hw]"
+      points: "[[x_cut1, -hw], [run1, -hw], [run1, hw], [x_cut1, hw]]"
+    note: "The first flight above the break line, open at the break line, which is drawn by the cut line."
+  p1_cut_step:
+    op: "union"
+    plane: "xy"
+    when: "cut_in_1 and j_cut >= 1"
+    args:
+      items: "[line([(j_cut - 1) * going, -hw], [x_cut1, -hw]), line([(j_cut - 1) * going, hw], [x_cut1, hw])]"
+    note: "The sides of the step the break line crosses, up to the break line: the plan is projected up to the step before it."
   p_landing:
     op: "rectangle"
     plane: "xy"
@@ -712,6 +719,11 @@ recipe:
     plane: "xy"
     args:
       items: "[if mirror_y then mirror(p1_below, \"y\") else p1_below, if corner = \"landing\" then if mirror_y then mirror(p_landing, \"y\") else p_landing else null]"
+  plan_cut_step:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if cut_in_1 and j_cut >= 1 then (if mirror_y then mirror(p1_cut_step, \"y\") else p1_cut_step) else null]"
   plan_above:
     op: "union"
     plane: "xy"
@@ -820,10 +832,12 @@ representations:
     derive:
       from: "model.low"
       method: "project"
-      cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.005"
+      cut_height: "if j_cut >= treads then view.cut_height else if cut_in_1 then max(0, j_cut - 1) * riser + 0.001 else j_cut * riser + 0.005"
       exclude_parts:
         - "Railing"
     overlay:
+      - geometry: "plan_cut_step"
+        class: "projected"
       - geometry: "plan_above"
         class: "overhead"
       - geometry: "treads_over"
@@ -855,8 +869,10 @@ representations:
     derive:
       from: "model.medium"
       method: "project"
-      cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.005"
+      cut_height: "if j_cut >= treads then view.cut_height else if cut_in_1 then max(0, j_cut - 1) * riser + 0.001 else j_cut * riser + 0.005"
     overlay:
+      - geometry: "plan_cut_step"
+        class: "projected"
       - geometry: "plan_above"
         class: "overhead"
       - geometry: "treads_over"
@@ -887,8 +903,10 @@ representations:
     derive:
       from: "model.high"
       method: "project"
-      cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.005"
+      cut_height: "if j_cut >= treads then view.cut_height else if cut_in_1 then max(0, j_cut - 1) * riser + 0.001 else j_cut * riser + 0.005"
     overlay:
+      - geometry: "plan_cut_step"
+        class: "projected"
       - geometry: "plan_above"
         class: "overhead"
       - geometry: "treads_over"
