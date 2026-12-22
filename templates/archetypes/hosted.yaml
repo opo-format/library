@@ -70,28 +70,34 @@ parameters:
       - "back"
 slots:
   outline:
-    type: "polygon"
+    type: "curve_loop"
     plane: "xz"
     default: null
     optional: true
     rules:
       closed: true
       fits_host: true
-    description: "Custom outline in the host plane (custom outline mode)."
+    description: "Custom outline in the host plane (custom outline mode): a closed curve of lines and arcs, or a circle (proposal 0012)."
 rules:
   derived:
+    outline_curve:
+      expr: "if outline_mode = \"custom\" and outline != null then outline else [[-width / 2, sill_height], [width / 2, sill_height], [width / 2, sill_height + height], [-width / 2, sill_height + height]]"
+      note: "The outline of the opening as a curve value: the drawn outline, or the rectangle."
     profile_points: "if outline_mode = \"custom\" and outline != null then outline else [[-width / 2, sill_height], [width / 2, sill_height], [width / 2, sill_height + height], [-width / 2, sill_height + height]]"
     is_recess: "predefined_type = \"RECESS\""
     y_from: "if is_recess and recess_side = \"front\" then host.y_max - recess_depth else host.y_min - 0.01"
     y_to: "if is_recess and recess_side = \"back\" then host.y_min + recess_depth else host.y_max + 0.01"
     z_from: "if is_recess and recess_side = \"front\" then host.top - recess_depth else host.bottom - 0.01"
     z_to: "if is_recess and recess_side = \"back\" then host.bottom + recess_depth else host.top + 0.01"
-    open_width: "max(for p in profile_points return p[1]) - min(for p in profile_points return p[1])"
-    open_height: "max(for p in profile_points return p[2]) - min(for p in profile_points return p[2])"
+    opening_box:
+      expr: "bounds(outline_curve)"
+      note: "The box around the true outline (proposal 0016)."
+    open_width: "opening_box.size[1]"
+    open_height: "opening_box.size[2]"
     depth: "if is_recess then recess_depth else host.thickness"
-    area: "abs(sum(for i in 1..count(profile_points) return profile_points[i][1] * profile_points[modulo(i, count(profile_points)) + 1][2] - profile_points[modulo(i, count(profile_points)) + 1][1] * profile_points[i][2])) / 2"
+    area: "area(outline_curve)"
     above_cut:
-      expr: "min(for p in profile_points return p[2]) > view.cut_height"
+      expr: "opening_box.min[2] > view.cut_height"
       note: "Opening starts above the plan cut: drawn dashed."
   checks:
     outline_given:
@@ -105,10 +111,10 @@ rules:
   rulesets: {}
 recipe:
   profile:
-    op: "polygon"
+    op: "region"
     plane: "xz"
     args:
-      points: "profile_points"
+      curve: "outline_curve"
   void_wall:
     op: "extrude"
     plane: "xz"
@@ -118,10 +124,10 @@ recipe:
       from: "y_from"
       to: "y_to"
   profile_plan:
-    op: "polygon"
+    op: "region"
     plane: "xy"
     args:
-      points: "profile_points"
+      curve: "outline_curve"
   void_slab:
     op: "extrude"
     plane: "xy"
@@ -139,14 +145,14 @@ recipe:
     plane: "xy"
     when: "host_kind = \"wall\" and above_cut"
     args:
-      min: "[min(for p in profile_points return p[1]), host.y_min]"
-      max: "[max(for p in profile_points return p[1]), host.y_max]"
+      min: "[opening_box.min[1], host.y_min]"
+      max: "[opening_box.max[1], host.y_max]"
   plan_wall_cross:
     op: "union"
     plane: "xy"
     when: "host_kind = \"wall\" and above_cut"
     args:
-      items: "[line([min(for p in profile_points return p[1]), host.y_min], [max(for p in profile_points return p[1]), host.y_max]), line([min(for p in profile_points return p[1]), host.y_max], [max(for p in profile_points return p[1]), host.y_min])]"
+      items: "[line([opening_box.min[1], host.y_min], [opening_box.max[1], host.y_max]), line([opening_box.min[1], host.y_max], [opening_box.max[1], host.y_min])]"
   plan_slab_cross:
     op: "union"
     plane: "xy"

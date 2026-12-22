@@ -1,10 +1,10 @@
 id: "window-casement"
 name: "Casement / tilt-turn window"
-version: "0.4.1"
+version: "0.5.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-08"
-description: "Window in a wall opening with 1–8 panels of equal or chosen widths, each fixed, side-hung or tilt-turn, opening in or out, an optional transom with a fixed top light, frame, mullions, sashes, glazing, glazing bars, interior and exterior sills and handles. In custom outline mode the frame follows the outline and the window has one fixed pane. Defaults are illustrative design values, not maker or norm values; the escape windows and guards rule sets add checks."
+description: "Window in a wall opening with 1–8 panels of equal or chosen widths, each fixed, side-hung or tilt-turn, opening in or out, an optional transom with a fixed top light, frame, mullions, sashes, glazing, glazing bars, interior and exterior sills and handles. In round, arched and custom outline modes the frame follows the outline and the window has one fixed pane. Defaults are illustrative design values, not maker or norm values; the escape windows and guards rule sets add checks."
 tags:
   - "window"
   - "casement"
@@ -41,16 +41,20 @@ parameters:
     group: "Size"
     options:
       - "rectangle"
+      - "round"
+      - "arch"
       - "custom"
     option_labels:
       rectangle: "Rectangle (width × height drive)"
+      round: "Round (diameter drives)"
+      arch: "Arched head (width, height and arch rise drive)"
       custom: "Custom outline (outline drives, width and height read-only)"
   width:
     type: "length"
     default: 1.2
     label: "Width"
     group: "Size"
-    visible: "outline_mode = \"rectangle\""
+    visible: "outline_mode = \"rectangle\" or outline_mode = \"arch\""
     limits:
       min: 0.01
       max: 50
@@ -59,10 +63,30 @@ parameters:
     default: 1.35
     label: "Height"
     group: "Size"
-    visible: "outline_mode = \"rectangle\""
+    visible: "outline_mode = \"rectangle\" or outline_mode = \"arch\""
     limits:
       min: 0.01
       max: 50
+  diameter:
+    type: "length"
+    default: 1.0
+    label: "Diameter"
+    group: "Size"
+    visible: "outline_mode = \"round\""
+    limits:
+      min: 0.01
+      max: 50
+    description: "Round mode: the diameter of the opening. The bottom of the circle is at the bottom height."
+  arch_rise:
+    type: "length"
+    default: 0.6
+    label: "Arch rise"
+    group: "Size"
+    visible: "outline_mode = \"arch\""
+    limits:
+      min: 0.01
+      max: 25
+    description: "Arched mode: how high the curved head rises above the straight sides. Half the width is a round arch (a half circle); less is a segmental arch."
   sill_height:
     type: "length"
     default: 0.9
@@ -972,7 +996,7 @@ rules:
     z_to: "host.top + 0.01"
     depth: "host.thickness"
     outline_curve:
-      expr: "if outline_mode = \"custom\" and outline != null then outline else [[-ow / 2, sill_height], [ow / 2, sill_height], [ow / 2, sill_height + oh], [-ow / 2, sill_height + oh]]"
+      expr: "if outline_mode = \"custom\" and outline != null then outline else if outline_mode = \"round\" then {circle: {centre: [0, sill_height + diameter / 2], radius: diameter / 2}} else if outline_mode = \"arch\" then {start: [-ow / 2, sill_height], segments: [{line: {to: [ow / 2, sill_height]}}, {line: {to: [ow / 2, sill_height + oh - arch_rise]}}, {arc: {through: [0, sill_height + oh], to: [-ow / 2, sill_height + oh - arch_rise]}}], closed: true} else [[-ow / 2, sill_height], [ow / 2, sill_height], [ow / 2, sill_height + oh], [-ow / 2, sill_height + oh]]"
       note: "The outline of the opening as a curve value: the drawn outline, or the rectangle."
     opening_box:
       expr: "bounds(outline_curve)"
@@ -1088,9 +1112,13 @@ rules:
       note: "Net clear opening of one opening sash (for escape windows)."
   checks:
     outline_given:
-      expr: "outline_mode = \"rectangle\" or outline != null"
+      expr: "outline_mode != \"custom\" or outline != null"
       severity: "error"
       message: "Custom outline mode needs an outline."
+    arch_rise_fits:
+      expr: "outline_mode != \"arch\" or (arch_rise <= ow / 2 + 0.000001 and arch_rise < oh)"
+      severity: "error"
+      message: "The arch rise is more than half the width or more than the height."
     frame_in_cut:
       expr: "not(is_recess) or fy - fd2 >= y_from"
       severity: "warning"
