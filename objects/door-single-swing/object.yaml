@@ -1,6 +1,6 @@
 id: "door-single-swing"
 name: "Single swing door"
-version: "0.9.0"
+version: "0.9.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-01"
@@ -556,6 +556,27 @@ rules:
     arch_zc:
       expr: "if round_arch then opening_height - arch_radius else if pointed then opening_height - arch_rise else null"
       note: "Round arch: the height of the centre of the arch; every outline of the door is an arc about this point, moved in or out by its distance from the opening. Pointed arch: the height of the springing line, where the sides end."
+    lining_a:
+      expr: "opening_width / 2 - (fit_gap + lt / 2)"
+      note: "Half the width between the centre lines of the two jambs of the lining."
+    lining_rho:
+      expr: "if round_arch then arch_radius - (fit_gap + lt / 2) else if pointed then arch_pointed_radius - (fit_gap + lt / 2) else null"
+      note: "Radius of the centre line of the lining where it is an arc."
+    lining_sp:
+      expr: "if round_arch then arch_zc + sqrt(max(0, lining_rho ** 2 - lining_a ** 2)) else if pointed then arch_zc else null"
+      note: "Height where the centre line of the lining leaves the straight jamb."
+    lining_tl:
+      expr: "if round_arch then [(lining_sp - arch_zc) / lining_rho, 0, lining_a / lining_rho] else null"
+      note: "Direction of the centre line along the arch at the left springing point (travelling over the top)."
+    lining_nl:
+      expr: "if round_arch then [lining_tl[1], 0, lining_tl[3] + 1] else null"
+      note: "Mitre plane at the left springing point: its normal is the sum of the directions of the jamb (up) and of the arch, which bisects them. Only its direction counts."
+    lining_nr:
+      expr: "if round_arch then [lining_tl[1], 0, -lining_tl[3] - 1] else null"
+      note: "Mitre plane at the right springing point (the mirror of the left one)."
+    lining_apex:
+      expr: "if pointed then arch_zc + sqrt(max(0, lining_rho ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)) else null"
+      note: "Height of the centre line at the apex of a pointed arch."
     d_rebate: "fit_gap + lt"
     d_leaf: "if leaf_type = \"rebated\" then d_rebate - leaf_lap else d_rebate + leaf_gap"
     jamb_height:
@@ -745,14 +766,67 @@ recipe:
     args:
       items: "[move(difference(region(lining_outline), for h in lining_holes return region(h)), lining_shift)]"
     note: "The section of the lining in its own plane: u the depth, v the width across, centred on the centre line."
-  lining_swept:
+  lining_swept_lines:
     op: "sweep"
-    when: "lining_drawn"
+    when: "lining_drawn and not(arched)"
     args:
       profile: "lining_section"
-      path: "if round_arch then {start: [-(opening_width / 2 - (fit_gap + lt / 2)), 0, 0], segments: [{line: {to: [-(opening_width / 2 - (fit_gap + lt / 2)), 0, (arch_zc + sqrt(max(0, (arch_radius - (fit_gap + lt / 2)) ** 2 - ((opening_width / 2 - (fit_gap + lt / 2))) ** 2)))]}}, {arc: {through: [0, 0, arch_zc + (arch_radius - (fit_gap + lt / 2))], to: [(opening_width / 2 - (fit_gap + lt / 2)), 0, (arch_zc + sqrt(max(0, (arch_radius - (fit_gap + lt / 2)) ** 2 - ((opening_width / 2 - (fit_gap + lt / 2))) ** 2)))]}}, {line: {to: [(opening_width / 2 - (fit_gap + lt / 2)), 0, 0]}}]} else if pointed then {start: [-(opening_width / 2 - (fit_gap + lt / 2)), 0, 0], segments: [{line: {to: [-(opening_width / 2 - (fit_gap + lt / 2)), 0, arch_zc]}}, {arc: {through: [(-opening_width / 2 + arch_pointed_radius) + (arch_pointed_radius - (fit_gap + lt / 2)) * (((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) / sqrt((((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2), 0, arch_zc + (arch_pointed_radius - (fit_gap + lt / 2)) * (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) / sqrt((((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2)], to: [0, 0, (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))]}}, {arc: {through: [-([(-opening_width / 2 + arch_pointed_radius) + (arch_pointed_radius - (fit_gap + lt / 2)) * (((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) / sqrt((((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2), 0, arch_zc + (arch_pointed_radius - (fit_gap + lt / 2)) * (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) / sqrt((((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2)][1]), 0, [(-opening_width / 2 + arch_pointed_radius) + (arch_pointed_radius - (fit_gap + lt / 2)) * (((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) / sqrt((((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2), 0, arch_zc + (arch_pointed_radius - (fit_gap + lt / 2)) * (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) / sqrt((((-(opening_width / 2 - (fit_gap + lt / 2))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap + lt / 2)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2)][3]], to: [(opening_width / 2 - (fit_gap + lt / 2)), 0, arch_zc]}}, {line: {to: [(opening_width / 2 - (fit_gap + lt / 2)), 0, 0]}}]} else if slanted then [[-(opening_width / 2 - (fit_gap + lt / 2)), 0, 0], [-(opening_width / 2 - (fit_gap + lt / 2)), 0, (opening_height + slant_slope * (-(opening_width / 2 - (fit_gap + lt / 2)) + opening_width / 2) - (fit_gap + lt / 2) * slant_k)], [(opening_width / 2 - (fit_gap + lt / 2)), 0, (opening_height + slant_slope * ((opening_width / 2 - (fit_gap + lt / 2)) + opening_width / 2) - (fit_gap + lt / 2) * slant_k)], [(opening_width / 2 - (fit_gap + lt / 2)), 0, 0]] else [[-(opening_width / 2 - (fit_gap + lt / 2)), 0, 0], [-(opening_width / 2 - (fit_gap + lt / 2)), 0, frame_height - lt / 2], [(opening_width / 2 - (fit_gap + lt / 2)), 0, frame_height - lt / 2], [(opening_width / 2 - (fit_gap + lt / 2)), 0, 0]]"
-      roll: "if arched then -90 else 0"
-    note: "The jambs and the head as one sweep along the centre line of the lining; the corners are mitred."
+      path: "if slanted then [[-(opening_width / 2 - (fit_gap + lt / 2)), 0, 0], [-(opening_width / 2 - (fit_gap + lt / 2)), 0, (opening_height + slant_slope * (-(opening_width / 2 - (fit_gap + lt / 2)) + opening_width / 2) - (fit_gap + lt / 2) * slant_k)], [(opening_width / 2 - (fit_gap + lt / 2)), 0, (opening_height + slant_slope * ((opening_width / 2 - (fit_gap + lt / 2)) + opening_width / 2) - (fit_gap + lt / 2) * slant_k)], [(opening_width / 2 - (fit_gap + lt / 2)), 0, 0]] else [[-(opening_width / 2 - (fit_gap + lt / 2)), 0, 0], [-(opening_width / 2 - (fit_gap + lt / 2)), 0, frame_height - lt / 2], [(opening_width / 2 - (fit_gap + lt / 2)), 0, frame_height - lt / 2], [(opening_width / 2 - (fit_gap + lt / 2)), 0, 0]]"
+      roll: "0"
+    note: "A flat or slanted head: the jambs and the head as one sweep along the centre line of the lining; the corners are mitred."
+  lining_jamb_left:
+    op: "sweep"
+    when: "lining_drawn and round_arch"
+    args:
+      profile: "lining_section"
+      path: "[[-lining_a, 0, 0], [-lining_a, 0, lining_sp]]"
+      end_cut: "\"plane\""
+      end_cut_normal: "lining_nl"
+      roll: "0"
+  lining_head:
+    op: "sweep"
+    when: "lining_drawn and round_arch"
+    args:
+      profile: "lining_section"
+      path: "{start: [-lining_a, 0, lining_sp], segments: [{arc: {through: [0, 0, arch_zc + lining_rho], to: [lining_a, 0, lining_sp]}}]}"
+      start_cut: "\"plane\""
+      start_cut_normal: "[-lining_nl[1], 0, -lining_nl[3]]"
+      end_cut: "\"plane\""
+      end_cut_normal: "lining_nr"
+      roll: "180"
+  lining_jamb_right:
+    op: "sweep"
+    when: "lining_drawn and round_arch"
+    args:
+      profile: "lining_section"
+      path: "[[lining_a, 0, lining_sp], [lining_a, 0, 0]]"
+      start_cut: "\"plane\""
+      start_cut_normal: "[-lining_nr[1], 0, -lining_nr[3]]"
+      roll: "0"
+  lining_pointed_left:
+    op: "sweep"
+    when: "lining_drawn and pointed"
+    args:
+      profile: "lining_section"
+      path: "{start: [-lining_a, 0, 0], segments: [{line: {to: [-lining_a, 0, arch_zc]}}, {arc: {through: [(-opening_width / 2 + arch_pointed_radius) + lining_rho * ((-lining_a / 2 - (-opening_width / 2 + arch_pointed_radius)) / sqrt((-lining_a / 2 - (-opening_width / 2 + arch_pointed_radius)) ** 2 + ((arch_zc + lining_apex) / 2 - arch_zc) ** 2)), 0, arch_zc + lining_rho * (((arch_zc + lining_apex) / 2 - arch_zc) / sqrt((-lining_a / 2 - (-opening_width / 2 + arch_pointed_radius)) ** 2 + ((arch_zc + lining_apex) / 2 - arch_zc) ** 2))], to: [0, 0, lining_apex]}}]}"
+      end_cut: "\"plane\""
+      end_cut_normal: "[1, 0, 0]"
+      roll: "-90"
+  lining_pointed_right:
+    op: "sweep"
+    when: "lining_drawn and pointed"
+    args:
+      profile: "lining_section"
+      path: "{start: [0, 0, lining_apex], segments: [{arc: {through: [-((-opening_width / 2 + arch_pointed_radius) + lining_rho * ((-lining_a / 2 - (-opening_width / 2 + arch_pointed_radius)) / sqrt((-lining_a / 2 - (-opening_width / 2 + arch_pointed_radius)) ** 2 + ((arch_zc + lining_apex) / 2 - arch_zc) ** 2))), 0, arch_zc + lining_rho * (((arch_zc + lining_apex) / 2 - arch_zc) / sqrt((-lining_a / 2 - (-opening_width / 2 + arch_pointed_radius)) ** 2 + ((arch_zc + lining_apex) / 2 - arch_zc) ** 2))], to: [lining_a, 0, arch_zc]}}, {line: {to: [lining_a, 0, 0]}}]}"
+      start_cut: "\"plane\""
+      start_cut_normal: "[-1, 0, 0]"
+      roll: "180"
+  lining_swept:
+    op: "union"
+    when: "lining_drawn"
+    args:
+      items: "[lining_swept_lines, lining_jamb_left, lining_head, lining_jamb_right, lining_pointed_left, lining_pointed_right]"
+    note: "The jambs and the head of the drawn lining. In a round or pointed arch the pieces are cut at the springing points (and the apex) by the plane that bisects their directions, so they meet face to face; the arc and the straight jamb of a segmental arch have different directions there, which one sweep cannot do exactly."
   lining:
     op: "extrude"
     when: "not(lining_drawn)"
