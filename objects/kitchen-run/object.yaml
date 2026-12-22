@@ -158,9 +158,21 @@ parameters:
     group: "Materials"
     options: "materials"
 slots: {}
+values:
+  unit_width: {value: 0.6, status: to_verify, note: "Width of a standard unit in the preset layouts; an illustrative design layout, not a maker catalogue size (EN 1116 base-unit widths to_verify)."}
+  wide_unit_width: {value: 0.8, status: to_verify, note: "Width of a wide unit (sink base, wide door base) in the preset layouts; an illustrative design layout, to_verify against maker catalogues."}
+  narrow_unit_width: {value: 0.4, status: to_verify, note: "Width of the narrow drawer unit in the standard preset layout; an illustrative design layout, to_verify against maker catalogues."}
+  tall_plinth_height: {value: 0.12, status: illustrative, note: "Plinth height given to the tall units of the run; illustrative, the same as the default of the tall unit."}
+  double_door_min_width: {value: 0.5, status: illustrative, note: "Narrowest unit that gets two doors; narrower units get one door (illustrative design choice)."}
+  sink_cutout_width: {value: 0.78, status: illustrative, note: "Width of the sink cut-out when the sink base is wide enough; illustrative, use the template of the sink maker."}
+  sink_cutout_margin: {value: 0.02, status: illustrative, note: "Material left between the sink cut-out and the sides of the sink base; illustrative size."}
+  max_filler: {value: 0.3, status: illustrative, note: "Widest filler at the end of the run (the check message says 0.3 m); illustrative limit, not a norm value."}
+  max_worktop_length: {value: 6, status: illustrative, note: "Longest worktop (the check message says it is the largest length of the worktop object); illustrative, follows the worktop object."}
+  wall_above_tall: {value: 0.3, status: illustrative, note: "How far the top of the wall units may rise above the tall units; illustrative limit."}
+  plan_front_margin: {value: 0.02, status: illustrative, note: "Distance the run outline in the plan reaches in front of the wall line; illustrative annotation size."}
 rules:
   derived:
-    seq: "if preset = \"compact\" then [{kind: \"tall_fridge\", width: 0.6}, {kind: \"sink_base\", width: 0.8}, {kind: \"hob_base\", width: 0.6}, {kind: \"base_door\", width: 0.6}] else if preset = \"long\" then [{kind: \"tall_oven\", width: 0.6}, {kind: \"tall_fridge\", width: 0.6}, {kind: \"base_door\", width: 0.6}, {kind: \"sink_base\", width: 0.8}, {kind: \"dishwasher\", width: 0.6}, {kind: \"base_drawer\", width: 0.6}, {kind: \"hob_base\", width: 0.6}, {kind: \"base_door\", width: 0.8}] else [{kind: \"tall_fridge\", width: 0.6}, {kind: \"base_drawer\", width: 0.4}, {kind: \"sink_base\", width: 0.8}, {kind: \"dishwasher\", width: 0.6}, {kind: \"hob_base\", width: 0.6}, {kind: \"base_door\", width: 0.6}]"
+    seq: "if preset = \"compact\" then [{kind: \"tall_fridge\", width: unit_width}, {kind: \"sink_base\", width: wide_unit_width}, {kind: \"hob_base\", width: unit_width}, {kind: \"base_door\", width: unit_width}] else if preset = \"long\" then [{kind: \"tall_oven\", width: unit_width}, {kind: \"tall_fridge\", width: unit_width}, {kind: \"base_door\", width: unit_width}, {kind: \"sink_base\", width: wide_unit_width}, {kind: \"dishwasher\", width: unit_width}, {kind: \"base_drawer\", width: unit_width}, {kind: \"hob_base\", width: unit_width}, {kind: \"base_door\", width: wide_unit_width}] else [{kind: \"tall_fridge\", width: unit_width}, {kind: \"base_drawer\", width: narrow_unit_width}, {kind: \"sink_base\", width: wide_unit_width}, {kind: \"dishwasher\", width: unit_width}, {kind: \"hob_base\", width: unit_width}, {kind: \"base_door\", width: unit_width}]"
     unit_count: "count(seq)"
     widths: "for u in seq return u.width"
     starts: "for i in 1..unit_count return sum(append(sublist(widths, 1, i - 1), 0))"
@@ -174,17 +186,17 @@ rules:
     base_start: "tall_total"
     worktop_length: "length_used - tall_total"
     worktop_xc: "tall_total + worktop_length / 2"
-    tall_units: "for p in tall_placed return {x: p.xc, y: 0, object: \"opo-format.org/library/objects/kitchen-tall-unit\", values: {width: p.width, height: tall_height, depth: depth, plinth_height: 0.12, housing: if p.kind = \"tall_oven\" then \"oven\" else \"fridge\", front_style: front_style, handle: handle, carcase_material: carcase_material, front_material: front_material}}"
-    base_units: "for p in base_placed return {x: p.xc, y: 0, object: \"opo-format.org/library/objects/kitchen-base-unit\", values: {width: p.width, depth: depth, worktop_height: worktop_height, worktop_thickness: worktop_thickness, fronts: if p.kind = \"base_drawer\" or p.kind = \"hob_base\" then \"drawers_3\" else if p.kind = \"dishwasher\" then \"door_1\" else if p.width < 0.5 then \"door_1\" else \"doors_2\", front_style: front_style, handle: if p.kind = \"dishwasher\" then \"none\" else handle, carcase_material: carcase_material, front_material: front_material}}"
+    tall_units: "for p in tall_placed return {x: p.xc, y: 0, object: \"opo-format.org/library/objects/kitchen-tall-unit\", values: {width: p.width, height: tall_height, depth: depth, plinth_height: tall_plinth_height, housing: if p.kind = \"tall_oven\" then \"oven\" else \"fridge\", front_style: front_style, handle: handle, carcase_material: carcase_material, front_material: front_material}}"
+    base_units: "for p in base_placed return {x: p.xc, y: 0, object: \"opo-format.org/library/objects/kitchen-base-unit\", values: {width: p.width, depth: depth, worktop_height: worktop_height, worktop_thickness: worktop_thickness, fronts: if p.kind = \"base_drawer\" or p.kind = \"hob_base\" then \"drawers_3\" else if p.kind = \"dishwasher\" then \"door_1\" else if p.width < double_door_min_width then \"door_1\" else \"doors_2\", front_style: front_style, handle: if p.kind = \"dishwasher\" then \"none\" else handle, carcase_material: carcase_material, front_material: front_material}}"
     wall_placed: "if wall_units then flatten(for p in base_placed return if p.kind = \"base_door\" or p.kind = \"sink_base\" then [p] else []) else []"
-    wall_unit_items: "for p in wall_placed return {x: p.xc, y: 0, object: \"opo-format.org/library/objects/kitchen-wall-unit\", values: {width: p.width, height: wall_height, depth: wall_depth, worktop_height: worktop_height, mount_height: wall_mount, front_style: front_style, handle: handle, carcase_material: carcase_material, front_material: front_material, fronts: if p.width < 0.5 then \"door_1\" else \"doors_2\"}}"
+    wall_unit_items: "for p in wall_placed return {x: p.xc, y: 0, object: \"opo-format.org/library/objects/kitchen-wall-unit\", values: {width: p.width, height: wall_height, depth: wall_depth, worktop_height: worktop_height, mount_height: wall_mount, front_style: front_style, handle: handle, carcase_material: carcase_material, front_material: front_material, fronts: if p.width < double_door_min_width then \"door_1\" else \"doors_2\"}}"
     sink_list: "flatten(for p in base_placed return if p.kind = \"sink_base\" then [p] else [])"
     hob_list: "flatten(for p in base_placed return if p.kind = \"hob_base\" then [p] else [])"
     has_sink: "count(sink_list) > 0"
     has_hob: "count(hob_list) > 0"
     sink_x: "if has_sink then sink_list[1].xc - worktop_xc else 0"
     hob_x: "if has_hob then hob_list[1].xc - worktop_xc else 0"
-    worktop_values: "{length: worktop_length, depth: depth, thickness: worktop_thickness, worktop_height: worktop_height, sink_cutout: has_sink, sink_x: sink_x, sink_width: if has_sink then min(0.78, sink_list[1].width - 0.02) else 0.78, hob_cutout: has_hob, hob_x: hob_x, worktop_material: carcase_material}"
+    worktop_values: "{length: worktop_length, depth: depth, thickness: worktop_thickness, worktop_height: worktop_height, sink_cutout: has_sink, sink_x: sink_x, sink_width: if has_sink then min(sink_cutout_width, sink_list[1].width - sink_cutout_margin) else sink_cutout_width, hob_cutout: has_hob, hob_x: hob_x, worktop_material: carcase_material}"
     worktop_items: "[{x: worktop_xc, y: 0, object: \"opo-format.org/library/objects/kitchen-worktop\", values: worktop_values}]"
     filler_width: "max(0, remainder)"
     filler_top: "worktop_height - worktop_thickness"
@@ -203,7 +215,7 @@ rules:
       severity: "error"
       message: "The filler at the end is narrower than the smallest filler. Change the run length."
     filler_not_too_wide:
-      expr: "remainder <= 0.3"
+      expr: "remainder <= max_filler"
       severity: "warning"
       message: "The filler at the end is wider than 0.3 m; a unit would fit better (illustrative limit, not a norm value)."
     dishwasher_beside_sink:
@@ -211,7 +223,7 @@ rules:
       severity: "warning"
       message: "The dishwasher is not next to the sink (ergonomics)."
     worktop_fits:
-      expr: "worktop_length <= 6"
+      expr: "worktop_length <= max_worktop_length"
       severity: "error"
       message: "The worktop is longer than 6 m (the largest length of the worktop object)."
     tall_before_base:
@@ -219,7 +231,7 @@ rules:
       severity: "error"
       message: "Tall units must come first in the sequence; the worktop starts after them."
     wall_over_worktop:
-      expr: "not(wall_units) or worktop_height + wall_mount + wall_height <= tall_height + 0.3"
+      expr: "not(wall_units) or worktop_height + wall_mount + wall_height <= tall_height + wall_above_tall"
       severity: "warning"
       message: "The wall units reach well above the tall units (illustrative limit)."
 recipe:
@@ -304,7 +316,7 @@ recipe:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[0, -0.02]"
+      min: "[0, -plan_front_margin]"
       max: "[length_used, depth]"
   plan_wall_zone:
     op: "rectangle"
@@ -338,12 +350,16 @@ representations:
       targetView: "MODEL_VIEW"
     items:
     - geometry: "tall_units_low"
+      material: "carcase_material"
       part: "Tall units"
     - geometry: "base_units_low"
+      material: "carcase_material"
       part: "Base units"
     - geometry: "wall_unit_items_low"
+      material: "carcase_material"
       part: "Wall units"
     - geometry: "worktop_items_low"
+      material: "carcase_material"
       part: "Worktop"
     - geometry: "filler"
       material: "carcase_material"
@@ -360,12 +376,16 @@ representations:
       targetView: "MODEL_VIEW"
     items:
     - geometry: "tall_units_medium"
+      material: "carcase_material"
       part: "Tall units"
     - geometry: "base_units_medium"
+      material: "carcase_material"
       part: "Base units"
     - geometry: "wall_unit_items_medium"
+      material: "carcase_material"
       part: "Wall units"
     - geometry: "worktop_items_medium"
+      material: "carcase_material"
       part: "Worktop"
     - geometry: "filler"
       material: "carcase_material"
@@ -381,12 +401,16 @@ representations:
       targetView: "MODEL_VIEW"
     items:
     - geometry: "tall_units_high"
+      material: "carcase_material"
       part: "Tall units"
     - geometry: "base_units_high"
+      material: "carcase_material"
       part: "Base units"
     - geometry: "wall_unit_items_high"
+      material: "carcase_material"
       part: "Wall units"
     - geometry: "worktop_items_high"
+      material: "carcase_material"
       part: "Worktop"
     - geometry: "filler"
       material: "carcase_material"

@@ -1,6 +1,6 @@
 id: "curtain-wall-structural-glass"
 name: "Structural glass façade (glass fins, point-fixed)"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-18"
@@ -334,6 +334,9 @@ slots:
     type: "overrides"
     default: []
     description: "Edits of this placed wall: a pane given another object, or `component: null` for an open cell (the fins and clamps stay)."
+values:
+  min_pane_height: {value: 0.3, status: illustrative, note: "Least clear height of a pane between the channels (check limit); illustrative, not from a norm."}
+  bolt_clearance: {value: 0.002, status: illustrative, note: "Least gap by which the bolt is thinner than the butt joint (check limit; the message says 2 mm); illustrative, not from a norm."}
 rules:
   derived:
     r_rec:
@@ -359,6 +362,9 @@ rules:
       note: "Thickness of a laminated fin."
     base: "surface.base"
     top: "surface.top"
+    qto_gross_side:
+      expr: "run_length * (top - base)"
+      note: "IFC GrossSideArea: the straight run of glass times its height. There are no openings, so the net area is the same."
     zb:
       expr: "base - channel_recess"
       note: "Underside of the floor channel."
@@ -400,11 +406,11 @@ rules:
       severity: "error"
       message: "This object is one straight run of glass: give a baseline of two points. Corners (butt-glazed) are not modelled yet."
     clear_height:
-      expr: "ft > fb and pane_h > 0.3"
+      expr: "ft > fb and pane_h > min_pane_height"
       severity: "error"
       message: "The channels leave no clear height for the fins and panes: lower the channel depth or raise the wall."
     bolt_in_joint:
-      expr: "fit_on = false or bolt_diameter < butt_joint_width - 0.002"
+      expr: "fit_on = false or bolt_diameter < butt_joint_width - bolt_clearance"
       severity: "error"
       message: "The bolt must be at least 2 mm thinner than the butt joint it passes through, or it would run into the glass."
     clamp_on_pane:
@@ -625,6 +631,13 @@ materials:
   - "stainless_steel"
 ifc:
   class: "IfcCurtainWall"
+  quantities:
+    Qto_CurtainWallQuantities:
+      values:
+        Length: "run_length"
+        Height: "top - base"
+        GrossSideArea: "qto_gross_side"
+        NetSideArea: "qto_gross_side"
   predefinedType: "\"USERDEFINED\""
   objectType: "\"STRUCTURAL_GLASS\""
   parameter_pset: "OPO_Parameters"

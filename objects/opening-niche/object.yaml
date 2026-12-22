@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-15"
-description: "Rectangular void in a wall or slab with no frame, sash or glass: a through opening, or a recess (niche) cut from one face to a set depth. Width, height and sill_height place it; type says through or recess, depth is the depth of a recess and recess_side the face it is cut from. Defaults are illustrative design values."
+description: "Rectangular void in a wall or slab with no sash or glass, and an optional plain frame (off by default): a through opening, or a recess (niche) cut from one face to a set depth. Width, height and sill_height place it; type says through or recess, depth is the depth of a recess and recess_side the face it is cut from. Defaults are illustrative design values."
 tags:
   - "opening"
   - "niche"
@@ -18,7 +18,7 @@ references:
 sheet:
   scope: "Void in a wall or slab without a filling: rectangular, through or recess with depth. Arched and custom outlines wait for the shaped-openings work (issue 153)."
   not_in_scope:
-    - "frame, sash and glass (windows and doors)"
+    - "sash and glass (windows and doors)"
     - "arched and custom outlines (issue 153)"
   ifc: "IfcOpeningElement · OPENING (through) / RECESS (niche)"
   based_on: "— · IFC."
@@ -81,6 +81,39 @@ parameters:
     options:
       - "front"
       - "back"
+  has_frame:
+    type: "boolean"
+    default: false
+    label: "Frame"
+    group: "Frame"
+    description: "Add a frame lining the opening on the face it is cut from. Off by default: the object is then a plain void."
+  frame_width:
+    type: "length"
+    default: {value: 0.05, status: "illustrative", note: "Design choice for a stand-in frame; no norm gives it."}
+    label: "Frame width"
+    group: "Frame"
+    visible: "has_frame"
+    limits:
+      min: 0.005
+      max: 0.5
+    description: "How far the frame reaches into the opening from its edge, seen from the front."
+  frame_depth:
+    type: "length"
+    default: {value: 0.08, status: "illustrative", note: "Design choice for a stand-in frame; no norm gives it."}
+    label: "Frame depth"
+    group: "Frame"
+    visible: "has_frame"
+    limits:
+      min: 0.005
+      max: 1
+    description: "How deep the frame is, measured from the face the opening is cut from."
+  frame_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Frame"
+    group: "Materials"
+    visible: "has_frame"
+    options: "materials"
   host_kind:
     type: "choice"
     default: "wall"
@@ -98,6 +131,13 @@ rules:
     y_to: "if is_recess and recess_side = \"back\" then host.y_min + depth else host.y_max + 0.01"
     z_from: "if is_recess and recess_side = \"front\" then host.top - depth else host.bottom - 0.01"
     z_to: "if is_recess and recess_side = \"back\" then host.bottom + depth else host.top + 0.01"
+    from_front: "not(is_recess and recess_side = \"back\")"
+    fd: "min(frame_depth, if is_recess then depth else host.thickness)"
+    frame_inner_points: "[[-width / 2 + frame_width, sill_height + frame_width], [width / 2 - frame_width, sill_height + frame_width], [width / 2 - frame_width, sill_height + height - frame_width], [-width / 2 + frame_width, sill_height + height - frame_width]]"
+    frame_y_from: "if from_front then host.y_max - fd else host.y_min"
+    frame_y_to: "if from_front then host.y_max else host.y_min + fd"
+    frame_z_from: "if from_front then host.top - fd else host.bottom"
+    frame_z_to: "if from_front then host.top else host.bottom + fd"
     open_width: "max(for p in profile_points return p[1]) - min(for p in profile_points return p[1])"
     open_height: "max(for p in profile_points return p[2]) - min(for p in profile_points return p[2])"
     void_depth: "if is_recess then depth else host.thickness"
@@ -110,6 +150,10 @@ rules:
       expr: "not(is_recess) or depth < host.thickness"
       severity: "error"
       message: "A recess must be shallower than its host."
+    frame_fits:
+      expr: "not(has_frame) or (2 * frame_width < min(width, height) and frame_depth <= void_depth)"
+      severity: "error"
+      message: "The frame must leave a clear opening and be no deeper than the void."
   rulesets: {}
 recipe:
   profile:
@@ -142,6 +186,53 @@ recipe:
     op: "union"
     args:
       items: "[void_wall, void_slab]"
+  frame_inner:
+    op: "polygon"
+    plane: "xz"
+    when: "has_frame"
+    args:
+      points: "frame_inner_points"
+  frame_ring:
+    op: "difference"
+    plane: "xz"
+    when: "has_frame"
+    args:
+      a: "[profile]"
+      b: "[frame_inner]"
+  frame_wall:
+    op: "extrude"
+    plane: "xz"
+    when: "has_frame and host_kind = \"wall\""
+    args:
+      profile: "frame_ring"
+      from: "frame_y_from"
+      to: "frame_y_to"
+  frame_inner_plan:
+    op: "polygon"
+    plane: "xy"
+    when: "has_frame"
+    args:
+      points: "frame_inner_points"
+  frame_ring_plan:
+    op: "difference"
+    plane: "xy"
+    when: "has_frame"
+    args:
+      a: "[profile_plan]"
+      b: "[frame_inner_plan]"
+  frame_slab:
+    op: "extrude"
+    plane: "xy"
+    when: "has_frame and host_kind = \"slab\""
+    args:
+      profile: "frame_ring_plan"
+      from: "frame_z_from"
+      to: "frame_z_to"
+  frame:
+    op: "union"
+    when: "has_frame"
+    args:
+      items: "[frame_wall, frame_slab]"
   plan_wall:
     op: "rectangle"
     plane: "xy"
@@ -184,6 +275,9 @@ representations:
     items:
       - geometry: "void"
         role: "void"
+      - geometry: "frame"
+        material: "frame_material"
+        part: "Frame"
     note: "The void is not drawn; it cuts the host."
   model.medium:
     context: "model"
@@ -198,6 +292,9 @@ representations:
     items:
       - geometry: "void"
         role: "void"
+      - geometry: "frame"
+        material: "frame_material"
+        part: "Frame"
   model.high:
     context: "model"
     lod: "high"
@@ -210,6 +307,9 @@ representations:
     items:
       - geometry: "void"
         role: "void"
+      - geometry: "frame"
+        material: "frame_material"
+        part: "Frame"
   plan.low:
     context: "plan"
     lod: "low"

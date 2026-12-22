@@ -244,6 +244,15 @@ parameters:
     label: "Hinges and track"
     group: "Materials"
     options: "materials"
+values:
+  hinge_inset: {value: 0.15, status: illustrative, note: "Distance from the top and bottom of the leaf to the first and last hinge; illustrative position, no maker table entered."}
+  hinge_pin_radius: {value: 0.012, status: illustrative, note: "Radius of a hinge pin as drawn, also the distance of its centre from the front face of the stile; illustrative size, not a maker value."}
+  hinge_pin_half_length: {value: 0.04, status: illustrative, note: "Half the length of a hinge pin as drawn; illustrative size, not a maker value."}
+  infill_setback: {value: 0.008, status: illustrative, note: "How far a solid or perforated infill panel sits back from both faces of the leaf; illustrative size."}
+  slat_chord_share: {value: 0.9, status: illustrative, note: "Share of the leaf thickness taken by the chord of a louvre slat; illustrative proportion."}
+  slat_half_thickness: {value: 0.003, status: illustrative, note: "Half the thickness of a louvre slat as drawn; illustrative size."}
+  track_margin: {value: 0.01, status: illustrative, note: "How far the top track reaches past the outer lanes on both sides; illustrative size."}
+  wall_line_extension: {value: 0.1, status: illustrative, note: "How far the reference line of the wall face runs past the shutter set at each end (plan symbol only)."}
 rules:
   derived:
     is_hinged: "kind = \"hinged\""
@@ -265,13 +274,13 @@ rules:
     leaf_defs:
       expr: "for i in 0..(leaves - 1) return {x0: (if is_hinged then (if leaves = 1 then (if s = 1 then -set_width / 2 else set_width / 2 - leaf_width) else -set_width / 2 + i * leaf_width) else if is_folding then (if s = 1 then -set_width / 2 + i * leaf_width else set_width / 2 - (i + 1) * leaf_width) else -set_width / 2 + i * (leaf_width - panel_overlap)), hx: (if is_hinged then (if leaves = 1 then (if s = 1 then -set_width / 2 else set_width / 2) else (if i = 0 then -set_width / 2 else -set_width / 2 + i * leaf_width + leaf_width)) else if is_folding then (if s = 1 then -set_width / 2 + i * leaf_width else set_width / 2 - i * leaf_width) else -set_width / 2 + i * (leaf_width - panel_overlap)), ang: (if is_hinged then (if leaves = 1 then s * open_angle else if i = 0 then open_angle else -open_angle) else if is_folding then s * (if modulo(i, 2) = 0 then open_angle else -open_angle) else 0), mx: (if is_hinged then 0 else if is_folding then -s * i * leaf_width * (1 - cos(open_angle)) else slide_position * ((if s = 1 then -set_width / 2 - leaf_width else set_width / 2) - (-set_width / 2 + i * (leaf_width - panel_overlap)))), my: (if is_hinged then 0 else if is_folding then (if modulo(i, 2) = 1 then leaf_width * sin(open_angle) else 0) else i * (leaf_thickness + lane_gap))}"
       note: "One entry per leaf, in the closed position: x0 (left edge), hx (hinge x), ang (turn about the hinge, degrees), mx and my (shift after the turn: folding leaves follow the hinge points, sliding panels run to their lane and position)."
-    hinge_zs: "[z0 + 0.15, (z0 + z1) / 2, z1 - 0.15]"
+    hinge_zs: "[z0 + hinge_inset, (z0 + z1) / 2, z1 - hinge_inset]"
     hinge_list:
-      expr: "if is_sliding then [] else flatten(for c in leaf_defs return for z in hinge_zs return {x: (if c.x0 = c.hx then c.hx + fw / 2 else c.hx - fw / 2), y: leaf_front + 0.012, z: z, hx: c.hx, ang: c.ang, mx: c.mx, my: c.my})"
+      expr: "if is_sliding then [] else flatten(for c in leaf_defs return for z in hinge_zs return {x: (if c.x0 = c.hx then c.hx + fw / 2 else c.hx - fw / 2), y: leaf_front + hinge_pin_radius, z: z, hx: c.hx, ang: c.ang, mx: c.mx, my: c.my})"
       note: "Hinge pin centres in the closed position, three to a leaf: on the hinge-side stile, touching its front face (pin radius 0.012). With hx, ang, mx and my of the leaf, so each pin turns and moves with its leaf."
     slat_n: "max(1, floor((leaf_height - 2 * fw) / slat_pitch))"
     slat_zs: "for k in 0..(slat_n - 1) return z0 + fw + (k + 0.5) * (leaf_height - 2 * fw) / slat_n"
-    slat_chord: "leaf_thickness * 0.9 / cos(slat_tilt)"
+    slat_chord: "leaf_thickness * slat_chord_share / cos(slat_tilt)"
     hole_cols: "max(1, floor((leaf_width - 2 * fw) / hole_pitch))"
     hole_rows: "max(1, floor((leaf_height - 2 * fw) / hole_pitch))"
     hole_xs: "for i in 0..(hole_cols - 1) return (i + 0.5) * (leaf_width - 2 * fw) / hole_cols"
@@ -336,14 +345,14 @@ recipe:
     args:
       items: "leaf_defs"
       as: "c"
-      do: "move(rotate(box([c.x0 + fw, base_y + 0.008, z0 + fw], [c.x0 + leaf_width - fw, leaf_front - 0.008, z1 - fw]), [c.hx, base_y, 0], c.ang), [c.mx, c.my, 0])"
+      do: "move(rotate(box([c.x0 + fw, base_y + infill_setback, z0 + fw], [c.x0 + leaf_width - fw, leaf_front - infill_setback, z1 - fw]), [c.hx, base_y, 0], c.ang), [c.mx, c.my, 0])"
   infill_louvred:
     op: "for_each"
     when: "infill = \"louvred\""
     args:
       items: "leaf_defs"
       as: "c"
-      do: "move(rotate(union(for z in slat_zs return rotate(box([c.x0 + fw, base_y + leaf_thickness / 2 - slat_chord / 2, z - 0.003], [c.x0 + leaf_width - fw, base_y + leaf_thickness / 2 + slat_chord / 2, z + 0.003]), [c.x0 + fw, base_y + leaf_thickness / 2, z], slat_tilt, [1, 0, 0])), [c.hx, base_y, 0], c.ang), [c.mx, c.my, 0])"
+      do: "move(rotate(union(for z in slat_zs return rotate(box([c.x0 + fw, base_y + leaf_thickness / 2 - slat_chord / 2, z - slat_half_thickness], [c.x0 + leaf_width - fw, base_y + leaf_thickness / 2 + slat_chord / 2, z + slat_half_thickness]), [c.x0 + fw, base_y + leaf_thickness / 2, z], slat_tilt, [1, 0, 0])), [c.hx, base_y, 0], c.ang), [c.mx, c.my, 0])"
   perforated_profile:
     op: "difference"
     plane: "xz"
@@ -357,8 +366,8 @@ recipe:
     when: "infill = \"perforated\""
     args:
       profile: "perforated_profile"
-      from: "base_y + 0.008"
-      to: "leaf_front - 0.008"
+      from: "base_y + infill_setback"
+      to: "leaf_front - infill_setback"
   infill_perforated:
     op: "for_each"
     when: "infill = \"perforated\""
@@ -371,13 +380,13 @@ recipe:
     args:
       items: "hinge_list"
       as: "h"
-      do: "move(rotate(cylinder([h.x, h.y, h.z - 0.04], [h.x, h.y, h.z + 0.04], 0.012), [h.hx, base_y, 0], h.ang), [h.mx, h.my, 0])"
+      do: "move(rotate(cylinder([h.x, h.y, h.z - hinge_pin_half_length], [h.x, h.y, h.z + hinge_pin_half_length], hinge_pin_radius), [h.hx, base_y, 0], h.ang), [h.mx, h.my, 0])"
   track:
     op: "box"
     when: "is_sliding"
     args:
-      min: "[track_x0, base_y - 0.01, z1]"
-      max: "[track_x1, base_y + lanes_depth + 0.01, z1 + track_height]"
+      min: "[track_x0, base_y - track_margin, z1]"
+      max: "[track_x1, base_y + lanes_depth + track_margin, z1 + track_height]"
   plan_leaves:
     op: "for_each"
     args:
@@ -397,21 +406,21 @@ recipe:
     plane: "xy"
     when: "is_sliding"
     args:
-      min: "[track_x0, base_y - 0.01]"
-      max: "[track_x1, base_y + lanes_depth + 0.01]"
+      min: "[track_x0, base_y - track_margin]"
+      max: "[track_x1, base_y + lanes_depth + track_margin]"
   plan_hinges:
     op: "for_each"
     when: "not(is_sliding)"
     args:
       items: "leaf_defs"
       as: "c"
-      do: "circle([c.hx + c.mx, base_y + c.my], 0.012)"
+      do: "circle([c.hx + c.mx, base_y + c.my], hinge_pin_radius)"
   plan_wall_line:
     op: "line"
     plane: "xy"
     args:
-      start: "[-set_width / 2 - 0.1, 0]"
-      end: "[set_width / 2 + 0.1, 0]"
+      start: "[-set_width / 2 - wall_line_extension, 0]"
+      end: "[set_width / 2 + wall_line_extension, 0]"
     note: "The wall face the shutters sit on, as a reference line."
 representations:
   model.low:
