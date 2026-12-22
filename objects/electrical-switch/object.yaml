@@ -172,12 +172,15 @@ rules:
       expr: "if plate_preset = \"eu_86\" then 0.086 else (if plate_preset = \"us_single_gang\" then 0.1143 else height)"
       note: "Plate height. The US value is 4½ in (to_verify)."
     total_w: "plate_w + (gangs - 1) * gang_pitch"
-    plate_min: "[-total_w / 2, 0, mount_height - plate_h / 2]"
-    plate_max: "[total_w / 2, plate_thickness, mount_height + plate_h / 2]"
-    box_min: "[-total_w / 2 + 0.005, -depth, mount_height - plate_h / 2 + 0.005]"
-    box_max: "[total_w / 2 - 0.005, 0, mount_height + plate_h / 2 - 0.005]"
+    fy:
+      expr: "host.face_front"
+      note: "Front face of the host wall: the back of the plate sits on it. The back box goes into the wall from there."
+    plate_min: "[-total_w / 2, fy, mount_height - plate_h / 2]"
+    plate_max: "[total_w / 2, fy + plate_thickness, mount_height + plate_h / 2]"
+    box_min: "[-total_w / 2 + 0.005, fy - depth, mount_height - plate_h / 2 + 0.005]"
+    box_max: "[total_w / 2 - 0.005, fy, mount_height + plate_h / 2 - 0.005]"
     port_at:
-      expr: "[0, -depth, mount_height]"
+      expr: "[0, fy - depth, mount_height]"
       note: "Cable entry at the back of the box."
   checks:
     plate_fits_box:
@@ -215,21 +218,21 @@ recipe:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[-total_w / 2, 0]"
-      max: "[total_w / 2, plate_thickness]"
+      min: "[-total_w / 2, fy]"
+      max: "[total_w / 2, fy + plate_thickness]"
   plan_clearance:
     op: "rectangle"
     plane: "xy"
     when: "clearance_front > 0 or clearance_side > 0"
     args:
-      min: "[-total_w / 2 - clearance_side, plate_thickness]"
-      max: "[total_w / 2 + clearance_side, plate_thickness + clearance_front]"
+      min: "[-total_w / 2 - clearance_side, fy + plate_thickness]"
+      max: "[total_w / 2 + clearance_side, fy + plate_thickness + clearance_front]"
   plan_code:
     op: "text"
     plane: "xy"
     when: "symbol_code != \"\""
     args:
-      at: "[0, plate_thickness / 2]"
+      at: "[0, fy + plate_thickness / 2]"
       value: "symbol_code"
       height: "0.0025"
 representations:
@@ -347,6 +350,11 @@ representations:
       method: "cut"
 host:
   is_host: false
+  inputs:
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
   mounting:
     wall: "on_face: back of the plate on the host wall face, plate centre at mount_height"
   insertion:
