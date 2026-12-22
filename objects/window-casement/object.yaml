@@ -1,6 +1,6 @@
 id: "window-casement"
 name: "Casement / tilt-turn window"
-version: "0.8.0"
+version: "0.9.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-08"
@@ -1524,6 +1524,13 @@ recipe:
       as: "i"
       do: "if not(side_hung[i]) then null else union([line([if hinge_left[i] then px[i] else px[i] + pws[i], sy_p[i]], [(if hinge_left[i] then px[i] + pws[i] * cos(opening_angle) else px[i] + pws[i] - pws[i] * cos(opening_angle)), sy_p[i] + (if opening_direction = \"in\" then -1 else 1) * pws[i] * sin(opening_angle)]), if opening_angle > 0 then arc([if hinge_left[i] then px[i] else px[i] + pws[i], sy_p[i]], pws[i], (if hinge_left[i] then (if opening_direction = \"in\" then -opening_angle else 0) else (if opening_direction = \"in\" then 180 else 180 - opening_angle)), (if hinge_left[i] then (if opening_direction = \"in\" then 0 else opening_angle) else (if opening_direction = \"in\" then 180 + opening_angle else 180))) else null])"
     note: "The open sash at the plan opening angle and its swing as a true arc, dashed in drawings (role opening)."
+  elev_pivot:
+    op: "union"
+    plane: "xz"
+    when: "round_win and (round_sash = \"pivot_v\" or round_sash = \"pivot_h\")"
+    args:
+      items: "[if round_sash = \"pivot_v\" then union([line([round_centre[1], opening_box.min[2] + fw + sash_width], [round_centre[1], opening_box.max[2] - fw - sash_width]), polyline([[round_centre[1] - 0.05, opening_box.max[2] - fw - sash_width - 0.1], [round_centre[1], opening_box.max[2] - fw - sash_width], [round_centre[1] + 0.05, opening_box.max[2] - fw - sash_width - 0.1]]), polyline([[round_centre[1] - 0.05, opening_box.min[2] + fw + sash_width + 0.1], [round_centre[1], opening_box.min[2] + fw + sash_width], [round_centre[1] + 0.05, opening_box.min[2] + fw + sash_width + 0.1]])]) else union([line([opening_box.min[1] + fw + sash_width, round_centre[2]], [opening_box.max[1] - fw - sash_width, round_centre[2]]), polyline([[opening_box.min[1] + fw + sash_width + 0.1, round_centre[2] - 0.05], [opening_box.min[1] + fw + sash_width, round_centre[2]], [opening_box.min[1] + fw + sash_width + 0.1, round_centre[2] + 0.05]]), polyline([[opening_box.max[1] - fw - sash_width - 0.1, round_centre[2] - 0.05], [opening_box.max[1] - fw - sash_width, round_centre[2]], [opening_box.max[1] - fw - sash_width - 0.1, round_centre[2] + 0.05]])])]"
+    note: "A round sash that pivots: its axis through the middle with an arrowhead at each end (vertical axis for pivot_v, horizontal for pivot_h). Dashed in drawings (role opening)."
   plan_pivot:
     op: "line"
     plane: "xy"
@@ -1857,6 +1864,9 @@ representations:
       targetView: "ELEVATION_VIEW"
     items:
       - geometry: "elev_symbols"
+        class: "annotation"
+        role: "opening"
+      - geometry: "elev_pivot"
         class: "annotation"
         role: "opening"
 host:
