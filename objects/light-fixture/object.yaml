@@ -41,7 +41,7 @@ parameters:
       wall: "Wall light"
       track_spot: "Track spot"
       floor: "Floor lamp"
-    description: "The sheet name of this choice is `kind`. Ceiling kinds hang from the storey height (the ceiling host sets it); the wall light is at mount_height; the floor lamp stands on the floor."
+    description: "The sheet name of this choice is `kind`. Ceiling kinds hang from the storey height, or from the underside of the ceiling they are placed in; the wall light is at mount_height; the floor lamp stands on the floor."
   shape:
     type: "choice"
     default: "round"
@@ -253,7 +253,13 @@ values:
   code_text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code text in the plan; illustrative drawn size, no maker table entered."}
 rules:
   derived:
-    ceil_z: "level.height"
+    underside:
+      expr: "if host.underside = null then level.height else host.underside"
+      note: "The lower face of the ceiling the fixture is placed in; with no ceiling host, the storey height (the object as before proposal 0048)."
+    ceil_z: "underside"
+    cut_top:
+      expr: "if height >= host.host_thickness then max(height, host.host_thickness + 0.01) else height"
+      note: "How far above the underside the cut of a recessed downlight goes: the depth of the housing (a pocket in the ceiling), or, when the housing is as deep as the ceiling or deeper, through it and 0.01 m past its top so no skin or shared face is left."
     fy:
       expr: "host.face_front"
       note: "Front face of the host wall: the back of a wall light sits on it. Only the wall kind uses it."
@@ -327,6 +333,13 @@ recipe:
       start: "[0, 0, ceil_z]"
       end: "[0, 0, ceil_z + height]"
       radius: "cut_out / 2 - housing_clearance"
+  void:
+    op: "cylinder"
+    when: "kind = \"downlight\""
+    args:
+      start: "[0, 0, ceil_z - 0.01]"
+      end: "[0, 0, ceil_z + cut_top]"
+      radius: "cut_out / 2"
   canopy_disc:
     op: "cylinder"
     when: "kind = \"pendant\""
@@ -441,6 +454,8 @@ representations:
       - geometry: "emitter_box"
         material: "diffuser_material"
         part: "Light emitting surface"
+      - geometry: "void"
+        role: "void"
   model.medium:
     context: "model"
     lod: "medium"
@@ -482,6 +497,8 @@ representations:
       - geometry: "base"
         material: "support_material"
         part: "Support"
+      - geometry: "void"
+        role: "void"
   model.high:
     context: "model"
     lod: "high"
@@ -525,6 +542,8 @@ representations:
       - geometry: "base"
         material: "support_material"
         part: "Support"
+      - geometry: "void"
+        role: "void"
   plan.low:
     context: "plan"
     lod: "low"
@@ -610,14 +629,29 @@ representations:
       method: "cut"
 host:
   is_host: false
+  hosts:
+    - "IfcSlab"
+    - "IfcCovering"
   inputs:
+    underside:
+      type: "length"
+      from: "bottom"
+      default: null
+    host_thickness:
+      type: "length"
+      from: "thickness"
+      default: 0.0
     face_front:
       type: "length"
       from: "face_front"
       default: 0.0575
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to the ceiling it is placed in; not exported by opo-rs yet)"
+    note: "Recessed downlight only: the cut-out circle (cut_out) from 0.01 m below the underside up by the depth of the housing. In a ceiling deeper than the housing this is a pocket; in one the housing is as deep as or deeper than, it goes through. Only an element named as the host is cut; with no host the downlight sits at the storey height and cuts nothing."
   mounting:
     pendant: "free: hangs from the ceiling host at the storey height on a cord of suspension_length"
-    downlight: "recessed: trim flush with the ceiling underside, housing in the ceiling void (ceiling_void), hole of cut_out"
+    downlight: "recessed: trim flush with the ceiling underside, housing in the ceiling void (ceiling_void), hole of cut_out (the ceiling it is placed in is cut by the cut-out circle as deep as the housing: a pocket, or through when the housing is as deep as the ceiling)"
     surface: "on_face: back of the body on the ceiling underside"
     wall: "on_face: back of the body on the wall face, centre at mount_height"
     track_spot: "free: on a track fixed to the ceiling underside"
