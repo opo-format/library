@@ -1,6 +1,6 @@
 id: "window-casement"
 name: "Casement / tilt-turn window"
-version: "0.5.0"
+version: "0.6.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-08"
@@ -517,6 +517,21 @@ parameters:
     limits:
       min: 0.01
       max: 0.06
+  arch_sash:
+    type: "choice"
+    default: "fixed"
+    label: "Sash in an arched window"
+    group: "Panels"
+    visible: "outline_mode = \"arch\""
+    options:
+      - "fixed"
+      - "side_left"
+      - "side_right"
+    option_labels:
+      fixed: "Fixed pane"
+      side_left: "Side-hung, hinges on the left"
+      side_right: "Side-hung, hinges on the right"
+    description: "Arched mode: the pane can be a sash that follows the arch and turns on hinges on one straight side. Its frame is sash_width wide, the same all round."
   sash_angle:
     type: "angle"
     default: 0.0
@@ -1022,8 +1037,9 @@ rules:
     top: "sill_height + oh"
     rect: "outline_mode = \"rectangle\""
     n: "if rect then panels else 1"
+    arch_win: "outline_mode = \"arch\""
     ops:
-      expr: "if rect then sublist([panel_1_operation, panel_2_operation, panel_3_operation, panel_4_operation, panel_5_operation, panel_6_operation, panel_7_operation, panel_8_operation], 1, n) else [\"fixed\"]"
+      expr: "if rect then sublist([panel_1_operation, panel_2_operation, panel_3_operation, panel_4_operation, panel_5_operation, panel_6_operation, panel_7_operation, panel_8_operation], 1, n) else if arch_win then [arch_sash] else [\"fixed\"]"
       note: "A custom outline has one fixed panel: sashes need straight hinge edges."
     fy: "reveal_offset"
     fd2: "frame_depth / 2"
@@ -1036,7 +1052,7 @@ rules:
     sill_z:
       expr: "if rect then sill_height else opening_box.min[2]"
       note: "Height of the lowest point of the opening: where the sill boards sit."
-    zi1: "if transom then z1 - frame_width - top_light_height - frame_width else z1 - frame_width"
+    zi1: "if arch_win then sill_height + oh - arch_rise else if transom then z1 - frame_width - top_light_height - frame_width else z1 - frame_width"
     pw:
       expr: "(x1 - x0 - 2 * frame_width - (n - 1) * frame_width) / n"
       note: "Clear width of each panel inside the frame and mullions."
@@ -1086,6 +1102,10 @@ rules:
       note: "Direction of the hinge line: along x for bottom-hung and top-hung sashes, vertical for the others."
     sash_mv: "for i in 1..n return [if sliding[i] then slide_dir[i] * min(slide_distance, pws[i]) else 0, 0, 0]"
     opens: "for o in ops return o != \"fixed\""
+    arch_open: "arch_win and arch_sash != \"fixed\""
+    sash_inner_outline:
+      expr: "offset(inner_outline, -sash_width)"
+      note: "The edge of the glass of a sash in an arch: the sash is as wide all round as the frame is."
     stop_on:
       expr: "for i in 1..n return stop_width > 0 and opens[i] and not(sliding[i])"
       note: "Panels with a stop: the opening sashes that close against the frame (sliding sashes run on tracks)."
@@ -1131,6 +1151,10 @@ rules:
       expr: "rect or (opening_box.min[2] >= host.bottom and opening_box.max[2] <= host.top)"
       severity: "error"
       message: "The outline is higher or lower than the host."
+    arch_sash_fits:
+      expr: "not(arch_open) or (area(sash_inner_outline) != null and area(sash_inner_outline) > 0)"
+      severity: "error"
+      message: "The sash is wider than the glass area of the arched frame."
     widths_add_up:
       expr: "panel_width_mode != \"size\" or not(rect) or abs(sizes_sum - (x1 - x0)) < 0.001"
       severity: "error"
@@ -1310,10 +1334,55 @@ recipe:
       profile: "frame_ring_2d"
       from: "fy - fd2"
       to: "fy + fd2"
+  sash_inner_2d:
+    op: "region"
+    plane: "xz"
+    when: "arch_open"
+    args:
+      curve: "sash_inner_outline"
+  sash_ring_2d:
+    op: "difference"
+    plane: "xz"
+    when: "arch_open"
+    args:
+      a: "pane_2d"
+      b: "sash_inner_2d"
+  sash_arch_body:
+    op: "extrude"
+    plane: "xz"
+    when: "arch_open"
+    args:
+      profile: "sash_ring_2d"
+      from: "sy_p[1] - sash_depth / 2"
+      to: "sy_p[1] + sash_depth / 2"
+  sash_arch:
+    op: "rotate"
+    when: "arch_open"
+    args:
+      geometry: "sash_arch_body"
+      center: "sash_hc[1]"
+      angle: "sash_rot[1]"
+      axis: "sash_ax[1]"
+  pane_arch_body:
+    op: "extrude"
+    plane: "xz"
+    when: "arch_open"
+    args:
+      profile: "sash_inner_2d"
+      from: "sy_p[1] - glass_thickness / 2"
+      to: "sy_p[1] + glass_thickness / 2"
+  pane_arch:
+    op: "rotate"
+    when: "arch_open"
+    args:
+      geometry: "pane_arch_body"
+      center: "sash_hc[1]"
+      angle: "sash_rot[1]"
+      axis: "sash_ax[1]"
   pane_custom:
     op: "extrude"
     plane: "xz"
-    when: "not(rect)"
+    when: "not(rect) and not(arch_open)"
     args:
       profile: "pane_2d"
       from: "fy - glass_thickness / 2"
@@ -1358,7 +1427,7 @@ recipe:
   elev_symbols:
     op: "for_each"
     plane: "xz"
-    when: "rect"
+    when: "rect or arch_win"
     args:
       items: "for i in 1..n return i"
       as: "i"
@@ -1367,7 +1436,7 @@ recipe:
   plan_swings:
     op: "for_each"
     plane: "xy"
-    when: "rect"
+    when: "rect or arch_win"
     args:
       items: "for i in 1..n return i"
       as: "i"
@@ -1470,6 +1539,8 @@ representations:
         part: "Frame"
       - geometry: "pane_custom"
         material: "\"glass\""
+      - geometry: "pane_arch"
+        material: "\"glass\""
     note: "The void is not drawn; it cuts the host."
   model.medium:
     context: "model"
@@ -1506,6 +1577,12 @@ representations:
         material: "\"glass\""
         part: "Glazing"
       - geometry: "top_light"
+        material: "\"glass\""
+        part: "Glazing"
+      - geometry: "sash_arch"
+        material: "frame_material"
+        part: "Sash"
+      - geometry: "pane_arch"
         material: "\"glass\""
         part: "Glazing"
       - geometry: "pane_custom"
@@ -1562,6 +1639,12 @@ representations:
         material: "\"glass\""
         part: "Glazing"
       - geometry: "top_light"
+        material: "\"glass\""
+        part: "Glazing"
+      - geometry: "sash_arch"
+        material: "frame_material"
+        part: "Sash"
+      - geometry: "pane_arch"
         material: "\"glass\""
         part: "Glazing"
       - geometry: "pane_custom"
