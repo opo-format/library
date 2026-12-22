@@ -400,6 +400,14 @@ rules:
     going:
       expr: "(walkline_length - first_tread_offset) / treads"
       note: "Depth of a tread along the walkline; the treads share the rest of the walkline equally."
+    slash_s: "first_tread_offset + (j_cut - 0.5) * going"
+    slash_p: "point_at(walkline, slash_s)"
+    slash_t:
+      expr: "{x: (point_at(walkline, slash_s + 0.005)[1] - point_at(walkline, slash_s - 0.005)[1]) / sqrt((point_at(walkline, slash_s + 0.005)[1] - point_at(walkline, slash_s - 0.005)[1]) ** 2 + (point_at(walkline, slash_s + 0.005)[2] - point_at(walkline, slash_s - 0.005)[2]) ** 2), y: (point_at(walkline, slash_s + 0.005)[2] - point_at(walkline, slash_s - 0.005)[2]) / sqrt((point_at(walkline, slash_s + 0.005)[1] - point_at(walkline, slash_s - 0.005)[1]) ** 2 + (point_at(walkline, slash_s + 0.005)[2] - point_at(walkline, slash_s - 0.005)[2]) ** 2)}"
+      note: "Unit direction of the walkline where the plan cut crosses it."
+    slash_pts:
+      expr: "[[slash_p[1] - slash_t.y * left_width - slash_t.x * 0.1, slash_p[2] + slash_t.x * left_width - slash_t.y * 0.1], [slash_p[1] + slash_t.y * right_width + slash_t.x * 0.1, slash_p[2] - slash_t.x * right_width + slash_t.y * 0.1]]"
+      note: "Ends of the break line: across the tread, slanted."
     tread_pts:
       expr: "for j in 1..treads return {a: point_at(walkline, first_tread_offset + (j - 1) * going), b: point_at(walkline, first_tread_offset + (j - 0.5) * going), c: point_at(walkline, first_tread_offset + j * going)}"
       note: "Start, middle and end of each tread on the walkline."
@@ -556,6 +564,13 @@ recipe:
       as: "n"
       do: "if n = j_cut then band(sub_curve(walkline, first_tread_offset + j_cut * going, first_tread_offset + treads * going), left_width, -right_width) else line([point_at(walkline, first_tread_offset + n * going)[1] - (point_at(walkline, first_tread_offset + n * going + 0.005)[2] - point_at(walkline, first_tread_offset + n * going - 0.005)[2]) / sqrt((point_at(walkline, first_tread_offset + n * going + 0.005)[1] - point_at(walkline, first_tread_offset + n * going - 0.005)[1]) ** 2 + (point_at(walkline, first_tread_offset + n * going + 0.005)[2] - point_at(walkline, first_tread_offset + n * going - 0.005)[2]) ** 2) * left_width, point_at(walkline, first_tread_offset + n * going)[2] + (point_at(walkline, first_tread_offset + n * going + 0.005)[1] - point_at(walkline, first_tread_offset + n * going - 0.005)[1]) / sqrt((point_at(walkline, first_tread_offset + n * going + 0.005)[1] - point_at(walkline, first_tread_offset + n * going - 0.005)[1]) ** 2 + (point_at(walkline, first_tread_offset + n * going + 0.005)[2] - point_at(walkline, first_tread_offset + n * going - 0.005)[2]) ** 2) * left_width], [point_at(walkline, first_tread_offset + n * going)[1] + (point_at(walkline, first_tread_offset + n * going + 0.005)[2] - point_at(walkline, first_tread_offset + n * going - 0.005)[2]) / sqrt((point_at(walkline, first_tread_offset + n * going + 0.005)[1] - point_at(walkline, first_tread_offset + n * going - 0.005)[1]) ** 2 + (point_at(walkline, first_tread_offset + n * going + 0.005)[2] - point_at(walkline, first_tread_offset + n * going - 0.005)[2]) ** 2) * right_width, point_at(walkline, first_tread_offset + n * going)[2] - (point_at(walkline, first_tread_offset + n * going + 0.005)[1] - point_at(walkline, first_tread_offset + n * going - 0.005)[1]) / sqrt((point_at(walkline, first_tread_offset + n * going + 0.005)[1] - point_at(walkline, first_tread_offset + n * going - 0.005)[1]) ** 2 + (point_at(walkline, first_tread_offset + n * going + 0.005)[2] - point_at(walkline, first_tread_offset + n * going - 0.005)[2]) ** 2) * right_width])"
     note: "The treads above the plan cut as one outline with a line between treads, so that the dashes of neighbouring treads do not run over each other."
+  cut_slash:
+    op: "polyline"
+    plane: "xy"
+    when: "going > 0.05 and j_cut >= 1 and j_cut < treads"
+    args:
+      points: "slash_pts"
+    note: "Break line: a slash across the tread the plan cut passes through."
   walk_line:
     op: "polyline"
     plane: "xy"
@@ -666,11 +681,15 @@ representations:
     derive:
       from: "model.low"
       method: "project"
+      cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.001"
     overlay:
       - geometry: "tread_plans"
         class: "annotation"
       - geometry: "treads_above"
         class: "overhead"
+      - geometry: "cut_slash"
+        class: "cut"
+        role: "break_line"
       - geometry: "walk_line"
         class: "annotation"
         role: "walking_line"
@@ -692,11 +711,15 @@ representations:
     derive:
       from: "model.medium"
       method: "project"
+      cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.001"
     overlay:
       - geometry: "tread_plans"
         class: "annotation"
       - geometry: "treads_above"
         class: "overhead"
+      - geometry: "cut_slash"
+        class: "cut"
+        role: "break_line"
       - geometry: "walk_line"
         class: "annotation"
         role: "walking_line"
@@ -720,11 +743,15 @@ representations:
     derive:
       from: "model.high"
       method: "project"
+      cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.001"
     overlay:
       - geometry: "tread_plans"
         class: "annotation"
       - geometry: "treads_above"
         class: "overhead"
+      - geometry: "cut_slash"
+        class: "cut"
+        role: "break_line"
       - geometry: "walk_line"
         class: "annotation"
         role: "walking_line"
