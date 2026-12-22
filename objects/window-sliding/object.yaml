@@ -1,6 +1,6 @@
 id: "window-sliding"
 name: "Sliding window"
-version: "0.2.0"
+version: "0.2.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-10"
@@ -761,6 +761,10 @@ rules:
       expr: "sum(for i in 1..count(profile_points) return profile_points[i][1] * profile_points[modulo(i, count(profile_points)) + 1][2] - profile_points[modulo(i, count(profile_points)) + 1][1] * profile_points[i][2]) > 0"
       note: "Counter-clockwise outlines have their inside on the left."
   checks:
+    frame_in_wall:
+      expr: "is_recess or abs(fy) + fd2 <= host.thickness / 2 + 0.001"
+      severity: "warning"
+      message: "The frame is deeper than the wall (with its offset): it sticks out of the wall on one or both sides."
     frame_outline_area:
       expr: not(frame_drawn) or (area(frame_outline) != null and area(frame_outline) - sum(concatenate([0], for h in frame_holes return area(h))) > 0)
       severity: error
