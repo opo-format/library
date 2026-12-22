@@ -1,6 +1,6 @@
 id: "roof-pitched"
 name: "Pitched roof (shed, gable, hip, a slope for each edge)"
-version: "0.10.0"
+version: "0.11.0"
 status: "draft"
 priority: "P1"
 description: "Pitched roof over a closed boundary of straight edges: shed (one slope, on any boundary), gable (two slopes, ridge along the longer or a chosen side, rectangle), hip (on any boundary, optionally cut off flat at a height) or a slope for each edge (an angle for each edge in a list, 90° for a gable edge, optionally cut off flat). One slope angle, or the height of the ridge. Layers are measured square to the slope. The layers end at the eaves with a plumb cut (default) or a cut square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Holes are given in plan and cut straight down through every layer (exact solid difference, proposal 0017); the area and volume taken out are counted slope by slope (overlap_area, proposal 0040), so a hole may lie across ridges, hips and a flat top. Slopes of hip and per-edge roofs come from roof_planes (proposal 0034). Roofs that cut each other: the slot cut_by takes the top faces of a roof with priority (its derived value top_surface) and this roof ends under them. Plan lines and areas leave out what is cut away. Rounded corners (a convex boundary with each corner turned into an arc of one radius, the slope over each arc a true cone, hip form, proposal 0041 first stage) are plumb-cut only, with no holes and no cutting roofs. Not done: a level edge cut, other curved edges."
@@ -163,6 +163,16 @@ parameters:
       auto: "The longer side"
       x: "x"
       y: "y"
+  ridge_offset:
+    type: "length"
+    default: 0.0
+    label: "Ridge offset from the middle"
+    group: "Roof"
+    visible: "form = \"gable\""
+    description: "Gable on a rectangle: moves the ridge across the span by this distance, towards +y when the ridge runs along x and towards +x when it runs along y. The ridge keeps the height it has when it is in the middle; the two slopes then have different angles (the angle is worked out for each side). 0 = in the middle. Needs the reference 'top'."
+    limits:
+      min: -20
+      max: 20
   shed_direction:
     type: "angle"
     default: 90.0
@@ -271,21 +281,30 @@ rules:
     core_ok:
       expr: "not(rounded) or (count(index_of(for t in b_turn return t > 0.000001, false)) = 0 and count(index_of(for i in 1..b_n return (core[modulo(i, b_n) + 1][1] - core[i][1]) * b_u[i][1] + (core[modulo(i, b_n) + 1][2] - core[i][2]) * b_u[i][2] > 0.000001, false)) = 0)"
       note: "Rounded corners need a convex boundary (every turn to the left) whose inset polygon keeps every edge pointing the same way."
+    offset_gable:
+      expr: "form = \"gable\" and ridge_offset != 0"
+      note: "A gable with the ridge off the middle: its slopes come from roof_planes, with a different angle on each side."
     general:
-      expr: "form = \"by_edge\" or (form = \"hip\" and ((not(is_rect) and not(is_l)) or cut_height > 0 or rounded))"
+      expr: "form = \"by_edge\" or offset_gable or (form = \"hip\" and ((not(is_rect) and not(is_l)) or cut_height > 0 or rounded))"
       note: "A roof whose slopes come from roof_planes: the form 'a slope for each edge', a hip roof on a boundary that is neither a rectangle nor an L with arms of the same width, and a hip roof with a flat cut-off."
     unit_roof:
       expr: "if general and form = \"hip\" then roof_planes(core, 45) else null"
       note: "The roof at 45 degrees: the height of each point is then its plan distance to the eaves, which gives the rise for any slope."
     unit_rise: "if unit_roof = null then 0 else max(for s in unit_roof.slopes return max(s.hz))"
     run: "if form = \"shed\" then shed_run else if form = \"by_edge\" then 0 else if general then unit_rise + (if rounded then corner_radius else 0) else if is_l then l_w / 2 else span_v / 2"
+    og_rise: "if slope_mode = \"angle\" then span_v / 2 * tan(slope) else ridge_height"
+    og_low: "atan2(og_rise, span_v / 2 + ridge_offset)"
+    og_high: "atan2(og_rise, span_v / 2 - ridge_offset)"
+    og_slopes:
+      expr: "if offset_gable then (for i in 1..count(boundary) return (if along_x then (if abs(boundary[i][2] - boundary[modulo(i, count(boundary)) + 1][2]) < 0.000001 then (if boundary[i][2] < y0 + 0.000001 then og_low else og_high) else 90) else (if abs(boundary[i][1] - boundary[modulo(i, count(boundary)) + 1][1]) < 0.000001 then (if boundary[i][1] < x0 + 0.000001 then og_low else og_high) else 90))) else null"
+      note: "The angle of each edge of the rectangle: the low side, the high side, 90 for the gable ends."
     pitch:
-      expr: "if slope_mode = \"angle\" or form = \"by_edge\" then slope else atan2(ridge_height, run)"
+      expr: "if offset_gable then max(og_low, og_high) else if slope_mode = \"angle\" or form = \"by_edge\" then slope else atan2(ridge_height, run)"
       note: "Slope angle in degrees."
     edge_slope_list:
       expr: "for i in 1..count(boundary) return (if count(index_of(for e in edge_slopes return e[1] = i, true)) > 0 then edge_slopes[index_of(for e in edge_slopes return e[1] = i, true)[1]][2] else pitch)"
       note: "The slope of every edge: the listed angle, else 'slope'."
-    roof_slopes: "if form = \"by_edge\" then edge_slope_list else pitch"
+    roof_slopes: "if form = \"by_edge\" then edge_slope_list else if offset_gable then og_slopes else pitch"
     roof_options: "if cut_height > 0 then {cut_height: cut_height} else {}"
     rise: "run * tan(pitch)"
     cos_pitch: "cos(pitch)"
@@ -419,6 +438,10 @@ rules:
       expr: "not(rounded) or (edge_cut = \"plumb\" and count(holes) = 0 and count(cut_by) = 0)"
       severity: "error"
       message: "Rounded corners are not done yet with a square edge cut, holes or a roof that cuts this one."
+    ridge_offset_ok:
+      expr: "not(offset_gable) or (is_rect and abs(ridge_offset) < span_v / 2 - 0.000001 and reference = \"top\" and edge_cut = \"plumb\" and cut_height = 0)"
+      severity: "error"
+      message: "A ridge off the middle needs a rectangular boundary, an offset smaller than half the span, the reference 'top', a plumb cut at the eaves and no flat cut-off."
     by_edge_angle:
       expr: "form != \"by_edge\" or slope_mode = \"angle\""
       severity: "error"
