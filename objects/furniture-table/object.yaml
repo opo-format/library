@@ -115,6 +115,12 @@ rules:
       expr: "if shape = \"round\" then width else depth"
       note: "A round top is as deep as it is wide."
     leg_height: "height - top_thickness"
+    leg_rx:
+      expr: "if shape = \"round\" then (width / 2 - leg_inset) / sqrt(2) else width / 2 - leg_inset"
+      note: "Outer edge of the legs along x from the centre. Under a round top the legs stand on the 45 degree diagonals, so the outer corner of each leg stays inside the circle, leg_inset from the rim."
+    leg_ry:
+      expr: "if shape = \"round\" then (width / 2 - leg_inset) / sqrt(2) else table_depth / 2 - leg_inset"
+      note: "Outer edge of the legs along y from the centre of the top."
     seats:
       expr: "floor((2 * (width + table_depth)) / 1.2)"
       note: "Rough count of places for a rectangular top (one every 0.6 m of perimeter, to_verify); not drawn."
@@ -147,7 +153,7 @@ recipe:
     args:
       items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
       as: "c"
-      do: "box([if c[1] < 0 then -width / 2 + leg_inset else width / 2 - leg_inset - leg_size, if c[2] < 0 then leg_inset else table_depth - leg_inset - leg_size, 0], [if c[1] < 0 then -width / 2 + leg_inset + leg_size else width / 2 - leg_inset, if c[2] < 0 then leg_inset + leg_size else table_depth - leg_inset, leg_height])"
+      do: "box([if c[1] < 0 then -leg_rx else leg_rx - leg_size, if c[2] < 0 then table_depth / 2 - leg_ry else table_depth / 2 + leg_ry - leg_size, 0], [if c[1] < 0 then -leg_rx + leg_size else leg_rx, if c[2] < 0 then table_depth / 2 - leg_ry + leg_size else table_depth / 2 + leg_ry, leg_height])"
   pedestal:
     op: "cylinder"
     when: "legs = \"pedestal\""
@@ -175,7 +181,7 @@ recipe:
     args:
       items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
       as: "c"
-      do: "rectangle([if c[1] < 0 then -width / 2 + leg_inset else width / 2 - leg_inset - leg_size, if c[2] < 0 then leg_inset else table_depth - leg_inset - leg_size], [if c[1] < 0 then -width / 2 + leg_inset + leg_size else width / 2 - leg_inset, if c[2] < 0 then leg_inset + leg_size else table_depth - leg_inset])"
+      do: "rectangle([if c[1] < 0 then -leg_rx else leg_rx - leg_size, if c[2] < 0 then table_depth / 2 - leg_ry else table_depth / 2 + leg_ry - leg_size], [if c[1] < 0 then -leg_rx + leg_size else leg_rx, if c[2] < 0 then table_depth / 2 - leg_ry + leg_size else table_depth / 2 + leg_ry])"
   plan_pedestal:
     op: "circle"
     plane: "xy"
