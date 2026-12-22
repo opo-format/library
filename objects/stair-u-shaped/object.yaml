@@ -1,6 +1,6 @@
 id: "stair-u-shaped"
 name: "U-shaped stair"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-03"
@@ -403,7 +403,7 @@ rules:
     x_m:
       expr: "min(under_x0 + (z_land - waist_thickness) * going / riser, run1 + land_len)"
       note: "Where the underside of flight 1 meets the underside of the landing, so the two read as one slab."
-    profile1_points: "if structure = \"waist\" then concatenate([[0, 0]], steps1, [[run1, z_land]], if has_landing then [[x_m, z_land], [x_m, z_land - waist_thickness]] else [[run1, z_land - riser - waist_v]], [[under_x0, under_z0]]) else concatenate([[0, 0]], steps1, [[run1, z_land], [run1, 0]])"
+    profile1_points: "if structure = \"waist\" then concatenate([[0, 0]], steps1, [[run1, z_land]], if has_landing then [[run1, z_land - waist_thickness], [x_m, z_land - waist_thickness]] else [[run1, z_land - riser - waist_v]], [[under_x0, under_z0]]) else concatenate([[0, 0]], steps1, [[run1, z_land], [run1, 0]])"
     profile2_points: "if structure = \"waist\" then concatenate([[0, z_land]], steps2, [[run2, total_rise], [run2, total_rise - riser - waist_v]], if ua >= 0 then [[ua, z_land - waist_thickness], [0, z_land - waist_thickness]] else [[0, z_land + riser - waist_v]]) else concatenate([[0, z_land]], steps2, [[run2, total_rise], [run2, 0], [0, 0]])"
     mirror_y:
       expr: "turn = \"right\""
