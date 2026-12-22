@@ -216,7 +216,7 @@ parameters:
     limits:
       min: 0.0
       max: 0.06
-    description: "Tread overhang over the riser below."
+    description: "Tread overhang over the riser below: a plan line, and on tread boards a projecting solid the thickness of the board."
   railing_right:
     type: "boolean"
     default: true
@@ -787,6 +787,7 @@ rules:
     treads_xy:
       expr: "for s in tread_list return {n: s.n, z: s.n * riser, t: (if count(index_of(landing_ns, s.n)) > 0 then land_t else if structure = \"boards\" then tread_thickness else riser), poly: for p in s.pts return [p.x, p.y]}"
       note: "Every tread with its number, top height, thickness (a winder step is one riser in a slab structure) and plan outline."
+    flight_ns: "for s in flight_treads return s.n"
     corner_ns: "for s in corner_treads return s.n"
     slab_top_v:
       expr: "for i in 1..nseg return if i = nseg and top_thickness > 0 then top_thickness else waist_v"
@@ -1038,8 +1039,8 @@ recipe:
     args:
       items: "treads_xy"
       as: "s"
-      do: "extrude((if count(index_of(arc_ns, s.n)) > 0 then region(arc_list[index_of(arc_ns, s.n)[1]]) else polygon(s.poly)), max(0, s.z - s.t), s.z)"
-    note: "Every tread, winder and landing as a board; a landing is as thick as `landing_thickness` or one tread board."
+      do: "extrude((if count(index_of(arc_ns, s.n)) > 0 then region(arc_list[index_of(arc_ns, s.n)[1]]) else if nosing > 0 and count(index_of(flight_ns, s.n)) > 0 and count(s.poly) = 4 then polygon([[s.poly[1][1] + nosing * (s.poly[2][2] - s.poly[1][2]) / sqrt((s.poly[2][1] - s.poly[1][1]) ** 2 + (s.poly[2][2] - s.poly[1][2]) ** 2), s.poly[1][2] + -nosing * (s.poly[2][1] - s.poly[1][1]) / sqrt((s.poly[2][1] - s.poly[1][1]) ** 2 + (s.poly[2][2] - s.poly[1][2]) ** 2)], [s.poly[2][1] + nosing * (s.poly[2][2] - s.poly[1][2]) / sqrt((s.poly[2][1] - s.poly[1][1]) ** 2 + (s.poly[2][2] - s.poly[1][2]) ** 2), s.poly[2][2] + -nosing * (s.poly[2][1] - s.poly[1][1]) / sqrt((s.poly[2][1] - s.poly[1][1]) ** 2 + (s.poly[2][2] - s.poly[1][2]) ** 2)], s.poly[3], s.poly[4]]) else polygon(s.poly)), max(0, s.z - s.t), s.z)"
+    note: "Every tread, winder and landing as a board; a landing is as thick as `landing_thickness` or one tread board. A flight tread projects past its riser line by the nosing, with the thickness of the board."
   riser_boards:
     op: "for_each"
     plane: "xy"
