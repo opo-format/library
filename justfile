@@ -26,13 +26,23 @@ build:
     rm -rf build
     just opo={{opo}} ifc
     if [ -f templates/classes.yaml ]; then {{opo}} generate --library . --ifc build/ifc -o build; fi
-    # An object that nests another may come before it in the alphabet: build what fails once
-    # more after the others, so the nested objects are there.
-    failed=()
-    for d in objects/*/; do
-        if [ -f "$d/object.yaml" ]; then {{opo}} build "$d" --library . -o build 2>/dev/null || failed+=("$d"); fi
-    done
-    for d in "${failed[@]}"; do {{opo}} build "$d" --library . -o build; done
+    # Nested objects must exist in build/ before the objects that use them, and `opo build`
+    # builds its sources in the order given. Order them with tsort: an edge from each object id
+    # that a source mentions as opo-format.org/library/objects/<id> to the object that mentions
+    # it (every object also gets a self edge, so objects without nesting are listed too).
+    edges=$(for d in objects/*/; do
+        [ -f "$d/object.yaml" ] || continue
+        n=$(basename "$d")
+        echo "$n $n"
+        (grep -rhoE 'opo-format\.org/library/objects/[a-z0-9-]+' "$d" --include='*.yaml' || true) \
+            | sed 's|.*/||' | sort -u | while read -r dep; do
+            if [ "$dep" != "$n" ] && [ -f "objects/$dep/object.yaml" ]; then echo "$dep $n"; fi
+        done
+    done)
+    order=$(tsort <<<"$edges")
+    srcs=()
+    for n in $order; do srcs+=("objects/$n"); done
+    {{opo}} build "${srcs[@]}" --library . -o build >/dev/null
 
 # Build, then check every built template and object, the catalogue entries and the
 # per-class table (catalogue and coverage tables in build/, not committed).
