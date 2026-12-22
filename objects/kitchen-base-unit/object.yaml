@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "F-08"
-description: "Kitchen floor unit under the worktop: a carcase on a set-back plinth with a front layout preset (one door, two doors, drawer and door, three or four drawers), slab or shaker fronts and bar, knob, recessed or no handles. The carcase height follows from the worktop height chain. Plan shows the outline with the front line, hidden under the worktop. All sizes and the front layouts are illustrative design values, not norm or maker values; none is cited, so none is marked as from a source (to_verify)."
+description: "Kitchen floor unit under the worktop: a carcase on a set-back plinth with a front layout preset (one door, two doors, drawer and door, three or four drawers), slab or shaker fronts and bar, knob, recessed (a finger-pull slot cut into the top edge of each front) or no handles. The carcase height follows from the worktop height chain. Plan shows the outline with the front line, hidden under the worktop. All sizes and the front layouts are illustrative design values, not norm or maker values; none is cited, so none is marked as from a source (to_verify)."
 tags:
   - "kitchen"
   - "base unit"
@@ -122,7 +122,7 @@ parameters:
     option_labels:
       bar: "Bar"
       knob: "Knob"
-      recessed: "Recessed"
+      recessed: "Recessed (finger pull)"
       none: "None"
   front_thickness:
     type: "length"
@@ -197,12 +197,25 @@ recipe:
     args:
       min: "[-width / 2 + carcase_thickness, plinth_setback, 0]"
       max: "[width / 2 - carcase_thickness, depth - carcase_thickness, plinth_height]"
-  fronts_all:
+  fronts_plain:
     op: "for_each"
     args:
       items: "front_boxes"
       as: "b"
       do: "box([b[1], -front_thickness, b[3]], [b[2], 0, b[4]])"
+  pull_recesses:
+    op: "for_each"
+    when: "handle = \"recessed\""
+    args:
+      items: "front_boxes"
+      as: "b"
+      do: "box([(b[1] + b[2]) / 2 - 0.06, -front_thickness - 0.001, b[4] - 0.03], [(b[1] + b[2]) / 2 + 0.06, -front_thickness + 0.012, b[4] + 0.001])"
+    note: "A finger pull: a slot cut into the front face along the top edge of each front, under the worktop, 120 mm wide, 30 mm high and 12 mm deep (illustrative, to_verify). It does not go through the front."
+  fronts_all:
+    op: "difference"
+    args:
+      a: "fronts_plain"
+      b: "if handle = \"recessed\" then pull_recesses else null"
   shaker_panels:
     op: "for_each"
     when: "front_style = \"shaker\""
