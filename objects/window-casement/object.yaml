@@ -1,6 +1,6 @@
 id: "window-casement"
 name: "Casement / tilt-turn window"
-version: "0.11.0"
+version: "0.11.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-08"
@@ -1237,6 +1237,10 @@ rules:
       expr: "if count(index_of(opens, true)) > 0 then sash_inner_w * sash_inner_h else 0"
       note: "Net clear opening of one opening sash (for escape windows)."
   checks:
+    frame_in_wall:
+      expr: "is_recess or abs(fy) + fd2 <= host.thickness / 2 + 0.001"
+      severity: "warning"
+      message: "The frame is deeper than the wall (with its offset): it sticks out of the wall on one or both sides."
     frame_outline_area:
       expr: "not(frame_drawn) or (area(frame_outline) != null and area(frame_outline) - sum(concatenate([0], for h in frame_holes return area(h))) > 0)"
       severity: "error"
