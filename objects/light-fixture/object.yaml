@@ -234,6 +234,23 @@ parameters:
     group: "Materials"
     options: "materials"
 slots: {}
+values:
+  trim_depth: {value: 0.01, status: illustrative, note: "How far the trim of a recessed downlight shows below the ceiling; illustrative drawn size, no maker table entered."}
+  canopy_depth: {value: 0.02, status: illustrative, note: "Height of the ceiling canopy disc of a pendant; illustrative drawn size, no maker table entered."}
+  canopy_radius: {value: 0.05, status: illustrative, note: "Radius of the ceiling canopy disc of a pendant; illustrative drawn size, no maker table entered."}
+  cord_radius: {value: 0.004, status: illustrative, note: "Radius of the pendant cord; illustrative drawn size, no maker table entered."}
+  shade_max_height: {value: 0.3, status: illustrative, note: "Tallest shade drawn on a floor lamp (a third of the height at most); illustrative drawn size, no maker table entered."}
+  emitter_thickness: {value: 0.002, status: illustrative, note: "Thickness of the light emitting face under the body; illustrative drawn size, no maker table entered."}
+  emitter_inset: {value: 0.01, status: illustrative, note: "Distance from the outline of the body to the edge of the emitting face; illustrative drawn size, no maker table entered."}
+  emitter_min_radius: {value: 0.005, status: illustrative, note: "Smallest radius of a round emitting face; illustrative drawn size, no maker table entered."}
+  housing_clearance: {value: 0.005, status: illustrative, note: "Gap between the housing of a downlight and the cut-out in the ceiling (radius); illustrative drawn size, no maker table entered."}
+  track_drop: {value: 0.08, status: illustrative, note: "Height of a track spot body top below the ceiling (track and stem); illustrative drawn size, no maker table entered."}
+  track_thickness: {value: 0.03, status: illustrative, note: "Height of the track under the ceiling; illustrative drawn size, no maker table entered."}
+  track_half_width: {value: 0.015, status: illustrative, note: "Half the width of the track; illustrative drawn size, no maker table entered."}
+  stem_radius: {value: 0.01, status: illustrative, note: "Radius of the stem that holds a track spot; illustrative drawn size, no maker table entered."}
+  pole_radius: {value: 0.012, status: illustrative, note: "Radius of the pole of a floor lamp; illustrative drawn size, no maker table entered."}
+  base_thickness: {value: 0.02, status: illustrative, note: "Thickness of the base disc of a floor lamp; illustrative drawn size, no maker table entered."}
+  code_text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code text in the plan; illustrative drawn size, no maker table entered."}
 rules:
   derived:
     ceil_z: "level.height"
@@ -242,13 +259,13 @@ rules:
       note: "Front face of the host wall: the back of a wall light sits on it. Only the wall kind uses it."
     ex: "if kind = \"wall\" then length else if shape = \"round\" then diameter else length"
     ey: "if kind = \"wall\" then projection else if shape = \"round\" then diameter else width"
-    trim: "0.01"
-    canopy: "0.02"
-    shade_h: "min(0.3, height / 3)"
+    trim: "trim_depth"
+    canopy: "canopy_depth"
+    shade_h: "min(shade_max_height, height / 3)"
     is_round: "kind != \"wall\" and shape = \"round\""
     is_box: "not(is_round)"
     body_h: "if kind = \"floor\" then shade_h else height"
-    body_z0: "if kind = \"downlight\" then ceil_z - trim else if kind = \"surface\" then ceil_z - height else if kind = \"pendant\" then ceil_z - canopy - suspension_length - height else if kind = \"wall\" then mount_height - height / 2 else if kind = \"track_spot\" then ceil_z - 0.08 - height else height - shade_h"
+    body_z0: "if kind = \"downlight\" then ceil_z - trim else if kind = \"surface\" then ceil_z - height else if kind = \"pendant\" then ceil_z - canopy - suspension_length - height else if kind = \"wall\" then mount_height - height / 2 else if kind = \"track_spot\" then ceil_z - track_drop - height else height - shade_h"
     body_z1: "if kind = \"downlight\" then ceil_z else body_z0 + body_h"
     body_y0: "if kind = \"wall\" then fy else -ey / 2"
     body_y1: "if kind = \"wall\" then fy + projection else ey / 2"
@@ -294,62 +311,62 @@ recipe:
     op: "cylinder"
     when: "has_emitter and is_round"
     args:
-      start: "[0, 0, body_z0 - 0.002]"
+      start: "[0, 0, body_z0 - emitter_thickness]"
       end: "[0, 0, body_z0]"
-      radius: "max(ex / 2 - 0.01, 0.005)"
+      radius: "max(ex / 2 - emitter_inset, emitter_min_radius)"
   emitter_box:
     op: "box"
     when: "has_emitter and is_box"
     args:
-      min: "[-ex / 2 + 0.01, -ey / 2 + 0.01, body_z0 - 0.002]"
-      max: "[ex / 2 - 0.01, ey / 2 - 0.01, body_z0]"
+      min: "[-ex / 2 + emitter_inset, -ey / 2 + emitter_inset, body_z0 - emitter_thickness]"
+      max: "[ex / 2 - emitter_inset, ey / 2 - emitter_inset, body_z0]"
   housing:
     op: "cylinder"
     when: "kind = \"downlight\""
     args:
       start: "[0, 0, ceil_z]"
       end: "[0, 0, ceil_z + height]"
-      radius: "cut_out / 2 - 0.005"
+      radius: "cut_out / 2 - housing_clearance"
   canopy_disc:
     op: "cylinder"
     when: "kind = \"pendant\""
     args:
       start: "[0, 0, ceil_z - canopy]"
       end: "[0, 0, ceil_z]"
-      radius: "0.05"
+      radius: "canopy_radius"
   cord:
     op: "cylinder"
     when: "kind = \"pendant\" and suspension_length > 0"
     args:
       start: "[0, 0, ceil_z - canopy - suspension_length]"
       end: "[0, 0, ceil_z - canopy]"
-      radius: "0.004"
+      radius: "cord_radius"
   track:
     op: "box"
     when: "kind = \"track_spot\""
     args:
-      min: "[-track_length / 2, -0.015, ceil_z - 0.03]"
-      max: "[track_length / 2, 0.015, ceil_z]"
+      min: "[-track_length / 2, -track_half_width, ceil_z - track_thickness]"
+      max: "[track_length / 2, track_half_width, ceil_z]"
   stem:
     op: "cylinder"
     when: "kind = \"track_spot\""
     args:
-      start: "[0, 0, ceil_z - 0.08]"
-      end: "[0, 0, ceil_z - 0.03]"
-      radius: "0.01"
+      start: "[0, 0, ceil_z - track_drop]"
+      end: "[0, 0, ceil_z - track_thickness]"
+      radius: "stem_radius"
   pole:
     op: "cylinder"
     when: "kind = \"floor\""
     args:
-      start: "[0, 0, 0.02]"
+      start: "[0, 0, base_thickness]"
       end: "[0, 0, body_z0]"
-      radius: "0.012"
+      radius: "pole_radius"
   base:
     op: "cylinder"
     when: "kind = \"floor\""
     args:
       start: "[0, 0, 0]"
-      end: "[0, 0, 0.02]"
+      end: "[0, 0, base_thickness]"
       radius: "base_diameter / 2"
   plan_outline_round:
     op: "circle"
@@ -391,8 +408,8 @@ recipe:
     plane: "xy"
     when: "kind = \"track_spot\""
     args:
-      min: "[-track_length / 2, -0.015]"
-      max: "[track_length / 2, 0.015]"
+      min: "[-track_length / 2, -track_half_width]"
+      max: "[track_length / 2, track_half_width]"
   plan_code:
     op: "text"
     plane: "xy"
@@ -400,7 +417,7 @@ recipe:
     args:
       at: "[0, if kind = \"wall\" then fy + projection / 2 else 0]"
       value: "symbol_code"
-      height: "0.0025"
+      height: "code_text_height"
 representations:
   model.low:
     context: "model"
