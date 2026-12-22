@@ -21,7 +21,7 @@ sheet:
 parameters:
   preset:
     type: "choice"
-    default: "standard"
+    default: {value: "standard", status: "to_verify", note: "The lists are illustrative design layouts, not maker or norm values (to verify against EN 1116 and maker data); a free list of entries comes when parameters can hold lists."}
     label: "Sequence preset"
     group: "Sequence"
     options:
@@ -32,7 +32,7 @@ parameters:
       standard: "Fridge tower, drawers, sink, dishwasher, hob, cupboard"
       compact: "Fridge tower, sink, hob, cupboard"
       long: "Oven and fridge towers, cupboards, sink, dishwasher, drawers, hob, cupboard"
-    description: "The ordered list of units along the run. Each entry is a unit type and a width. Tall units come first, then base units. The lists are illustrative design layouts, not maker or norm values (to_verify); a free list of entries comes when parameters can hold lists."
+    description: "The ordered list of units along the run. Each entry is a unit type and a width. Tall units come first, then base units."
   run_length:
     type: "length"
     default: 0.0
@@ -44,49 +44,47 @@ parameters:
     description: "Length of the run along the wall, from the insertion point. The units fill it from the start; what is left over is a filler at the far end. 0 makes the run as long as the units, with no filler."
   depth:
     type: "length"
-    default: 0.56
+    default: {value: 0.56, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
     label: "Depth of the base and tall units"
     group: "Run"
     limits:
       min: 0.3
       max: 0.7
-    description: "Depth of the base units, tall units, worktop and fillers from the front line to the wall. Illustrative default, to_verify."
+    description: "Depth of the base units, tall units, worktop and fillers from the front line to the wall."
   worktop_height:
     type: "length"
-    default: 0.9
+    default: {value: 0.9, status: "to_verify", note: "Typical values are 0.85, 0.9 and 0.95 m (EN 1116 is the Europe reference); the exact values of the norm are not entered here, to verify against EN 1116 and maker data."}
     label: "Worktop height"
     group: "Run"
     limits:
       min: 0.8
       max: 1.0
-    description: "Height of the top of the worktop. Typical values are 0.85, 0.9 and 0.95 m (EN 1116 is the Europe reference); the exact values of the norm are not entered here, to_verify."
+    description: "Height of the top of the worktop."
   worktop_thickness:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
     label: "Worktop thickness"
     group: "Run"
     limits:
       min: 0.01
       max: 0.1
-    description: "Illustrative default, to_verify."
   tall_height:
     type: "length"
-    default: 2.1
+    default: {value: 2.1, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
     label: "Tall unit height"
     group: "Run"
     limits:
       min: 1.6
       max: 2.6
-    description: "Illustrative default, to_verify."
   filler_min:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
     label: "Smallest filler"
     group: "Run"
     limits:
       min: 0.0
       max: 0.3
-    description: "The smallest filler strip that is made. A smaller remainder is an error: change a unit width or the run length. Illustrative default, to_verify."
+    description: "The smallest filler strip that is made. A smaller remainder is an error: change a unit width or the run length."
   wall_units:
     type: "boolean"
     default: true
@@ -95,34 +93,32 @@ parameters:
     description: "On puts a wall unit over each base unit that has a cupboard front (not over the hob, where a hood goes)."
   wall_height:
     type: "length"
-    default: 0.72
+    default: {value: 0.72, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
     label: "Wall unit height"
     group: "Wall units"
     limits:
       min: 0.3
       max: 1.0
     visible: "wall_units"
-    description: "Illustrative default, to_verify."
   wall_depth:
     type: "length"
-    default: 0.34
+    default: {value: 0.34, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
     label: "Wall unit depth"
     group: "Wall units"
     limits:
       min: 0.2
       max: 0.5
     visible: "wall_units"
-    description: "Illustrative default, to_verify."
   wall_mount:
     type: "length"
-    default: 0.5
+    default: {value: 0.5, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
     label: "Wall unit height over the worktop"
     group: "Wall units"
     limits:
       min: 0.3
       max: 0.9
     visible: "wall_units"
-    description: "Clear height between the worktop and the underside of the wall units. Illustrative default, to_verify."
+    description: "Clear height between the worktop and the underside of the wall units."
   front_style:
     type: "choice"
     default: "slab"
@@ -181,7 +177,7 @@ rules:
     tall_units: "for p in tall_placed return {x: p.xc, y: 0, object: \"opo-format.org/library/objects/kitchen-tall-unit\", values: {width: p.width, height: tall_height, depth: depth, plinth_height: 0.12, housing: if p.kind = \"tall_oven\" then \"oven\" else \"fridge\", front_style: front_style, handle: handle, carcase_material: carcase_material, front_material: front_material}}"
     base_units: "for p in base_placed return {x: p.xc, y: 0, object: \"opo-format.org/library/objects/kitchen-base-unit\", values: {width: p.width, depth: depth, worktop_height: worktop_height, worktop_thickness: worktop_thickness, fronts: if p.kind = \"base_drawer\" or p.kind = \"hob_base\" then \"drawers_3\" else if p.kind = \"dishwasher\" then \"door_1\" else if p.width < 0.5 then \"door_1\" else \"doors_2\", front_style: front_style, handle: if p.kind = \"dishwasher\" then \"none\" else handle, carcase_material: carcase_material, front_material: front_material}}"
     wall_placed: "if wall_units then flatten(for p in base_placed return if p.kind = \"base_door\" or p.kind = \"sink_base\" then [p] else []) else []"
-    wall_unit_items: "for p in wall_placed return {x: p.xc, y: depth - wall_depth, object: \"opo-format.org/library/objects/kitchen-wall-unit\", values: {width: p.width, height: wall_height, depth: wall_depth, worktop_height: worktop_height, mount_height: wall_mount, front_style: front_style, handle: handle, carcase_material: carcase_material, front_material: front_material, fronts: if p.width < 0.5 then \"door_1\" else \"doors_2\"}}"
+    wall_unit_items: "for p in wall_placed return {x: p.xc, y: 0, object: \"opo-format.org/library/objects/kitchen-wall-unit\", values: {width: p.width, height: wall_height, depth: wall_depth, worktop_height: worktop_height, mount_height: wall_mount, front_style: front_style, handle: handle, carcase_material: carcase_material, front_material: front_material, fronts: if p.width < 0.5 then \"door_1\" else \"doors_2\"}}"
     sink_list: "flatten(for p in base_placed return if p.kind = \"sink_base\" then [p] else [])"
     hob_list: "flatten(for p in base_placed return if p.kind = \"hob_base\" then [p] else [])"
     has_sink: "count(sink_list) > 0"
@@ -315,8 +311,8 @@ recipe:
     plane: "xy"
     when: "wall_units and count(wall_placed) > 0"
     args:
-      min: "[min(for p in wall_placed return p.x0), depth - wall_depth]"
-      max: "[max(for p in wall_placed return p.x0 + p.width), depth]"
+      min: "[min(for p in wall_placed return p.x0), 0]"
+      max: "[max(for p in wall_placed return p.x0 + p.width), wall_depth]"
   plan_divisions:
     op: "for_each"
     args:

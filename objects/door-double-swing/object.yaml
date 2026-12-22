@@ -558,7 +558,7 @@ rules:
     leaf_back: "leaf_front - leaf_thickness"
     stop_back: "if frame_type = \"lining\" then leaf_back - stop_depth else -lining_depth / 2"
     front_casing_inset:
-      expr: "if leaf_type = \"rebated\" then leaf_lap + mm(2) else 0"
+      expr: "if leaf_type = \"rebated\" then max(leaf_lap, leaf_lap_top) + mm(2) else 0"
       note: "Front casing steps back so the rebated leaf lap sits beside it."
     void_from:
       expr: "if cut_depth > 0 and cut_depth < host.thickness then host.face_front - seat_y - cut_depth else -host.face_back - seat_y - mm(10)"

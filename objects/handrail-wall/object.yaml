@@ -1,6 +1,6 @@
 id: "handrail-wall"
 name: "Wall handrail"
-version: "0.1.0"
+version: "0.2.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "C-08"
@@ -26,13 +26,13 @@ sheet:
 parameters:
   height:
     type: "length"
-    default: 0.9
+    default: {value: 0.9, status: illustrative, note: "Illustrative value; the handrails rule sets give the range."}
     label: "Height"
     group: "Size"
     limits:
       min: 0.6
       max: 1.2
-    description: "Top of the grip above the path (on stairs: above the pitch line). Illustrative default; the handrails rule sets give the range."
+    description: "Top of the grip above the path (on stairs: above the pitch line)."
   profile:
     type: "choice"
     default: "round"
@@ -41,60 +41,61 @@ parameters:
     options:
       - "round"
       - "rectangular"
+      - "drawn"
     option_labels:
       round: "Round"
       rectangular: "Rectangular"
+      drawn: "Drawn outline"
+    description: "Round, rectangular or a drawn outline (lines and arcs, with holes). A drawn outline takes the size of the grip from the box around it; the sizes below are then not used."
   grip_diameter:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: to_verify, note: "Illustrative value (40 mm), to verify against the norm for the market; the handrails rule sets may give a range."}
     label: "Grip diameter"
     group: "Grip"
     visible: "profile = \"round\""
     limits:
       min: 0.025
       max: 0.07
-    description: "Illustrative default (40 mm), to_verify against the norm for the market; the handrails rule sets may give a range."
   grip_width:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
     label: "Grip width"
     group: "Grip"
     visible: "profile = \"rectangular\""
     limits:
       min: 0.025
       max: 0.1
-    description: "Across the rail, parallel to the wall. Illustrative default, to_verify."
+    description: "Across the rail, parallel to the wall."
   grip_height:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
     label: "Grip height"
     group: "Grip"
     visible: "profile = \"rectangular\""
     limits:
       min: 0.02
       max: 0.1
-    description: "Illustrative default, to_verify."
   wall_clearance:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: illustrative, note: "Illustrative value; the handrails rule sets may give a minimum."}
     label: "Clear space to the wall"
     group: "Brackets"
     limits:
       min: 0.01
       max: 0.15
-    description: "Between the wall face and the nearest face of the grip. Illustrative default; the handrails rule sets may give a minimum."
+    description: "Between the wall face and the nearest face of the grip."
   bracket_spacing:
     type: "length"
-    default: 1.0
+    default: {value: 1.0, status: illustrative, note: "Illustrative value, not a norm."}
     label: "Maximum bracket spacing"
     group: "Brackets"
     limits:
       min: 0.3
       max: 2.5
-    description: "Brackets at the path corners and evenly between them, no further apart than this. Illustrative default, not a norm."
+    description: "Brackets at the path corners and evenly between them, no further apart than this."
   bracket_diameter:
     type: "length"
-    default: 0.016
+    default: {value: 0.016, status: illustrative, note: "Design choice for the default; not taken from a norm or a maker."}
     label: "Bracket arm diameter"
     group: "Brackets"
     limits:
@@ -114,13 +115,13 @@ parameters:
     description: "The side of the path, looking along it, where the wall is. The path lies on the wall face."
   extension_start:
     type: "length"
-    default: 0.0
+    default: {value: 0.0, status: to_verify, note: "Accessibility guides ask for an extension at the ends of ramps and stairs; the value is left to the project (to verify)."}
     label: "Extension at the start"
     group: "Ends"
     limits:
       min: 0.0
       max: 1.5
-    description: "The grip runs this far past the first point of the path, along the first stretch. Accessibility guides ask for an extension at the ends of ramps and stairs; the value is left to the project (to_verify)."
+    description: "The grip runs this far past the first point of the path, along the first stretch."
   extension_end:
     type: "length"
     default: 0.0
@@ -154,6 +155,21 @@ parameters:
     group: "Materials"
     options: "materials"
 slots:
+  grip_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.025, -0.02], [0.025, -0.02], [0.025, 0.02], [-0.025, 0.02]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Closed outline of a drawn grip (profile drawn), in metres: lines and arcs, or a circle (proposal 0012). u is across the rail, parallel to the wall, and v up. The size of the grip is the box around the true outline, and the centre of that box is on the grip line."
+  grip_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "grip_outline"
+    description: "Holes of a drawn grip: closed outlines inside the outline, lines and arcs."
   path:
     type: "polyline3"
     default: [[0.0, 0.0, 0.0], [3.0, 0.0, 0.0]]
@@ -161,11 +177,17 @@ slots:
 rules:
   derived:
     n_seg: "count(path) - 1"
+    grip_box:
+      expr: "bounds(grip_outline)"
+      note: "The box around the true outline of a drawn grip (proposal 0016)."
+    grip_shift:
+      expr: "[-grip_box.centre[1], -grip_box.centre[2]]"
+      note: "Moves a drawn outline so that the centre of its box is on the grip line."
     half_w:
-      expr: "if profile = \"round\" then grip_diameter / 2 else grip_width / 2"
+      expr: "if profile = \"drawn\" then grip_box.size[1] / 2 else if profile = \"round\" then grip_diameter / 2 else grip_width / 2"
       note: "Half the grip across, parallel to the wall."
     half_h:
-      expr: "if profile = \"round\" then grip_diameter / 2 else grip_height / 2"
+      expr: "if profile = \"drawn\" then grip_box.size[2] / 2 else if profile = \"round\" then grip_diameter / 2 else grip_height / 2"
       note: "Half the grip high."
     wall_distance:
       expr: "wall_clearance + half_w"
@@ -199,7 +221,7 @@ rules:
     bracket_n: "count(bracket_points)"
     cap_angles: "[0, 25, 50, 70, 85]"
     cap_ring:
-      expr: "if profile = \"round\" then (for k in 0..15 return [half_w * cos(k * 22.5), half_h * sin(k * 22.5)]) else [[-half_w, -half_h], [half_w, -half_h], [half_w, half_h], [-half_w, half_h]]"
+      expr: "if profile = \"drawn\" then [[-half_w, -half_h], [half_w, -half_h], [half_w, half_h], [-half_w, half_h]] else if profile = \"round\" then (for k in 0..15 return [half_w * cos(k * 22.5), half_h * sin(k * 22.5)]) else [[-half_w, -half_h], [half_w, -half_h], [half_w, half_h], [-half_w, half_h]]"
       note: "Corners of the grip section across and up, centred on the grip line."
     cap_a:
       expr: "for d in rail_d return if abs(d[3]) > 0.99 then [0, -1, 0] else [-d[2] / sqrt(d[1] ** 2 + d[2] ** 2), d[1] / sqrt(d[1] ** 2 + d[2] ** 2), 0]"
@@ -220,6 +242,10 @@ rules:
       note: "Where each bracket meets the wall, in plan."
     drop: "half_h + 0.03"
   checks:
+    grip_outline_area:
+      expr: "profile != \"drawn\" or (area(grip_outline) != null and area(grip_outline) - sum(concatenate([0], for h in grip_holes return area(h))) > 0)"
+      severity: "error"
+      message: "A drawn grip outline must enclose an area, and its holes must leave some."
     height_range:
       expr: "rules.handrails = null or rules.handrails.height_min = null or (height >= rules.handrails.height_min and height <= rules.handrails.height_max)"
       severity: "warning"
@@ -261,6 +287,19 @@ recipe:
     args:
       min: "[-grip_width / 2, -grip_height / 2]"
       max: "[grip_width / 2, grip_height / 2]"
+  profile_drawn:
+    op: "union"
+    plane: "profile"
+    when: "profile = \"drawn\""
+    args:
+      items: "[move(difference(region(grip_outline), for h in grip_holes return region(h)), grip_shift)]"
+    note: "The grip section in its own plane, the centre of its box on the grip line."
+  grip_drawn:
+    op: "sweep"
+    when: "profile = \"drawn\""
+    args:
+      profile: "profile_drawn"
+      path: "sweep_path"
   grip_round:
     op: "sweep"
     when: "profile = \"round\""
@@ -322,6 +361,8 @@ representations:
         material: "material"
       - geometry: "grip_rect"
         material: "material"
+      - geometry: "grip_drawn"
+        material: "material"
   model.medium:
     context: "model"
     lod: "medium"
@@ -337,6 +378,9 @@ representations:
         material: "material"
         part: "Grip"
       - geometry: "grip_rect"
+        material: "material"
+        part: "Grip"
+      - geometry: "grip_drawn"
         material: "material"
         part: "Grip"
       - geometry: "caps"
@@ -359,6 +403,9 @@ representations:
         material: "material"
         part: "Grip"
       - geometry: "grip_rect"
+        material: "material"
+        part: "Grip"
+      - geometry: "grip_drawn"
         material: "material"
         part: "Grip"
       - geometry: "caps"
@@ -437,7 +484,7 @@ ifc:
   predefinedType: "\"HANDRAIL\""
   properties:
     Pset_RailingCommon.Height: "height"
-    Pset_RailingCommon.Diameter: "if profile = \"round\" then grip_diameter else grip_width"
+    Pset_RailingCommon.Diameter: "if profile = \"drawn\" then grip_box.size[1] else if profile = \"round\" then grip_diameter else grip_width"
     Pset_RailingCommon.IsExternal: "is_external"
   quantities: {}
   parameter_pset: "OPO_Parameters"

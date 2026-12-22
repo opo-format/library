@@ -27,7 +27,7 @@ sheet:
   parameters: "`rise_mode` and `rise_value` · `max_riser` · `left_width` and `right_width` of the stair beside the walkline · `first_tread_offset` · `structure` treads | blocks · `tread_thickness` · `waist_thickness` · `min_inner_going`."
   rules: "Risers from the rise (ceiling of rise over the largest riser) · treads share the walkline length equally · going on the inner and outer side from the radius at each tread · the stairs rule sets check riser, width and going where they have limits."
   sizes: "Makers' standard sizes *(to collect)*."
-  lod: "3D: exact treads (and blocks). Plan: tread outlines and the walkline."
+  lod: "3D: exact treads (and blocks). Plan: tread outlines, the walkline with an arrow and label, and (medium, high) tread numbers."
 parameters:
   rise_mode:
     type: "choice"
@@ -335,6 +335,11 @@ parameters:
       - name: "FireExit"
         measure: "IfcBoolean"
     optional: false
+  arrow_label:
+    type: "text"
+    default: "UP"
+    label: "Walking line label"
+    group: "Drawing"
 slots:
   walkline:
     type: "curve"
@@ -357,6 +362,10 @@ rules:
       expr: "risers - 1"
       note: "The upper floor level is the top of the last riser, so one tread fewer than risers."
     walkline_length: "length(walkline)"
+    arrow_tip: "point_at(walkline, walkline_length)"
+    arrow_dir:
+      expr: "{x: (arrow_tip[1] - point_at(walkline, walkline_length - 0.2)[1]) / sqrt((arrow_tip[1] - point_at(walkline, walkline_length - 0.2)[1]) ** 2 + (arrow_tip[2] - point_at(walkline, walkline_length - 0.2)[2]) ** 2), y: (arrow_tip[2] - point_at(walkline, walkline_length - 0.2)[2]) / sqrt((arrow_tip[1] - point_at(walkline, walkline_length - 0.2)[1]) ** 2 + (arrow_tip[2] - point_at(walkline, walkline_length - 0.2)[2]) ** 2)}"
+      note: "Unit direction of the walkline at its top end, for the arrow head in plan."
     going:
       expr: "(walkline_length - first_tread_offset) / treads"
       note: "Depth of a tread along the walkline; the treads share the rest of the walkline equally."
@@ -505,6 +514,27 @@ recipe:
     plane: "xy"
     args:
       points: "walkline"
+  arrow:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "[[arrow_tip[1] - 0.15 * arrow_dir.x - 0.075 * arrow_dir.y, arrow_tip[2] - 0.15 * arrow_dir.y + 0.075 * arrow_dir.x], arrow_tip, [arrow_tip[1] - 0.15 * arrow_dir.x + 0.075 * arrow_dir.y, arrow_tip[2] - 0.15 * arrow_dir.y - 0.075 * arrow_dir.x]]"
+    note: "Arrow head at the top end of the walkline."
+  label:
+    op: "text"
+    plane: "xy"
+    args:
+      at: "[tread_pts[1].b[1] - 0.25 * (tread_pts[1].c[2] - tread_pts[1].a[2]) / sqrt((tread_pts[1].c[1] - tread_pts[1].a[1]) ** 2 + (tread_pts[1].c[2] - tread_pts[1].a[2]) ** 2), tread_pts[1].b[2] + 0.25 * (tread_pts[1].c[1] - tread_pts[1].a[1]) / sqrt((tread_pts[1].c[1] - tread_pts[1].a[1]) ** 2 + (tread_pts[1].c[2] - tread_pts[1].a[2]) ** 2)]"
+      value: "arrow_label"
+      height: "0.0025"
+  step_numbers:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "if going > 0.05 then for k in 1..treads return k else []"
+      as: "k"
+      do: "text([tread_pts[k].b[1] + 0.25 * (tread_pts[k].c[2] - tread_pts[k].a[2]) / sqrt((tread_pts[k].c[1] - tread_pts[k].a[1]) ** 2 + (tread_pts[k].c[2] - tread_pts[k].a[2]) ** 2), tread_pts[k].b[2] - 0.25 * (tread_pts[k].c[1] - tread_pts[k].a[1]) / sqrt((tread_pts[k].c[1] - tread_pts[k].a[1]) ** 2 + (tread_pts[k].c[2] - tread_pts[k].a[2]) ** 2)], k, 0.002)"
+    note: "Tread numbers, counted up the stair, beside the walkline."
 representations:
   model.low:
     context: "model"
@@ -587,6 +617,11 @@ representations:
       - geometry: "walk_line"
         class: "annotation"
         role: "walking_line"
+      - geometry: "arrow"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label"
+        class: "annotation"
   plan.medium:
     context: "plan"
     lod: "medium"
@@ -606,6 +641,14 @@ representations:
       - geometry: "walk_line"
         class: "annotation"
         role: "walking_line"
+      - geometry: "arrow"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label"
+        class: "annotation"
+      - geometry: "step_numbers"
+        class: "annotation"
+        role: "step_numbers"
   plan.high:
     context: "plan"
     lod: "high"
@@ -624,6 +667,14 @@ representations:
       - geometry: "walk_line"
         class: "annotation"
         role: "walking_line"
+      - geometry: "arrow"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label"
+        class: "annotation"
+      - geometry: "step_numbers"
+        class: "annotation"
+        role: "step_numbers"
   section:
     context: "section"
     lod: "all"

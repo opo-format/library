@@ -1,6 +1,6 @@
 id: "window-sliding"
 name: "Sliding window"
-version: "0.1.0"
+version: "0.2.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-10"
@@ -255,6 +255,18 @@ parameters:
       step:
         metric: 0.25
         imperial: 0.25
+  frame_profile_kind:
+    type: choice
+    default: box
+    label: Profile of the frame
+    group: Frame
+    options:
+    - box
+    - drawn
+    option_labels:
+      box: Box (frame width and depth)
+      drawn: Drawn outline
+    description: The four members of the outer frame take a drawn section (lines and arcs, with holes), swept round the frame with mitred corners. The frame width and depth are then the size of the box around the outline and the frame width and depth values are not used. Mullions, sashes and stops keep their boxes.
   frame_width:
     type: "length"
     default: 0.07
@@ -617,19 +629,48 @@ parameters:
       - name: "FrameThickness"
         measure: "IfcPositiveLengthMeasure"
     optional: false
+slots:
+  frame_outline:
+    type: curve_loop
+    plane: profile
+    default: [[-0.05, -0.035], [0.05, -0.035], [0.05, 0.035], [-0.05, 0.035]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: 'Section of the frame members (frame profile drawn), in metres: lines and arcs, or a circle. u is the depth of the frame (towards the front of the wall) and v its width across the member, towards the opening; the size is the box around the true outline, centred on the frame axis.'
+  frame_holes:
+    type: curve_loop_list
+    plane: profile
+    default: []
+    rules:
+      inside: frame_outline
+    description: 'Holes of the drawn frame section: closed outlines inside it, lines and arcs.'
 rules:
   derived:
+    frame_drawn: frame_profile_kind = "drawn"
+    frame_box:
+      expr: bounds(frame_outline)
+      note: 'The box around the true section (proposal 0016): arcs count by their curve.'
+    fw:
+      expr: if frame_drawn then frame_box.size[2] else frame_width
+      note: 'Width of the frame members across: the drawn section''s v extent, or the frame width.'
+    fdp:
+      expr: if frame_drawn then frame_box.size[1] else frame_depth
+      note: 'Depth of the frame: the drawn section''s u extent, or the frame depth.'
+    frame_shift:
+      expr: '[-frame_box.centre[1], -frame_box.centre[2]]'
+      note: Moves the drawn section so that the centre of its box is on the axis of the member.
     cw:
-      expr: "if nominal_reference = \"clear_opening\" then width else if nominal_reference = \"frame_outside\" then width - 2 * frame_width else width - 2 * fitting_gap - 2 * frame_width"
+      expr: "if nominal_reference = \"clear_opening\" then width else if nominal_reference = \"frame_outside\" then width - 2 * fw else width - 2 * fitting_gap - 2 * fw"
       note: "Clear width between the frame jambs: where the sashes slide."
     ch:
-      expr: "if nominal_reference = \"clear_opening\" then height else if nominal_reference = \"frame_outside\" then height - 2 * frame_width else height - 2 * fitting_gap - 2 * frame_width"
+      expr: "if nominal_reference = \"clear_opening\" then height else if nominal_reference = \"frame_outside\" then height - 2 * fw else height - 2 * fitting_gap - 2 * fw"
       note: "Clear height between the frame rails."
     ow:
-      expr: "cw + 2 * frame_width + 2 * fitting_gap"
+      expr: "cw + 2 * fw + 2 * fitting_gap"
       note: "Width of the wall opening."
     oh:
-      expr: "ch + 2 * frame_width + 2 * fitting_gap"
+      expr: "ch + 2 * fw + 2 * fitting_gap"
       note: "Height of the wall opening."
     is_recess: "false"
     y_from: "host.y_min - 0.01"
@@ -646,17 +687,17 @@ rules:
       note: "Opening starts above the plan cut: drawn dashed."
     top: "sill_height + oh"
     fy: "reveal_offset"
-    fd2: "frame_depth / 2"
+    fd2: "fdp / 2"
     x0: "-ow / 2 + fitting_gap"
     x1: "ow / 2 - fitting_gap"
     z0: "sill_height + fitting_gap"
     z1: "sill_height + oh - fitting_gap"
     xs0:
-      expr: "x0 + frame_width"
+      expr: "x0 + fw"
       note: "Inner left edge of the frame: the sashes slide between xs0 and xs1."
-    xs1: "x1 - frame_width"
-    zb: "z0 + frame_width"
-    zt: "z1 - frame_width"
+    xs1: "x1 - fw"
+    zb: "z0 + fw"
+    zt: "z1 - fw"
     zh: "zt - zb"
     n: "sashes"
     ops:
@@ -720,6 +761,10 @@ rules:
       expr: "sum(for i in 1..count(profile_points) return profile_points[i][1] * profile_points[modulo(i, count(profile_points)) + 1][2] - profile_points[modulo(i, count(profile_points)) + 1][1] * profile_points[i][2]) > 0"
       note: "Counter-clockwise outlines have their inside on the left."
   checks:
+    frame_outline_area:
+      expr: not(frame_drawn) or (area(frame_outline) != null and area(frame_outline) - sum(concatenate([0], for h in frame_holes return area(h))) > 0)
+      severity: error
+      message: A drawn frame section must enclose an area, and its holes must leave some.
     glass_positive:
       expr: "cw > 0.2 and ch > 0.2"
       severity: "error"
@@ -729,7 +774,7 @@ rules:
       severity: "error"
       message: "The sashes are too small for their stiles and rails."
     tracks_fit:
-      expr: "tracks * sash_depth + (tracks - 1) * track_gap <= frame_depth"
+      expr: "tracks * sash_depth + (tracks - 1) * track_gap <= fdp"
       severity: "error"
       message: "The frame is too shallow for its tracks."
     tracks_listed:
@@ -807,8 +852,24 @@ recipe:
     plane: "xz"
     args:
       region: "profile"
+  frame_section:
+    op: union
+    plane: profile
+    when: frame_drawn
+    args:
+      items: '[move(difference(region(frame_outline), for h in frame_holes return region(h)), frame_shift)]'
+    note: 'The section of the frame members in its own plane: u the depth, v the width across, centred on the axis.'
+  frame_swept:
+    op: sweep
+    when: frame_drawn
+    args:
+      profile: frame_section
+      path: '[[x0 + fw / 2, fy, (z0 + z1) / 2], [x0 + fw / 2, fy, z1 - fw / 2], [x1 - fw / 2, fy, z1 - fw / 2], [x1 - fw / 2, fy, z0 + fw / 2], [x0 + fw / 2, fy, z0 + fw / 2], [x0 + fw / 2, fy, (z0 + z1) / 2]]'
+      roll: "0"
+    note: The four frame members as one sweep round the centre line of the frame; the corners are mitred.
   frame:
-    op: "union"
+    op: union
+    when: not(frame_drawn)
     args:
       items: "[box([x0, fy - fd2, z0], [xs0, fy + fd2, z1]), box([xs1, fy - fd2, z0], [x1, fy + fd2, z1]), box([xs0, fy - fd2, zt], [xs1, fy + fd2, z1]), box([xs0, fy - fd2, z0], [xs1, fy + fd2, zb])]"
     note: "Jambs, head and sill rail. The sashes run in the tracks inside."
@@ -978,6 +1039,9 @@ representations:
       - geometry: "frame"
         material: "frame_material"
         part: "Frame"
+      - geometry: "frame_swept"
+        material: "frame_material"
+        part: "Frame"
       - geometry: "panes_low"
         material: "\"glass\""
     note: "The void is not drawn; it cuts the host."
@@ -995,6 +1059,9 @@ representations:
       - geometry: "void"
         role: "void"
       - geometry: "frame"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "frame_swept"
         material: "frame_material"
         part: "Frame"
       - geometry: "sashes"
@@ -1033,6 +1100,9 @@ representations:
       - geometry: "void"
         role: "void"
       - geometry: "frame"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "frame_swept"
         material: "frame_material"
         part: "Frame"
       - geometry: "sashes"
@@ -1200,8 +1270,8 @@ ifc:
     bsi::ifc::prop::OverallWidth: "open_width"
     bsi::ifc::prop::OverallHeight: "open_height"
     bsi::ifc::prop::PartitioningType: "if n = 2 then \"DOUBLE_PANEL_VERTICAL\" else if n = 3 then \"TRIPLE_PANEL_VERTICAL\" else \"USERDEFINED\""
-    Pset_WindowLiningProperties.LiningDepth: "frame_depth"
-    Pset_WindowLiningProperties.LiningThickness: "frame_width"
+    Pset_WindowLiningProperties.LiningDepth: "fdp"
+    Pset_WindowLiningProperties.LiningThickness: "fw"
   quantities:
     Qto_WindowBaseQuantities:
       values:

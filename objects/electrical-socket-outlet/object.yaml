@@ -89,62 +89,61 @@ parameters:
     description: "Market plate sizes are typical values from the object sheet, to_verify: no norm or maker table is entered. UK and US are separate markets with their own size catalogues."
   width:
     type: "length"
-    default: 0.086
+    default: {value: 0.086, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
     label: "Plate width, one gang"
     group: "Size"
     visible: "plate_preset = \"custom\""
     limits:
       min: 0.03
       max: 0.3
-    description: "Illustrative default, to_verify."
   height:
     type: "length"
-    default: 0.086
+    default: {value: 0.086, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
     label: "Plate height"
     group: "Size"
     visible: "plate_preset = \"custom\""
     limits:
       min: 0.03
       max: 0.3
-    description: "Illustrative default, to_verify. For a floor outlet this is the plate length."
+    description: "For a floor outlet this is the plate length."
   gang_pitch:
     type: "length"
-    default: 0.071
+    default: {value: 0.071, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
     label: "Gang spacing"
     group: "Size"
     visible: "gangs > 1"
     limits:
       min: 0.03
       max: 0.15
-    description: "Illustrative default, to_verify. Each extra gang widens the plate by this distance."
+    description: "Each extra gang widens the plate by this distance."
   plate_thickness:
     type: "length"
-    default: 0.01
+    default: {value: 0.01, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
     label: "Plate thickness"
     group: "Size"
     limits:
       min: 0.003
       max: 0.03
-    description: "Illustrative default, to_verify. How far the plate stands proud of the host face."
+    description: "How far the plate stands proud of the host face."
   depth:
     type: "length"
-    default: 0.035
+    default: {value: 0.035, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
     label: "Back box depth"
     group: "Size"
     limits:
       min: 0.01
       max: 0.1
-    description: "Illustrative default, to_verify. Sits inside the host wall or floor."
+    description: "Sits inside the host wall or floor."
   mount_height:
     type: "length"
-    default: 0.3
+    default: {value: 0.3, status: to_verify, note: "Illustrative value 0.3 m, to verify (the sheet gives 0.3 m, and 1.05 m above worktops)."}
     label: "Plate centre above the floor"
     group: "Placement"
     visible: "mount = \"wall\""
     limits:
       min: 0.05
       max: 2.5
-    description: "Illustrative default 0.3 m, to_verify (the sheet gives 0.3 m, and 1.05 m above worktops). Measured to the middle of the plate; the sheet does not say whether to centre or edge."
+    description: "Measured to the middle of the plate; the sheet does not say whether to centre or edge."
   clearance_front:
     type: "length"
     default: 0
@@ -165,13 +164,12 @@ parameters:
     description: "Project value; none by default."
   cable_size:
     type: "length"
-    default: 0.02
+    default: {value: 0.02, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
     label: "Cable connection size"
     group: "Connections"
     limits:
       min: 0.005
       max: 0.2
-    description: "Illustrative default, to_verify."
   symbol_code:
     type: "text"
     default: "SO"
@@ -193,18 +191,21 @@ rules:
       note: "Plate height. The US value is 4½ in (to_verify)."
     total_w: "plate_w + (gangs - 1) * gang_pitch"
     is_wall: "mount = \"wall\""
+    fy:
+      expr: "if is_wall then host.face_front else 0"
+      note: "Front face of the host wall: the back of the plate sits on it. The back box goes into the wall from there."
     plate_min:
-      expr: "if is_wall then [-total_w / 2, 0, mount_height - plate_h / 2] else [-total_w / 2, -plate_h / 2, 0]"
+      expr: "if is_wall then [-total_w / 2, fy, mount_height - plate_h / 2] else [-total_w / 2, -plate_h / 2, 0]"
     plate_max:
-      expr: "if is_wall then [total_w / 2, plate_thickness, mount_height + plate_h / 2] else [total_w / 2, plate_h / 2, plate_thickness]"
+      expr: "if is_wall then [total_w / 2, fy + plate_thickness, mount_height + plate_h / 2] else [total_w / 2, plate_h / 2, plate_thickness]"
     box_min:
-      expr: "if is_wall then [-total_w / 2 + 0.005, -depth, mount_height - plate_h / 2 + 0.005] else [-total_w / 2 + 0.005, -plate_h / 2 + 0.005, -depth]"
+      expr: "if is_wall then [-total_w / 2 + 0.005, fy - depth, mount_height - plate_h / 2 + 0.005] else [-total_w / 2 + 0.005, -plate_h / 2 + 0.005, -depth]"
     box_max:
-      expr: "if is_wall then [total_w / 2 - 0.005, 0, mount_height + plate_h / 2 - 0.005] else [total_w / 2 - 0.005, plate_h / 2 - 0.005, 0]"
+      expr: "if is_wall then [total_w / 2 - 0.005, fy, mount_height + plate_h / 2 - 0.005] else [total_w / 2 - 0.005, plate_h / 2 - 0.005, 0]"
     plan_d: "if is_wall then plate_thickness else plate_h"
-    plan_y0: "if is_wall then 0 else -plate_h / 2"
+    plan_y0: "if is_wall then fy else -plate_h / 2"
     port_at:
-      expr: "if is_wall then [0, -depth, mount_height] else [0, 0, -depth]"
+      expr: "if is_wall then [0, fy - depth, mount_height] else [0, 0, -depth]"
       note: "Cable entry at the back of the box."
     port_dir:
       expr: "if is_wall then [0, -1, 0] else [0, 0, -1]"
@@ -376,6 +377,11 @@ representations:
       method: "cut"
 host:
   is_host: false
+  inputs:
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
   mounting:
     wall: "on_face: back of the plate on the host wall face, plate centre at mount_height"
     floor: "in the host floor: plate flush on the floor face"

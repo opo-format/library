@@ -412,6 +412,9 @@ rules:
     landing_a0: "turn_sign * turn"
     landing_a1: "turn_sign * (turn + landing_angle)"
     rail_r: "r_out - handrail_inset"
+    j_cut:
+      expr: "floor(view.cut_height / riser + 0.001)"
+      note: "Number of treads whose top is at or below the plan cut height; the others are drawn dashed (overhead)."
   checks:
     min_risers:
       expr: "risers >= 2"
@@ -541,11 +544,25 @@ recipe:
     args:
       center: "[0, 0]"
       radius: "r_in"
+  treads_above_plan:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "for j in 1..treads return j"
+      as: "j"
+      do: "if j > j_cut then region({start: [r_out * cos(a0[j]), r_out * sin(a0[j])], segments: [{arc: {through: [r_out * cos((a0[j] + a1[j]) / 2), r_out * sin((a0[j] + a1[j]) / 2)], to: [r_out * cos(a1[j]), r_out * sin(a1[j])]}}, {line: {to: [r_in * cos(a1[j]), r_in * sin(a1[j])]}}, {arc: {through: [r_in * cos((a0[j] + a1[j]) / 2), r_in * sin((a0[j] + a1[j]) / 2)], to: [r_in * cos(a0[j]), r_in * sin(a0[j])]}}], closed: true}) else null"
+    note: "Treads above the plan cut height, drawn dashed as overhead."
+  landing_above_plan:
+    op: "region"
+    plane: "xy"
+    when: "total_rise > view.cut_height"
+    args:
+      curve: "{start: [r_out * cos(landing_a0), r_out * sin(landing_a0)], segments: [{arc: {through: [r_out * cos((landing_a0 + landing_a1) / 2), r_out * sin((landing_a0 + landing_a1) / 2)], to: [r_out * cos(landing_a1), r_out * sin(landing_a1)]}}, {line: {to: [r_in * cos(landing_a1), r_in * sin(landing_a1)]}}, {arc: {through: [r_in * cos((landing_a0 + landing_a1) / 2), r_in * sin((landing_a0 + landing_a1) / 2)], to: [r_in * cos(landing_a0), r_in * sin(landing_a0)]}}], closed: true}"
   tread_lines:
     op: "for_each"
     plane: "xy"
     args:
-      items: "for j in 1..treads + 1 return j"
+      items: "for j in 1..min(treads, j_cut) + 1 return j"
       as: "j"
       do: "line([r_in * cos(turn_sign * (j - 1) * tread_angle), r_in * sin(turn_sign * (j - 1) * tread_angle)], [r_out * cos(turn_sign * (j - 1) * tread_angle), r_out * sin(turn_sign * (j - 1) * tread_angle)])"
   walk_line:
@@ -649,6 +666,10 @@ representations:
       from: "model.low"
       method: "project"
     overlay:
+      - geometry: "treads_above_plan"
+        class: "overhead"
+      - geometry: "landing_above_plan"
+        class: "overhead"
       - geometry: "tread_lines"
         class: "annotation"
       - geometry: "walk_line"
@@ -668,6 +689,10 @@ representations:
       from: "model.medium"
       method: "project"
     overlay:
+      - geometry: "treads_above_plan"
+        class: "overhead"
+      - geometry: "landing_above_plan"
+        class: "overhead"
       - geometry: "tread_lines"
         class: "annotation"
       - geometry: "walk_line"
@@ -686,6 +711,10 @@ representations:
       from: "model.high"
       method: "project"
     overlay:
+      - geometry: "treads_above_plan"
+        class: "overhead"
+      - geometry: "landing_above_plan"
+        class: "overhead"
       - geometry: "tread_lines"
         class: "annotation"
       - geometry: "walk_line"

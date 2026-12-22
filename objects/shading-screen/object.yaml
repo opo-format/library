@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P3"
 catalogue_id: "S-07"
-description: "Fabric screen rolling down in front of a window or curtain wall bay, on the outside face of the wall: a cassette above the opening, optional guides on each side (zip guides, thin cables or none) and a fabric panel with a bottom bar that runs down from the cassette. The fabric stops where the guides meet it, so cassette, guides, fabric and bar touch exactly and do not overlap. The fabric can reach below the sill (drop_below_sill) to cover the element under the window. The screen sits on the host face and does not cut the host, so the host agreement has no void. The lowered parameter (0 up, 1 fully down) sets how far the fabric is drawn in 3D, plan and elevation. Fabric openness is data for the solar and light transmittance, not a geometric value. Every size and default is an illustrative design value, not a maker or norm value; wind class and openness are data only."
+description: "Fabric screen rolling down in front of a window or curtain wall bay, on the outside face of the wall: a cassette above the opening, optional guides on each side (zip guides, thin cables or none) and a fabric panel with a bottom bar that runs down from the cassette. The fabric stops where the guides meet it, so cassette, guides, fabric and bar touch exactly and do not overlap. The fabric can reach below the sill (drop_below_sill) to cover the element under the window. The screen sits on the host face and does not cut the host, so the host agreement has no void. The lowered parameter (0 up, 1 fully down) sets how far the fabric is drawn in 3D, plan and elevation. Fabric openness is data for the solar and light transmittance, not a geometric value. The status of each size and default (to verify) is in its status field; none is a maker or norm value. Wind class and openness are data only."
 tags:
   - "shading"
   - "screen"
@@ -40,22 +40,22 @@ sheet:
 parameters:
   width:
     type: "length"
-    default: 1.2
+    default: {value: 1.2, status: to_verify, note: "Illustrative default, to verify against maker ranges."}
     label: "Opening width"
     group: "Size"
     limits:
       min: 0.3
       max: 6
-    description: "Width of the opening the fabric covers, between the guides. Illustrative default, to_verify against maker ranges."
+    description: "Width of the opening the fabric covers, between the guides."
   height:
     type: "length"
-    default: 1.4
+    default: {value: 1.4, status: to_verify, note: "Illustrative default, to verify against maker ranges."}
     label: "Opening height"
     group: "Size"
     limits:
       min: 0.3
       max: 4
-    description: "Height of the opening the fabric covers, from the sill to the cassette. Illustrative default, to_verify against maker ranges."
+    description: "Height of the opening the fabric covers, from the sill to the cassette."
   sill_height:
     type: "length"
     default: 0.9
@@ -83,31 +83,28 @@ parameters:
     description: "The screen sits on the outside face of a wall opening."
   cassette_height:
     type: "length"
-    default: 0.1
+    default: {value: 0.1, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Cassette height"
     group: "Cassette"
     limits:
       min: 0.05
       max: 0.3
-    description: "Illustrative default, to_verify against maker data sheets."
   cassette_depth:
     type: "length"
-    default: 0.1
+    default: {value: 0.1, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Cassette depth"
     group: "Cassette"
     limits:
       min: 0.05
       max: 0.3
-    description: "Illustrative default, to_verify against maker data sheets."
   axle_diameter:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Axle (winding tube) diameter"
     group: "Cassette"
     limits:
       min: 0.03
       max: 0.15
-    description: "Illustrative default, to_verify against maker data sheets."
   guide:
     type: "choice"
     default: "zip"
@@ -123,61 +120,56 @@ parameters:
       none: "No guides: fabric hangs free"
   guide_width:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Zip guide width"
     group: "Guides"
     visible: "guide = \"zip\""
     limits:
       min: 0.02
       max: 0.1
-    description: "Illustrative default, to_verify against maker data sheets."
   guide_depth:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Zip guide depth"
     group: "Guides"
     visible: "guide = \"zip\""
     limits:
       min: 0.02
       max: 0.1
-    description: "Illustrative default, to_verify against maker data sheets."
   cable_diameter:
     type: "length"
-    default: 0.004
+    default: {value: 0.004, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Cable diameter"
     group: "Guides"
     visible: "guide = \"cable\""
     limits:
       min: 0.002
       max: 0.01
-    description: "Drawn as a square bar of this size. Illustrative default, to_verify against maker data sheets."
+    description: "Drawn as a square bar of this size."
   fabric_thickness:
     type: "length"
-    default: 0.001
+    default: {value: 0.001, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Fabric thickness"
     group: "Fabric"
     limits:
       min: 0.0005
       max: 0.004
-    description: "Illustrative default, to_verify against maker data sheets."
   bar_height:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Bottom bar height"
     group: "Fabric"
     limits:
       min: 0.02
       max: 0.1
-    description: "Illustrative default, to_verify against maker data sheets."
   bar_depth:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
     label: "Bottom bar depth"
     group: "Fabric"
     limits:
       min: 0.015
       max: 0.1
-    description: "Illustrative default, to_verify against maker data sheets."
   lowered:
     type: "number"
     default: 1.0
@@ -191,19 +183,19 @@ parameters:
         imperial: 0.25
   openness:
     type: "number"
-    default: 0.0
+    default: {value: 0.0, status: to_verify, note: "0 means unset: to verify against the fabric maker's data sheet."}
     label: "Fabric openness (%)"
     group: "Data"
     limits:
       min: 0
       max: 100
-    description: "Data only, not drawn. Share of open area of the fabric. 0 here means unset: to_verify against the fabric maker's data sheet."
+    description: "Data only, not drawn. Share of open area of the fabric. 0 here means unset."
   wind_class:
     type: "text"
-    default: "unset"
+    default: {value: "unset", status: to_verify, note: "No class is entered: the classes and their values are to verify against EN 13561 and the maker's data sheet."}
     label: "Wind resistance class"
     group: "Data"
-    description: "Data only, not checked. The classes and their values are not entered here: to_verify against EN 13561 and the maker's data sheet."
+    description: "Data only, not checked."
   box_material:
     type: "material"
     default: "aluminium"
@@ -212,11 +204,11 @@ parameters:
     options: "materials"
   fabric_material:
     type: "material"
-    default: "plastic"
+    default: {value: "plastic", status: illustrative, note: "Illustrative."}
     label: "Fabric"
     group: "Materials"
     options: "materials"
-    description: "Coated fabric shown as plastic. Illustrative."
+    description: "Coated fabric shown as plastic."
   Pset_ShadingDeviceCommon:
     type: "property_set"
     default: {}

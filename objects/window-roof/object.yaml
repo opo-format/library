@@ -4,7 +4,7 @@ version: 0.1.0
 status: draft
 priority: P2
 catalogue_id: O-14
-description: 'Window in a pitched roof: a frame and one sash that is centre-pivot or top-hung, glazing, a flashing outline round the frame on the outside, and an interior lining (splay) from the frame to the room (medium and high detail). It is drawn in the plane of the roof slope: x across the slope, z up the slope, y through the roof (positive outside); the pitch comes from the host as host.pitch and is used for the plan outline and the pitch check. Width and height are the outer frame. Defaults, the allowed pitch range and the sizes are illustrative design values, not maker or norm values; the maker data to confirm is marked to_verify. Not done: the lining as built between a sloping roof and a level ceiling (one symmetric splay only), the maker''s flashing kits, a roof-tilted rotation by the application.'
+description: 'Window in a pitched roof: a frame and one sash that is centre-pivot or top-hung, glazing, a flashing outline round the frame on the outside, and an interior lining (splay) from the frame to the room (medium and high detail). It is drawn in the plane of the roof slope: x across the slope, z up the slope, y through the roof (positive outside); the pitch comes from the host as host.pitch and is used for the plan outline and the pitch check. Width and height are the outer frame. The status of each default and of the allowed pitch range (illustrative or to verify) is in its status field; none is a maker or norm value. Not done: the lining as built between a sloping roof and a level ceiling (one symmetric splay only), the maker''s flashing kits, a roof-tilted rotation by the application.'
 tags:
 - window
 - roof-window
@@ -37,22 +37,22 @@ sheet:
 parameters:
   width:
     type: length
-    default: 0.78
+    default: {value: 0.78, status: to_verify, note: "Illustrative default; the common market widths in the sheet are to verify."}
     label: Width (outer frame)
     group: Size
     limits:
       min: 0.3
       max: 3.0
-    description: Across the slope. Illustrative default; the common market widths in the sheet are to_verify.
+    description: "Across the slope."
   height:
     type: length
-    default: 1.18
+    default: {value: 1.18, status: to_verify, note: "Illustrative default; the market sizes in the sheet are to verify."}
     label: Height (outer frame, along the slope)
     group: Size
     limits:
       min: 0.4
       max: 4.0
-    description: Measured up the slope, not in plan. Illustrative default; the market sizes in the sheet are to_verify.
+    description: "Measured up the slope, not in plan."
   sill_height:
     type: length
     default: 0.0
@@ -99,24 +99,22 @@ parameters:
       flat: Flat (thin apron for a flat covering)
   flashing_width:
     type: length
-    default: 0.1
+    default: {value: 0.1, status: to_verify, note: "Illustrative default, to verify against the maker flashing kit and the roof covering."}
     label: Flashing width round the frame
     group: Flashing
     visible: flashing != "none"
     limits:
       min: 0.03
       max: 0.4
-    description: Illustrative default, to_verify against the maker flashing kit and the roof covering.
   flashing_height:
     type: length
-    default: 0.04
+    default: {value: 0.04, status: to_verify, note: "Illustrative default, to verify."}
     label: Profiled flashing height above the roof
     group: Flashing
     visible: flashing = "profiled"
     limits:
       min: 0.01
       max: 0.15
-    description: Illustrative default, to_verify.
   lining:
     type: boolean
     default: true
@@ -124,24 +122,23 @@ parameters:
     group: Lining
   lining_depth:
     type: length
-    default: 0.25
+    default: {value: 0.25, status: to_verify, note: "Illustrative default, to verify: it depends on the roof build-up."}
     label: Lining depth (frame to room)
     group: Lining
     visible: lining
     limits:
       min: 0.05
       max: 1.0
-    description: 'Illustrative default, to_verify: it depends on the roof build-up.'
   lining_splay:
     type: angle
-    default: 0.0
+    default: {value: 0.0, status: to_verify, note: "Illustrative default, to verify against maker lining kits."}
     label: Lining splay
     group: Lining
     visible: lining
     limits:
       min: 0.0
       max: 60.0
-    description: Angle by which the lining opens out towards the room on every side; 0 is a straight lining. Illustrative default, to_verify against maker lining kits.
+    description: "Angle by which the lining opens out towards the room on every side; 0 is a straight lining."
   lining_thickness:
     type: length
     default: 0.02
@@ -153,22 +150,21 @@ parameters:
       max: 0.1
   pitch_min:
     type: angle
-    default: 15.0
+    default: {value: 15.0, status: to_verify, note: "Maker data to verify: the lowest roof pitch the window is made for. 15° is an illustrative value from the sheet."}
     label: Smallest host pitch
     group: Rules
     limits:
       min: 0.0
       max: 90.0
-    description: 'Maker data, to_verify: the lowest roof pitch the window is made for. 15° is an illustrative value from the sheet.'
+    description: "The lowest roof pitch the window is made for."
   pitch_max:
     type: angle
-    default: 90.0
+    default: {value: 90.0, status: to_verify, note: "Maker data to verify. 90° is an illustrative value from the sheet."}
     label: Largest host pitch
     group: Rules
     limits:
       min: 0.0
       max: 90.0
-    description: Maker data, to_verify. 90° is an illustrative value from the sheet.
   fitting_gap:
     type: length
     default: 0.0
@@ -211,13 +207,12 @@ parameters:
       max: 0.15
   glass_thickness:
     type: length
-    default: 0.028
+    default: {value: 0.028, status: to_verify, note: "Illustrative default, to verify."}
     label: Glazing unit thickness
     group: Glazing
     limits:
       min: 0.004
       max: 0.08
-    description: Illustrative default, to_verify.
   frame_material:
     type: material
     default: painted_timber
