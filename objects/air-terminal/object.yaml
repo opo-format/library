@@ -255,6 +255,10 @@ rules:
       expr: "not(is_ceil) or neck_height + plenum_height <= plenum_void_limit"
       severity: "warning"
       message: "The neck and plenum box are deeper than a typical ceiling void; check them against the ceiling host (illustrative limit, to_verify)."
+    plenum_clear_of_host:
+      expr: "not(is_ceil) or host.host_thickness <= neck_height + 0.0001"
+      severity: "warning"
+      message: "The ceiling it is placed in is thicker than the neck is long, so the plenum box stands inside the ceiling material and overlaps it. Lengthen the neck (neck_height) to at least the ceiling thickness, or use a ceiling that is not that thick."
     wall_fits_storey:
       expr: "not(is_wall) or mount_height + fz / 2 <= level.height"
       severity: "warning"
