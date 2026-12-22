@@ -1,15 +1,32 @@
 id: "covering-suspended-ceiling"
 name: "Suspended ceiling"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "K-04"
+description: "Suspended ceiling under a drawn boundary: exposed grid with tiles resting on the flanges and a wall angle trim, concealed grid with a closed tile layer, or plasterboard on channels. The grid starts at the corner of the boundary or is centred on it. Height is the underside of the ceiling; the void above it is measured to the soffit of the slab. Holes cut the tiles and the grid, with trim around them. Sizes, spacing and sections are illustrative design values, not maker or norm values (none is cited)."
+tags:
+  - "covering"
+  - "ceiling"
+  - "suspended"
+template: "IfcCovering"
 ifc:
   class: "IfcCovering"
-  predefinedType: "CEILING"
+  predefinedType: "\"CEILING\""
+  parameter_pset: "OPO_Parameters"
+  quantities:
+    Qto_CoveringBaseQuantities:
+      values:
+        Width: "tile_thickness"
+        GrossArea: "gross_area"
+        NetArea: "net_area"
 sheet:
   scope: "Suspended ceiling in a room or a drawn boundary: grid (exposed, concealed or none), tiles or plasterboard, ceiling height, void depth to the slab, perimeter trim, bulkheads at changes in height, cut-outs for light fixtures (E-08) and air terminals (M-02) placed in the ceiling."
   not_in_scope:
     - "hanger and fixing design"
+    - "grid rotation and a grid origin at a set point (later; the grid is aligned with the x and y axes and starts at the corner of the box around the boundary or is centred on it)"
+    - "bulkheads at changes in height (later: place a second ceiling at the other height)"
+    - "maker tile sizes and norm values of EN 13964 (to_verify: none entered)"
   ifc: "IfcCovering · CEILING"
   based_on: "— · EN 13964 (suspended ceilings: requirements) · market grid sizes."
   inputs: "Boundary (room/space or drawn polygon) · height above the level."
@@ -17,3 +34,567 @@ sheet:
   rules: "Void ≥ deepest item above it (beams, ducts as data; warning) · cut tiles at the perimeter ≥ half a module (warning; suggests a grid origin that avoids slivers) · hosted light fixtures and air terminals snap to the grid (check)."
   sizes: "Module sizes per market (typical, not norm values)."
   lod: "Reflected ceiling plan: outline (low) · grid lines and hosted items (medium) · trim and bulkheads (high). Section: ceiling line and void."
+parameters:
+  system:
+    type: "choice"
+    default: "exposed_grid"
+    label: "System"
+    group: "Construction"
+    options:
+      - "exposed_grid"
+      - "concealed_grid"
+      - "plasterboard"
+    option_labels:
+      exposed_grid: "Exposed grid"
+      concealed_grid: "Concealed grid"
+      plasterboard: "Plasterboard on channels"
+    description: "Exposed grid: tiles rest on the flanges of the runners and the webs show between them. Concealed grid: a closed tile layer with the grid above it. Plasterboard: one board on channels along x above it."
+  module_x:
+    type: "length"
+    default: 0.6
+    label: "Module along x"
+    group: "Grid"
+    limits:
+      min: 0.2
+      max: 2.4
+    description: "Spacing of the lines across x. Illustrative default 600 mm, to_verify against market sizes."
+  module_y:
+    type: "length"
+    default: 0.6
+    label: "Module along y"
+    group: "Grid"
+    limits:
+      min: 0.2
+      max: 2.4
+    description: "Spacing of the runners along x, which lie at this spacing in y (the spacing of the channels for plasterboard). Illustrative default 600 mm, to_verify."
+  grid_origin:
+    type: "choice"
+    default: "centred"
+    label: "Grid origin"
+    group: "Grid"
+    options:
+      - "corner"
+      - "centred"
+    option_labels:
+      corner: "At the corner of the box around the boundary"
+      centred: "Centred (a tile in the middle)"
+    description: "Centred puts a tile at the middle of the box around the boundary and cuts equal tiles at both ends."
+  height:
+    type: "length"
+    default: 2.7
+    label: "Height of the underside"
+    group: "Size"
+    limits:
+      min: 1.8
+      max: 10
+    description: "Underside of the ceiling above the storey. Illustrative default 2.7 m, to_verify."
+  soffit_height:
+    type: "length"
+    default: 3.2
+    label: "Soffit of the slab above"
+    group: "Size"
+    limits:
+      min: 1.9
+      max: 12
+    description: "Height of the underside of the slab or roof above the storey; the void depth comes from it. Illustrative default, to_verify."
+  obstruction_depth:
+    type: "length"
+    default: 0.0
+    label: "Deepest item in the void"
+    group: "Size"
+    limits:
+      min: 0
+      max: 3
+    description: "Depth of the deepest beam, duct or other item above the ceiling, measured down from the soffit (data). The void must be at least this deep."
+  tile_thickness:
+    type: "length"
+    default: 0.015
+    label: "Tile or board thickness"
+    group: "Size"
+    limits:
+      min: 0.005
+      max: 0.05
+    description: "Illustrative default, to_verify."
+  tile_material:
+    type: "material"
+    default: "mineral_wool"
+    label: "Tile"
+    group: "Materials"
+    options: "materials"
+    description: "Used by the exposed and concealed grid systems; plasterboard always uses plasterboard."
+  grid_material:
+    type: "material"
+    default: "steel"
+    label: "Grid and trim"
+    group: "Materials"
+    options: "materials"
+  grid_flange_width:
+    type: "length"
+    default: 0.024
+    label: "Flange width"
+    group: "Grid"
+    limits:
+      min: 0.01
+      max: 0.06
+    description: "Visible width of an exposed runner, or of the base of a concealed one. Illustrative default, to_verify."
+  grid_flange_thickness:
+    type: "length"
+    default: 0.0035
+    label: "Flange thickness"
+    group: "Grid"
+    limits:
+      min: 0.0005
+      max: 0.01
+    description: "Illustrative default, to_verify (a modelled solid; it also gives the thickness of the trim)."
+  grid_web_width:
+    type: "length"
+    default: 0.003
+    label: "Web width"
+    group: "Grid"
+    limits:
+      min: 0.0005
+      max: 0.01
+    description: "Illustrative default, to_verify."
+  grid_web_height:
+    type: "length"
+    default: 0.03
+    label: "Web height above a concealed flange"
+    group: "Grid"
+    visible: "system != \"exposed_grid\""
+    limits:
+      min: 0.01
+      max: 0.15
+    description: "An exposed web is as high as the tile is thick. Illustrative default, to_verify."
+  trim:
+    type: "choice"
+    default: "wall_angle"
+    label: "Perimeter trim"
+    group: "Trim"
+    visible: "system = \"exposed_grid\""
+    options:
+      - "wall_angle"
+      - "none"
+    option_labels:
+      wall_angle: "Wall angle"
+      none: "None"
+    description: "An angle round the boundary and round every hole. The boundary is the wall face; the horizontal leg lies inside it."
+  trim_width:
+    type: "length"
+    default: 0.024
+    label: "Trim horizontal leg"
+    group: "Trim"
+    visible: "system = \"exposed_grid\" and trim = \"wall_angle\""
+    limits:
+      min: 0.01
+      max: 0.06
+    description: "Illustrative default, to_verify."
+  trim_height:
+    type: "length"
+    default: 0.02
+    label: "Trim vertical leg"
+    group: "Trim"
+    visible: "system = \"exposed_grid\" and trim = \"wall_angle\""
+    limits:
+      min: 0.01
+      max: 0.06
+    description: "Height of the vertical leg above the underside of the ceiling. Illustrative default, to_verify."
+slots:
+  boundary:
+    type: "polygon"
+    plane: "xy"
+    default:
+      - [0.0, 0.0]
+      - [6.0, 0.0]
+      - [6.0, 4.0]
+      - [0.0, 4.0]
+    rules:
+      closed: true
+      non_self_intersecting: true
+  holes:
+    type: "polygon_list"
+    plane: "xy"
+    default: []
+    rules:
+      inside: "boundary"
+rules:
+  derived:
+    exposed: "system = \"exposed_grid\""
+    trim_on: "exposed and trim = \"wall_angle\""
+    tile_mat: "if system = \"plasterboard\" then \"plasterboard\" else tile_material"
+    ft: "grid_flange_thickness"
+    x0: "min(for p in boundary return p[1])"
+    x1: "max(for p in boundary return p[1])"
+    y0: "min(for p in boundary return p[2])"
+    y1: "max(for p in boundary return p[2])"
+    size_x: "x1 - x0"
+    size_y: "y1 - y0"
+    off_x: "if grid_origin = \"centred\" then (size_x / 2 - module_x / 2) - floor((size_x / 2 - module_x / 2) / module_x) * module_x else 0"
+    off_y: "if grid_origin = \"centred\" then (size_y / 2 - module_y / 2) - floor((size_y / 2 - module_y / 2) / module_y) * module_y else 0"
+    k0_x: "if off_x < 0.000001 then 1 else 0"
+    k0_y: "if off_y < 0.000001 then 1 else 0"
+    kmax_x: "ceiling((size_x - off_x) / module_x - 0.000001) - 1"
+    kmax_y: "ceiling((size_y - off_y) / module_y - 0.000001) - 1"
+    xs:
+      expr: "if system = \"plasterboard\" then [] else for k in k0_x..kmax_x return x0 + off_x + k * module_x"
+      note: "x of the lines of the cross tees. Plasterboard has channels along x only."
+    ys:
+      expr: "for k in k0_y..kmax_y return y0 + off_y + k * module_y"
+      note: "y of the runners (main runners, channels)."
+    first_x: "if off_x < 0.000001 then module_x else off_x"
+    first_y: "if off_y < 0.000001 then module_y else off_y"
+    last_x: "size_x - off_x - kmax_x * module_x"
+    last_y: "size_y - off_y - kmax_y * module_y"
+    cut_min:
+      expr: "min([first_x / module_x, last_x / module_x, first_y / module_y, last_y / module_y])"
+      note: "The smallest cut tile at the ends of the box around the boundary, as a fraction of the module (a rectangle is exact; for other boundaries it is the box)."
+    trim_inset: "if trim_on then trim_width else 0"
+    tile_inset: "if trim_on then ft else 0"
+    zf0: "if exposed then height else height + tile_thickness"
+    zf1: "zf0 + ft"
+    tile_z0: "if exposed then zf1 else height"
+    tile_z1: "tile_z0 + tile_thickness"
+    web_top: "if exposed then tile_z1 else zf1 + grid_web_height"
+    ceiling_top: "max(tile_z1, web_top)"
+    void_depth:
+      expr: "soffit_height - ceiling_top"
+      note: "From the top of the ceiling (tiles or grid) to the soffit of the slab above."
+    gross_area: "abs(sum(for i in 1..count(boundary) return boundary[i][1] * boundary[modulo(i, count(boundary)) + 1][2] - boundary[modulo(i, count(boundary)) + 1][1] * boundary[i][2])) / 2"
+    holes_area: "sum(append(for h in holes return abs(sum(for i in 1..count(h) return h[i][1] * h[modulo(i, count(h)) + 1][2] - h[modulo(i, count(h)) + 1][1] * h[i][2])) / 2, 0))"
+    net_area: "gross_area - holes_area"
+    perimeter: "sum(for i in 1..count(boundary) return sqrt((boundary[modulo(i, count(boundary)) + 1][1] - boundary[i][1]) ** 2 + (boundary[modulo(i, count(boundary)) + 1][2] - boundary[i][2]) ** 2))"
+    clear_height: "height"
+  checks:
+    boundary_points:
+      expr: "count(boundary) >= 3"
+      severity: "error"
+      message: "The boundary needs at least three points."
+    bigger_than_module:
+      expr: "size_x > module_x and size_y > module_y"
+      severity: "error"
+      message: "The boundary is not bigger than one module."
+    soffit_above_ceiling:
+      expr: "void_depth > 0"
+      severity: "error"
+      message: "The soffit is at or below the top of the ceiling: raise the soffit or lower the ceiling."
+    void_fits_items:
+      expr: "void_depth >= obstruction_depth"
+      severity: "warning"
+      message: "The void is shallower than the deepest item above the ceiling."
+    cut_tiles:
+      expr: "cut_min >= 0.5 - 0.000001"
+      severity: "warning"
+      message: "A cut tile at the perimeter is smaller than half a module: centre the grid or move its origin."
+    trim_fits:
+      expr: "not(trim_on) or (trim_height > ft and 2 * trim_width < min(size_x, size_y))"
+      severity: "error"
+      message: "The trim does not fit: its vertical leg must be higher than the flange thickness and its horizontal legs must leave room inside the boundary."
+    web_in_flange:
+      expr: "grid_web_width < grid_flange_width"
+      severity: "error"
+      message: "The web is as wide as the flange."
+    flange_in_module:
+      expr: "grid_flange_width < min(module_x, module_y)"
+      severity: "error"
+      message: "The flange is as wide as the module."
+  rulesets: {}
+recipe:
+  region:
+    op: "difference"
+    plane: "xy"
+    args:
+      a: "polygon(boundary)"
+      b: "for h in holes return polygon(h)"
+  grid_region:
+    op: "offset"
+    plane: "xy"
+    args:
+      shape: "region"
+      distance: "-trim_inset"
+      join: "\"mitre\""
+    note: "Where the grid runs: the region less the horizontal legs of the trim."
+  tile_region:
+    op: "offset"
+    plane: "xy"
+    args:
+      shape: "region"
+      distance: "-tile_inset"
+      join: "\"mitre\""
+    note: "Where the tiles lie: the region less the vertical leg of the trim."
+  outside_grid:
+    op: "difference"
+    plane: "xy"
+    args:
+      a: "rectangle([x0 - 1, y0 - 1], [x1 + 1, y1 + 1])"
+      b: "grid_region"
+  outside_zone:
+    op: "extrude"
+    plane: "xy"
+    args:
+      profile: "outside_grid"
+      from: "height - 0.1"
+      to: "ceiling_top + 0.1"
+  main_flanges:
+    op: "for_each"
+    args:
+      items: "ys"
+      as: "y"
+      do: "box([x0, y - grid_flange_width / 2, zf0], [x1, y + grid_flange_width / 2, zf1])"
+  main_webs:
+    op: "for_each"
+    args:
+      items: "ys"
+      as: "y"
+      do: "box([x0, y - grid_web_width / 2, zf1], [x1, y + grid_web_width / 2, web_top])"
+  tee_flanges_raw:
+    op: "for_each"
+    args:
+      items: "xs"
+      as: "x"
+      do: "box([x - grid_flange_width / 2, y0, zf0], [x + grid_flange_width / 2, y1, zf1])"
+  tee_webs_raw:
+    op: "for_each"
+    args:
+      items: "xs"
+      as: "x"
+      do: "box([x - grid_web_width / 2, y0, zf1], [x + grid_web_width / 2, y1, web_top])"
+  tee_flanges:
+    op: "difference"
+    args:
+      a: "tee_flanges_raw"
+      b: "main_flanges"
+    note: "Cross tees stop at the flange of the main runner."
+  tee_webs:
+    op: "difference"
+    args:
+      a: "tee_webs_raw"
+      b: "main_webs"
+    note: "Cross tees stop at the web of the main runner."
+  runners:
+    op: "difference"
+    args:
+      a: "concatenate(main_flanges, main_webs)"
+      b: "outside_zone"
+    note: "Main runners (or channels) clipped to the grid region."
+  tees:
+    op: "difference"
+    args:
+      a: "concatenate(tee_flanges, tee_webs)"
+      b: "outside_zone"
+    note: "Cross tees clipped to the grid region."
+  board:
+    op: "extrude"
+    plane: "xy"
+    args:
+      profile: "tile_region"
+      from: "tile_z0"
+      to: "tile_z1"
+    note: "The ceiling as one slab (low detail, and concealed grid and plasterboard)."
+  tile_slab:
+    op: "extrude"
+    plane: "xy"
+    args:
+      profile: "grid_region"
+      from: "tile_z0"
+      to: "tile_z1"
+    note: "The tiles inside the trim."
+  tiles:
+    op: "difference"
+    args:
+      a: "tile_slab"
+      b: "if exposed then concatenate(main_webs, tee_webs_raw) else []"
+    note: "Exposed grid: the slab less the webs, so each tile ends exactly on a web."
+  tile_rim:
+    op: "extrude"
+    plane: "xy"
+    when: "trim_on"
+    args:
+      profile: "difference(tile_region, grid_region)"
+      from: "tile_z0"
+      to: "tile_z1"
+    note: "The strip of tile above the horizontal legs of the trim, with no web in it."
+  trim_flange:
+    op: "extrude"
+    plane: "xy"
+    when: "trim_on"
+    args:
+      profile: "difference(region, grid_region)"
+      from: "zf0"
+      to: "zf1"
+  trim_leg:
+    op: "extrude"
+    plane: "xy"
+    when: "trim_on"
+    args:
+      profile: "difference(region, tile_region)"
+      from: "zf1"
+      to: "height + trim_height"
+  plan_outline:
+    op: "boundary_curves"
+    plane: "xy"
+    args:
+      region: "region"
+  plan_main:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "ys"
+      as: "y"
+      do: "rectangle([x0, y - (if exposed then grid_flange_width else grid_web_width) / 2], [x1, y + (if exposed then grid_flange_width else grid_web_width) / 2])"
+  plan_tees:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "xs"
+      as: "x"
+      do: "rectangle([x - (if exposed then grid_flange_width else grid_web_width) / 2, y0], [x + (if exposed then grid_flange_width else grid_web_width) / 2, y1])"
+  plan_grid:
+    op: "difference"
+    plane: "xy"
+    args:
+      a: "union(concatenate(plan_main, plan_tees))"
+      b: "outside_grid"
+  plan_trim:
+    op: "boundary_curves"
+    plane: "xy"
+    when: "trim_on"
+    args:
+      region: "grid_region"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "board"
+        material: "tile_mat"
+        part: "Ceiling"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "tiles"
+        material: "tile_mat"
+        part: "Tiles"
+      - geometry: "runners"
+        material: "grid_material"
+        part: "Main runners"
+      - geometry: "tees"
+        material: "grid_material"
+        part: "Cross tees"
+      - geometry: "tile_rim"
+        material: "tile_mat"
+        part: "Tile edge"
+      - geometry: "trim_flange"
+        material: "grid_material"
+        part: "Trim flange"
+      - geometry: "trim_leg"
+        material: "grid_material"
+        part: "Trim leg"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "tiles"
+        material: "tile_mat"
+        part: "Tiles"
+      - geometry: "runners"
+        material: "grid_material"
+        part: "Main runners"
+      - geometry: "tees"
+        material: "grid_material"
+        part: "Cross tees"
+      - geometry: "tile_rim"
+        material: "tile_mat"
+        part: "Tile edge"
+      - geometry: "trim_flange"
+        material: "grid_material"
+        part: "Trim flange"
+      - geometry: "trim_leg"
+        material: "grid_material"
+        part: "Trim leg"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_grid"
+        class: "projected"
+    note: "Reflected ceiling plan: the outline and the grid lines (or the tile joints)."
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_grid"
+        class: "projected"
+      - geometry: "plan_trim"
+        class: "projected"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+    note: "The ceiling line with tiles, grid and trim, and the void above it."
+handles:
+  - slot: "boundary"
+    kind: "points"
+    view:
+      - "plan"
+  - slot: "holes"
+    kind: "points"
+    view:
+      - "plan"
+materials:
+  - "mineral_wool"
+  - "plasterboard"
+  - "steel"
