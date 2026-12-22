@@ -1,6 +1,6 @@
 id: "railing-guard"
 name: "Railing / guard"
-version: "0.4.0"
+version: "0.5.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-07"
@@ -193,7 +193,7 @@ parameters:
     default: 0.016
     label: "Baluster or rail diameter"
     group: "Infill"
-    visible: "infill = \"balusters\" or infill = \"rails\""
+    visible: "(infill = \"balusters\" or infill = \"rails\") and infill_shape != \"drawn\""
     limits:
       min: 0.008
       max: 0.05
@@ -206,10 +206,12 @@ parameters:
     options:
       - "round"
       - "square"
+      - "drawn"
     option_labels:
       round: "Round"
       square: "Square"
-    description: "Round (the diameter above) or square (the size above is the side)."
+      drawn: "Drawn outline"
+    description: "Round (the diameter above), square (the size above is the side) or a drawn outline (lines and arcs, with holes; its size is the box around it and the diameter and the turn are not used). The outline is the section across the member: for a baluster u is along the stretch and v across it, for a bar u is across the path and v up."
   infill_turn:
     type: "angle"
     default: 0.0
@@ -515,6 +517,21 @@ parameters:
     group: "Materials"
     options: "materials"
 slots:
+  infill_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.008, -0.008], [0.008, -0.008], [0.008, 0.008], [-0.008, 0.008]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Closed outline of a drawn baluster or bar (infill_shape drawn), in metres: lines and arcs, or a circle (proposal 0012). The section across the member: for a baluster, seen from above, u is along the stretch of the path and v across it to the left; for a bar, u is across the path to the left and v up. The size is the box around the true outline, and the centre of that box is on the baluster point or the bar line."
+  infill_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "infill_outline"
+    description: "Holes of a drawn baluster or bar: closed outlines inside the outline, lines and arcs."
   post_outline:
     type: "curve_loop"
     plane: "profile"
@@ -580,8 +597,14 @@ rules:
       expr: "if rail_shape = \"drawn\" then rail_box.size[1] else rail_w"
       note: "Width of the top rail across the path."
     rail_rad: "if rail_shape = \"drawn\" then 0 else if rail_shape = \"square\" then top_rail_diameter * sqrt(2) / 2 else top_rail_diameter / 2"
+    infill_box:
+      expr: "bounds(infill_outline)"
+      note: "The box around the true outline of a drawn baluster or bar (proposal 0016)."
+    infill_outline_shift:
+      expr: "[-infill_box.centre[1], -infill_box.centre[2]]"
+      note: "Moves a drawn outline so that the centre of its box is on the baluster point or the bar line."
     infill_w:
-      expr: "if infill_shape = \"square\" then infill_diameter * (abs(cos(infill_turn)) + abs(sin(infill_turn))) else infill_diameter"
+      expr: "if infill_shape = \"drawn\" then (if infill = \"balusters\" then infill_box.size[1] else infill_box.size[2]) else if infill_shape = \"square\" then infill_diameter * (abs(cos(infill_turn)) + abs(sin(infill_turn))) else infill_diameter"
       note: "Width of a baluster or bar across and along its stretch (it grows when it is turned)."
     pd:
       expr: "for k in 1..n_seg return [(path[k + 1][1] - path[k][1]) / max(sqrt((path[k + 1][1] - path[k][1]) ** 2 + (path[k + 1][2] - path[k][2]) ** 2), 1e-9), (path[k + 1][2] - path[k][2]) / max(sqrt((path[k + 1][1] - path[k][1]) ** 2 + (path[k + 1][2] - path[k][2]) ** 2), 1e-9)]"
@@ -610,7 +633,7 @@ rules:
       note: "Baluster centre-to-centre spacing."
     panel_bottom: "if infill = \"glass\" and glass_fixing = \"base_channel\" then 0.02 else bottom_gap"
     seg_len: "for i in 1..n_seg return sqrt((gpath[i + 1][1] - gpath[i][1]) ** 2 + (gpath[i + 1][2] - gpath[i][2]) ** 2 + (gpath[i + 1][3] - gpath[i][3]) ** 2)"
-    infill_size: "if infill = \"glass\" or infill = \"mesh\" then panel_thickness else infill_w"
+    infill_size: "if infill = \"glass\" or infill = \"mesh\" then panel_thickness else if infill_shape = \"drawn\" then (if infill = \"balusters\" then infill_box.size[2] else infill_box.size[1]) else infill_w"
     post_off:
       expr: "if post_place = \"outside\" then post_w / 2 + post_distance else if post_place = \"inside\" then -(post_w / 2 + post_distance) else post_distance"
       note: "Post centre across the path, outward positive."
@@ -765,6 +788,10 @@ rules:
       note: "Two round sections per rail stretch, each cut by the mitre plane at its end, so corners close without a notch."
     plan_path: "for p in gpath return [p[1], p[2]]"
   checks:
+    infill_outline_area:
+      expr: "infill_shape != \"drawn\" or (area(infill_outline) != null and area(infill_outline) - sum(concatenate([0], for h in infill_holes return area(h))) > 0)"
+      severity: "error"
+      message: "A drawn baluster or bar outline must enclose an area, and its holes must leave some."
     post_outline_area:
       expr: "post_shape != \"drawn\" or (area(post_outline) != null and area(post_outline) - sum(concatenate([0], for h in post_holes return area(h))) > 0)"
       severity: "error"
@@ -852,12 +879,27 @@ recipe:
     note: "Each stretch of the round top rail, mitred at the corners."
   balusters:
     op: "for_each"
-    when: "infill = \"balusters\" and has_infill"
+    when: "infill = \"balusters\" and has_infill and infill_shape != \"drawn\""
     args:
       items: "balusters_g"
       as: "q"
       index: "n"
       do: "if infill_shape = \"square\" then extrude(polygon([[q.x + (bal_e1[n][1] - bal_e1[n][2]) * infill_diameter / 2, q.y + (bal_e1[n][2] + bal_e1[n][1]) * infill_diameter / 2], [q.x + (-bal_e1[n][1] - bal_e1[n][2]) * infill_diameter / 2, q.y + (-bal_e1[n][2] + bal_e1[n][1]) * infill_diameter / 2], [q.x + (-bal_e1[n][1] + bal_e1[n][2]) * infill_diameter / 2, q.y + (-bal_e1[n][2] - bal_e1[n][1]) * infill_diameter / 2], [q.x + (bal_e1[n][1] + bal_e1[n][2]) * infill_diameter / 2, q.y + (bal_e1[n][2] - bal_e1[n][1]) * infill_diameter / 2]]), q.g, q.z + infill_top - baluster_top_gap) else cylinder([q.x, q.y, q.g], [q.x, q.y, q.z + infill_top - baluster_top_gap], infill_diameter / 2)"
+  balusters_drawn:
+    op: "for_each"
+    when: "infill = \"balusters\" and has_infill and infill_shape = \"drawn\""
+    args:
+      items: "balusters_g"
+      as: "q"
+      do: "extrude(move(rotate(move(difference(region(infill_outline), for h in infill_holes return region(h)), infill_outline_shift), [0, 0], atan2(pd[q.s][2], pd[q.s][1])), [q.x, q.y]), q.g, q.z + infill_top - baluster_top_gap)"
+    note: "Drawn balusters: the outline turned square to its stretch."
+  infill_profile_drawn:
+    op: "union"
+    plane: "profile"
+    when: "infill = \"rails\" and has_infill and infill_shape = \"drawn\""
+    args:
+      items: "[move(difference(region(infill_outline), for h in infill_holes return region(h)), infill_outline_shift)]"
+    note: "The section of a drawn bar in its own plane: u across the path, v up."
   infill_profile:
     op: "circle"
     plane: "profile"
@@ -878,7 +920,7 @@ recipe:
     args:
       items: "rail_levels"
       as: "z"
-      do: "if infill_shape = \"square\" then sweep(infill_profile_square, for p in ipath return [p[1], p[2], p[3] + z], infill_turn) else sweep(infill_profile, for p in ipath return [p[1], p[2], p[3] + z])"
+      do: "if infill_shape = \"drawn\" then sweep(infill_profile_drawn, for p in ipath return [p[1], p[2], p[3] + z]) else if infill_shape = \"square\" then sweep(infill_profile_square, for p in ipath return [p[1], p[2], p[3] + z], infill_turn) else sweep(infill_profile, for p in ipath return [p[1], p[2], p[3] + z])"
   mesh_wires:
     op: "for_each"
     when: "infill = \"mesh\" and has_infill"
@@ -977,6 +1019,9 @@ representations:
       - geometry: "balusters"
         material: "material"
         part: "Infill"
+      - geometry: "balusters_drawn"
+        material: "material"
+        part: "Infill"
       - geometry: "rails"
         material: "material"
         part: "Infill"
@@ -1014,6 +1059,9 @@ representations:
         material: "material"
         part: "Top rail"
       - geometry: "balusters"
+        material: "material"
+        part: "Infill"
+      - geometry: "balusters_drawn"
         material: "material"
         part: "Infill"
       - geometry: "rails"
