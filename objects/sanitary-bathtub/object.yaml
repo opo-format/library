@@ -295,11 +295,18 @@ recipe:
       profile: "bowl_outline"
       from: "bowl_bottom"
       to: "rim_height + 0.01"
+  waste_hole:
+    op: "cylinder"
+    args:
+      start: "[waste_x, width / 2, rim_height + 0.01]"
+      end: "waste_to"
+      radius: "waste_size / 2"
+    note: "The hole in the tub floor that the waste pipe passes through."
   tub:
     op: "difference"
     args:
       a: "shell"
-      b: "bowl_cut"
+      b: "[bowl_cut, waste_hole]"
   panel_front:
     op: "box"
     when: "has_panel"
