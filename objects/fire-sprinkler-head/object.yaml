@@ -166,15 +166,22 @@ parameters:
     group: "Materials"
     options: "materials"
 slots: {}
+values:
+  body_radius: {value: 0.012, status: illustrative, note: "Radius of the threaded body of the head (also the least deflector size the check accepts is twice this); illustrative drawn size, no maker table entered."}
+  deflector_thickness: {value: 0.003, status: illustrative, note: "Thickness of the deflector disc; illustrative drawn size, no maker table entered."}
+  cover_plate_thickness: {value: 0.003, status: illustrative, note: "Thickness of the cover plate of a concealed head; illustrative drawn size, no maker table entered."}
+  bulb_radius: {value: 0.003, status: illustrative, note: "Radius of the glass bulb or fusible link between body and deflector; illustrative drawn size, no maker table entered."}
+  label_gap: {value: 0.04, status: illustrative, note: "Gap between the symbol and the plan text above it; illustrative drawn size, no maker table entered."}
+  code_text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code text in the plan; illustrative drawing size."}
 rules:
   derived:
     ceil_z: "level.height"
     fy:
       expr: "host.face_front"
       note: "Front face of the host wall: the back of a sidewall head sits on it. Only the sidewall kind uses it."
-    r_body: "0.012"
-    t_defl: "0.003"
-    t_plate: "0.003"
+    r_body: "body_radius"
+    t_defl: "deflector_thickness"
+    t_plate: "cover_plate_thickness"
     s1: "body_length"
     s2: "body_length + bulb_length"
     s3: "body_length + bulb_length + t_defl"
@@ -214,7 +221,7 @@ recipe:
     args:
       start: "[0, 0, ceil_z - s2]"
       end: "[0, 0, ceil_z - s1]"
-      radius: "0.003"
+      radius: "bulb_radius"
   pendent_deflector:
     op: "cylinder"
     when: "kind = \"pendent\""
@@ -242,7 +249,7 @@ recipe:
     args:
       start: "[0, 0, base_z + s1]"
       end: "[0, 0, base_z + s2]"
-      radius: "0.003"
+      radius: "bulb_radius"
   upright_deflector:
     op: "cylinder"
     when: "kind = \"upright\""
@@ -263,7 +270,7 @@ recipe:
     args:
       start: "[0, fy + s1, base_z]"
       end: "[0, fy + s2, base_z]"
-      radius: "0.003"
+      radius: "bulb_radius"
   side_deflector:
     op: "cylinder"
     when: "kind = \"sidewall\""
@@ -324,9 +331,9 @@ recipe:
     plane: "xy"
     when: "symbol_code != \"\""
     args:
-      at: "[0, if kind = \"sidewall\" then fy + s3 + 0.04 else deflector_diameter / 2 + 0.04]"
+      at: "[0, if kind = \"sidewall\" then fy + s3 + label_gap else deflector_diameter / 2 + label_gap]"
       value: "symbol_code"
-      height: "0.0025"
+      height: "code_text_height"
 representations:
   model.low:
     context: "model"
