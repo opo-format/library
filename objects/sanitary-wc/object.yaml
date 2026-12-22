@@ -1,11 +1,15 @@
 id: "sanitary-wc"
 name: "WC"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "F-01"
-ifc:
-  class: "IfcSanitaryTerminal"
-  predefinedType: "TOILETPAN"
+description: "WC pan with seat and lid, floor-standing or wall-hung, with a close-coupled, concealed or high-level cistern. Concealed cistern shows as a wall frame (outline only) and a flush plate; plan shows the pan, seat, cistern and a clearance zone. All sizes are illustrative design values, not maker or norm values; each is to_verify against EN 33, EN 997 and maker data before the object is stable."
+tags:
+  - "sanitary"
+  - "wc"
+  - "toilet"
+template: "IfcSanitaryTerminal"
 sheet:
   scope: "Floor-standing (close-coupled or back-to-wall) and wall-hung WC with concealed or exposed cistern, seat and lid, flush plate; clearance zone."
   not_in_scope:
@@ -17,3 +21,451 @@ sheet:
   rules: "`accessibility`: seat height range, centreline to side wall (ADA 16\"–18\"), free space beside (ISO 21542 *(to verify)*), clearance zone (ADA 60\" × 56\" wall-hung / 59\" floor-standing)."
   sizes: "EU wall-hung projections about 0.48–0.56 m, extended accessible pans about 0.70 m *(from maker data, typical)* · US elongated / round bowls: projection about 28\"–30\" *(to verify)*; seat heights standard 15\" and \"comfort height\" 17\"–19\"."
   lod: "3D: low box · medium pan, seat, cistern box · high pan form, seat/lid, flush plate. Plan: low outline · medium outline + seat + cistern (dashed if concealed) · high outline from 3D. Clearance zone: plan annotation at medium/high."
+parameters:
+  mounting:
+    type: "choice"
+    default: "floor"
+    label: "Mounting"
+    group: "Type"
+    options:
+      - "floor"
+      - "wall_hung"
+    option_labels:
+      floor: "Floor-standing"
+      wall_hung: "Wall-hung"
+  cistern:
+    type: "choice"
+    default: "close_coupled"
+    label: "Cistern"
+    group: "Type"
+    options:
+      - "concealed"
+      - "close_coupled"
+      - "high_level"
+    option_labels:
+      concealed: "Concealed (in the wall)"
+      close_coupled: "Close-coupled (on the pan)"
+      high_level: "High-level (on the wall)"
+  projection:
+    type: "length"
+    default: 0.52
+    label: "Projection (wall to front of pan)"
+    group: "Size"
+    limits:
+      min: 0.4
+      max: 0.8
+    description: "Illustrative default, to_verify against EN 33 and maker data (wall-hung about 0.48-0.56 m, extended accessible pans about 0.70 m)."
+  pan_width:
+    type: "length"
+    default: 0.36
+    label: "Pan width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.5
+    description: "Illustrative default, to_verify."
+  seat_height:
+    type: "length"
+    default: 0.42
+    label: "Seat height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.55
+    description: "Top of the seat above the floor. Illustrative default, to_verify (standard 0.40-0.42 m; accessible 0.46-0.48 m)."
+  seat_thickness:
+    type: "length"
+    default: 0.03
+    label: "Seat thickness"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.08
+  lid_thickness:
+    type: "length"
+    default: 0.02
+    label: "Lid thickness"
+    group: "Size"
+    limits:
+      min: 0.005
+      max: 0.05
+  pan_bottom:
+    type: "length"
+    default: 0.25
+    label: "Underside of a wall-hung pan"
+    group: "Size"
+    visible: "mounting = \"wall_hung\""
+    limits:
+      min: 0.05
+      max: 0.4
+    description: "Illustrative default, to_verify."
+  cistern_depth:
+    type: "length"
+    default: 0.2
+    label: "Cistern depth (close-coupled and high-level)"
+    group: "Cistern"
+    visible: "cistern != \"concealed\""
+    limits:
+      min: 0.1
+      max: 0.4
+    description: "Illustrative default, to_verify."
+  cistern_height:
+    type: "length"
+    default: 0.35
+    label: "Cistern height"
+    group: "Cistern"
+    visible: "cistern != \"concealed\""
+    limits:
+      min: 0.15
+      max: 0.6
+    description: "Illustrative default, to_verify."
+  high_level_bottom:
+    type: "length"
+    default: 1.8
+    label: "High-level cistern underside above floor"
+    group: "Cistern"
+    visible: "cistern = \"high_level\""
+    limits:
+      min: 1.2
+      max: 2.4
+    description: "Illustrative default, to_verify."
+  frame_depth:
+    type: "length"
+    default: 0.15
+    label: "Frame depth (concealed cistern)"
+    group: "Cistern"
+    visible: "cistern = \"concealed\""
+    limits:
+      min: 0.08
+      max: 0.3
+    description: "Depth of the installation frame behind the wall face. Illustrative default, to_verify."
+  frame_width:
+    type: "length"
+    default: 0.5
+    label: "Frame width (concealed cistern)"
+    group: "Cistern"
+    visible: "cistern = \"concealed\""
+    limits:
+      min: 0.3
+      max: 0.8
+    description: "Outline only. Illustrative default, to_verify."
+  flush_plate_height:
+    type: "length"
+    default: 1.0
+    label: "Flush plate centre above floor"
+    group: "Cistern"
+    visible: "cistern = \"concealed\""
+    limits:
+      min: 0.6
+      max: 1.4
+    description: "Illustrative default, to_verify."
+  flush_plate_width:
+    type: "length"
+    default: 0.2
+    label: "Flush plate width"
+    group: "Cistern"
+    visible: "cistern = \"concealed\""
+    limits:
+      min: 0.1
+      max: 0.4
+  flush_plate_height_size:
+    type: "length"
+    default: 0.15
+    label: "Flush plate height"
+    group: "Cistern"
+    visible: "cistern = \"concealed\""
+    limits:
+      min: 0.08
+      max: 0.3
+  clearance_front:
+    type: "length"
+    default: 0.6
+    label: "Clearance in front of the pan"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 2
+    description: "Illustrative default, to_verify against ISO 21542 and the accessibility rule-set (ADA 60 in x 56 in wall-hung, 59 in floor-standing)."
+  clearance_side:
+    type: "length"
+    default: 0.2
+    label: "Clearance at each side"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 1
+    description: "Illustrative default, to_verify."
+  symbol_code:
+    type: "text"
+    default: "WC"
+    label: "Plan symbol code"
+    group: "Drawing"
+  pan_material:
+    type: "material"
+    default: "vitreous_china"
+    label: "Pan and cistern"
+    group: "Materials"
+    options: "materials"
+  seat_material:
+    type: "material"
+    default: "plastic"
+    label: "Seat and lid"
+    group: "Materials"
+    options: "materials"
+  plate_material:
+    type: "material"
+    default: "plastic"
+    label: "Flush plate"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    pan_low: "if mounting = \"floor\" then 0 else pan_bottom"
+    seat_start: "if cistern = \"close_coupled\" then cistern_depth else 0.05"
+    cistern_low: "if cistern = \"high_level\" then high_level_bottom else seat_height"
+    frame_top: "flush_plate_height + 0.6"
+  checks:
+    pan_under_seat:
+      expr: "pan_low < seat_height - seat_thickness"
+      severity: "error"
+      message: "The pan underside is above the seat."
+    projection_fits:
+      expr: "projection > seat_start + 0.15"
+      severity: "error"
+      message: "The projection is too short for the cistern and the seat."
+    plate_on_frame:
+      expr: "cistern != \"concealed\" or flush_plate_height_size + 0.1 < frame_top"
+      severity: "error"
+      message: "The flush plate does not fit on the frame."
+recipe:
+  pan:
+    op: "box"
+    args:
+      min: "[-pan_width / 2, 0, pan_low]"
+      max: "[pan_width / 2, projection, seat_height - seat_thickness]"
+  seat:
+    op: "box"
+    args:
+      min: "[-pan_width / 2, seat_start, seat_height - seat_thickness]"
+      max: "[pan_width / 2, projection, seat_height]"
+  lid:
+    op: "box"
+    args:
+      min: "[-pan_width / 2, seat_start, seat_height]"
+      max: "[pan_width / 2, projection, seat_height + lid_thickness]"
+  cistern_box:
+    op: "box"
+    when: "cistern != \"concealed\""
+    args:
+      min: "[-pan_width / 2, 0, cistern_low]"
+      max: "[pan_width / 2, cistern_depth, cistern_low + cistern_height]"
+  flush_pipe:
+    op: "cylinder"
+    when: "cistern = \"high_level\""
+    args:
+      start: "[0, cistern_depth / 2, cistern_low]"
+      end: "[0, cistern_depth / 2, seat_height + lid_thickness]"
+      radius: "0.0225"
+  frame:
+    op: "box"
+    when: "cistern = \"concealed\""
+    args:
+      min: "[-frame_width / 2, -frame_depth, 0]"
+      max: "[frame_width / 2, 0, frame_top]"
+  plate:
+    op: "box"
+    when: "cistern = \"concealed\""
+    args:
+      min: "[-flush_plate_width / 2, -0.01, flush_plate_height - flush_plate_height_size / 2]"
+      max: "[flush_plate_width / 2, 0.005, flush_plate_height + flush_plate_height_size / 2]"
+  plan_pan:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-pan_width / 2, 0]"
+      max: "[pan_width / 2, projection]"
+  plan_seat:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-pan_width / 2 + 0.03, seat_start + 0.03]"
+      max: "[pan_width / 2 - 0.03, projection - 0.02]"
+  plan_cistern:
+    op: "rectangle"
+    plane: "xy"
+    when: "cistern != \"concealed\""
+    args:
+      min: "[-pan_width / 2, 0]"
+      max: "[pan_width / 2, cistern_depth]"
+  plan_frame:
+    op: "rectangle"
+    plane: "xy"
+    when: "cistern = \"concealed\""
+    args:
+      min: "[-frame_width / 2, -frame_depth]"
+      max: "[frame_width / 2, 0]"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-pan_width / 2 - clearance_side, projection]"
+      max: "[pan_width / 2 + clearance_side, projection + clearance_front]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, projection / 2]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pan"
+        material: "pan_material"
+        part: "Pan"
+      - geometry: "cistern_box"
+        material: "pan_material"
+        part: "Cistern"
+      - geometry: "frame"
+        part: "Frame"
+        material: "pan_material"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pan"
+        material: "pan_material"
+        part: "Pan"
+      - geometry: "seat"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "cistern_box"
+        material: "pan_material"
+        part: "Cistern"
+      - geometry: "frame"
+        material: "pan_material"
+        part: "Frame"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pan"
+        material: "pan_material"
+        part: "Pan"
+      - geometry: "seat"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "lid"
+        material: "seat_material"
+        part: "Lid"
+      - geometry: "cistern_box"
+        material: "pan_material"
+        part: "Cistern"
+      - geometry: "flush_pipe"
+        material: "pan_material"
+        part: "Flush pipe"
+      - geometry: "frame"
+        material: "pan_material"
+        part: "Frame"
+      - geometry: "plate"
+        material: "plate_material"
+        part: "Flush plate"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_pan"
+        class: "projected"
+      - geometry: "plan_cistern"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_pan"
+        class: "projected"
+      - geometry: "plan_seat"
+        class: "projected"
+      - geometry: "plan_cistern"
+        class: "projected"
+      - geometry: "plan_frame"
+        class: "hidden"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_pan"
+        class: "projected"
+      - geometry: "plan_seat"
+        class: "projected"
+      - geometry: "plan_cistern"
+        class: "projected"
+      - geometry: "plan_frame"
+        class: "hidden"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+host:
+  is_host: false
+  mounting:
+    floor: "on_floor: back of the pan at the wall face"
+    wall_hung: "on_face: back of the pan on the wall face, underside at pan_bottom"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the back edge at the wall face, floor level; y points away from the wall."
+  clearance: "plan_clearance (annotation zone, used for clash checks; not exported as geometry)"
+materials:
+  - "vitreous_china"
+  - "plastic"
+ifc:
+  class: "IfcSanitaryTerminal"
+  predefinedType: "TOILETPAN"
+  parameter_pset: "OPO_Parameters"
