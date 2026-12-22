@@ -274,8 +274,8 @@ rules:
       note: "One entry per leaf, in the closed position: x0 (left edge), hx (hinge x), ang (turn about the hinge, degrees), mx and my (shift after the turn: folding leaves follow the hinge points, sliding panels run to their lane and position)."
     hinge_zs: "[z0 + 0.15, (z0 + z1) / 2, z1 - 0.15]"
     hinge_list:
-      expr: "if is_sliding then [] else flatten(for c in leaf_defs return for z in hinge_zs return {x: c.hx + c.mx, y: base_y + c.my, z: z})"
-      note: "Hinge pin centres, three to a leaf, at the hinge side of each leaf."
+      expr: "if is_sliding then [] else flatten(for c in leaf_defs return for z in hinge_zs return {x: (if c.x0 = c.hx then c.hx + fw / 2 else c.hx - fw / 2), y: leaf_front + 0.012, z: z, hx: c.hx, ang: c.ang, mx: c.mx, my: c.my})"
+      note: "Hinge pin centres in the closed position, three to a leaf: on the hinge-side stile, touching its front face (pin radius 0.012). With hx, ang, mx and my of the leaf, so each pin turns and moves with its leaf."
     slat_n: "max(1, floor((leaf_height - 2 * fw) / slat_pitch))"
     slat_zs: "for k in 0..(slat_n - 1) return z0 + fw + (k + 0.5) * (leaf_height - 2 * fw) / slat_n"
     slat_chord: "leaf_thickness * 0.9 / cos(slat_tilt)"
@@ -378,7 +378,7 @@ recipe:
     args:
       items: "hinge_list"
       as: "h"
-      do: "cylinder([h.x, h.y, h.z - 0.04], [h.x, h.y, h.z + 0.04], 0.012)"
+      do: "move(rotate(cylinder([h.x, h.y, h.z - 0.04], [h.x, h.y, h.z + 0.04], 0.012), [h.hx, base_y, 0], h.ang), [h.mx, h.my, 0])"
   track:
     op: "box"
     when: "is_sliding"
