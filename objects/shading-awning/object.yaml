@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P3"
 catalogue_id: "S-06"
-description: "Awning on the outside face of a wall, above a window, a door or a terrace: a folding-arm awning (roller tube with an optional hood or full cassette, a fabric sloping down to a front bar on straight jointed arms), a drop-arm awning (the same set hanging steeply in front of the opening) or a fixed Dutch awning (a rail on the wall, a fixed sloping canopy and a front bar). The width, the projection, the pitch, the extension (0 retracted, 1 fully out) and the mounting height are parameters; the valance hangs below the front bar and the headroom under it is checked. The fabric sits between the two arm lanes, the arms start on wall brackets and end on the front bar, so every part touches its neighbour exactly and none runs through another. All sizes are illustrative design values, not maker or norm values; none is cited, and EN 13561 and EN 12216 are named only as the product standards."
+description: "Awning on the outside face of a wall, above a window, a door or a terrace: a folding-arm awning (roller tube with an optional hood or full cassette, a fabric sloping down to a front bar on straight jointed arms), a drop-arm awning (the same set hanging steeply in front of the opening) or a fixed Dutch awning (a rail on the wall, a fixed sloping canopy and a front bar). The width, the projection, the pitch, the extension (0 retracted, 1 fully out) and the mounting height are parameters; the valance hangs below the front bar and the headroom under it is checked. The fabric sits between the two arm lanes, the arms start on wall brackets and end on the front bar, so every part touches its neighbour exactly and none runs through another. The status of each size (to verify) is in its status field; none is cited, and EN 13561 and EN 12216 are named only as the product standards."
 tags:
   - "shading"
   - "awning"
@@ -54,32 +54,32 @@ parameters:
       full: "Full cassette (closed box)"
   width:
     type: "length"
-    default: 3.0
+    default: {value: 3.0, status: to_verify, note: "Illustrative default, to verify."}
     label: "Width"
     group: "Size"
     limits:
       min: 0.5
       max: 12
-    description: "Overall width including the two arm lanes. The width of the opening or the terrace it covers plus the overhang is a project choice. Illustrative default, to_verify."
+    description: "Overall width including the two arm lanes. The width of the opening or the terrace it covers plus the overhang is a project choice."
   projection:
     type: "length"
-    default: 2.5
+    default: {value: 2.5, status: to_verify, note: "Default 2.5 m from the sheet; a project value, not a norm, to verify."}
     label: "Projection"
     group: "Size"
     limits:
       min: 0.3
       max: 6
-    description: "Horizontal reach from the wall face to the front bar when fully out. Default 2.5 m from the sheet; a project value, not a norm, to_verify."
+    description: "Horizontal reach from the wall face to the front bar when fully out."
   pitch:
     type: "angle"
-    default: 15
+    default: {value: 15, status: to_verify, note: "Default 15° from the sheet; a project value, not a norm, to verify."}
     label: "Pitch"
     group: "Size"
     visible: "kind != \"drop_arm\""
     limits:
       min: 0
       max: 60
-    description: "Fall of the fabric from the horizontal, measured out from the wall. Default 15° from the sheet; a project value, not a norm, to_verify."
+    description: "Fall of the fabric from the horizontal, measured out from the wall."
   extended:
     type: "number"
     default: 1
@@ -91,54 +91,53 @@ parameters:
       max: 1
   drop_angle:
     type: "angle"
-    default: 70
+    default: {value: 70, status: to_verify, note: "Illustrative default, to verify."}
     label: "Drop angle"
     group: "Size"
     visible: "kind = \"drop_arm\""
     limits:
       min: 30
       max: 85
-    description: "Angle of the fabric from the horizontal for a drop-arm awning. Illustrative default, to_verify."
+    description: "Angle of the fabric from the horizontal for a drop-arm awning."
   drop_length:
     type: "length"
-    default: 1.5
+    default: {value: 1.5, status: to_verify, note: "Illustrative default, to verify."}
     label: "Drop length"
     group: "Size"
     visible: "kind = \"drop_arm\""
     limits:
       min: 0.3
       max: 4
-    description: "Length of the fabric along its slope when fully out. Illustrative default, to_verify."
+    description: "Length of the fabric along its slope when fully out."
   mount_height:
     type: "length"
-    default: 3.2
+    default: {value: 3.2, status: to_verify, note: "Illustrative default, chosen so the default awning clears 2.0 m of headroom; to verify."}
     label: "Top of the housing above host base"
     group: "Placement"
     limits:
       min: 1
       max: 12
-    description: "Height of the top of the wall rail, hood or cassette above the host base. Illustrative default, chosen so the default awning clears 2.0 m of headroom; to_verify."
+    description: "Height of the top of the wall rail, hood or cassette above the host base."
   valance:
     type: "length"
-    default: 0.2
+    default: {value: 0.2, status: to_verify, note: "Illustrative default, to verify."}
     label: "Valance height"
     group: "Size"
     limits:
       min: 0
       max: 0.6
-    description: "Height of the valance hanging from the front bar. Illustrative default, to_verify."
+    description: "Height of the valance hanging from the front bar."
   headroom_min:
     type: "length"
-    default: 2.0
+    default: {value: 2.0, status: to_verify, note: "Project value from the sheet (2.0 m / 6'8\"), not a norm; to verify."}
     label: "Minimum headroom under the front bar"
     group: "Rules"
     limits:
       min: 0
       max: 4
-    description: "Project value from the sheet (2.0 m / 6'8\"), not a norm; to_verify."
   wind_class:
     type: "choice"
-    default: "not_given"
+    default: {value: "not_given", status: to_verify, note: "No class is entered: the class names (EN 13561) are to verify against the maker's data."}
     label: "Wind resistance class (data)"
     group: "Data"
     options:
@@ -153,72 +152,69 @@ parameters:
       class_1: "Class 1"
       class_2: "Class 2"
       class_3: "Class 3"
-    description: "Data only, from the maker (EN 13561 classes); it changes no geometry. The class names are to_verify."
+    description: "Data only, from the maker (EN 13561 classes); it changes no geometry."
   housing_size:
     type: "length"
-    default: 0.14
+    default: {value: 0.14, status: to_verify, note: "Illustrative default, to verify."}
     label: "Housing depth and height"
     group: "Size"
     visible: "kind != \"dutch\""
     limits:
       min: 0.1
       max: 0.3
-    description: "Depth and height of the hood or cassette, and height of the wall rail. Illustrative default, to_verify."
+    description: "Depth and height of the hood or cassette, and height of the wall rail."
   rail_thickness:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify."}
     label: "Wall rail thickness"
     group: "Size"
     limits:
       min: 0.01
       max: 0.08
-    description: "Illustrative default, to_verify."
   tube_radius:
     type: "length"
-    default: 0.045
+    default: {value: 0.045, status: to_verify, note: "Illustrative default, to verify."}
     label: "Roller tube radius"
     group: "Size"
     visible: "kind != \"dutch\" and cassette != \"full\""
     limits:
       min: 0.02
       max: 0.08
-    description: "Illustrative default, to_verify. The hood plate is 0.02 m thick and the housing depth must hold the tube."
+    description: "The hood plate is 0.02 m thick and the housing depth must hold the tube."
   arm_width:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: to_verify, note: "Illustrative default, to verify."}
     label: "Arm lane width"
     group: "Size"
     limits:
       min: 0.02
       max: 0.15
-    description: "Width of each side arm, across the awning. The fabric runs between the two arm lanes. Illustrative default, to_verify."
+    description: "Width of each side arm, across the awning. The fabric runs between the two arm lanes."
   arm_height:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: to_verify, note: "Illustrative default, to verify."}
     label: "Arm thickness"
     group: "Size"
     limits:
       min: 0.02
       max: 0.15
-    description: "Thickness of each arm, square to its slope. Illustrative default, to_verify."
+    description: "Thickness of each arm, square to its slope."
   fabric_thickness:
     type: "length"
-    default: 0.003
+    default: {value: 0.003, status: to_verify, note: "Illustrative default, to verify."}
     label: "Fabric thickness"
     group: "Size"
     limits:
       min: 0.001
       max: 0.01
-    description: "Illustrative default, to_verify."
   bar_depth:
     type: "length"
-    default: 0.06
+    default: {value: 0.06, status: to_verify, note: "Illustrative default, to verify."}
     label: "Front bar depth"
     group: "Size"
     limits:
       min: 0.03
       max: 0.15
-    description: "Illustrative default, to_verify."
   frame_material:
     type: "material"
     default: "aluminium"
@@ -227,11 +223,11 @@ parameters:
     options: "materials"
   fabric_material:
     type: "material"
-    default: "plastic"
+    default: {value: "plastic", status: to_verify, note: "The library has no textile material yet; plastic stands in for it. To verify when one exists."}
     label: "Fabric and valance"
     group: "Materials"
     options: "materials"
-    description: "The library has no textile material yet; plastic stands in for it (to_verify)."
+    description: "The library has no textile material yet; plastic stands in for it."
 rules:
   derived:
     is_dutch: "kind = \"dutch\""
