@@ -175,7 +175,13 @@ values:
   code_text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code text in the plan; illustrative drawing size."}
 rules:
   derived:
-    ceil_z: "level.height"
+    underside:
+      expr: "if host.underside = null then level.height else host.underside"
+      note: "The lower face of the ceiling the head is placed in; with no ceiling host, the storey height (the object as before proposal 0048)."
+    ceil_z: "underside"
+    cut_top:
+      expr: "if body_length >= host.host_thickness then max(body_length, host.host_thickness + 0.01) else body_length"
+      note: "How far above the underside the cut of a concealed head goes: the depth of the cup (a pocket in the ceiling), or, when the cup is as deep as the ceiling or deeper, through it and 0.01 m past its top so no skin or shared face is left."
     fy:
       expr: "host.face_front"
       note: "Front face of the host wall: the back of a sidewall head sits on it. Only the sidewall kind uses it."
@@ -285,6 +291,13 @@ recipe:
       start: "[0, 0, ceil_z]"
       end: "[0, 0, ceil_z + body_length]"
       radius: "cut_out / 2"
+  void:
+    op: "cylinder"
+    when: "kind = \"concealed\""
+    args:
+      start: "[0, 0, ceil_z - 0.01]"
+      end: "[0, 0, ceil_z + cut_top]"
+      radius: "cut_out / 2"
   concealed_plate:
     op: "cylinder"
     when: "kind = \"concealed\""
@@ -378,6 +391,8 @@ representations:
       - geometry: "side_bulb"
         material: "bulb_material"
         part: "Bulb"
+      - geometry: "void"
+        role: "void"
   model.medium:
     context: "model"
     lod: "medium"
@@ -425,6 +440,8 @@ representations:
       - geometry: "upright_stub"
         material: "body_material"
         part: "Pipe stub"
+      - geometry: "void"
+        role: "void"
   model.high:
     context: "model"
     lod: "high"
@@ -471,6 +488,8 @@ representations:
       - geometry: "upright_stub"
         material: "body_material"
         part: "Pipe stub"
+      - geometry: "void"
+        role: "void"
   plan.low:
     context: "plan"
     lod: "low"
@@ -552,16 +571,31 @@ representations:
       method: "cut"
 host:
   is_host: false
+  hosts:
+    - "IfcSlab"
+    - "IfcCovering"
   inputs:
+    underside:
+      type: "length"
+      from: "bottom"
+      default: null
+    host_thickness:
+      type: "length"
+      from: "thickness"
+      default: 0.0
     face_front:
       type: "length"
       from: "face_front"
       default: 0.0575
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to the ceiling it is placed in; not exported by opo-rs yet)"
+    note: "Concealed head only: the cut-out circle (cut_out) from 0.01 m below the underside up by the depth of the cup (body_length). In a ceiling deeper than the cup this is a pocket; in one the cup is as deep as or deeper than, it goes through. Only an element named as the host is cut; with no host the head sits at the storey height and cuts nothing."
   mounting:
     pendent: "free: body base on the ceiling underside, head hangs below"
     upright: "free: on a pipe stub under the ceiling, at distance drop below the ceiling underside"
     sidewall: "on_face: back of the body on the wall face, axis drop below the ceiling underside"
-    concealed: "recessed: cover plate flush with the ceiling underside, cup of cut_out diameter in the ceiling void"
+    concealed: "recessed: cover plate flush with the ceiling underside, cup of cut_out diameter in the ceiling void (the ceiling it is placed in is cut by the cut-out circle as deep as the cup: a pocket, or through when the cup is as deep as the ceiling)"
   insertion:
     point: "[0, 0, 0]"
     description: "Centre of the head in plan, at floor level; for a sidewall head the back of the body on the wall face (y points away from the wall)."
