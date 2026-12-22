@@ -1,6 +1,6 @@
 id: "curtain-wall-stick"
 name: "Stick curtain wall"
-version: "0.10.1"
+version: "0.10.2"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-16"
@@ -1042,6 +1042,9 @@ rules:
     frame_rear:
       expr: "max(glass_offset + glass_t / 2 + md / 2 + mullion_box_depth / 2, glass_offset + glass_t / 2 + td / 2 + transom_box_depth / 2, glass_offset + glass_t / 2 + md, glass_offset + glass_t / 2 + edge_d_v, glass_offset + glass_t / 2 + edge_d_h) - glass_shift"
       note: "How far the back of the frame (corner posts included, which are not turned) is behind the baseline."
+    spandrel_back:
+      expr: "if panel_place = \"front\" then max(0.02, min(0.1, frame_rear + panel_shift - glass_thickness / 2 - 0.02)) else 0.1"
+      note: "Thickness of the insulated back panel of a spandrel: the panel's default (0.1 m), but never so thick that it reaches further back than the frame (a shallow mullion would otherwise let the spandrel panels of two sides overlap at a corner). Only where the panels sit in the glass plane (panel_place front); the other places leave the panel as it was."
     corner_turns:
       expr: "if is_face or count(surface.baseline) < 3 then [] else for k in 2..count(surface.baseline) - 1 return {x: surface.baseline[k][1], y: surface.baseline[k][2], left: (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) > 0, turn: atan2((surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]), (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))}"
       note: "Each baseline corner, whether the baseline turns left there (an outside corner, the front being to the right) and by how many degrees (positive to the left)."
@@ -1111,6 +1114,10 @@ rules:
       expr: "for i in index_of(for st in support_sets return st.middle or st.start or st.end, true) return support_sets[i]"
       note: "The sets that place something: one grid rule each, in this order (the rule number of a support is its place in this list, from 0)."
   checks:
+    spandrel_back_ok:
+      expr: "spandrel_back >= 0.1 - 0.0001"
+      severity: "warning"
+      message: "The mullions are too shallow for the insulated back panel of the spandrel (0.1 m): the back panel is made thinner so that it does not reach behind the frame."
     transom_not_deeper:
       expr: "not(has_mullions) or drawn_t or td >= transom_depth - 0.0001"
       severity: "warning"
@@ -1171,7 +1178,7 @@ recipe:
     args:
       object: "component_for(panel_classes, \"spandrel\")"
       name: "\"rear\""
-      values: "{kind: \"spandrel\", glass_thickness: glass_thickness}"
+      values: "{kind: \"spandrel\", glass_thickness: glass_thickness, back_panel_thickness: spandrel_back}"
     note: "How far a spandrel panel reaches behind its glass, so the fire stops stay clear of it."
   g:
     op: "grid"
@@ -1205,7 +1212,7 @@ recipe:
     args:
       items: "pieces(g)"
       as: "c"
-      do: "if c.empty = true or c.subdivided = true or c.cls = \"empty\" then null else instance(if c.component != null then c.component else component_for(panel_classes, c.cls), if c.values != null then c.values else {kind: if c.cls = \"spandrel\" then \"spandrel\" else \"vision\", glass_thickness: glass_thickness, glass_shift: panel_shift, glass_material: glass_material, back_material: back_material}, {outline: c.panel_outline, voids: c.voids, normal: c.normal, insets: c.insets})"
+      do: "if c.empty = true or c.subdivided = true or c.cls = \"empty\" then null else instance(if c.component != null then c.component else component_for(panel_classes, c.cls), if c.values != null then c.values else {kind: if c.cls = \"spandrel\" then \"spandrel\" else \"vision\", glass_thickness: glass_thickness, back_panel_thickness: spandrel_back, glass_shift: panel_shift, glass_material: glass_material, back_material: back_material}, {outline: c.panel_outline, voids: c.voids, normal: c.normal, insets: c.insets})"
   fire_stops_3d:
     op: "for_each"
     plane: "xy"
