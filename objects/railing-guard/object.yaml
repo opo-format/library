@@ -1,6 +1,6 @@
 id: "railing-guard"
 name: "Railing / guard"
-version: "0.9.0"
+version: "0.9.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-07"
@@ -738,6 +738,7 @@ rules:
     iseg_len: "for i in 1..n_seg return sqrt((ipath[i + 1][1] - ipath[i][1]) ** 2 + (ipath[i + 1][2] - ipath[i][2]) ** 2 + (ipath[i + 1][3] - ipath[i][3]) ** 2)"
     plan_len: "for i in 1..n_seg return max(sqrt((gpath[i + 1][1] - gpath[i][1]) ** 2 + (gpath[i + 1][2] - gpath[i][2]) ** 2), 1e-9)"
     length: "sum(seg_len)"
+    path_length: "sum(for i in 1..(count(path) - 1) return sqrt((path[i + 1][1] - path[i][1]) ** 2 + (path[i + 1][2] - path[i][2]) ** 2 + (path[i + 1][3] - path[i][3]) ** 2))"
     post_h:
       expr: "post_w / 2"
       note: "Half the length of a post along its stretch."
@@ -1341,5 +1342,8 @@ ifc:
     Pset_RailingCommon.Height: "height"
     Pset_RailingCommon.Diameter: "top_rail_diameter"
     Pset_RailingCommon.IsExternal: "is_external"
-  quantities: {}
+  quantities:
+    Qto_RailingBaseQuantities:
+      values:
+        Length: "path_length"
   parameter_pset: "OPO_Parameters"
