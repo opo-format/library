@@ -498,6 +498,15 @@ slots:
     rules:
       inside: frame_outline
     description: 'Holes of the drawn frame section: closed outlines inside it, lines and arcs.'
+values:
+  void_margin: {value: 0.01, status: illustrative, note: "How far the cut in the host reaches past its faces and the opening, so the cut is clean; a design choice, not a norm value."}
+  min_clear_glass: {value: 0.05, status: illustrative, note: "Least clear glass width and height the frame and sash may leave (check limit); illustrative, not from a norm."}
+  sill_inside_overhang: {value: 0.02, status: to_verify, note: "How far the interior sill board reaches past the opening on each side; illustrative section, check against maker data."}
+  sill_inside_thickness: {value: 0.02, status: to_verify, note: "Thickness of the interior sill board; illustrative section, check against maker data."}
+  sill_outside_overhang: {value: 0.03, status: to_verify, note: "How far the exterior sill board reaches past the opening on each side; illustrative section, check against maker data."}
+  sill_outside_thickness: {value: 0.03, status: to_verify, note: "Thickness of the exterior sill board; illustrative section, check against maker data."}
+  bead_depth: {value: 0.012, status: to_verify, note: "Depth of a glazing bead (thickness measured across the glass); illustrative section, check against maker data."}
+  bead_width: {value: 0.02, status: to_verify, note: "Visible width of a glazing bead along the glass edge; illustrative section, check against maker data."}
 rules:
   derived:
     frame_drawn: frame_profile_kind = "drawn"
@@ -533,10 +542,10 @@ rules:
       expr: if nominal_reference = "frame_outside" then height + 2 * fitting_gap else height
       note: Height of the wall opening.
     is_recess: 'false'
-    y_from: host.y_min - 0.01
-    y_to: host.y_max + 0.01
-    z_from: host.bottom - 0.01
-    z_to: host.top + 0.01
+    y_from: host.y_min - void_margin
+    y_to: host.y_max + void_margin
+    z_from: host.bottom - void_margin
+    z_to: host.top + void_margin
     depth: host.thickness
     profile_points: '[[-ow / 2, sill_height], [ow / 2, sill_height], [ow / 2, sill_height + oh], [-ow / 2, sill_height + oh]]'
     open_width: ow
@@ -599,7 +608,7 @@ rules:
       severity: error
       message: The frame is wider than the opening.
     glazing_fits:
-      expr: clear_width > 0.05 and clear_height > 0.05
+      expr: clear_width > min_clear_glass and clear_height > min_clear_glass
       severity: error
       message: The frame and sash leave no room for the glass.
     sash_fits:
@@ -637,14 +646,14 @@ recipe:
     op: box
     when: interior_sill
     args:
-      min: '[x0 - 0.02, y_from, sill_height - 0.02]'
-      max: '[x1 + 0.02, fy - fd2, sill_height]'
+      min: '[x0 - sill_inside_overhang, y_from, sill_height - sill_inside_thickness]'
+      max: '[x1 + sill_inside_overhang, fy - fd2, sill_height]'
   void_sill_outside:
     op: box
     when: exterior_sill
     args:
-      min: '[x0 - 0.03, fy + fd2, sill_height - 0.03]'
-      max: '[x1 + 0.03, y_to, sill_height]'
+      min: '[x0 - sill_outside_overhang, fy + fd2, sill_height - sill_outside_thickness]'
+      max: '[x1 + sill_outside_overhang, y_to, sill_height]'
   void:
     op: union
     args:
@@ -659,19 +668,19 @@ recipe:
     op: box
     when: interior_sill
     args:
-      min: '[x0 - 0.02, host.y_min - sill_projection, sill_height - 0.02]'
-      max: '[x1 + 0.02, fy - fd2, sill_height]'
+      min: '[x0 - sill_inside_overhang, host.y_min - sill_projection, sill_height - sill_inside_thickness]'
+      max: '[x1 + sill_inside_overhang, fy - fd2, sill_height]'
   sill_outside:
     op: box
     when: exterior_sill
     args:
-      min: '[x0 - 0.03, fy + fd2, sill_height - 0.03]'
-      max: '[x1 + 0.03, host.y_max + sill_projection, sill_height]'
+      min: '[x0 - sill_outside_overhang, fy + fd2, sill_height - sill_outside_thickness]'
+      max: '[x1 + sill_outside_overhang, host.y_max + sill_projection, sill_height]'
   plan_sills:
     op: union
     plane: xy
     args:
-      items: '[if interior_sill then rectangle([x0 - 0.02, host.y_min - sill_projection], [x1 + 0.02, fy - fd2]) else null, if exterior_sill then rectangle([x0 - 0.03, fy + fd2], [x1 + 0.03, host.y_max + sill_projection]) else null]'
+      items: '[if interior_sill then rectangle([x0 - sill_inside_overhang, host.y_min - sill_projection], [x1 + sill_inside_overhang, fy - fd2]) else null, if exterior_sill then rectangle([x0 - sill_outside_overhang, fy + fd2], [x1 + sill_outside_overhang, host.y_max + sill_projection]) else null]'
   surround_2d:
     op: band
     plane: xz
@@ -694,7 +703,7 @@ recipe:
     when: surround and exterior_sill
     args:
       a: surround_2d
-      b: 'rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])'
+      b: 'rectangle([x0 - sill_outside_overhang, sill_height - sill_outside_thickness], [x1 + sill_outside_overhang, sill_height])'
     note: The exterior sill board takes its place in the surround band, so the two never share space.
   surround_outer_cut_2d:
     op: difference
@@ -702,7 +711,7 @@ recipe:
     when: surround and exterior_sill and surround_profile = "stepped"
     args:
       a: surround_outer_2d
-      b: 'rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])'
+      b: 'rectangle([x0 - sill_outside_overhang, sill_height - sill_outside_thickness], [x1 + sill_outside_overhang, sill_height])'
   surround_body:
     op: extrude
     plane: xz
@@ -788,7 +797,7 @@ recipe:
   beads:
     op: union
     args:
-      items: '[box([gx0, fy - glass_thickness / 2 - 0.012, gz0], [gx0 + 0.02, fy - glass_thickness / 2, gz1]), box([gx1 - 0.02, fy - glass_thickness / 2 - 0.012, gz0], [gx1, fy - glass_thickness / 2, gz1]), box([gx0 + 0.02, fy - glass_thickness / 2 - 0.012, gz1 - 0.02], [gx1 - 0.02, fy - glass_thickness / 2, gz1]), box([gx0 + 0.02, fy - glass_thickness / 2 - 0.012, gz0], [gx1 - 0.02, fy - glass_thickness / 2, gz0 + 0.02])]'
+      items: '[box([gx0, fy - glass_thickness / 2 - bead_depth, gz0], [gx0 + bead_width, fy - glass_thickness / 2, gz1]), box([gx1 - bead_width, fy - glass_thickness / 2 - bead_depth, gz0], [gx1, fy - glass_thickness / 2, gz1]), box([gx0 + bead_width, fy - glass_thickness / 2 - bead_depth, gz1 - bead_width], [gx1 - bead_width, fy - glass_thickness / 2, gz1]), box([gx0 + bead_width, fy - glass_thickness / 2 - bead_depth, gz0], [gx1 - bead_width, fy - glass_thickness / 2, gz0 + bead_width])]'
     note: Glazing beads on the room side holding the glass (high LOD).
   plan_glass:
     op: union
