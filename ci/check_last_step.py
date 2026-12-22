@@ -9,8 +9,13 @@ import json, os, re, subprocess, sys, tempfile
 
 OPO = os.environ.get("OPO", "opo")
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "build"
-RISE, RISER_MAX = 3.0, 0.18  # storey height default; riser = rise / ceil(rise / 0.18)
-RISER = RISE / -(-RISE // RISER_MAX)
+RISE = 3.0  # storey height default
+MAX_RISER = {"stair-spiral": 0.2}  # largest riser by default; others 0.18
+
+
+def riser(stair):
+    m = MAX_RISER.get(stair, 0.18)
+    return RISE / -(-RISE // m)
 OFF = {k: False for k in ("railing_left", "railing_outer", "railing_inner", "railing_right",
                           "handrail_left", "handrail_right", "handrail", "balusters")}
 STAIRS = ["stair-straight", "stair-l-shaped", "stair-u-shaped", "stair-curved",
@@ -46,7 +51,7 @@ def main():
             if "floor_makes_last_riser" not in src:
                 continue
             z = top(stair, {**OFF, "floor_makes_last_riser": on})
-            want = RISE - RISER if on else RISE
+            want = RISE - riser(stair) if on else RISE
             ok = abs(z - want) < 0.005
             bad += not ok
             print(f"{'ok  ' if ok else 'FAIL'} {stair} floor_makes_last_riser={on}: top {z:.3f}, expected {want:.3f}")
