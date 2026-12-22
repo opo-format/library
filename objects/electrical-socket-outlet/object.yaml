@@ -1,10 +1,15 @@
 id: "electrical-socket-outlet"
 name: "Socket outlet"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "M-03"
-ifc:
-  class: "IfcOutlet"
+description: "Wall or floor outlet plate of one to four gangs on a back box, for power, data, communications or audio-visual use. The socket face is not drawn; the socket standard is data only. The accessibility option checks the mounting height against the controls range of the active accessibility rule set. All sizes are illustrative design values, not maker or norm values; none is cited, and the plate sizes per market are to_verify."
+tags:
+  - "electrical"
+  - "outlet"
+  - "socket"
+template: "IfcOutlet"
 sheet:
   scope: "Wall or floor outlet: plate size, number of gangs, mounting height; socket type as data (Schuko, BS 1363, NEMA 5-15, data RJ45)."
   not_in_scope:
@@ -16,3 +21,385 @@ sheet:
   rules: "`accessibility`: controls and outlets within the reach range (ISO 21542 controls 800–1100 mm; ADA reach range) where the rule set is on (warning)."
   sizes: "Plate sizes per market (typical)."
   lod: "Plan symbol · elevation plate outline."
+parameters:
+  kind:
+    type: "choice"
+    default: "POWEROUTLET"
+    label: "Outlet kind (IFC type)"
+    group: "Type"
+    options:
+      - "POWEROUTLET"
+      - "DATAOUTLET"
+      - "COMMUNICATIONSOUTLET"
+      - "AUDIOVISUALOUTLET"
+    option_labels:
+      POWEROUTLET: "Power"
+      DATAOUTLET: "Data"
+      COMMUNICATIONSOUTLET: "Communications"
+      AUDIOVISUALOUTLET: "Audio-visual"
+    description: "The IFC predefined type of the outlet."
+  socket_standard:
+    type: "choice"
+    default: "unspecified"
+    label: "Socket standard (data only)"
+    group: "Type"
+    options:
+      - "unspecified"
+      - "iec_60884"
+      - "data_rj45"
+    option_labels:
+      unspecified: "Not specified"
+      iec_60884: "IEC 60884 (plugs and socket-outlets)"
+      data_rj45: "Data, RJ45"
+    description: "Data only: it does not change the geometry, and no socket face is drawn. Europe uses EN and IEC standards only (decision 0009); national plug types are not entered. Which part of IEC 60884 applies, and the data connector standard, are to_verify."
+  mount:
+    type: "choice"
+    default: "wall"
+    label: "Mounting"
+    group: "Placement"
+    options:
+      - "wall"
+      - "floor"
+    option_labels:
+      wall: "Wall"
+      floor: "Floor"
+    description: "A wall outlet sits on the host wall face; a floor outlet is a flat plate in the host floor."
+  gangs:
+    type: "integer"
+    default: 1
+    label: "Gangs"
+    group: "Size"
+    limits:
+      min: 1
+      max: 4
+    description: "Number of outlet positions in one row under a single plate."
+  plate_preset:
+    type: "choice"
+    default: "custom"
+    label: "Plate size"
+    group: "Size"
+    options:
+      - "custom"
+      - "eu_86"
+      - "us_single_gang"
+    option_labels:
+      custom: "Custom (width and height below)"
+      eu_86: "86 × 86 mm (typical European)"
+      us_single_gang: "2¾ × 4½ in (typical US single gang)"
+    description: "Market plate sizes are typical values from the object sheet, to_verify: no norm or maker table is entered. UK and US are separate markets with their own size catalogues."
+  width:
+    type: "length"
+    default: 0.086
+    label: "Plate width, one gang"
+    group: "Size"
+    visible: "plate_preset = \"custom\""
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Illustrative default, to_verify."
+  height:
+    type: "length"
+    default: 0.086
+    label: "Plate height"
+    group: "Size"
+    visible: "plate_preset = \"custom\""
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Illustrative default, to_verify. For a floor outlet this is the plate length."
+  gang_pitch:
+    type: "length"
+    default: 0.071
+    label: "Gang spacing"
+    group: "Size"
+    visible: "gangs > 1"
+    limits:
+      min: 0.03
+      max: 0.15
+    description: "Illustrative default, to_verify. Each extra gang widens the plate by this distance."
+  plate_thickness:
+    type: "length"
+    default: 0.01
+    label: "Plate thickness"
+    group: "Size"
+    limits:
+      min: 0.003
+      max: 0.03
+    description: "Illustrative default, to_verify. How far the plate stands proud of the host face."
+  depth:
+    type: "length"
+    default: 0.035
+    label: "Back box depth"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.1
+    description: "Illustrative default, to_verify. Sits inside the host wall or floor."
+  mount_height:
+    type: "length"
+    default: 0.3
+    label: "Plate centre above the floor"
+    group: "Placement"
+    visible: "mount = \"wall\""
+    limits:
+      min: 0.05
+      max: 2.5
+    description: "Illustrative default 0.3 m, to_verify (the sheet gives 0.3 m, and 1.05 m above worktops). Measured to the middle of the plate; the sheet does not say whether to centre or edge."
+  clearance_front:
+    type: "length"
+    default: 0
+    label: "Clearance in front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 3
+    description: "Project value; none by default."
+  clearance_side:
+    type: "length"
+    default: 0
+    label: "Clearance at the sides"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 1
+    description: "Project value; none by default."
+  cable_size:
+    type: "length"
+    default: 0.02
+    label: "Cable connection size"
+    group: "Connections"
+    limits:
+      min: 0.005
+      max: 0.2
+    description: "Illustrative default, to_verify."
+  symbol_code:
+    type: "text"
+    default: "SO"
+    label: "Plan symbol code"
+    group: "Drawing"
+  casing_material:
+    type: "material"
+    default: "plastic"
+    label: "Plate and box"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    plate_w:
+      expr: "if plate_preset = \"eu_86\" then 0.086 else (if plate_preset = \"us_single_gang\" then 0.0699 else width)"
+      note: "Plate width of one gang. The US value is 2¾ in (to_verify)."
+    plate_h:
+      expr: "if plate_preset = \"eu_86\" then 0.086 else (if plate_preset = \"us_single_gang\" then 0.1143 else height)"
+      note: "Plate height. The US value is 4½ in (to_verify)."
+    total_w: "plate_w + (gangs - 1) * gang_pitch"
+    is_wall: "mount = \"wall\""
+    plate_min:
+      expr: "if is_wall then [-total_w / 2, 0, mount_height - plate_h / 2] else [-total_w / 2, -plate_h / 2, 0]"
+    plate_max:
+      expr: "if is_wall then [total_w / 2, plate_thickness, mount_height + plate_h / 2] else [total_w / 2, plate_h / 2, plate_thickness]"
+    box_min:
+      expr: "if is_wall then [-total_w / 2 + 0.005, -depth, mount_height - plate_h / 2 + 0.005] else [-total_w / 2 + 0.005, -plate_h / 2 + 0.005, -depth]"
+    box_max:
+      expr: "if is_wall then [total_w / 2 - 0.005, 0, mount_height + plate_h / 2 - 0.005] else [total_w / 2 - 0.005, plate_h / 2 - 0.005, 0]"
+    plan_d: "if is_wall then plate_thickness else plate_h"
+    plan_y0: "if is_wall then 0 else -plate_h / 2"
+    port_at:
+      expr: "if is_wall then [0, -depth, mount_height] else [0, 0, -depth]"
+      note: "Cable entry at the back of the box."
+    port_dir:
+      expr: "if is_wall then [0, -1, 0] else [0, 0, -1]"
+  checks:
+    plate_fits_box:
+      expr: "total_w > 0.01 and plate_h > 0.01"
+      severity: "error"
+      message: "The plate is too small for a back box."
+    above_floor:
+      expr: "not(is_wall) or mount_height - plate_h / 2 > 0"
+      severity: "error"
+      message: "The plate reaches the floor; raise the mounting height."
+    fits_storey:
+      expr: "not(is_wall) or mount_height + plate_h / 2 < level.height"
+      severity: "warning"
+      message: "The plate is above the storey height."
+    reach_range:
+      expr: "not(is_wall) or rules.accessibility = null or rules.accessibility.controls_min = null or (mount_height >= rules.accessibility.controls_min and mount_height <= rules.accessibility.controls_max)"
+      severity: "warning"
+      message: "The outlet is outside the reach range of the active accessibility rule set."
+  rulesets:
+    accessibility:
+      default: null
+      note: "No accessibility requirement by default. Layers activate one, e.g. layers/ruleset-iso-21542.ifcx (controls 800-1100 mm, to_verify) or layers/ruleset-us-ada.ifcx. The plate centre is the measured height (to_verify)."
+recipe:
+  plate:
+    op: "box"
+    args:
+      min: "plate_min"
+      max: "plate_max"
+  back_box:
+    op: "box"
+    args:
+      min: "box_min"
+      max: "box_max"
+  plan_body:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-total_w / 2, plan_y0]"
+      max: "[total_w / 2, plan_y0 + plan_d]"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    when: "clearance_front > 0 or clearance_side > 0"
+    args:
+      min: "[-total_w / 2 - clearance_side, plan_y0 + plan_d]"
+      max: "[total_w / 2 + clearance_side, plan_y0 + plan_d + clearance_front]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, plan_y0 + plan_d / 2]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "plate"
+        material: "casing_material"
+        part: "Plate"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "plate"
+        material: "casing_material"
+        part: "Plate"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "plate"
+        material: "casing_material"
+        part: "Plate"
+      - geometry: "back_box"
+        material: "casing_material"
+        part: "Back box"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    wall: "on_face: back of the plate on the host wall face, plate centre at mount_height"
+    floor: "in the host floor: plate flush on the floor face"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Wall outlet: middle of the plate on the wall face, at floor level; y points away from the wall. Floor outlet: middle of the plate."
+ports:
+  - name: "supply"
+    system_type: "ELECTRICAL"
+    flow_direction: "SINK"
+    port_type: "CABLE"
+    nominal_size: "cable_size"
+    position: "port_at"
+    direction: "port_dir"
+handles:
+  - parameter: "mount_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, mount_height]"
+    axis: "z"
+materials:
+  - "plastic"
+ifc:
+  class: "IfcOutlet"
+  predefinedType: "kind"
+  parameter_pset: "OPO_Parameters"
