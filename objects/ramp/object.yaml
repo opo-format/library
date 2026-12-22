@@ -1,10 +1,29 @@
 id: "ramp"
 name: "Ramp"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "C-06"
-ifc:
-  class: "IfcRamp"
+description: "Straight ramp between two levels with level landings at the bottom, the top and between flights: the number of flights comes from the total rise and the maximum rise of a flight, each flight has the same gradient, a concrete slab or solid fill, kerbs or wheel-guard rails along the edges, and nested handrails on one or both sides. Defaults are illustrative design values, not norm values; the shared accessibility and handrails rule sets give ISO 21542, UK and US limits. Turning and spiral ramps are not drawn yet."
+tags:
+  - "ramp"
+  - "landing"
+  - "accessibility"
+  - "circulation"
+template: "IfcRamp"
+references:
+  - ref: "ifc-4.3-add2-ifcramp"
+    role: "IFC parameters"
+    used: "Class, predefined types STRAIGHT_RUN_RAMP and TWO_STRAIGHT_RUN_RAMP, Pset_RampCommon property names."
+  - ref: "iso-21542-2021"
+    role: "rules"
+    used: "Ramp width and handrail heights through the shared rule sets (values still to verify)."
+  - ref: "uk-approved-document-m"
+    role: "rules"
+    used: "Ramp gradient through the shared accessibility rule set."
+  - ref: "us-ada-2010-standards"
+    role: "rules"
+    used: "Ramp gradient, rise, width and landing length through the shared accessibility rule set."
 sheet:
   scope: "Ramp along a path with automatic intermediate landings, level landings at top/bottom, edge protection (kerbs / wheel guards), nested handrails both sides."
   ifc: "IfcRamp · STRAIGHT_RUN_RAMP / TWO_STRAIGHT_RUN_RAMP / QUARTER_TURN_RAMP / TWO_QUARTER_TURN_RAMP / HALF_TURN_RAMP / SPIRAL_RAMP · aggregates IfcRampFlight (STRAIGHT / SPIRAL) + landings (IfcSlab · LANDING) · `Pset_RampCommon`"
@@ -13,3 +32,563 @@ sheet:
   parameters: "`slope` (default from rule set: ISO 21542 *(to verify)*, 1:12 US; 5 % (1:20) when no rule set) · `width` (default 1.2 m / 36\" clear; ISO 21542 ≥ 1.0 m between handrails) · `max_run` (from rule set: ISO 21542 *(to verify)*, 30\" rise US) · `landing_length` (1.5 m / 60\") · `edge_protection` none | kerb | rail (height 0.1 m) · `handrails` both | left | right | none."
   rules: "Slope ≤ max · run between landings ≤ max (landings inserted automatically) · width ≥ min · turning landings ≥ 1.5 × 1.5 m / 60\" × 60\" · handrails both sides when required."
   lod: "Plan: outline, slope arrow with % or ratio text, landings, handrails · elevation/section: sloped surface."
+parameters:
+  rise_mode:
+    type: "choice"
+    default: "value"
+    label: "Total rise"
+    group: "Rise"
+    options:
+      - "storey"
+      - "value"
+    option_labels:
+      storey: "Storey height"
+      value: "Value"
+  rise_value:
+    type: "length"
+    default: 0.5
+    label: "Total rise"
+    group: "Rise"
+    visible: "rise_mode = \"value\""
+    limits:
+      min: 0.05
+      max: 10
+  gradient:
+    type: "number"
+    default: 0.05
+    label: "Gradient (rise ÷ run)"
+    group: "Geometry"
+    limits:
+      min: 0.005
+      max: 0.25
+    description: "Illustrative default 5 % (1:20), not a norm value. The accessibility rule sets check the limit."
+  max_flight_rise:
+    type: "length"
+    default: 0.5
+    label: "Maximum rise of a flight"
+    group: "Geometry"
+    limits:
+      min: 0.05
+      max: 2.0
+    description: "Illustrative default. A landing is added between flights when the total rise is larger. The accessibility rule sets check the limit."
+  width:
+    type: "length"
+    default: 1.2
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.6
+      max: 10
+    description: "Width of the ramp surface; the clear width between handrails is shown as clear_width."
+  landing_length:
+    type: "length"
+    default: 1.5
+    label: "Landing length"
+    group: "Landings"
+    limits:
+      min: 0.5
+      max: 5.0
+    description: "Illustrative default. Applies to landings between flights and, when on, to the bottom and top landings."
+  end_landings:
+    type: "boolean"
+    default: true
+    label: "Landings at bottom and top"
+    group: "Landings"
+  structure:
+    type: "choice"
+    default: "slab"
+    label: "Structure"
+    group: "Structure"
+    options:
+      - "slab"
+      - "solid"
+    option_labels:
+      slab: "Concrete slab"
+      solid: "Solid (on fill or masonry)"
+  slab_thickness:
+    type: "length"
+    default: 0.15
+    label: "Slab thickness"
+    group: "Structure"
+    visible: "structure = \"slab\""
+    description: "Measured vertically under the surface."
+    limits:
+      min: 0.06
+      max: 0.5
+  edge_protection:
+    type: "choice"
+    default: "kerb"
+    label: "Edge protection"
+    group: "Edges"
+    options:
+      - "none"
+      - "kerb"
+      - "rail"
+    option_labels:
+      none: "None"
+      kerb: "Kerb"
+      rail: "Wheel-guard rail on posts"
+  edge_height:
+    type: "length"
+    default: 0.1
+    label: "Edge protection height"
+    group: "Edges"
+    visible: "edge_protection != \"none\""
+    limits:
+      min: 0.05
+      max: 0.3
+    description: "Illustrative default, not a norm value."
+  handrails:
+    type: "choice"
+    default: "both"
+    label: "Handrails"
+    group: "Handrails"
+    options:
+      - "both"
+      - "left"
+      - "right"
+      - "none"
+    option_labels:
+      both: "Both sides"
+      left: "Left"
+      right: "Right"
+      none: "None"
+    description: "Nested handrails standing on the ramp, following the slope and the landings."
+  handrail_height:
+    type: "length"
+    default: 0.9
+    label: "Handrail height"
+    group: "Handrails"
+    visible: "handrails != \"none\""
+    limits:
+      min: 0.6
+      max: 1.2
+    description: "Measured vertically above the ramp surface; the handrails rule sets check it."
+  material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Concrete or fill"
+    group: "Materials"
+    options: "materials"
+  Pset_RampCommon:
+    type: "property_set"
+    default: {}
+    label: "Pset_RampCommon"
+    group: "IFC data"
+    properties:
+      - name: "Reference"
+        measure: "IfcIdentifier"
+      - name: "Status"
+        measure: "IfcLabel"
+        enum:
+          - "DEMOLISH"
+          - "EXISTING"
+          - "NEW"
+          - "TEMPORARY"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "RequiredHeadroom"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "RequiredSlope"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "HandicapAccessible"
+        measure: "IfcBoolean"
+      - name: "HasNonSkidSurface"
+        measure: "IfcBoolean"
+      - name: "FireExit"
+        measure: "IfcBoolean"
+      - name: "IsExternal"
+        measure: "IfcBoolean"
+      - name: "ThermalTransmittance"
+        measure: "IfcThermalTransmittanceMeasure"
+      - name: "LoadBearing"
+        measure: "IfcBoolean"
+      - name: "FireRating"
+        measure: "IfcLabel"
+    optional: false
+  arrow_label:
+    type: "text"
+    default: "UP"
+    label: "Slope arrow label"
+    group: "Drawing"
+slots: {}
+rules:
+  derived:
+    total_rise: "if rise_mode = \"storey\" then level.height else rise_value"
+    flights:
+      expr: "max(1, ceiling(total_rise / max_flight_rise))"
+      note: "Number of flights; a landing is inserted between two flights."
+    flight_rise: "total_rise / flights"
+    flight_run: "flight_rise / gradient"
+    lb: "if end_landings then landing_length else 0"
+    flight_x0:
+      expr: "for i in 1..flights return lb + (i - 1) * (flight_run + landing_length)"
+      note: "Start of each flight along the ramp."
+    run:
+      expr: "lb + flights * flight_run + (flights - 1) * landing_length + lb"
+      note: "Overall length, bottom landing to top landing."
+    top_pts:
+      expr: "concatenate(if lb > 0 then [[0, 0]] else [], for j in 1..2 * flights return if modulo(j, 2) = 1 then [flight_x0[(j + 1) / 2], ((j + 1) / 2 - 1) * flight_rise] else [flight_x0[j / 2] + flight_run, j / 2 * flight_rise], if lb > 0 then [[run, total_rise]] else [])"
+      note: "Surface line in the xz plane: landings are flat, flights climb."
+    n_top: "count(top_pts)"
+    under_pts: "for i in 1..n_top return [top_pts[n_top + 1 - i][1], top_pts[n_top + 1 - i][2] - slab_thickness]"
+    profile_points: "if structure = \"slab\" then concatenate(top_pts, under_pts) else concatenate(top_pts, [[run, 0]])"
+    hw: "width / 2"
+    pitch: "atan2(gradient, 1)"
+    has_left: "handrails = \"both\" or handrails = \"left\""
+    has_right: "handrails = \"both\" or handrails = \"right\""
+    rail_inset:
+      expr: "0.1"
+      note: "Handrail line from the edge, clear of the kerb."
+    clear_width:
+      expr: "width - (if has_left then 2 * rail_inset else 0) - (if has_right then 2 * rail_inset else 0)"
+      note: "Clear width between handrails (or the edge when there is no handrail on that side)."
+    rail_path_left: "for p in top_pts return [p[1], hw - rail_inset, p[2] + handrail_height]"
+    rail_path_right: "for p in top_pts return [p[1], -hw + rail_inset, p[2] + handrail_height]"
+    edge_posts:
+      expr: "concatenate(top_pts, for i in 1..n_top - 1 return [(top_pts[i][1] + top_pts[i + 1][1]) / 2, (top_pts[i][2] + top_pts[i + 1][2]) / 2])"
+      note: "Posts of a wheel-guard rail: at every change of slope and half-way along each stretch."
+    kerb_w: "0.05"
+    edge_profile:
+      expr: "if edge_protection = \"kerb\" then concatenate(top_pts, for i in 1..n_top return [top_pts[n_top + 1 - i][1], top_pts[n_top + 1 - i][2] + edge_height]) else concatenate(for p in top_pts return [p[1], p[2] + edge_height - 0.05], for i in 1..n_top return [top_pts[n_top + 1 - i][1], top_pts[n_top + 1 - i][2] + edge_height])"
+      note: "Kerb: a strip of the full height on the surface. Rail: a 50 mm strip at the top of the posts."
+    slope_pct: "round(gradient * 1000) / 10"
+  checks:
+    gradient_ok:
+      expr: "rules.accessibility = null or rules.accessibility.ramp_gradient_max = null or gradient <= rules.accessibility.ramp_gradient_max"
+      severity: "warning"
+      message: "The gradient is steeper than the active accessibility rule set allows."
+    flight_rise_ok:
+      expr: "rules.accessibility = null or rules.accessibility.ramp_rise_max = null or flight_rise <= rules.accessibility.ramp_rise_max"
+      severity: "warning"
+      message: "The rise of a flight is more than the active accessibility rule set allows."
+    width_ok:
+      expr: "rules.accessibility = null or rules.accessibility.ramp_width_min = null or clear_width >= rules.accessibility.ramp_width_min"
+      severity: "warning"
+      message: "The clear width is below the active accessibility rule set."
+    landing_ok:
+      expr: "rules.accessibility = null or rules.accessibility.ramp_landing_min = null or landing_length >= rules.accessibility.ramp_landing_min"
+      severity: "warning"
+      message: "The landing is shorter than the active accessibility rule set allows."
+    handrail_range:
+      expr: "handrails = \"none\" or rules.handrails = null or (handrail_height >= rules.handrails.height_min and handrail_height <= rules.handrails.height_max)"
+      severity: "warning"
+      message: "The handrail height is outside the active rule set."
+  rulesets:
+    accessibility:
+      default: null
+      note: "Off by default. Shared variants (library rulesets/accessibility) give ISO 21542, UK and US ramp limits."
+      fields:
+        ramp_gradient_max: "number"
+        ramp_rise_max: "length"
+        ramp_width_min: "length"
+        ramp_landing_min: "length"
+    handrails:
+      default: null
+      note: "Off by default. Shared variants (library rulesets/handrails)."
+      fields:
+        height_min: "length"
+        height_max: "length"
+recipe:
+  profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "profile_points"
+  body:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "profile"
+      from: "-hw"
+      to: "hw"
+  edge_strip:
+    op: "polygon"
+    plane: "xz"
+    when: "edge_protection != \"none\""
+    args:
+      points: "edge_profile"
+  edges:
+    op: "union"
+    when: "edge_protection != \"none\""
+    args:
+      items: "[extrude(edge_strip, hw - kerb_w, hw), extrude(edge_strip, -hw, -hw + kerb_w)]"
+    note: "A kerb or the wheel-guard rail along both edges."
+  edge_posts_left:
+    op: "for_each"
+    when: "edge_protection = \"rail\""
+    args:
+      items: "edge_posts"
+      as: "p"
+      do: "box([p[1] - 0.025, hw - kerb_w, p[2]], [p[1] + 0.025, hw, p[2] + edge_height - 0.05])"
+  edge_posts_right:
+    op: "for_each"
+    when: "edge_protection = \"rail\""
+    args:
+      items: "edge_posts"
+      as: "p"
+      do: "box([p[1] - 0.025, -hw, p[2]], [p[1] + 0.025, -hw + kerb_w, p[2] + edge_height - 0.05])"
+  railing_left_obj:
+    op: "instance"
+    when: "has_left"
+    args:
+      object: "\"opo-format.org/library/objects/railing-guard\""
+      values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true}"
+      inputs: "{path: rail_path_left, ground: for p in rail_path_left return [p[1], p[2], p[3] - handrail_height]}"
+    note: "The handrail follows the slope and the landings and stands on the ramp surface."
+  railing_right_obj:
+    op: "instance"
+    when: "has_right"
+    args:
+      object: "\"opo-format.org/library/objects/railing-guard\""
+      values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true}"
+      inputs: "{path: rail_path_right, ground: for p in rail_path_right return [p[1], p[2], p[3] - handrail_height]}"
+    note: "The handrail follows the slope and the landings and stands on the ramp surface."
+  outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[0, -hw]"
+      max: "[run, hw]"
+  flight_lines:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "for p in top_pts return p[1]"
+      as: "x"
+      do: "if x > 0 and x < run then line([x, -hw], [x, hw]) else null"
+    note: "Edges of the landings and flights."
+  walk_line:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "[[0.2, 0], [run - 0.1, 0]]"
+  arrow:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "[[run - 0.25, -0.075], [run - 0.1, 0], [run - 0.25, 0.075]]"
+  label:
+    op: "text"
+    plane: "xy"
+    args:
+      at: "[0.2, -0.12]"
+      value: "arrow_label"
+      height: "0.0025"
+  slope_text:
+    op: "text"
+    plane: "xy"
+    args:
+      at: "[run / 2, 0.08]"
+      value: "slope_pct"
+      height: "0.0025"
+    note: "Gradient in per cent, written beside the slope arrow."
+  slope_unit:
+    op: "text"
+    plane: "xy"
+    args:
+      at: "[run / 2 + 0.3, 0.08]"
+      value: "\"%\""
+      height: "0.0025"
+  plan_rails:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if has_left then line([0, hw - rail_inset], [run, hw - rail_inset]) else null, if has_right then line([0, -hw + rail_inset], [run, -hw + rail_inset]) else null]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "material"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "material"
+      - geometry: "edges"
+        material: "if edge_protection = \"kerb\" then material else \"steel\""
+        part: "Edge protection"
+      - geometry: "railing_left_obj"
+        part: "Railing"
+      - geometry: "railing_right_obj"
+        part: "Railing"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "material"
+      - geometry: "edges"
+        material: "if edge_protection = \"kerb\" then material else \"steel\""
+        part: "Edge protection"
+      - geometry: "edge_posts_left"
+        material: "\"steel\""
+        part: "Edge protection"
+      - geometry: "edge_posts_right"
+        material: "\"steel\""
+        part: "Edge protection"
+      - geometry: "railing_left_obj"
+        part: "Railing"
+      - geometry: "railing_right_obj"
+        part: "Railing"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "project"
+    overlay:
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "arrow"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "label"
+        class: "annotation"
+      - geometry: "slope_text"
+        class: "annotation"
+      - geometry: "slope_unit"
+        class: "annotation"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "Outline, landing and flight edges, slope arrow with the gradient in per cent."
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "project"
+      exclude_parts:
+        - "Railing"
+    overlay:
+      - geometry: "flight_lines"
+        class: "projected"
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "arrow"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "label"
+        class: "annotation"
+      - geometry: "slope_text"
+        class: "annotation"
+      - geometry: "slope_unit"
+        class: "annotation"
+      - geometry: "plan_rails"
+        class: "projected"
+        role: "railing_line"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "project"
+      exclude_parts:
+        - "Railing"
+    overlay:
+      - geometry: "flight_lines"
+        class: "projected"
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "arrow"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "label"
+        class: "annotation"
+      - geometry: "slope_text"
+        class: "annotation"
+      - geometry: "slope_unit"
+        class: "annotation"
+      - geometry: "plan_rails"
+        class: "projected"
+        role: "railing_line"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+host:
+  is_host: false
+  level: "Base on a storey, top at the next storey (or a set rise)."
+  slab_opening:
+    note: "The application cuts the upper slab over the ramp plus headroom where the ramp climbs through it."
+  nested:
+    objects:
+      - "opo-format.org/library/objects/railing-guard"
+    note: "Handrails are nested railing-guard objects standing on the ramp surface."
+handles:
+  - parameter: "width"
+    view:
+      - "plan"
+    at: "[run / 2, hw, 0]"
+    axis: "y"
+materials:
+  - "reinforced_concrete"
+  - "steel"
+ifc:
+  class: "IfcRamp"
+  predefinedType: "if flights = 1 then \"STRAIGHT_RUN_RAMP\" else if flights = 2 then \"TWO_STRAIGHT_RUN_RAMP\" else \"NOTDEFINED\""
+  property_sets: "all parameters of type property_set, with the values set by `value` formulas"
+  properties:
+    Pset_RampCommon.RequiredSlope: "pitch"
+  quantities: {}
+  parameter_pset: "OPO_Parameters"
+  decomposition: "IfcRamp aggregating one IfcRampFlight (STRAIGHT) per flight and the landings as IfcSlab LANDING; nested handrails as IfcRailing. Ramps with three or more flights have predefined type NOTDEFINED (no matching IFC enumeration value)."
