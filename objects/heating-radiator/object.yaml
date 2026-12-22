@@ -1,14 +1,23 @@
 id: "heating-radiator"
 name: "Radiator / convector"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "M-01"
-ifc:
-  class: "IfcSpaceHeater"
+description: "Radiator or convector in four kinds: panel (types 10, 11, 20, 21, 22 and 33, with plates and convector fins), column, towel rail and trench (floor) convector. Body with brackets on the wall, flow and return connections at the bottom or at the side, left or right, with valve and lockshield at the connection points, and a plan symbol with a front clearance zone. Warns when the top is not under a given window sill. Heat output is a data field only. All sizes are illustrative design values, not maker or norm values; none is cited, and EN 442 is named only as the rating standard."
+tags:
+  - "heating"
+  - "radiator"
+  - "convector"
+template: "IfcSpaceHeater"
 sheet:
   scope: "Panel radiator, column radiator, towel rail, trench (floor) convector: body, brackets, valve and lockshield positions, connection side. Shown under windows as the typical case."
   not_in_scope:
     - "heat output calculation (output as data)"
+    - "maker catalogue sizes, output ratings and the EN 442 test results (to_verify: no source entered; `output` is a data field only)"
+    - "the door swing clash check (needs a query of the doors in the same wall, later) and binding to a real host window (the sill height is a parameter for now)"
+    - "the floor cut of a trench convector (the host floor is another object)"
+    - "valve heads, thermostatic heads and pipe runs"
   ifc: "IfcSpaceHeater · RADIATOR / CONVECTOR"
   based_on: "— · EN 442 (radiators and convectors: test and rating) · market panel types."
   inputs: "Host wall (or floor for trench convectors) · optional host window (centres under it)."
@@ -16,3 +25,568 @@ sheet:
   rules: "Fits under the hosted window sill (warning) · clear of door swings (check against doors in the same wall)."
   sizes: "Panel types × heights × lengths (typical market range, not a norm)."
   lod: "Plan: outline (medium), panels (high) · elevation: panel face with brackets."
+parameters:
+  kind:
+    type: "choice"
+    default: "panel"
+    label: "Kind"
+    group: "Type"
+    options:
+      - "panel"
+      - "column"
+      - "towel_rail"
+      - "trench"
+    option_labels:
+      panel: "Panel radiator"
+      column: "Column radiator"
+      towel_rail: "Towel rail"
+      trench: "Trench (floor) convector"
+    description: "A trench convector sits in the floor with its grille at floor level; the cut in the floor is not made by this object. Its `height` is the depth of the trench."
+  panel_type:
+    type: "choice"
+    default: "22"
+    label: "Panel type"
+    group: "Type"
+    visible: "kind = \"panel\""
+    options:
+      - "10"
+      - "11"
+      - "20"
+      - "21"
+      - "22"
+      - "33"
+    description: "Market designation: the first digit is the number of panels, the second the number of convector fins. Illustrative layer sizes, to_verify against maker data."
+  length:
+    type: "length"
+    default: 1.0
+    label: "Length"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 6
+    description: "Illustrative default, to_verify. Typical market range 0.4 to 3.0 m in 0.1 m steps (not a norm)."
+  height:
+    type: "length"
+    default: 0.6
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.1
+      max: 2.5
+    description: "Illustrative default, to_verify. Typical market range 0.3 to 0.9 m; a towel rail is taller. For a trench convector the depth of the trench."
+  column_rows:
+    type: "integer"
+    default: 2
+    label: "Tube rows"
+    group: "Size"
+    visible: "kind = \"column\""
+    limits:
+      min: 2
+      max: 6
+    description: "Illustrative default, to_verify. Tubes are 0.025 m across at 0.046 m along the length and 0.045 m between rows (illustrative)."
+  trench_width:
+    type: "length"
+    default: 0.2
+    label: "Trench width"
+    group: "Size"
+    visible: "kind = \"trench\""
+    limits:
+      min: 0.1
+      max: 0.6
+    description: "Illustrative default, to_verify."
+  wall_distance:
+    type: "length"
+    default: 0.03
+    label: "Distance from the wall"
+    group: "Placement"
+    limits:
+      min: 0.01
+      max: 0.3
+    description: "Illustrative default, to_verify. From the wall face to the back of the body; for a trench convector, to the edge of the trench."
+  floor_clearance:
+    type: "length"
+    default: 0.1
+    label: "Clearance above the floor"
+    group: "Placement"
+    visible: "kind != \"trench\""
+    limits:
+      min: 0
+      max: 0.6
+    description: "Illustrative default 0.1 m (4 in), to_verify. Bottom of the body above the finished floor."
+  window_sill_height:
+    type: "length"
+    default: 0
+    label: "Window sill height above the floor"
+    group: "Placement"
+    visible: "kind != \"trench\""
+    limits:
+      min: 0
+      max: 3
+    description: "Height of the sill of the window above the radiator, to check the fit under it. 0 means no window. Stands in for the hosted window until the object can read one."
+  connection:
+    type: "choice"
+    default: "bottom"
+    label: "Connection"
+    group: "Connection"
+    options:
+      - "bottom"
+      - "side"
+    option_labels:
+      bottom: "Bottom (valves under the body)"
+      side: "Side (flow at the top, return at the bottom)"
+    description: "A trench convector connects at the bottom only."
+  connection_side:
+    type: "choice"
+    default: "right"
+    label: "Connection side"
+    group: "Connection"
+    options:
+      - "left"
+      - "right"
+    description: "The end of the body, seen from the front, where the connections are."
+  hw_size:
+    type: "length"
+    default: 0.015
+    label: "Heating water connection outside diameter"
+    group: "Connection"
+    limits:
+      min: 0.008
+      max: 0.1
+    description: "Illustrative default, to_verify."
+  output:
+    type: "number"
+    default: 0
+    label: "Heat output (W)"
+    group: "Data"
+    limits:
+      min: 0
+      max: 20000
+    description: "Data only, in W at the EN 442 test conditions of the maker. 0 means not given. to_verify: no value is entered; it comes from the maker's data sheet."
+  clearance_front:
+    type: "length"
+    default: 0.1
+    label: "Clearance in front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 3
+    description: "Project or maker value; illustrative default."
+  clearance_side:
+    type: "length"
+    default: 0.05
+    label: "Clearance at the sides"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 1
+    description: "Project or maker value; illustrative default."
+  symbol_code:
+    type: "text"
+    default: "RAD"
+    label: "Plan symbol code"
+    group: "Drawing"
+  casing_material:
+    type: "material"
+    default: "steel"
+    label: "Body and brackets (painted steel)"
+    group: "Materials"
+    options: "materials"
+  grille_material:
+    type: "material"
+    default: "aluminium"
+    label: "Grille of a trench convector"
+    group: "Materials"
+    options: "materials"
+    visible: "kind = \"trench\""
+  connection_material:
+    type: "material"
+    default: "copper"
+    label: "Connections and valves"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    is_trench: "kind = \"trench\""
+    plates:
+      expr: "if panel_type = \"10\" or panel_type = \"11\" then 1 else if panel_type = \"33\" then 3 else 2"
+      note: "Number of panel plates of the market type."
+    fins:
+      expr: "if panel_type = \"10\" or panel_type = \"20\" then 0 else if panel_type = \"11\" or panel_type = \"21\" then 1 else if panel_type = \"22\" then 2 else 3"
+      note: "Number of convector fin blocks of the market type, each behind a plate."
+    plate_ks: "for k in 0..(plates - 1) return k"
+    fin_ks: "if fins = 0 then [] else for k in 0..(fins - 1) return k"
+    panel_depth: "(plates - 1) * 0.055 + (if fins >= plates then 0.055 else 0.015)"
+    tube_count: "max(2, floor(length / 0.046))"
+    column_depth: "(column_rows - 1) * 0.045 + 0.025"
+    rung_count: "max(2, round(height / 0.1))"
+    depth:
+      expr: "if kind = \"panel\" then panel_depth else if kind = \"column\" then column_depth else if kind = \"towel_rail\" then 0.03 else trench_width"
+      note: "Front to back of the body, from wall_distance."
+    bottom: "if is_trench then -height else floor_clearance"
+    top: "bottom + height"
+    front: "wall_distance + depth"
+    side_sign: "if connection_side = \"left\" then -1 else 1"
+    pipe_y: "wall_distance + depth / 2"
+    tube_xs: "for i in 0..(tube_count - 1) return -length / 2 + 0.0125 + i * (length - 0.025) / (tube_count - 1)"
+    tube_pts: "flatten(for x in tube_xs return for r in 0..(column_rows - 1) return [{x: x, y: wall_distance + 0.0125 + r * 0.045}])"
+    rung_zs: "for k in 0..(rung_count - 1) return bottom + 0.05 + k * (height - 0.1) / (rung_count - 1)"
+    bracket_inset: "min(0.1, length / 4)"
+    bracket_list: "flatten(for x in [-length / 2 + bracket_inset, length / 2 - bracket_inset] return for z in [bottom + 0.05, top - 0.08] return [{x: x, z: z}])"
+    connections:
+      expr: "if connection = \"side\" then [{from: [side_sign * length / 2, pipe_y, top - 0.05], to: [side_sign * (length / 2 + 0.05), pipe_y, top - 0.05], d: hw_size}, {from: [side_sign * length / 2, pipe_y, bottom + 0.05], to: [side_sign * (length / 2 + 0.05), pipe_y, bottom + 0.05], d: hw_size}] else [{from: [side_sign * (length / 2 - 0.04), pipe_y, bottom], to: [side_sign * (length / 2 - 0.04), pipe_y, bottom - 0.05], d: hw_size}, {from: [side_sign * (length / 2 - 0.09), pipe_y, bottom], to: [side_sign * (length / 2 - 0.09), pipe_y, bottom - 0.05], d: hw_size}]"
+      note: "Flow first, return second. Bottom: two stubs down from the body near one end, 0.05 m apart (illustrative). Side: one stub out of the end at the top, one at the bottom. The valve (flow) and the lockshield (return) sit at the stub ends."
+    port_direction: "if connection = \"side\" then [side_sign, 0, 0] else [0, 0, -1]"
+  checks:
+    fits_under_sill:
+      expr: "is_trench or window_sill_height <= 0 or top + 0.05 <= window_sill_height"
+      severity: "warning"
+      message: "The top of the radiator is less than 0.05 m under the window sill, or above it."
+    fits_storey:
+      expr: "top <= level.height"
+      severity: "warning"
+      message: "The radiator reaches above the storey height."
+    valves_clear_of_floor:
+      expr: "is_trench or connection = \"side\" or floor_clearance >= 0.07"
+      severity: "warning"
+      message: "The valves under the body need about 0.07 m above the floor (illustrative)."
+    trench_connection:
+      expr: "not(is_trench) or connection = \"bottom\""
+      severity: "error"
+      message: "A trench convector connects at the bottom only."
+    side_room:
+      expr: "length >= 0.2"
+      severity: "error"
+      message: "The body is too short for its brackets and connections."
+  rulesets: {}
+recipe:
+  body_box:
+    op: "box"
+    args:
+      min: "[-length / 2, wall_distance, bottom]"
+      max: "[length / 2, front, top]"
+  plates_body:
+    op: "for_each"
+    when: "kind = \"panel\""
+    args:
+      items: "plate_ks"
+      as: "k"
+      do: "box([-length / 2, wall_distance + k * 0.055, bottom], [length / 2, wall_distance + k * 0.055 + 0.015, top])"
+  fins_body:
+    op: "for_each"
+    when: "kind = \"panel\" and fins > 0"
+    args:
+      items: "fin_ks"
+      as: "k"
+      do: "box([-length / 2 + 0.01, wall_distance + k * 0.055 + 0.015, bottom + 0.03], [length / 2 - 0.01, wall_distance + (k + 1) * 0.055, top - 0.03])"
+  headers:
+    op: "union"
+    when: "kind = \"column\""
+    args:
+      items: "[box([-length / 2, wall_distance, bottom], [length / 2, front, bottom + 0.04]), box([-length / 2, wall_distance, top - 0.04], [length / 2, front, top])]"
+  tubes:
+    op: "for_each"
+    when: "kind = \"column\""
+    args:
+      items: "tube_pts"
+      as: "c"
+      do: "cylinder([c.x, c.y, bottom + 0.04], [c.x, c.y, top - 0.04], 0.0125)"
+  rail_sides:
+    op: "union"
+    when: "kind = \"towel_rail\""
+    args:
+      items: "[cylinder([-length / 2 + 0.015, wall_distance + 0.015, bottom], [-length / 2 + 0.015, wall_distance + 0.015, top], 0.015), cylinder([length / 2 - 0.015, wall_distance + 0.015, bottom], [length / 2 - 0.015, wall_distance + 0.015, top], 0.015)]"
+  rail_rungs:
+    op: "for_each"
+    when: "kind = \"towel_rail\""
+    args:
+      items: "rung_zs"
+      as: "z"
+      do: "cylinder([-length / 2 + 0.015, wall_distance + 0.015, z], [length / 2 - 0.015, wall_distance + 0.015, z], 0.0125)"
+  trench_outer:
+    op: "box"
+    when: "is_trench"
+    args:
+      min: "[-length / 2, wall_distance, -height]"
+      max: "[length / 2, front, 0]"
+  trench_cavity:
+    op: "box"
+    when: "is_trench"
+    args:
+      min: "[-length / 2 + 0.01, wall_distance + 0.01, -height + 0.01]"
+      max: "[length / 2 - 0.01, front - 0.01, 0.001]"
+  trench_tray:
+    op: "difference"
+    when: "is_trench"
+    args:
+      a: "[trench_outer]"
+      b: "[trench_cavity]"
+  trench_grille:
+    op: "box"
+    when: "is_trench"
+    args:
+      min: "[-length / 2, wall_distance, -0.012]"
+      max: "[length / 2, front, 0]"
+  brackets:
+    op: "for_each"
+    when: "not(is_trench)"
+    args:
+      items: "bracket_list"
+      as: "c"
+      do: "box([c.x - 0.015, 0, c.z], [c.x + 0.015, wall_distance + 0.01, c.z + 0.03])"
+  stubs:
+    op: "for_each"
+    args:
+      items: "connections"
+      as: "c"
+      do: "cylinder(c.from, c.to, c.d / 2)"
+  valves:
+    op: "for_each"
+    args:
+      items: "connections"
+      as: "c"
+      do: "box([c.to[1] - 0.02, c.to[2] - 0.02, c.to[3] - 0.02], [c.to[1] + 0.02, c.to[2] + 0.02, c.to[3] + 0.02])"
+  plan_body:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-length / 2, wall_distance]"
+      max: "[length / 2, front]"
+  plan_plates:
+    op: "for_each"
+    when: "kind = \"panel\""
+    args:
+      items: "plate_ks"
+      as: "k"
+      do: "rectangle([-length / 2, wall_distance + k * 0.055], [length / 2, wall_distance + k * 0.055 + 0.015])"
+  plan_tubes:
+    op: "for_each"
+    when: "kind = \"column\""
+    args:
+      items: "tube_pts"
+      as: "c"
+      do: "circle([c.x, c.y], 0.0125)"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-length / 2 - clearance_side, front]"
+      max: "[length / 2 + clearance_side, front + clearance_front]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, wall_distance + depth / 2]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body_box"
+        material: "casing_material"
+        part: "Body"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "plates_body"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "fins_body"
+        material: "casing_material"
+        part: "Fins"
+      - geometry: "headers"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "tubes"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "rail_sides"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "rail_rungs"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "trench_tray"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "trench_grille"
+        material: "grille_material"
+        part: "Grille"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "plates_body"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "fins_body"
+        material: "casing_material"
+        part: "Fins"
+      - geometry: "headers"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "tubes"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "rail_sides"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "rail_rungs"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "trench_tray"
+        material: "casing_material"
+        part: "Body"
+      - geometry: "trench_grille"
+        material: "grille_material"
+        part: "Grille"
+      - geometry: "brackets"
+        material: "casing_material"
+        part: "Brackets"
+      - geometry: "stubs"
+        material: "connection_material"
+        part: "Connections"
+      - geometry: "valves"
+        material: "connection_material"
+        part: "Valves"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_plates"
+        class: "projected"
+      - geometry: "plan_tubes"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    panel: "on_face: back of the body at wall_distance from the wall face, bottom at floor_clearance"
+    column: "on_face: back of the body at wall_distance from the wall face, bottom at floor_clearance"
+    towel_rail: "on_face: back of the rails at wall_distance from the wall face, bottom at floor_clearance"
+    trench: "free: in the floor, grille at the floor finish; the cut in the floor is another object's"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the length on the wall face at floor level; y points away from the wall."
+  clearance: "plan_clearance (annotation zone, used for clash checks; not exported as geometry)"
+ports:
+  - name: "flow"
+    system_type: "HEATING"
+    flow_direction: "SINK"
+    port_type: "PIPE"
+    nominal_size: "hw_size"
+    position: "connections[1].to"
+    direction: "port_direction"
+  - name: "return"
+    system_type: "HEATING"
+    flow_direction: "SOURCE"
+    port_type: "PIPE"
+    nominal_size: "hw_size"
+    position: "connections[2].to"
+    direction: "port_direction"
+handles:
+  - parameter: "length"
+    view:
+      - "plan"
+      - "model"
+    at: "[length / 2, wall_distance + depth / 2, top]"
+    axis: "x"
+    symmetric: true
+  - parameter: "height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, wall_distance + depth / 2, top]"
+    axis: "z"
+materials:
+  - "steel"
+  - "aluminium"
+  - "copper"
+ifc:
+  class: "IfcSpaceHeater"
+  predefinedType: "if kind = \"trench\" then \"CONVECTOR\" else \"RADIATOR\""
+  parameter_pset: "OPO_Parameters"
