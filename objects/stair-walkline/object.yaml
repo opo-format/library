@@ -4,7 +4,7 @@ version: "0.1.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-04"
-description: "Stair along a drawn walkline with any number of straight segments; each corner is a landing or a set of winders, and a point in a straight line is a landing. Two landing corners with a short segment between them can be one half landing. The structure is a concrete waist slab or boards for treads and risers. Treads are shared out between flights by length, so every flight has an even going. Winders fan from the inner corner unless `balancing` is set to balanced: then every step has the same going on the walkline and the lines between steps turn by an equal angle, taking in some steps of the flights next to the corner. A corner of 120° or more up to just under 180° is always a landing, with the outer tip cut off straight between the two flights. A landing at a corner of 90° (equal widths) can have curved edges (`landing_edges`): true arcs around one centre, from the inner corner or from an inner radius, with the flights stopping that radius earlier; not yet with half landings or handrails. A landing goes down to the waist line unless it has a thickness of its own. Defaults are illustrative; the stairs rule sets add regional limits."
+description: "Stair along a drawn walkline with any number of straight segments; each corner is a landing or a set of winders, and a point in a straight line is a landing. Two landing corners with a short segment between them can be one half landing. The structure is a concrete waist slab or boards for treads and risers. Treads are shared out between flights by length, so every flight has an even going. Winders fan from the inner corner unless `balancing` is set to balanced: then every step has the same going on the walkline and the lines between steps turn by an equal angle, taking in some steps of the flights next to the corner. A corner of 120° or more up to just under 180° is always a landing, with the outer tip cut off straight between the two flights. A landing at a corner (equal widths, under 120°) can have curved edges (`landing_edges`): true arcs around one centre, from the inner corner or from an inner radius, with the flights stopping that radius earlier; not yet with half landings or handrails. A landing goes down to the waist line unless it has a thickness of its own. Defaults are illustrative; the stairs rule sets add regional limits."
 tags:
   - "stair"
   - "walkline"
@@ -103,7 +103,7 @@ parameters:
     option_labels:
       straight: "Straight"
       arc: "Curved (arcs)"
-    description: "Curved: a landing at a corner of 90° with equal widths has an inner and an outer edge that are true arcs around one centre, instead of the square corner. Not with half landings or handrails yet."
+    description: "Curved: a landing at a corner of under 120° with equal widths has an inner and an outer edge that are true arcs around one centre, instead of the square corner. Not with half landings or handrails yet."
   landing_inner_radius:
     type: "length"
     default: 0.0
@@ -607,10 +607,10 @@ rules:
       expr: "winders + (if bal then 2 * balance_steps else 0)"
       note: "Steps in each run of winders: the winders plus, when balanced, the steps before and after the corner that turn with them."
     carc:
-      expr: "for c in cidx return landing_edges = \"arc\" and ckind[c] = \"landing\" and not(csharp[c]) and not(cstraight[c]) and abs(ccos[c]) < 0.000001 and abs(left_width - right_width) < 0.000001"
-      note: "This corner is a landing with curved edges: a corner of 90° and equal widths."
+      expr: "for c in cidx return landing_edges = \"arc\" and ckind[c] = \"landing\" and not(csharp[c]) and not(cstraight[c]) and abs(left_width - right_width) < 0.000001"
+      note: "This corner is a landing with curved edges: a corner that turns by less than 120° and equal widths."
     cx:
-      expr: "for c in cidx return if bal and ckind[c] = \"winders\" then ce[c] * (1 + 2 * balance_steps / winders) else ce[c] + (if carc[c] then landing_inner_radius else 0)"
+      expr: "for c in cidx return if bal and ckind[c] = \"winders\" then ce[c] * (1 + 2 * balance_steps / winders) else ce[c] + (if carc[c] then landing_inner_radius * sqrt(max(0, (1 - ccos[c]) / (1 + ccos[c]))) else 0)"
       note: "How far each flight stops short of the corner point: `ce`, or further when balanced, so that the turning steps next to the corner take part."
     cbis: "for c in cidx return [(sn[c][1] + sn[c + 1][1]) / (1 + ccos[c]), (sn[c][2] + sn[c + 1][2]) / (1 + ccos[c])]"
     c_left: "for c in cidx return [(walkline[c + 1][1]) + (left_width * cbis[c][1]), (walkline[c + 1][2]) + (left_width * cbis[c][2])]"
@@ -731,10 +731,13 @@ rules:
       expr: "flatten(for c in cidx return if carc[c] then [cbase[c] + 1] else [])"
       note: "Numbers of the landings with curved edges."
     arc_c:
-      expr: "for c in cidx return [c_inner[c][1] + landing_inner_radius * (sd[c + 1][1] - sd[c][1]), c_inner[c][2] + landing_inner_radius * (sd[c + 1][2] - sd[c][2])]"
+      expr: "for c in cidx return [c_end_inner[c][1] + landing_inner_radius * b_sg[c] * sn[c][1], c_end_inner[c][2] + landing_inner_radius * b_sg[c] * sn[c][2]]"
       note: "Centre of the arcs of each curved landing."
+    arc_m:
+      expr: "for c in cidx return [(-b_sg[c] * sn[c][1] - b_sg[c] * sn[c + 1][1]) / sqrt(max(0.000001, 2 + 2 * ccos[c])), (-b_sg[c] * sn[c][2] - b_sg[c] * sn[c + 1][2]) / sqrt(max(0.000001, 2 + 2 * ccos[c]))]"
+      note: "Direction from the centre to the middle of the arcs of each curved landing."
     arc_curves:
-      expr: "for c in cidx return if carc[c] then {start: [arc_c[c][1] + landing_inner_radius * (0 * sd[c][1] + -1 * sd[c + 1][1]), arc_c[c][2] + landing_inner_radius * (0 * sd[c][2] + -1 * sd[c + 1][2])], segments: concatenate(if landing_inner_radius > 0.000001 then [{arc: {through: [arc_c[c][1] + landing_inner_radius * (0.70710678118654757 * sd[c][1] + -0.70710678118654757 * sd[c + 1][1]), arc_c[c][2] + landing_inner_radius * (0.70710678118654757 * sd[c][2] + -0.70710678118654757 * sd[c + 1][2])], to: [arc_c[c][1] + landing_inner_radius * (1 * sd[c][1] + 0 * sd[c + 1][1]), arc_c[c][2] + landing_inner_radius * (1 * sd[c][2] + 0 * sd[c + 1][2])]}}] else [], [{line: {to: [arc_c[c][1] + (landing_inner_radius + left_width + right_width) * (1 * sd[c][1] + 0 * sd[c + 1][1]), arc_c[c][2] + (landing_inner_radius + left_width + right_width) * (1 * sd[c][2] + 0 * sd[c + 1][2])]}}, {arc: {through: [arc_c[c][1] + (landing_inner_radius + left_width + right_width) * (0.70710678118654757 * sd[c][1] + -0.70710678118654757 * sd[c + 1][1]), arc_c[c][2] + (landing_inner_radius + left_width + right_width) * (0.70710678118654757 * sd[c][2] + -0.70710678118654757 * sd[c + 1][2])], to: [arc_c[c][1] + (landing_inner_radius + left_width + right_width) * (0 * sd[c][1] + -1 * sd[c + 1][1]), arc_c[c][2] + (landing_inner_radius + left_width + right_width) * (0 * sd[c][2] + -1 * sd[c + 1][2])]}}, {line: {to: [arc_c[c][1] + landing_inner_radius * (0 * sd[c][1] + -1 * sd[c + 1][1]), arc_c[c][2] + landing_inner_radius * (0 * sd[c][2] + -1 * sd[c + 1][2])]}}])} else null"
+      expr: "for c in cidx return if carc[c] then {start: [arc_c[c][1] + landing_inner_radius * (-b_sg[c] * sn[c][1]), arc_c[c][2] + landing_inner_radius * (-b_sg[c] * sn[c][2])], segments: concatenate(if landing_inner_radius > 0.000001 then [{arc: {through: [arc_c[c][1] + landing_inner_radius * (arc_m[c][1]), arc_c[c][2] + landing_inner_radius * (arc_m[c][2])], to: [arc_c[c][1] + landing_inner_radius * (-b_sg[c] * sn[c + 1][1]), arc_c[c][2] + landing_inner_radius * (-b_sg[c] * sn[c + 1][2])]}}] else [], [{line: {to: [arc_c[c][1] + (landing_inner_radius + left_width + right_width) * (-b_sg[c] * sn[c + 1][1]), arc_c[c][2] + (landing_inner_radius + left_width + right_width) * (-b_sg[c] * sn[c + 1][2])]}}, {arc: {through: [arc_c[c][1] + (landing_inner_radius + left_width + right_width) * (arc_m[c][1]), arc_c[c][2] + (landing_inner_radius + left_width + right_width) * (arc_m[c][2])], to: [arc_c[c][1] + (landing_inner_radius + left_width + right_width) * (-b_sg[c] * sn[c][1]), arc_c[c][2] + (landing_inner_radius + left_width + right_width) * (-b_sg[c] * sn[c][2])]}}, {line: {to: [arc_c[c][1] + landing_inner_radius * (-b_sg[c] * sn[c][1]), arc_c[c][2] + landing_inner_radius * (-b_sg[c] * sn[c][2])]}}])} else null"
       note: "Outline of each curved landing: the inner arc (a point when the inner radius is 0), a straight end, the outer arc and the other straight end."
     arc_corner:
       expr: "flatten(for c in cidx return if carc[c] then [c] else [])"
@@ -863,7 +866,7 @@ rules:
     curved_landing_corners:
       expr: "landing_edges != \"arc\" or nc = 0 or min(for c in cidx return if ckind[c] = \"landing\" and not(cstraight[c]) and not(carc[c]) then 0 else 1) = 1"
       severity: "warning"
-      message: "Curved landing edges apply only to landings at a corner of 90° with equal widths left and right of the walkline; the other landings stay straight."
+      message: "Curved landing edges apply only to landings at a corner with equal widths left and right of the walkline; the other landings stay straight."
     curved_landing_half:
       expr: "nc = 0 or min(for c in cidx return if carc[c] and (clink[c] or clink2[c]) then 0 else 1) = 1"
       severity: "error"
