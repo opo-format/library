@@ -385,7 +385,7 @@ recipe:
   treads_body:
     op: "for_each"
     args:
-      items: "for k in 1..treads return k"
+      items: "if going > 0.05 then for k in 1..treads return k else []"
       as: "n"
       do: "extrude(band(sub_curve(walkline, first_tread_offset + (n - 1) * going, first_tread_offset + n * going), left_width, -right_width), if structure = \"blocks\" then block_bottom[n] else n * riser - tread_thickness, n * riser)"
     note: "One exact extrusion per tread: the band between the left and the right side of that piece of the walkline, with true arcs."
@@ -393,7 +393,7 @@ recipe:
     op: "for_each"
     plane: "xy"
     args:
-      items: "for k in 1..treads return k"
+      items: "if going > 0.05 then for k in 1..treads return k else []"
       as: "n"
       do: "band(sub_curve(walkline, first_tread_offset + (n - 1) * going, first_tread_offset + n * going), left_width, -right_width)"
     note: "Plan outline of each tread."

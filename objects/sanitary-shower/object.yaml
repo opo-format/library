@@ -1,11 +1,14 @@
 id: "sanitary-shower"
 name: "Shower"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "F-05"
-ifc:
-  class: "IfcSanitaryTerminal"
-  predefinedType: "SHOWER"
+description: "Shower: a tray (raised, low-profile or level with the floor) with a point or linear drain, an optional glass screen (fixed panel, hinged door or sliding leaves), and a shower head and mixer on the back wall. The tray is a rectangle or a quadrant. Every size, height and position is an illustrative design value, not a maker or norm value; none is cited."
+tags:
+  - "sanitary"
+  - "shower"
+template: "IfcSanitaryTerminal"
 sheet:
   scope: "Shower tray (raised, low-profile, or level-access floor area with drain), screen/enclosure (none, fixed panel, hinged door, sliding, quadrant), shower head and mixer position, drain (point / linear)."
   ifc: "IfcSanitaryTerminal · SHOWER (tray as part; screen as nested IfcPlate or part)"
@@ -14,3 +17,720 @@ sheet:
   parameters: "`tray` raised | low | level · `width`, `depth` · `shape` rectangle | square | quadrant | pentagon · `enclosure` none | panel | door | sliding | quadrant · `drain` point | linear (+ position) · `head_height` · `mixer_height`."
   sizes: "EU/UK trays: squares 760, 800, 900, 1000 mm; rectangles 1000 × 800, 1200 × 800, 1200 × 900, 1400 × 800, 1700 × 800 mm (sizes made by all major UK makers) · US bases: 32\" × 32\", 36\" × 36\" (ADA minimum 36\" × 36\"), 48\" × 36\", 60\" × 32\"."
   lod: "Plan: tray outline + drain + cross (annotation) · enclosure as glass line (cut) · door swing arc."
+  not_in_scope:
+    - "pentagon trays, walk-in areas drawn from an outline slot, and ADA shower seat and controls (later)"
+    - "a hinged door on a quadrant tray: a quadrant screen is drawn as one curved fixed or sliding glass (later)"
+    - "maker tray sizes and norm values (to_verify: no source entered)"
+parameters:
+  tray:
+    type: "choice"
+    default: "raised"
+    label: "Tray"
+    group: "Tray"
+    options:
+      - "raised"
+      - "low"
+      - "level"
+    option_labels:
+      raised: "Raised"
+      low: "Low profile"
+      level: "Level access"
+    description: "Raised and low trays stand on the floor; a level tray is flush with the floor. Illustrative heights."
+  shape:
+    type: "choice"
+    default: "rectangle"
+    label: "Shape"
+    group: "Tray"
+    options:
+      - "rectangle"
+      - "quadrant"
+    option_labels:
+      rectangle: "Rectangle"
+      quadrant: "Quadrant"
+    description: "A quadrant tray is a quarter circle in the corner, with its radius equal to the width and its depth ignored. A square is a rectangle with equal sides."
+  width:
+    type: "length"
+    default: 1.2
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.6
+      max: 2.4
+    description: "Along the back wall. Illustrative default, to_verify. The sheet lists 0.76 to 1.7 m."
+  depth:
+    type: "length"
+    default: 0.8
+    label: "Depth"
+    group: "Size"
+    visible: "shape = \"rectangle\""
+    limits:
+      min: 0.6
+      max: 1.2
+    description: "Away from the back wall. Illustrative default, to_verify. The sheet lists 0.76 to 0.9 m."
+  raised_height:
+    type: "length"
+    default: 0.15
+    label: "Height of a raised tray"
+    group: "Size"
+    visible: "tray = \"raised\""
+    limits:
+      min: 0.05
+      max: 0.4
+    description: "Illustrative default, to_verify."
+  low_height:
+    type: "length"
+    default: 0.04
+    label: "Height of a low-profile tray"
+    group: "Size"
+    visible: "tray = \"low\""
+    limits:
+      min: 0.02
+      max: 0.1
+    description: "Illustrative default, to_verify."
+  level_thickness:
+    type: "length"
+    default: 0.03
+    label: "Thickness of a level-access tray"
+    group: "Size"
+    visible: "tray = \"level\""
+    limits:
+      min: 0.01
+      max: 0.1
+    description: "Below the floor surface. Illustrative default, to_verify."
+  drain:
+    type: "choice"
+    default: "point"
+    label: "Drain"
+    group: "Drain"
+    options:
+      - "point"
+      - "linear"
+    option_labels:
+      point: "Point"
+      linear: "Linear"
+    description: "Point: a round drain. Linear: a channel along the back wall."
+  drain_offset:
+    type: "length"
+    default: 0
+    label: "Drain offset"
+    group: "Drain"
+    visible: "drain = \"point\""
+    limits:
+      min: -1
+      max: 1
+    description: "Point drain, along x from the middle of the tray. Illustrative."
+  drain_size:
+    type: "length"
+    default: 0.1
+    label: "Drain outside diameter"
+    group: "Drain"
+    limits:
+      min: 0.04
+      max: 0.2
+    description: "Grate of a point drain, or width of the channel. Illustrative default, to_verify."
+  enclosure:
+    type: "choice"
+    default: "door"
+    label: "Enclosure"
+    group: "Enclosure"
+    options:
+      - "none"
+      - "panel"
+      - "door"
+      - "sliding"
+    option_labels:
+      none: "None"
+      panel: "Fixed panel"
+      door: "Hinged door"
+      sliding: "Sliding"
+    description: "Glass screen along the front edge (away from the back wall). On a quadrant tray it follows the arc and is fixed (panel, door) or sliding."
+  screen_height:
+    type: "length"
+    default: 2.0
+    label: "Height of the screen"
+    group: "Enclosure"
+    visible: "enclosure != \"none\""
+    limits:
+      min: 1.0
+      max: 2.4
+    description: "Above the tray. Illustrative default, to_verify."
+  screen_thickness:
+    type: "length"
+    default: 0.008
+    label: "Glass thickness"
+    group: "Enclosure"
+    visible: "enclosure != \"none\""
+    limits:
+      min: 0.004
+      max: 0.03
+    description: "Illustrative default, to_verify."
+  panel_width:
+    type: "length"
+    default: 0.9
+    label: "Width of the fixed panel"
+    group: "Enclosure"
+    visible: "enclosure = \"panel\" and shape = \"rectangle\""
+    limits:
+      min: 0.2
+      max: 2.4
+    description: "Fixed panel from the negative x end. Illustrative."
+  door_width:
+    type: "length"
+    default: 0.7
+    label: "Width of the door"
+    group: "Enclosure"
+    visible: "enclosure = \"door\" and shape = \"rectangle\""
+    limits:
+      min: 0.3
+      max: 1.2
+    description: "Hinged at the positive x end; the rest of the front is a fixed panel. Illustrative."
+  head_height:
+    type: "length"
+    default: 2.0
+    label: "Height of the shower head"
+    group: "Fittings"
+    limits:
+      min: 1.6
+      max: 2.6
+    description: "Above the floor. Illustrative default, to_verify."
+  head_offset:
+    type: "length"
+    default: 0
+    label: "Position of head and mixer"
+    group: "Fittings"
+    limits:
+      min: -1
+      max: 1
+    description: "Along x from the middle of the back wall. Illustrative."
+  mixer_height:
+    type: "length"
+    default: 1.05
+    label: "Height of the mixer"
+    group: "Fittings"
+    limits:
+      min: 0.7
+      max: 1.5
+    description: "Above the floor. Illustrative default, to_verify."
+  head_size:
+    type: "length"
+    default: 0.2
+    label: "Diameter of the shower head"
+    group: "Fittings"
+    limits:
+      min: 0.05
+      max: 0.5
+    description: "Illustrative."
+  water_size:
+    type: "length"
+    default: 0.022
+    label: "Water connection outside diameter"
+    group: "Fittings"
+    limits:
+      min: 0.008
+      max: 0.1
+    description: "Illustrative default, to_verify."
+  waste_size:
+    type: "length"
+    default: 0.04
+    label: "Waste connection outside diameter"
+    group: "Fittings"
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Illustrative default, to_verify."
+  clearance_front:
+    type: "length"
+    default: 0.7
+    label: "Clearance in front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 3
+    description: "Illustrative default, to_verify against the project rules."
+  tray_material:
+    type: "material"
+    default: "plastic"
+    label: "Tray"
+    group: "Materials"
+    options: "materials"
+  screen_material:
+    type: "material"
+    default: "glass"
+    label: "Screen"
+    group: "Materials"
+    options: "materials"
+  fitting_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Fittings"
+    group: "Materials"
+    options: "materials"
+  connection_material:
+    type: "material"
+    default: "copper"
+    label: "Connections"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    is_quadrant: "shape = \"quadrant\""
+    dep: "if is_quadrant then width else depth"
+    tray_from: "if tray = \"level\" then -level_thickness else 0"
+    tray_top: "if tray = \"raised\" then raised_height else if tray = \"low\" then low_height else 0"
+    has_screen: "enclosure != \"none\""
+    t: "screen_thickness"
+    screen_to: "tray_top + screen_height"
+    arc_pts:
+      expr: "concatenate(for k in 0..13 return [-width / 2 + width * cos(90 * k / 12), width * sin(90 * k / 12)], for k in 0..13 return [-width / 2 + (width - t) * cos(90 - 90 * k / 12), (width - t) * sin(90 - 90 * k / 12)])"
+      note: "Outline of the curved screen on a quadrant tray: outer arc, then inner arc back."
+    tray_pts: "if is_quadrant then concatenate([[-width / 2, 0]], for k in 0..13 return [-width / 2 + width * cos(90 * k / 12), width * sin(90 * k / 12)]) else [[-width / 2, 0], [width / 2, 0], [width / 2, depth], [-width / 2, depth]]"
+    has_flat_panel: "is_quadrant = false and enclosure = \"panel\""
+    has_door: "is_quadrant = false and enclosure = \"door\""
+    has_flat_slide: "is_quadrant = false and enclosure = \"sliding\""
+    has_arc_screen: "is_quadrant and has_screen"
+    panel_w: "min(panel_width, width)"
+    door_w: "min(door_width, width - 0.1)"
+    fixed_w: "width - door_w"
+    point_drain: "drain = \"point\""
+    drain_x: "max(-width / 2 + drain_size, min(drain_offset, width / 2 - drain_size))"
+    drain_y: "dep / 2"
+    head_x: "max(-width / 2 + 0.1, min(head_offset, width / 2 - 0.1))"
+    head_from: "[head_x, 0, head_height]"
+    head_to: "[head_x, 0.15, head_height]"
+    mixer_to: "[head_x, 0.06, mixer_height]"
+    waste_from: "[if point_drain then drain_x else 0, if point_drain then drain_y else 0.04, tray_top]"
+    waste_to: "[waste_from[1], waste_from[2], tray_from - 0.05]"
+  checks:
+    drain_in_tray:
+      expr: "2 * drain_size < min(width, dep)"
+      severity: "error"
+      message: "The drain is larger than the tray."
+    door_fits:
+      expr: "enclosure != \"door\" or is_quadrant or door_width <= width - 0.1"
+      severity: "warning"
+      message: "The door is wider than the tray allows; it is cut to the width."
+    head_above_mixer:
+      expr: "head_height > mixer_height"
+      severity: "warning"
+      message: "The shower head is below the mixer."
+    fits_storey:
+      expr: "screen_to <= level.height"
+      severity: "warning"
+      message: "The screen is above the storey height."
+ports:
+  - name: "waste"
+    system_type: "WASTEWATER"
+    flow_direction: "SOURCE"
+    port_type: "PIPE"
+    nominal_size: "waste_size"
+    position: "waste_to"
+    direction: "[0, 0, -1]"
+  - name: "cold_water"
+    system_type: "DOMESTICCOLDWATER"
+    flow_direction: "SINK"
+    port_type: "PIPE"
+    nominal_size: "water_size"
+    position: "[head_x - 0.075, -0.05, mixer_height]"
+    direction: "[0, -1, 0]"
+  - name: "hot_water"
+    system_type: "DOMESTICHOTWATER"
+    flow_direction: "SINK"
+    port_type: "PIPE"
+    nominal_size: "water_size"
+    position: "[head_x + 0.075, -0.05, mixer_height]"
+    direction: "[0, -1, 0]"
+recipe:
+  tray_outline:
+    op: "polygon"
+    plane: "xy"
+    args:
+      points: "tray_pts"
+  tray_body:
+    op: "extrude"
+    args:
+      profile: "tray_outline"
+      from: "tray_from"
+      to: "tray_top"
+  flat_panel:
+    op: "box"
+    when: "has_flat_panel"
+    args:
+      min: "[-width / 2, dep - t, tray_top]"
+      max: "[-width / 2 + panel_w, dep, screen_to]"
+  door_fixed:
+    op: "box"
+    when: "has_door and fixed_w > 0.01"
+    args:
+      min: "[-width / 2, dep - t, tray_top]"
+      max: "[-width / 2 + fixed_w, dep, screen_to]"
+  door_leaf:
+    op: "box"
+    when: "has_door"
+    args:
+      min: "[width / 2 - door_w, dep - t, tray_top]"
+      max: "[width / 2, dep, screen_to]"
+  slide_rear:
+    op: "box"
+    when: "has_flat_slide"
+    args:
+      min: "[-width / 2, dep - 2 * t - 0.01, tray_top + 0.03]"
+      max: "[0.03, dep - t - 0.01, screen_to]"
+  slide_front:
+    op: "box"
+    when: "has_flat_slide"
+    args:
+      min: "[-0.03, dep - t, tray_top + 0.03]"
+      max: "[width / 2, dep, screen_to]"
+  arc_outline:
+    op: "polygon"
+    plane: "xy"
+    when: "has_arc_screen"
+    args:
+      points: "arc_pts"
+  arc_screen:
+    op: "extrude"
+    when: "has_arc_screen"
+    args:
+      profile: "arc_outline"
+      from: "tray_top"
+      to: "screen_to"
+  drain_linear:
+    op: "box"
+    when: "drain = \"linear\""
+    args:
+      min: "[-width / 2 + 0.05, 0.02, tray_top - 0.01]"
+      max: "[width / 2 - 0.05, 0.02 + drain_size, tray_top + 0.002]"
+  drain_point:
+    op: "cylinder"
+    when: "point_drain"
+    args:
+      start: "[drain_x, drain_y, tray_top - 0.01]"
+      end: "[drain_x, drain_y, tray_top + 0.002]"
+      radius: "drain_size / 2"
+  head_pipe:
+    op: "cylinder"
+    args:
+      start: "[head_x, 0, mixer_height]"
+      end: "head_from"
+      radius: "0.01"
+  head_arm:
+    op: "cylinder"
+    args:
+      start: "head_from"
+      end: "head_to"
+      radius: "0.01"
+  head:
+    op: "cylinder"
+    args:
+      start: "[head_x, 0.15, head_height - 0.01]"
+      end: "[head_x, 0.15, head_height + 0.01]"
+      radius: "head_size / 2"
+  mixer:
+    op: "cylinder"
+    args:
+      start: "[head_x, 0, mixer_height]"
+      end: "mixer_to"
+      radius: "0.04"
+  waste:
+    op: "cylinder"
+    args:
+      start: "waste_from"
+      end: "waste_to"
+      radius: "waste_size / 2"
+  plan_tray:
+    op: "polygon"
+    plane: "xy"
+    args:
+      points: "tray_pts"
+  plan_flat_panel:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_flat_panel"
+    args:
+      min: "[-width / 2, dep - t]"
+      max: "[-width / 2 + panel_w, dep]"
+  plan_door_fixed:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_door and fixed_w > 0.01"
+    args:
+      min: "[-width / 2, dep - t]"
+      max: "[-width / 2 + fixed_w, dep]"
+  plan_door_leaf:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_door"
+    args:
+      min: "[width / 2 - door_w, dep - t]"
+      max: "[width / 2, dep]"
+  plan_slide_rear:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_flat_slide"
+    args:
+      min: "[-width / 2, dep - 2 * t - 0.01]"
+      max: "[0.03, dep - t - 0.01]"
+  plan_slide_front:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_flat_slide"
+    args:
+      min: "[-0.03, dep - t]"
+      max: "[width / 2, dep]"
+  plan_arc_screen:
+    op: "polygon"
+    plane: "xy"
+    when: "has_arc_screen"
+    args:
+      points: "arc_pts"
+  plan_swing:
+    op: "arc"
+    plane: "xy"
+    when: "has_door"
+    args:
+      center: "[width / 2, dep]"
+      radius: "door_w"
+      start_angle: "90"
+      end_angle: "180"
+    note: "Door swing, hinged at the positive x end, opening away from the tray."
+  plan_drain_point:
+    op: "circle"
+    plane: "xy"
+    when: "point_drain"
+    args:
+      center: "[drain_x, drain_y]"
+      radius: "drain_size / 2"
+  plan_drain_linear:
+    op: "rectangle"
+    plane: "xy"
+    when: "drain = \"linear\""
+    args:
+      min: "[-width / 2 + 0.05, 0.02]"
+      max: "[width / 2 - 0.05, 0.02 + drain_size]"
+  plan_cross_a:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[head_x - 0.1, 0.05]"
+      end: "[head_x + 0.1, 0.25]"
+    note: "Annotation: the cross marks the shower head."
+  plan_cross_b:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[head_x - 0.1, 0.25]"
+      end: "[head_x + 0.1, 0.05]"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, dep]"
+      max: "[width / 2, dep + clearance_front]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "tray_body"
+        material: "tray_material"
+        part: "Tray"
+      - geometry: "flat_panel"
+        material: "screen_material"
+        part: "Screen"
+      - geometry: "door_fixed"
+        material: "screen_material"
+        part: "Screen"
+      - geometry: "door_leaf"
+        material: "screen_material"
+        part: "Door"
+      - geometry: "slide_rear"
+        material: "screen_material"
+        part: "Sliding leaf"
+      - geometry: "slide_front"
+        material: "screen_material"
+        part: "Sliding leaf"
+      - geometry: "arc_screen"
+        material: "screen_material"
+        part: "Screen"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "tray_body"
+        material: "tray_material"
+        part: "Tray"
+      - geometry: "flat_panel"
+        material: "screen_material"
+        part: "Screen"
+      - geometry: "door_fixed"
+        material: "screen_material"
+        part: "Screen"
+      - geometry: "door_leaf"
+        material: "screen_material"
+        part: "Door"
+      - geometry: "slide_rear"
+        material: "screen_material"
+        part: "Sliding leaf"
+      - geometry: "slide_front"
+        material: "screen_material"
+        part: "Sliding leaf"
+      - geometry: "arc_screen"
+        material: "screen_material"
+        part: "Screen"
+      - geometry: "head"
+        material: "fitting_material"
+        part: "Shower head"
+      - geometry: "mixer"
+        material: "fitting_material"
+        part: "Mixer"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "tray_body"
+        material: "tray_material"
+        part: "Tray"
+      - geometry: "flat_panel"
+        material: "screen_material"
+        part: "Screen"
+      - geometry: "door_fixed"
+        material: "screen_material"
+        part: "Screen"
+      - geometry: "door_leaf"
+        material: "screen_material"
+        part: "Door"
+      - geometry: "slide_rear"
+        material: "screen_material"
+        part: "Sliding leaf"
+      - geometry: "slide_front"
+        material: "screen_material"
+        part: "Sliding leaf"
+      - geometry: "arc_screen"
+        material: "screen_material"
+        part: "Screen"
+      - geometry: "head"
+        material: "fitting_material"
+        part: "Shower head"
+      - geometry: "mixer"
+        material: "fitting_material"
+        part: "Mixer"
+      - geometry: "head_pipe"
+        material: "fitting_material"
+        part: "Pipe"
+      - geometry: "head_arm"
+        material: "fitting_material"
+        part: "Arm"
+      - geometry: "drain_point"
+        material: "connection_material"
+        part: "Drain"
+      - geometry: "drain_linear"
+        material: "connection_material"
+        part: "Drain"
+      - geometry: "waste"
+        material: "connection_material"
+        part: "Waste"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_tray"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_tray"
+        class: "projected"
+      - geometry: "plan_flat_panel"
+        class: "projected"
+      - geometry: "plan_door_fixed"
+        class: "projected"
+      - geometry: "plan_door_leaf"
+        class: "projected"
+      - geometry: "plan_slide_rear"
+        class: "projected"
+      - geometry: "plan_slide_front"
+        class: "projected"
+      - geometry: "plan_arc_screen"
+        class: "projected"
+      - geometry: "plan_swing"
+        class: "projected"
+      - geometry: "plan_drain_point"
+        class: "projected"
+      - geometry: "plan_drain_linear"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_tray"
+        class: "projected"
+      - geometry: "plan_flat_panel"
+        class: "projected"
+      - geometry: "plan_door_fixed"
+        class: "projected"
+      - geometry: "plan_door_leaf"
+        class: "projected"
+      - geometry: "plan_slide_rear"
+        class: "projected"
+      - geometry: "plan_slide_front"
+        class: "projected"
+      - geometry: "plan_arc_screen"
+        class: "projected"
+      - geometry: "plan_swing"
+        class: "projected"
+      - geometry: "plan_drain_point"
+        class: "projected"
+      - geometry: "plan_drain_linear"
+        class: "projected"
+      - geometry: "plan_cross_a"
+        class: "projected"
+      - geometry: "plan_cross_b"
+        class: "projected"
+materials:
+  - "plastic"
+  - "glass"
+  - "stainless_steel"
+  - "copper"
+ifc:
+  class: "IfcSanitaryTerminal"
+  predefinedType: "SHOWER"
+  parameter_pset: "OPO_Parameters"

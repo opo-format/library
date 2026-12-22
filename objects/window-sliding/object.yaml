@@ -824,8 +824,8 @@ recipe:
     args:
       items: "for i in 1..n return i"
       as: "i"
-      do: "union([box([sx[i], ty[i] - sash_depth / 2, zb], [sx[i] + sash_width, ty[i] + sash_depth / 2, zt]), box([sx[i] + sw - sash_width, ty[i] - sash_depth / 2, zb], [sx[i] + sw, ty[i] + sash_depth / 2, zt]), box([sx[i] + sash_width, ty[i] - sash_depth / 2, zt - sash_width], [sx[i] + sw - sash_width, ty[i] + sash_depth / 2, zt]), box([sx[i] + sash_width, ty[i] - sash_depth / 2, zb], [sx[i] + sw - sash_width, ty[i] + sash_depth / 2, zb + sash_width])])"
-    note: "Each sash is a stile and rail frame at its place now: sx already includes how far it is open."
+      do: "difference(union([box([sx[i], ty[i] - sash_depth / 2, zb], [sx[i] + sash_width, ty[i] + sash_depth / 2, zt]), box([sx[i] + sw - sash_width, ty[i] - sash_depth / 2, zb], [sx[i] + sw, ty[i] + sash_depth / 2, zt]), box([sx[i] + sash_width, ty[i] - sash_depth / 2, zt - sash_width], [sx[i] + sw - sash_width, ty[i] + sash_depth / 2, zt]), box([sx[i] + sash_width, ty[i] - sash_depth / 2, zb], [sx[i] + sw - sash_width, ty[i] + sash_depth / 2, zb + sash_width])]), union([box([sx[i], ty[i] - 0.0075, zb], [sx[i] + sw, ty[i] + 0.0075, zb + 0.012]), box([sx[i], ty[i] - 0.0075, zt - 0.012], [sx[i] + sw, ty[i] + 0.0075, zt])]))"
+    note: "Each sash is a stile and rail frame at its place now: sx already includes how far it is open. It runs in its track: a groove in the bottom and top rails takes the frame's rib."
   panes:
     op: "for_each"
     args:
@@ -851,7 +851,7 @@ recipe:
     args:
       items: "for i in 1..n return i"
       as: "i"
-      do: "if ops[i] = \"fixed\" then null else box([(if ops[i] = \"slide_left\" then sx[i] + sash_width / 2 else sx[i] + sw - sash_width / 2) - 0.012, ty[i] - sash_depth / 2 - 0.015, arrow_z - 0.07], [(if ops[i] = \"slide_left\" then sx[i] + sash_width / 2 else sx[i] + sw - sash_width / 2) + 0.012, ty[i] + sash_depth / 2 + 0.015, arrow_z + 0.07])"
+      do: "if ops[i] = \"fixed\" then null else union([box([(if ops[i] = \"slide_left\" then sx[i] + sash_width / 2 else sx[i] + sw - sash_width / 2) - 0.012, ty[i] - sash_depth / 2 - 0.015, arrow_z - 0.07], [(if ops[i] = \"slide_left\" then sx[i] + sash_width / 2 else sx[i] + sw - sash_width / 2) + 0.012, ty[i] - sash_depth / 2, arrow_z + 0.07]), box([(if ops[i] = \"slide_left\" then sx[i] + sash_width / 2 else sx[i] + sw - sash_width / 2) - 0.012, ty[i] + sash_depth / 2, arrow_z - 0.07], [(if ops[i] = \"slide_left\" then sx[i] + sash_width / 2 else sx[i] + sw - sash_width / 2) + 0.012, ty[i] + sash_depth / 2 + 0.015, arrow_z + 0.07])])"
     note: "A pull on the stile of each moving sash that meets the next sash (closing stile)."
   sill_inside:
     op: "box"
@@ -923,12 +923,27 @@ recipe:
       path: "band_path"
       left: "if outline_ccw then -surround_width / 2 else surround_width"
       right: "if outline_ccw then -surround_width else surround_width / 2"
+  surround_cut_2d:
+    op: "difference"
+    plane: "xz"
+    when: "surround and exterior_sill"
+    args:
+      a: "surround_2d"
+      b: "rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])"
+    note: "The exterior sill board takes its place in the surround band, so the two never share space."
+  surround_outer_cut_2d:
+    op: "difference"
+    plane: "xz"
+    when: "surround and exterior_sill and surround_profile = \"stepped\""
+    args:
+      a: "surround_outer_2d"
+      b: "rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])"
   surround_body:
     op: "extrude"
     plane: "xz"
     when: "surround"
     args:
-      profile: "surround_2d"
+      profile: "if exterior_sill then surround_cut_2d else surround_2d"
       from: "host.y_max"
       to: "host.y_max + (if surround_profile = \"stepped\" then surround_depth / 2 else surround_depth)"
   surround_step:
@@ -936,7 +951,7 @@ recipe:
     plane: "xz"
     when: "surround and surround_profile = \"stepped\""
     args:
-      profile: "surround_outer_2d"
+      profile: "if exterior_sill then surround_outer_cut_2d else surround_outer_2d"
       from: "host.y_max"
       to: "host.y_max + surround_depth"
   lintel_obj:
