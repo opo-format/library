@@ -164,36 +164,71 @@ parameters:
     group: "Materials"
     visible: "kind = \"cooker\""
     options: "materials"
+values:
+  default_width: {value: 0.6, status: to_verify, note: "Body width when the width parameter is 0; typical size of a built-in appliance, no maker table entered (to_verify)."}
+  tall_cold_height: {value: 1.85, status: to_verify, note: "Body height of a refrigerator or fridge-freezer when the height parameter is 0; typical size, no maker table entered (to_verify)."}
+  dishwasher_height: {value: 0.82, status: to_verify, note: "Body height of a dishwasher when the height parameter is 0; typical size, no maker table entered (to_verify)."}
+  microwave_height: {value: 0.3, status: to_verify, note: "Body height of a microwave when the height parameter is 0; typical size, no maker table entered (to_verify)."}
+  hood_height: {value: 0.15, status: to_verify, note: "Body height of a cooker hood when the height parameter is 0; typical size, no maker table entered (to_verify)."}
+  default_height: {value: 0.85, status: to_verify, note: "Body height of the other kinds (freezer, cooker, washing machine, tumble dryer) when the height parameter is 0; typical size, no maker table entered (to_verify)."}
+  cold_depth: {value: 0.65, status: to_verify, note: "Body depth of a refrigerator, fridge-freezer or freezer when the depth parameter is 0; typical size, no maker table entered (to_verify)."}
+  microwave_depth: {value: 0.35, status: to_verify, note: "Body depth of a microwave when the depth parameter is 0; typical size, no maker table entered (to_verify)."}
+  hood_depth: {value: 0.5, status: to_verify, note: "Body depth of a cooker hood when the depth parameter is 0; typical size, no maker table entered (to_verify)."}
+  default_depth: {value: 0.6, status: to_verify, note: "Body depth of the other kinds when the depth parameter is 0; typical size, no maker table entered (to_verify)."}
+  strip_height: {value: 0.06, status: illustrative, note: "Height of the control strip at the top of the front; illustrative size."}
+  door_thickness: {value: 0.02, status: illustrative, note: "Depth of the door and the control strip in front of the body face; illustrative size."}
+  handle_half_max: {value: 0.2, status: illustrative, note: "Largest half length of the bar handle of a drop-down door; illustrative size."}
+  handle_half_share: {value: 0.35, status: illustrative, note: "Half length of the bar handle of a drop-down door as a share of the body width, up to the largest; illustrative size."}
+  handle_edge: {value: 0.04, status: illustrative, note: "Distance of the handle of a side-hinged door from the free edge; illustrative size."}
+  door_gap: {value: 0.004, status: illustrative, note: "Gap around a door panel and above the control strip; illustrative size."}
+  door_split_half_gap: {value: 0.002, status: illustrative, note: "Half the gap between the freezer door and the fridge door of a fridge-freezer; illustrative size."}
+  freezer_share: {value: 0.4, status: illustrative, note: "Share of the height taken by the freezer door of a fridge-freezer; the 40 % split is illustrative."}
+  hob_x_share: {value: 0.22, status: illustrative, note: "Distance of the hob zones from the centre line as a share of the body width; illustrative size."}
+  hob_front_share: {value: 0.3, status: illustrative, note: "Position of the front hob zones as a share of the body depth; illustrative size."}
+  hob_back_share: {value: 0.7, status: illustrative, note: "Position of the rear hob zones as a share of the body depth; illustrative size."}
+  hob_big_radius: {value: 0.09, status: illustrative, note: "Radius of the large hob zones; illustrative size."}
+  hob_small_radius: {value: 0.07, status: illustrative, note: "Radius of the small hob zones; illustrative size."}
+  hob_thickness: {value: 0.004, status: illustrative, note: "Height of a hob zone above the top; illustrative size."}
+  drum_max_radius: {value: 0.2, status: illustrative, note: "Largest radius of the drum window of a washing machine or tumble dryer; illustrative size."}
+  drum_share: {value: 0.33, status: illustrative, note: "Radius of the drum window as a share of the body width, up to the largest; illustrative size."}
+  drum_depth: {value: 0.01, status: illustrative, note: "How far the drum window stands out from the front; illustrative size."}
+  handle_drop_top: {value: 0.07, status: illustrative, note: "Distance of the top of the drop-down handle below the top edge of the door; illustrative size."}
+  handle_drop_bottom: {value: 0.05, status: illustrative, note: "Distance of the bottom of the drop-down handle below the top edge of the door; illustrative size."}
+  handle_standoff: {value: 0.03, status: illustrative, note: "How far a handle stands out from the front; illustrative size."}
+  handle_half_width: {value: 0.01, status: illustrative, note: "Half the width of the handle of a side-hinged door; illustrative size."}
+  side_handle_half_max: {value: 0.15, status: illustrative, note: "Largest half length of the handle of a side-hinged door; illustrative size."}
+  recess_max_height: {value: 0.92, status: to_verify, note: "Height of the top of the usual recess under a worktop (the check message says 0.92 m); illustrative, to_verify against EN 1116."}
+  min_wall_mount: {value: 0.3, status: illustrative, note: "Least height of a wall-hung appliance above the floor (the check message says 0.3 m); illustrative check limit."}
 rules:
   derived:
     bw:
-      expr: "if width > 0 then width else 0.6"
+      expr: "if width > 0 then width else default_width"
       note: "Body width: the parameter or the default of the kind (illustrative, to_verify)."
     bh:
-      expr: "if height > 0 then height else if kind = \"refrigerator\" or kind = \"fridge_freezer\" then 1.85 else if kind = \"dishwasher\" then 0.82 else if kind = \"microwave\" then 0.3 else if kind = \"cooker_hood\" then 0.15 else 0.85"
+      expr: "if height > 0 then height else if kind = \"refrigerator\" or kind = \"fridge_freezer\" then tall_cold_height else if kind = \"dishwasher\" then dishwasher_height else if kind = \"microwave\" then microwave_height else if kind = \"cooker_hood\" then hood_height else default_height"
       note: "Body height: the parameter or the default of the kind (illustrative, to_verify)."
     bd:
-      expr: "if depth > 0 then depth else if kind = \"refrigerator\" or kind = \"fridge_freezer\" or kind = \"freezer\" then 0.65 else if kind = \"microwave\" then 0.35 else if kind = \"cooker_hood\" then 0.5 else 0.6"
+      expr: "if depth > 0 then depth else if kind = \"refrigerator\" or kind = \"fridge_freezer\" or kind = \"freezer\" then cold_depth else if kind = \"microwave\" then microwave_depth else if kind = \"cooker_hood\" then hood_depth else default_depth"
       note: "Body depth to the front face: the parameter or the default of the kind (illustrative, to_verify)."
     is_wall: "kind = \"microwave\" or kind = \"cooker_hood\""
     has_door: "kind != \"cooker_hood\""
     bottom: "if is_wall then mount_height else 0"
     top: "bottom + bh"
     strip_h:
-      expr: "if kind = \"dishwasher\" or kind = \"washing_machine\" or kind = \"tumble_dryer\" or kind = \"cooker\" or kind = \"microwave\" then 0.06 else 0"
+      expr: "if kind = \"dishwasher\" or kind = \"washing_machine\" or kind = \"tumble_dryer\" or kind = \"cooker\" or kind = \"microwave\" then strip_height else 0"
       note: "Height of the control strip at the top of the front (illustrative)."
-    face_y: "bd - 0.02"
+    face_y: "bd - door_thickness"
     hinge_sign: "if door_swing = \"left\" then -1 else 1"
-    hl: "min(0.2, bw * 0.35)"
-    handle_x: "-hinge_sign * (bw / 2 - 0.04)"
+    hl: "min(handle_half_max, bw * handle_half_share)"
+    handle_x: "-hinge_sign * (bw / 2 - handle_edge)"
     panels:
-      expr: "if not(has_door) then [] else if kind = \"fridge_freezer\" then [{z0: bottom + 0.004, z1: bottom + 0.4 * bh - 0.002}, {z0: bottom + 0.4 * bh + 0.002, z1: top - 0.004}] else [{z0: bottom + 0.004, z1: top - strip_h - 0.004}]"
+      expr: "if not(has_door) then [] else if kind = \"fridge_freezer\" then [{z0: bottom + door_gap, z1: bottom + freezer_share * bh - door_split_half_gap}, {z0: bottom + freezer_share * bh + door_split_half_gap, z1: top - door_gap}] else [{z0: bottom + door_gap, z1: top - strip_h - door_gap}]"
       note: "Door panels, lowest first. A fridge-freezer has a freezer door under a fridge door (the 40 % split is illustrative)."
     hob_pts:
-      expr: "if kind = \"cooker\" then [{x: -bw * 0.22, y: bd * 0.3, r: 0.09}, {x: bw * 0.22, y: bd * 0.3, r: 0.07}, {x: -bw * 0.22, y: bd * 0.7, r: 0.07}, {x: bw * 0.22, y: bd * 0.7, r: 0.09}] else []"
+      expr: "if kind = \"cooker\" then [{x: -bw * hob_x_share, y: bd * hob_front_share, r: hob_big_radius}, {x: bw * hob_x_share, y: bd * hob_front_share, r: hob_small_radius}, {x: -bw * hob_x_share, y: bd * hob_back_share, r: hob_small_radius}, {x: bw * hob_x_share, y: bd * hob_back_share, r: hob_big_radius}] else []"
       note: "Hob zones of a cooker: centre and radius (illustrative)."
     drum_z: "(bottom + top - strip_h) / 2"
-    drum_r: "min(0.2, bw * 0.33)"
+    drum_r: "min(drum_max_radius, bw * drum_share)"
     zone_front:
       expr: "if clearance_front > 0 then clearance_front else if kind = \"cooker_hood\" then 0 else if door_swing = \"drop_down\" then bh - strip_h else bw"
       note: "Depth of the door clearance zone in front of the body."
@@ -206,7 +241,7 @@ rules:
       severity: "warning"
       message: "The appliance reaches above the storey height."
     recess_height:
-      expr: "installation != \"built_under\" or bh <= 0.92"
+      expr: "installation != \"built_under\" or bh <= recess_max_height"
       severity: "warning"
       message: "A built-under appliance is higher than 0.92 m, the top of the usual recess (illustrative, to_verify against EN 1116)."
     hood_not_under:
@@ -214,7 +249,7 @@ rules:
       severity: "error"
       message: "A cooker hood hangs on the wall and is not built under a worktop."
     wall_kind_height:
-      expr: "not(is_wall) or mount_height >= 0.3"
+      expr: "not(is_wall) or mount_height >= min_wall_mount"
       severity: "warning"
       message: "A wall-hung appliance is lower than 0.3 m above the floor."
 recipe:
@@ -229,7 +264,7 @@ recipe:
     args:
       items: "panels"
       as: "p"
-      do: "box([-bw / 2 + 0.004, face_y, p.z0], [bw / 2 - 0.004, bd, p.z1])"
+      do: "box([-bw / 2 + door_gap, face_y, p.z0], [bw / 2 - door_gap, bd, p.z1])"
   strip:
     op: "box"
     when: "strip_h > 0"
@@ -242,13 +277,13 @@ recipe:
     args:
       items: "panels"
       as: "p"
-      do: "if door_swing = \"drop_down\" then box([-hl, bd, p.z1 - 0.07], [hl, bd + 0.03, p.z1 - 0.05]) else box([handle_x - 0.01, bd, (p.z0 + p.z1) / 2 - min(0.15, (p.z1 - p.z0) / 4)], [handle_x + 0.01, bd + 0.03, (p.z0 + p.z1) / 2 + min(0.15, (p.z1 - p.z0) / 4)])"
+      do: "if door_swing = \"drop_down\" then box([-hl, bd, p.z1 - handle_drop_top], [hl, bd + handle_standoff, p.z1 - handle_drop_bottom]) else box([handle_x - handle_half_width, bd, (p.z0 + p.z1) / 2 - min(side_handle_half_max, (p.z1 - p.z0) / 4)], [handle_x + handle_half_width, bd + handle_standoff, (p.z0 + p.z1) / 2 + min(side_handle_half_max, (p.z1 - p.z0) / 4)])"
   drum:
     op: "cylinder"
     when: "kind = \"washing_machine\" or kind = \"tumble_dryer\""
     args:
       start: "[0, bd, drum_z]"
-      end: "[0, bd + 0.01, drum_z]"
+      end: "[0, bd + drum_depth, drum_z]"
       radius: "drum_r"
   hob:
     op: "for_each"
@@ -256,7 +291,7 @@ recipe:
     args:
       items: "hob_pts"
       as: "c"
-      do: "cylinder([c.x, c.y, top], [c.x, c.y, top + 0.004], c.r)"
+      do: "cylinder([c.x, c.y, top], [c.x, c.y, top + hob_thickness], c.r)"
   plan_body:
     op: "rectangle"
     plane: "xy"
@@ -268,15 +303,15 @@ recipe:
     plane: "xy"
     when: "has_door"
     args:
-      min: "[-bw / 2 + 0.004, face_y]"
-      max: "[bw / 2 - 0.004, bd]"
+      min: "[-bw / 2 + door_gap, face_y]"
+      max: "[bw / 2 - door_gap, bd]"
   plan_handle:
     op: "rectangle"
     plane: "xy"
     when: "has_door"
     args:
-      min: "[if door_swing = \"drop_down\" then -hl else handle_x - 0.01, bd]"
-      max: "[if door_swing = \"drop_down\" then hl else handle_x + 0.01, bd + 0.03]"
+      min: "[if door_swing = \"drop_down\" then -hl else handle_x - handle_half_width, bd]"
+      max: "[if door_swing = \"drop_down\" then hl else handle_x + handle_half_width, bd + handle_standoff]"
   plan_hob:
     op: "for_each"
     when: "kind = \"cooker\""

@@ -468,23 +468,26 @@ IfcSlab:
       top_face_area: "net_area / cos_slope"
       slope_gross_area: "gross_area / cos_slope"
       slope_volume: "net_area * total_thickness / cos_slope"
-      edge_dx: "for i in 1..count(boundary) return boundary[modulo(i, count(boundary)) + 1][1] - boundary[i][1]"
-      edge_dy: "for i in 1..count(boundary) return boundary[modulo(i, count(boundary)) + 1][2] - boundary[i][2]"
-      edge_len: "for i in 1..count(boundary) return sqrt(edge_dx[i] * edge_dx[i] + edge_dy[i] * edge_dy[i])"
+      bpts:
+        expr: "if count(boundary) = null then [] else boundary"
+        note: "The corners of the boundary when it is a list of points; empty for a boundary with arcs, which has no level edges (the sloped edge cuts read corners)."
+      edge_dx: "for i in 1..count(bpts) return bpts[modulo(i, count(bpts)) + 1][1] - bpts[i][1]"
+      edge_dy: "for i in 1..count(bpts) return bpts[modulo(i, count(bpts)) + 1][2] - bpts[i][2]"
+      edge_len: "for i in 1..count(bpts) return sqrt(edge_dx[i] * edge_dx[i] + edge_dy[i] * edge_dy[i])"
       boundary_turn:
-        expr: "if sum(for i in 1..count(boundary) return boundary[i][1] * boundary[modulo(i, count(boundary)) + 1][2] - boundary[modulo(i, count(boundary)) + 1][1] * boundary[i][2]) >= 0 then 1 else -1"
+        expr: "if sum(for i in 1..count(bpts) return bpts[i][1] * bpts[modulo(i, count(bpts)) + 1][2] - bpts[modulo(i, count(bpts)) + 1][1] * bpts[i][2]) >= 0 then 1 else -1"
         note: "+1 if the boundary runs counter-clockwise in plan, -1 if clockwise: the interior is to the left (right) of each edge."
       level_edge:
-        expr: "for i in 1..count(boundary) return slope_angle > 0 and edge = \"level\" and edge_len[i] > 0 and abs(edge_dx[i] * dir_x + edge_dy[i] * dir_y) <= sin(0.1) * edge_len[i] and boundary_turn * (edge_dy[i] * dir_x - edge_dx[i] * dir_y) < 0"
+        expr: "for i in 1..count(bpts) return slope_angle > 0 and edge = \"level\" and edge_len[i] > 0 and abs(edge_dx[i] * dir_x + edge_dy[i] * dir_y) <= sin(0.1) * edge_len[i] and boundary_turn * (edge_dy[i] * dir_x - edge_dx[i] * dir_y) < 0"
         note: "Per edge of the boundary: true if the edge is cut level (proposal 0017). Only a low edge, whose outward normal points down the slope, that runs level (square to the slope direction within 0.1 degrees). Every other edge of a slab with edge level stays plumb."
-      level_edge_length: "sum(append(for i in 1..count(boundary) return if level_edge[i] then edge_len[i] else 0, 0))"
+      level_edge_length: "sum(append(for i in 1..count(bpts) return if level_edge[i] then edge_len[i] else 0, 0))"
       level_face_width: "if slope_angle > 0 then total_thickness / sin_slope else 0"
       level_drop: "total_thickness / cos_slope"
       level_cut_volume:
         expr: "level_edge_length * level_face_width * level_drop / 2"
         note: "Volume of the wedges taken off the level edges: a triangle of face width and plumb drop along the edge. Exact where no hole reaches a wedge."
-      cut_low: "bottom_z + min(for p in boundary return tan_slope * (p[1] * dir_x + p[2] * dir_y)) - 1"
-      cut_high: "top_z + max(for p in boundary return tan_slope * (p[1] * dir_x + p[2] * dir_y)) + 1"
+      cut_low: "if count(bpts) = 0 then bottom_z - 1 else bottom_z + min(for p in bpts return tan_slope * (p[1] * dir_x + p[2] * dir_y)) - 1"
+      cut_high: "if count(bpts) = 0 then top_z + 1 else top_z + max(for p in bpts return tan_slope * (p[1] * dir_x + p[2] * dir_y)) + 1"
     checks:
       level_edge_found:
         expr: "edge != \"level\" or slope_angle = 0 or count(index_of(level_edge, true)) > 0"
@@ -542,20 +545,32 @@ IfcSlab:
           material: "layers[core_index].material"
     model.medium:
       items:
+        - geometry: "body"
+          material: "layers[core_index].material"
+        - geometry: "sloped_body"
+          material: "layers[core_index].material"
         - geometry: "layer_solids"
           material: "each.material"
           part: "Layer"
+          role: "layer_solid"
         - geometry: "sloped_layer_solids"
           material: "each.material"
           part: "Layer"
+          role: "layer_solid"
     model.high:
       items:
+        - geometry: "body"
+          material: "layers[core_index].material"
+        - geometry: "sloped_body"
+          material: "layers[core_index].material"
         - geometry: "layer_solids"
           material: "each.material"
           part: "Layer"
+          role: "layer_solid"
         - geometry: "sloped_layer_solids"
           material: "each.material"
           part: "Layer"
+          role: "layer_solid"
   layers:
     types-examples:
       kind: "types"

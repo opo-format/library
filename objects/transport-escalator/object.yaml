@@ -247,6 +247,26 @@ parameters:
     group: "Materials"
     options: "materials"
 slots: {}
+values:
+  max_inclination: {value: 30, status: to_verify, note: "Inclination allowed for every rise and speed, in degrees, as entered from the object sheet. Check against EN 115-1."}
+  max_inclination_steep: {value: 35, status: to_verify, note: "Inclination allowed only up to the rise and speed below, in degrees, as entered from the object sheet. Check against EN 115-1."}
+  max_rise_steep: {value: 6.0, status: to_verify, note: "Greatest rise in metres at which the steeper inclination is allowed, as entered from the object sheet. Check against EN 115-1."}
+  max_speed_steep: {value: 0.5, status: to_verify, note: "Greatest speed in m/s at which the steeper inclination is allowed, as entered from the object sheet. Check against EN 115-1."}
+  min_flat_steps: {value: 2, status: to_verify, note: "Fewest flat steps at each end, as entered from the object sheet. Check against EN 115-1."}
+  min_headroom: {value: 2.3, status: to_verify, note: "Least headroom above the steps in metres; illustrative minimum in the check message. Check against EN 115-1."}
+  side_panel_width: {value: 0.16, status: illustrative, note: "Width of the side panel (balustrade base) on each side of the steps; illustrative size, no maker table entered."}
+  glass_panel_thickness: {value: 0.012, status: illustrative, note: "Thickness of a glass balustrade panel; illustrative size, no maker table entered."}
+  solid_panel_thickness: {value: 0.03, status: illustrative, note: "Thickness of a balustrade panel that is not glass; illustrative size, no maker table entered."}
+  handrail_width: {value: 0.08, status: illustrative, note: "Width of the handrail; illustrative size, no maker table entered."}
+  handrail_height: {value: 0.045, status: illustrative, note: "Height of the handrail section; illustrative size, no maker table entered."}
+  skirt_width: {value: 0.04, status: illustrative, note: "Width of the skirt along the steps; illustrative size, no maker table entered."}
+  deck_height: {value: 0.05, status: illustrative, note: "Height of the top of the side panel above the step nosing line; illustrative size, no maker table entered."}
+  support_length: {value: 0.3, status: illustrative, note: "Length of the support under the truss; illustrative size, no maker table entered."}
+  arrow_half_length: {value: 0.5, status: illustrative, note: "Half the length of the direction arrow in the plan; illustrative size, no maker table entered."}
+  arrow_head_start: {value: 0.35, status: illustrative, note: "Distance from the arrow centre to where the arrow head starts; illustrative size, no maker table entered."}
+  arrow_head_half_width: {value: 0.1, status: illustrative, note: "Half the width of the arrow head; illustrative size, no maker table entered."}
+  label_offset: {value: 0.25, status: illustrative, note: "Distance from the plan centre line to the direction text; illustrative size, no maker table entered."}
+  code_text_height: {value: 0.0025, status: illustrative, note: "Height of the plan text; illustrative drawing size."}
 rules:
   derived:
     a: "if inclination = \"a27_3\" then 27.3 else if inclination = \"a35\" then 35 else 30"
@@ -264,15 +284,15 @@ rules:
     xf: "c + fl"
     xe: "xf + run_h"
     len_x: "xe + fl + c"
-    side_w: "0.16"
+    side_w: "side_panel_width"
     ht: "sw / 2 + side_w"
     yg: "sw / 2 + side_w / 2"
-    pt: "if balustrade = \"glass\" then 0.012 else 0.03"
-    hr_w: "0.08"
-    hr_h: "0.045"
-    skirt_w: "0.04"
-    dk: "rs + 0.05"
-    sup_len: "0.3"
+    pt: "if balustrade = \"glass\" then glass_panel_thickness else solid_panel_thickness"
+    hr_w: "handrail_width"
+    hr_h: "handrail_height"
+    skirt_w: "skirt_width"
+    dk: "rs + deck_height"
+    sup_len: "support_length"
     bal_h: "balustrade_height"
     truss_pts: "[[0, -st], [xf, -st], [xe, rise_h - st], [len_x, rise_h - st], [len_x, rise_h - st - td], [xe, rise_h - st - td], [xf, -st - td], [0, -st - td]]"
     side_pts: "[[0, -st], [xf, -st], [xe, rise_h - st], [len_x, rise_h - st], [len_x, rise_h + dk], [xe, rise_h + dk], [xf, dk], [0, dk]]"
@@ -288,15 +308,15 @@ rules:
     pitch: "a"
   checks:
     inclination_ok:
-      expr: "a <= 30 or (a <= 35 and rise_h <= 6 and speed <= 0.5)"
+      expr: "a <= max_inclination or (a <= max_inclination_steep and rise_h <= max_rise_steep and speed <= max_speed_steep)"
       severity: "error"
       message: "The inclination is above 30 degrees: 35 degrees is allowed only up to 6 m rise and 0.5 m/s (object sheet, to_verify against EN 115-1)."
     flat_steps_ok:
-      expr: "horizontal_steps >= 2"
+      expr: "horizontal_steps >= min_flat_steps"
       severity: "warning"
       message: "Fewer than 2 flat steps at an end (sheet minimum, to_verify against EN 115-1)."
     headroom_ok:
-      expr: "headroom >= 2.3"
+      expr: "headroom >= min_headroom"
       severity: "warning"
       message: "The headroom above the steps is below the illustrative minimum of 2.3 m (to_verify against EN 115-1)."
     balustrade_clear:
@@ -443,20 +463,20 @@ recipe:
     op: "line"
     plane: "xy"
     args:
-      start: "[xm - 0.5, 0]"
-      end: "[xm + 0.5, 0]"
+      start: "[xm - arrow_half_length, 0]"
+      end: "[xm + arrow_half_length, 0]"
   plan_arrow_fwd:
     op: "polyline"
     plane: "xy"
     when: "direction != \"down\""
     args:
-      points: "[[xm + 0.35, -0.1], [xm + 0.5, 0], [xm + 0.35, 0.1]]"
+      points: "[[xm + arrow_head_start, -arrow_head_half_width], [xm + arrow_half_length, 0], [xm + arrow_head_start, arrow_head_half_width]]"
   plan_arrow_back:
     op: "polyline"
     plane: "xy"
     when: "direction != \"up\""
     args:
-      points: "[[xm - 0.35, -0.1], [xm - 0.5, 0], [xm - 0.35, 0.1]]"
+      points: "[[xm - arrow_head_start, -arrow_head_half_width], [xm - arrow_half_length, 0], [xm - arrow_head_start, arrow_head_half_width]]"
   plan_open_upper:
     op: "rectangle"
     plane: "xy"
@@ -490,17 +510,17 @@ recipe:
     plane: "xy"
     when: "symbol_code != \"\""
     args:
-      at: "[xm, 0.25]"
+      at: "[xm, label_offset]"
       value: "code_text"
-      height: "0.0025"
+      height: "code_text_height"
   plan_symbol:
     op: "text"
     plane: "xy"
     when: "symbol_code != \"\""
     args:
-      at: "[xm, -0.25]"
+      at: "[xm, -label_offset]"
       value: "symbol_code"
-      height: "0.0025"
+      height: "code_text_height"
 representations:
   model.low:
     context: "model"

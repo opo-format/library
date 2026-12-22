@@ -125,6 +125,9 @@ parameters:
     label: "Tap (stand-in for chrome)"
     group: "Materials"
     options: "materials"
+values:
+  deck_clear_length: {value: 0.2, status: illustrative, note: "Least length of the basin beyond the rear deck; illustrative check limit."}
+  basin_inset: {value: 0.04, status: illustrative, note: "Inset of the drawn basin from the bowl outline at the sides and the front; illustrative size."}
 rules:
   derived:
     bowl_low: "if mounting = \"floor\" then 0 else pan_bottom"
@@ -135,7 +138,7 @@ rules:
       severity: "error"
       message: "The bowl underside is above the rim."
     deck_fits:
-      expr: "projection > deck_depth + 0.2"
+      expr: "projection > deck_depth + deck_clear_length"
       severity: "error"
       message: "The projection is too short for the rear deck and the basin."
 recipe:
@@ -165,8 +168,8 @@ recipe:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[-width / 2 + 0.04, deck_depth]"
-      max: "[width / 2 - 0.04, projection - 0.04]"
+      min: "[-width / 2 + basin_inset, deck_depth]"
+      max: "[width / 2 - basin_inset, projection - basin_inset]"
   plan_tap:
     op: "circle"
     plane: "xy"
@@ -313,4 +316,9 @@ materials:
 ifc:
   class: "IfcSanitaryTerminal"
   predefinedType: "BIDET"
+  quantities:
+    Qto_SanitaryTerminalBaseQuantities:
+      values: {}
+      from_geometry:
+        - GrossWeight
   parameter_pset: "OPO_Parameters"

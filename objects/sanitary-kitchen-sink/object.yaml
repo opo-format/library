@@ -207,6 +207,22 @@ parameters:
     label: "Connections"
     group: "Materials"
     options: "materials"
+values:
+  lip: {value: 0.02, status: illustrative, note: "Width of the narrow lip of the rim plate of an undermount sink around the bowls; illustrative size."}
+  stub_offset: {value: 0.1, status: illustrative, note: "Distance of the cold and hot water stubs from the tap centre (0.2 m centres); illustrative size."}
+  stub_length: {value: 0.05, status: illustrative, note: "Length of a water stub through the wall (negative y); illustrative size."}
+  waste_gap: {value: 0.01, status: illustrative, note: "Gap between the floor of the main bowl and the top of the waste pipe; illustrative size."}
+  waste_length: {value: 0.1, status: illustrative, note: "Length of the waste pipe below the main bowl; illustrative size."}
+  min_bowl_width: {value: 0.15, status: illustrative, note: "Least width of a bowl; illustrative check limit."}
+  min_deck_depth: {value: 0.2, status: illustrative, note: "Least depth of the bowls from front to back; illustrative check limit."}
+  tap_edge_margin: {value: 0.03, status: illustrative, note: "Least distance of the tap from the side of the sink; illustrative check limit."}
+  tap_rise: {value: 0.2, status: illustrative, note: "Height of the mixer tap above the tap level; illustrative size."}
+  tap_radius: {value: 0.018, status: illustrative, note: "Radius of the mixer tap body, in the model and in the plan symbol; illustrative size."}
+  spout_radius: {value: 0.012, status: illustrative, note: "Radius of the spout of the mixer tap; illustrative size."}
+  spout_length: {value: 0.18, status: illustrative, note: "Length of the spout of the mixer tap; illustrative size."}
+  groove_inset: {value: 0.02, status: illustrative, note: "Distance of the end drainer grooves from the edges of the drainer; illustrative annotation size."}
+  groove_start: {value: 0.05, status: illustrative, note: "Distance of the drainer grooves from the wall; illustrative annotation size."}
+  groove_end_margin: {value: 0.08, status: illustrative, note: "Distance of the ends of the drainer grooves from the front edge; illustrative annotation size."}
 rules:
   derived:
     n_bowls: "if bowls = \"1\" then 1 else 2"
@@ -231,7 +247,6 @@ rules:
     floor1: "bowl_top - d1 - wall_thickness"
     floor2: "bowl_top - d2 - wall_thickness"
     lowest: "if n_bowls = 1 then floor1 else min(floor1, floor2)"
-    lip: "0.02"
     plate_min:
       expr: "if mount = \"undermount\" then [bx0 + rim_margin - lip, deck - lip] else [-width / 2, 0]"
       note: "Outline of the rim plate. Undermount has a narrow lip around the bowls; the other mounts cover the whole outline."
@@ -247,15 +262,15 @@ rules:
     waste_x: "(x1a + x1b) / 2"
     waste_y: "(y_a + y_b) / 2"
     connections:
-      expr: "[{from: [tap_x - 0.1, 0, water_height], to: [tap_x - 0.1, -0.05, water_height], d: water_size}, {from: [tap_x + 0.1, 0, water_height], to: [tap_x + 0.1, -0.05, water_height], d: water_size}, {from: [waste_x, waste_y, floor1 + 0.01], to: [waste_x, waste_y, floor1 - 0.1], d: waste_size}]"
+      expr: "[{from: [tap_x - stub_offset, 0, water_height], to: [tap_x - stub_offset, -stub_length, water_height], d: water_size}, {from: [tap_x + stub_offset, 0, water_height], to: [tap_x + stub_offset, -stub_length, water_height], d: water_size}, {from: [waste_x, waste_y, floor1 + waste_gap], to: [waste_x, waste_y, floor1 - waste_length], d: waste_size}]"
       note: "Cold and hot water stubs through the wall at 0.2 m centres either side of the tap (illustrative), and the waste below the main bowl."
   checks:
     bowls_fit:
-      expr: "w1 >= 0.15 and (n_bowls = 1 or w2 >= 0.15)"
+      expr: "w1 >= min_bowl_width and (n_bowls = 1 or w2 >= min_bowl_width)"
       severity: "error"
       message: "The width leaves a bowl narrower than 0.15 m (illustrative limit); widen the sink or take away the drainer or a bowl."
     deck_fits:
-      expr: "y_b - y_a >= 0.2"
+      expr: "y_b - y_a >= min_deck_depth"
       severity: "error"
       message: "The tap deck and the rim leave a bowl shallower than 0.2 m from front to back (illustrative limit)."
     above_floor:
@@ -267,7 +282,7 @@ rules:
       severity: "error"
       message: "An undermount sink needs a host worktop with a thickness."
     tap_on_sink:
-      expr: "not(tap_hole) or abs(tap_x) <= width / 2 - 0.03"
+      expr: "not(tap_hole) or abs(tap_x) <= width / 2 - tap_edge_margin"
       severity: "warning"
       message: "The tap hole is too close to the end of the sink or beyond it."
     fits_storey:
@@ -285,13 +300,13 @@ recipe:
     op: "box"
     args:
       min: "[x1a - wall_thickness, y_a - wall_thickness, bowl_top - d1 - wall_thickness]"
-      max: "[x1b + wall_thickness, y_b + wall_thickness, bowl_top]"
+      max: "[x1b + wall_thickness, y_b + wall_thickness, bowl_top - plate_thickness]"
   shell2:
     op: "box"
     when: "n_bowls = 2"
     args:
       min: "[x2a - wall_thickness, y_a - wall_thickness, bowl_top - d2 - wall_thickness]"
-      max: "[x2b + wall_thickness, y_b + wall_thickness, bowl_top]"
+      max: "[x2b + wall_thickness, y_b + wall_thickness, bowl_top - plate_thickness]"
   cavity1:
     op: "box"
     args:
@@ -316,7 +331,7 @@ recipe:
     op: "union"
     when: "tap_hole"
     args:
-      items: "[cylinder([tap_x, tap_y, tap_z], [tap_x, tap_y, tap_z + 0.2], 0.018), cylinder([tap_x, tap_y, tap_z + 0.2], [tap_x, tap_y + 0.18, tap_z + 0.2], 0.012)]"
+      items: "[cylinder([tap_x, tap_y, tap_z], [tap_x, tap_y, tap_z + tap_rise], tap_radius), cylinder([tap_x, tap_y, tap_z + tap_rise], [tap_x, tap_y + spout_length, tap_z + tap_rise], spout_radius)]"
   stubs:
     op: "for_each"
     args:
@@ -360,7 +375,7 @@ recipe:
     args:
       items: "[1, 2, 3, 4, 5]"
       as: "k"
-      do: "line([(if drainer = \"left\" then -width / 2 else bx1) + 0.02 + (k - 1) * (dw - 0.04) / 4, 0.05], [(if drainer = \"left\" then -width / 2 else bx1) + 0.02 + (k - 1) * (dw - 0.04) / 4, depth - 0.08])"
+      do: "line([(if drainer = \"left\" then -width / 2 else bx1) + groove_inset + (k - 1) * (dw - 2 * groove_inset) / 4, groove_start], [(if drainer = \"left\" then -width / 2 else bx1) + groove_inset + (k - 1) * (dw - 2 * groove_inset) / 4, depth - groove_end_margin])"
     note: "Drainer grooves, five lines along the depth."
   plan_tap:
     op: "circle"
@@ -368,7 +383,7 @@ recipe:
     when: "tap_hole"
     args:
       center: "[tap_x, tap_y]"
-      radius: "0.018"
+      radius: "tap_radius"
   plan_clearance:
     op: "rectangle"
     plane: "xy"
@@ -583,4 +598,9 @@ materials:
 ifc:
   class: "IfcSanitaryTerminal"
   predefinedType: "\"SINK\""
+  quantities:
+    Qto_SanitaryTerminalBaseQuantities:
+      values: {}
+      from_geometry:
+        - GrossWeight
   parameter_pset: "OPO_Parameters"

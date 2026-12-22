@@ -174,6 +174,10 @@ slots:
     type: "polyline3"
     default: [[0.0, 0.0, 0.0], [3.0, 0.0, 0.0]]
     description: "Line on the wall face at floor level; on a stair or ramp the host supplies the pitch line along the wall."
+values:
+  bracket_stem_extra: {value: 0.03, status: illustrative, note: "Length of the bracket stem below the underside of the grip; illustrative size, no maker table entered."}
+  plate_thickness: {value: 0.006, status: illustrative, note: "Thickness of the round wall plate under each bracket arm; illustrative size, no maker table entered."}
+  plate_radius: {value: 0.03, status: illustrative, note: "Radius of the round wall plate under each bracket arm; illustrative size, no maker table entered."}
 rules:
   derived:
     n_seg: "count(path) - 1"
@@ -240,7 +244,7 @@ rules:
     bracket_wall:
       expr: "for q in bracket_points return [q.x - vn[q.i][1] * wall_distance, q.y - vn[q.i][2] * wall_distance]"
       note: "Where each bracket meets the wall, in plan."
-    drop: "half_h + 0.03"
+    drop: "half_h + bracket_stem_extra"
   checks:
     grip_outline_area:
       expr: "profile != \"drawn\" or (area(grip_outline) != null and area(grip_outline) - sum(concatenate([0], for h in grip_holes return area(h))) > 0)"
@@ -332,7 +336,7 @@ recipe:
     args:
       items: "bracket_points"
       as: "q"
-      do: "cylinder([q.x - vn[q.i][1] * wall_distance, q.y - vn[q.i][2] * wall_distance, q.z - drop], [q.x - vn[q.i][1] * (wall_distance - 0.006), q.y - vn[q.i][2] * (wall_distance - 0.006), q.z - drop], 0.03)"
+      do: "cylinder([q.x - vn[q.i][1] * wall_distance, q.y - vn[q.i][2] * wall_distance, q.z - drop], [q.x - vn[q.i][1] * (wall_distance - plate_thickness), q.y - vn[q.i][2] * (wall_distance - plate_thickness), q.z - drop], plate_radius)"
     note: "A round wall plate under each arm."
   plan_line:
     op: "polyline"

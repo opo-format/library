@@ -1,6 +1,6 @@
 id: "curtain-wall-unitised"
 name: "Unitised curtain wall"
-version: "0.1.0"
+version: "0.1.2"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-17"
@@ -675,6 +675,11 @@ slots:
     type: "holes"
     default: []
     description: "Openings of this placed wall, of any size and place (proposal 0029): a list of `{id, outline}` with the outline a closed shape of points `[u, v]` in metres, u along the baseline from its start (developed round corners), v up from the base. A door opening of 0.9 x 2.1 m at 1.37 m from the start is `[{outline: [[1.37, 0], [2.27, 0], [2.27, 2.1], [1.37, 2.1]]}]`. The panels it crosses are cut to its edge, the members inside it are left out and the members it crosses are shortened with square ends. A hole stays where it is when the module changes. The opening has no door in it: place a door object at the hole. On a wall that is a polygon (a gable, a sloping or leaning front) the outline is in the frame of the face (proposal 0032): u horizontal in the plane of the face and v up the slope, in metres from the lower left corner of the face's bounding box (on a leaning face v is the distance up the slope, not the height). The part of a hole outside the polygon is cut off; a hole with nothing left inside it is not used. A hole wholly inside one cell leaves that cell's panel whole for now (the panel object takes one outline, no voids). Empty by default: the wall is the same as without the slot."
+values:
+  min_glass_between: {value: 0.01, status: illustrative, note: "Least clear width of glass between two members (a column between mullions, a row between transoms, a vision zone between a spandrel and a transom); illustrative, not from a norm."}
+  min_vision_height: {value: 0.3, status: illustrative, note: "Least height left for the vision zone of a storey above the spandrel (check limit); illustrative, not from a norm."}
+  max_lean: {value: 80, status: illustrative, note: "Largest lean from the vertical (degrees) a straight run is accepted at (check limit); illustrative, not from a norm."}
+  max_outside_turn: {value: 150, status: illustrative, note: "Largest turn of an outside corner (degrees) the corner members are drawn for (check limit); illustrative, not from a norm."}
 rules:
   derived:
     is_face:
@@ -715,8 +720,8 @@ rules:
       expr: "if drawn_t then t_box.size[2] else transom_width"
       note: "Face width of the transom profile: the width of the box around a drawn outline, else the face width."
     td:
-      expr: "if drawn_t then t_box.size[1] else transom_depth"
-      note: "Depth of the transom profile: the depth of the box around a drawn outline, else the depth."
+      expr: "if drawn_t then t_box.size[1] else (if has_mullions then min(transom_depth, md) else transom_depth)"
+      note: "Depth of the transom profile: the depth of the box around a drawn outline, else the depth, but never more than the mullion depth (a deeper transom would stand out past the mullion and overlap it)."
     t_kind: "if drawn_t then \"drawn\" else \"box\""
     drawn_e: "edge_profile and edge_profile_kind = \"drawn\""
     e_box:
@@ -784,14 +789,22 @@ rules:
     run_lengths:
       expr: "if is_face then [face_width] else for k in 1..count(surface.baseline) - 1 return sqrt((surface.baseline[k + 1][1] - surface.baseline[k][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k + 1][2] - surface.baseline[k][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))"
       note: "Length of each straight run of the baseline."
+    qto_length: "sum(run_lengths)"
+    qto_slope_height: "if is_face then height else height / cos(lean)"
+    qto_gross_side:
+      expr: "if is_face then sqrt(face_normal[1] ** 2 + face_normal[2] ** 2 + face_normal[3] ** 2) / 2 else qto_length * qto_slope_height"
+      note: "IFC GrossSideArea: the area of the surface, a polygon face or the developed baseline times the height (along the slope when it leans)."
+    qto_net_side:
+      expr: "if is_face then (if count(holes) = 0 then qto_gross_side else null) else qto_gross_side - sum(append(for h in holes return overlap_area([[0, 0], [qto_length, 0], [qto_length, qto_slope_height], [0, qto_slope_height]], h.outline), 0))"
+      note: "IFC NetSideArea: the gross area less the openings (holes) inside it. Not written for a face with holes."
     run_room:
       expr: "for k in 1..count(run_lengths) return run_lengths[k] - (if k = 1 then edge_w_v / 2 else if corner_turns[k - 1].left then reach_outside else reach_inside) - (if k = count(run_lengths) then edge_w_v / 2 else if corner_turns[k].left then reach_outside else reach_inside)"
       note: "Length left in each straight run of the baseline once the members at its two ends have taken their share."
     min_column:
-      expr: "mullion_w + 0.01"
+      expr: "mullion_w + min_glass_between"
       note: "The narrowest column that still has glass between its mullions."
     min_row:
-      expr: "transom_w + 0.01"
+      expr: "transom_w + min_glass_between"
       note: "The lowest row that still has glass between its transoms."
     column_leftovers:
       expr: "if columns_mode != \"size\" then [] else flatten(for len in run_lengths return if columns_anchor = \"center\" then [modulo(len / 2 - column_size / 2 + 0.0001, column_size) - 0.0001, modulo(len / 2 + column_size / 2 + 0.0001, column_size) - 0.0001] else [modulo(len + 0.0001, column_size) - 0.0001])"
@@ -803,8 +816,8 @@ rules:
       expr: "if rows_mode = \"sections\" then [0, lower_height] else for k in 1..max(1, ceiling(height / storey_height - 0.001)) return (k - 1) * storey_height"
       note: "Floor levels above the base inside the wall. With the rows in sections the lower part is the first storey and the upper part starts at the next floor."
     levels_within:
-      expr: "for f in floors return if f > 0 then f else null"
-      note: "Break points of the vertical layout."
+      expr: "for f in floors return if f > 0 and height - f > spandrel_height + 0.001 then f else null"
+      note: "Break points of the vertical layout. A floor with less than a spandrel zone above it (a storey height that is not a whole number of times in the wall's height) is not a break: its last stretch joins the storey below."
     top_storey:
       expr: "height - max(floors)"
       note: "Height of the top storey, which can be lower than the others."
@@ -818,6 +831,10 @@ rules:
       expr: "if spandrel_height > 0 then [{size: spandrel_height, cls: \"spandrel\"}, {size: storey_height - spandrel_height, flexible: true, cls: \"vision\"}] else [{size: storey_height, flexible: true, cls: \"vision\"}]"
       note: "Per storey: a spandrel zone, then vision."
   checks:
+    transom_not_deeper:
+      expr: "not(has_mullions) or drawn_t or td >= transom_depth - 0.0001"
+      severity: "warning"
+      message: "The transoms are deeper than the mullions. They are made as deep as the mullions, so the members do not overlap; set the transom depth no more than the mullion depth."
     levels_in_units:
       expr: "has_transoms or height <= storey_height + 0.001"
       severity: "warning"
@@ -831,19 +848,19 @@ rules:
       severity: "warning"
       message: "A unit is higher than the transport and handling limit (illustrative, to_verify)."
     sections_fit:
-      expr: "rows_mode != \"sections\" or (lower_height > lower_spandrel + transom_w + 0.01 and height - lower_height > upper_spandrel + transom_w + 0.01)"
+      expr: "rows_mode != \"sections\" or (lower_height > lower_spandrel + transom_w + min_glass_between and height - lower_height > upper_spandrel + transom_w + min_glass_between)"
       severity: "error"
       message: "The wall is too low for the two parts: the lower part must be higher than its spandrel zone plus the transom width, and the upper part (the wall height less the lower part) higher than its spandrel zone plus the transom width."
     spandrel_fits:
-      expr: "rows_mode != \"storeys\" or spandrel_height < storey_height - 0.3"
+      expr: "rows_mode != \"storeys\" or spandrel_height < storey_height - min_vision_height"
       severity: "error"
       message: "The spandrel zone leaves no vision zone."
     top_storey_fits:
-      expr: "rows_mode != \"storeys\" or top_storey > spandrel_height + transom_w + 0.01"
+      expr: "rows_mode != \"storeys\" or top_storey > spandrel_height + transom_w + min_glass_between"
       severity: "error"
       message: "The top storey is too low for the spandrel zone: it must be higher than the spandrel zone plus the transom width, or the glass is gone. Lower the spandrel zone or make the wall higher."
     lean_fits:
-      expr: "is_face or lean = 0 or (count(surface.baseline) = 2 and abs(lean) < 80)"
+      expr: "is_face or lean = 0 or (count(surface.baseline) = 2 and abs(lean) < max_lean)"
       severity: "error"
       message: "A lean needs a baseline of one straight segment and an angle under 80 degrees. Build a leaning corner from one face per wall."
     runs_long_enough:
@@ -863,7 +880,7 @@ rules:
       severity: "warning"
       message: "A mullion or transom turned by an angle that is not a multiple of 90 degrees meets the glass and the other members at the box of its profile, so gaps are left at its corners."
     corner_turn_limit:
-      expr: "outside_turn <= 150"
+      expr: "outside_turn <= max_outside_turn"
       severity: "error"
       message: "An outside corner turns by more than 150 degrees; the corner post would reach too far along the faces."
 recipe:
@@ -926,7 +943,7 @@ recipe:
     plane: "xy"
     when: "fire_stops and slab_edge_gap > 0 and is_face = false"
     args:
-      items: "flatten(for f in levels_within return if f = null then [] else [f])"
+      items: "flatten(for f in floors return if f > 0 then [f] else [])"
       as: "f"
       do: "extrude(band(for p in surface.baseline return [p[1], p[2]], max(frame_rear, spandrel_rear - panel_shift) + slab_edge_gap, max(frame_rear, spandrel_rear - panel_shift)), base + f, base + f + fire_stop_depth)"
     note: "Behind the frame at each floor above the base, in the spandrel zone (hidden behind the spandrel panels), mitred at the corners."
@@ -1049,6 +1066,13 @@ materials:
   - "mineral_wool"
 ifc:
   class: "IfcCurtainWall"
+  quantities:
+    Qto_CurtainWallQuantities:
+      values:
+        Length: "qto_length"
+        Height: "height"
+        GrossSideArea: "qto_gross_side"
+        NetSideArea: "qto_net_side"
   predefinedType: "\"USERDEFINED\""
   objectType: "\"UNITISED\""
   parameter_pset: "OPO_Parameters"

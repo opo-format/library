@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "F-08"
-description: "Kitchen floor unit under the worktop: a carcase on a set-back plinth with a front layout preset (one door, two doors, drawer and door, three or four drawers), slab or shaker fronts and bar, knob, recessed or no handles. The carcase height follows from the worktop height chain. Plan shows the outline with the front line, hidden under the worktop. All sizes and the front layouts are illustrative design values, not norm or maker values; none is cited, so none is marked as from a source (to_verify)."
+description: "Kitchen floor unit under the worktop: a carcase on a set-back plinth with a front layout preset (one door, two doors, drawer and door, three or four drawers), slab or shaker fronts and bar, knob, recessed (a finger-pull slot cut into the top edge of each front) or no handles. The carcase height follows from the worktop height chain. Plan shows the outline with the front line, hidden under the worktop. All sizes and the front layouts are illustrative design values, not norm or maker values; none is cited, so none is marked as from a source (to_verify)."
 tags:
   - "kitchen"
   - "base unit"
@@ -20,7 +20,7 @@ sheet:
   parameters: "`width` · `height` (carcase; derived from worktop height − worktop thickness − plinth) · `depth` (0.56 m EU / 24\" US) · `plinth_height` (0.1–0.15 m EU / 4½\" US) · `plinth_setback` · `fronts` (layout preset: 1 door, 2 doors, 1 drawer + 1 door, 3 drawers, 4 drawers…) · `front_style` slab | shaker · `handle` bar | knob | recessed | none · `carcase_thickness` (0.018 m / ¾\")."
   rules: "Height chain gives the EN 1116 worktop height (850/900/950) or US 36\" · built-under recess for appliances ≥ EN 1116 minimum."
   sizes: "EU widths 0.15, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.8, 0.9, 1.0, 1.2 m *(maker steps; appliance housings 0.4 / 0.5 / 0.6 / 0.9 m from EN 1116)* · US widths 9\"–48\" in 3\" steps, height 34½\", depth 24\"."
-  lod: "3D: low box with the fronts · medium carcase, plinth, fronts with joints, handles · high + front style, drawer joints. Plan: low/medium outline + front line (front dashed where under worktop) · elevation: fronts and handles."
+  lod: "3D: low box with the fronts · medium carcase, plinth, fronts with joints, front style, handles · high + drawer joints. Plan: low/medium outline + front line (front dashed where under worktop) · elevation: fronts and handles."
 parameters:
   width:
     type: "length"
@@ -122,7 +122,7 @@ parameters:
     option_labels:
       bar: "Bar"
       knob: "Knob"
-      recessed: "Recessed"
+      recessed: "Recessed (finger pull)"
       none: "None"
   front_thickness:
     type: "length"
@@ -167,6 +167,18 @@ parameters:
     label: "Handles"
     group: "Materials"
     options: "materials"
+values:
+  handle_h: {value: 0.1, status: illustrative, note: "Length of a vertical bar handle on a door; illustrative size, no maker table entered."}
+  min_carcase_height: {value: 0.4, status: illustrative, note: "Least height of the carcase (the check message says 40 cm); illustrative check limit."}
+  min_door_below_drawer: {value: 0.1, status: illustrative, note: "Least height left for the door below a drawer front (the check message says 10 cm); illustrative check limit."}
+  shaker_inset: {value: 0.06, status: illustrative, note: "Distance of the raised panel of a shaker front from the edges of the front; illustrative size."}
+  shaker_relief: {value: 0.004, status: illustrative, note: "How far the raised panel of a shaker front stands proud of the front; illustrative size."}
+  bar_half_width: {value: 0.0075, status: illustrative, note: "Half the width of a bar handle; illustrative size."}
+  bar_standoff: {value: 0.03, status: illustrative, note: "How far a bar handle stands out from the front; illustrative size."}
+  bar_drop: {value: 0.05, status: illustrative, note: "Distance of the bar handle of a drawer front below its top edge; illustrative size."}
+  bar_height: {value: 0.015, status: illustrative, note: "Height of the bar handle of a drawer front; illustrative size."}
+  knob_half_size: {value: 0.015, status: illustrative, note: "Half the side of a knob handle; illustrative size."}
+  knob_standoff: {value: 0.025, status: illustrative, note: "How far a knob handle stands out from the front; illustrative size."}
 rules:
   derived:
     carcase_height: "worktop_height - worktop_thickness - plinth_height"
@@ -176,14 +188,13 @@ rules:
     front_w: "width / cols"
     row_h: "carcase_height / rows"
     front_boxes: "for i in 1..nfronts return [if cols = 2 then -width / 2 + (i - 1) * front_w + front_gap / 2 else -width / 2 + front_gap / 2, if cols = 2 then -width / 2 + i * front_w - front_gap / 2 else width / 2 - front_gap / 2, if fronts = \"drawer_door\" then (if i = 1 then plinth_height + carcase_height - drawer_front_height + front_gap / 2 else plinth_height + front_gap / 2) else plinth_height + (if cols = 2 then 0 else rows - i) * row_h + front_gap / 2, if fronts = \"drawer_door\" then (if i = 1 then plinth_height + carcase_height - front_gap / 2 else plinth_height + carcase_height - drawer_front_height - front_gap / 2) else plinth_height + (if cols = 2 then 1 else rows - i + 1) * row_h - front_gap / 2]"
-    handle_h: "0.1"
   checks:
     carcase_has_height:
-      expr: "carcase_height > 0.4"
+      expr: "carcase_height > min_carcase_height"
       severity: "error"
       message: "The height chain leaves less than 40 cm for the carcase."
     drawer_fits:
-      expr: "drawer_front_height < carcase_height - 0.1"
+      expr: "drawer_front_height < carcase_height - min_door_below_drawer"
       severity: "error"
       message: "The drawer front leaves less than 10 cm for the door below it."
 recipe:
@@ -197,33 +208,46 @@ recipe:
     args:
       min: "[-width / 2 + carcase_thickness, plinth_setback, 0]"
       max: "[width / 2 - carcase_thickness, depth - carcase_thickness, plinth_height]"
-  fronts_all:
+  fronts_plain:
     op: "for_each"
     args:
       items: "front_boxes"
       as: "b"
       do: "box([b[1], -front_thickness, b[3]], [b[2], 0, b[4]])"
+  pull_recesses:
+    op: "for_each"
+    when: "handle = \"recessed\""
+    args:
+      items: "front_boxes"
+      as: "b"
+      do: "box([(b[1] + b[2]) / 2 - 0.06, -front_thickness - 0.001, b[4] - 0.03], [(b[1] + b[2]) / 2 + 0.06, -front_thickness + 0.012, b[4] + 0.001])"
+    note: "A finger pull: a slot cut into the front face along the top edge of each front, under the worktop, 120 mm wide, 30 mm high and 12 mm deep (illustrative, to_verify). It does not go through the front."
+  fronts_all:
+    op: "difference"
+    args:
+      a: "fronts_plain"
+      b: "if handle = \"recessed\" then pull_recesses else null"
   shaker_panels:
     op: "for_each"
     when: "front_style = \"shaker\""
     args:
       items: "front_boxes"
       as: "b"
-      do: "box([b[1] + 0.06, -front_thickness - 0.004, b[3] + 0.06], [b[2] - 0.06, -front_thickness, b[4] - 0.06])"
+      do: "box([b[1] + shaker_inset, -front_thickness - shaker_relief, b[3] + shaker_inset], [b[2] - shaker_inset, -front_thickness, b[4] - shaker_inset])"
   handles_bar:
     op: "for_each"
     when: "handle = \"bar\""
     args:
       items: "front_boxes"
       as: "b"
-      do: "box([(b[1] + b[2]) / 2 - 0.0075, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0) - 0.03, if cols = 2 then (b[3] + b[4]) / 2 - handle_h / 2 else b[4] - 0.05 - 0.015], [(b[1] + b[2]) / 2 + 0.0075, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0), if cols = 2 then (b[3] + b[4]) / 2 + handle_h / 2 else b[4] - 0.05])"
+      do: "box([(b[1] + b[2]) / 2 - bar_half_width, -front_thickness - (if front_style = \"shaker\" then shaker_relief else 0) - bar_standoff, if cols = 2 then (b[3] + b[4]) / 2 - handle_h / 2 else b[4] - bar_drop - bar_height], [(b[1] + b[2]) / 2 + bar_half_width, -front_thickness - (if front_style = \"shaker\" then shaker_relief else 0), if cols = 2 then (b[3] + b[4]) / 2 + handle_h / 2 else b[4] - bar_drop])"
   handles_knob:
     op: "for_each"
     when: "handle = \"knob\""
     args:
       items: "front_boxes"
       as: "b"
-      do: "box([(b[1] + b[2]) / 2 - 0.015, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0) - 0.025, (b[3] + b[4]) / 2 - 0.015], [(b[1] + b[2]) / 2 + 0.015, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0), (b[3] + b[4]) / 2 + 0.015])"
+      do: "box([(b[1] + b[2]) / 2 - knob_half_size, -front_thickness - (if front_style = \"shaker\" then shaker_relief else 0) - knob_standoff, (b[3] + b[4]) / 2 - knob_half_size], [(b[1] + b[2]) / 2 + knob_half_size, -front_thickness - (if front_style = \"shaker\" then shaker_relief else 0), (b[3] + b[4]) / 2 + knob_half_size])"
   plan_outline:
     op: "rectangle"
     plane: "xy"
@@ -276,6 +300,9 @@ representations:
       - geometry: "fronts_all"
         material: "front_material"
         part: "Fronts"
+      - geometry: "shaker_panels"
+        material: "front_material"
+        part: "Shaker panels"
       - geometry: "handles_bar"
         material: "handle_material"
         part: "Handles"

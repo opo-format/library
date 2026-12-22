@@ -181,13 +181,22 @@ parameters:
     label: "Plate and box"
     group: "Materials"
     options: "materials"
+values:
+  eu_plate_size: {value: 0.086, status: to_verify, note: "Side of the typical European 86 mm square plate (width and height). Check against the industry size or a maker table; none is entered."}
+  us_plate_w: {value: 0.0699, status: to_verify, note: "Width of a US single gang plate, 2¾ in. Check against the US industry size; none is entered."}
+  us_plate_h: {value: 0.1143, status: to_verify, note: "Height of a US single gang plate, 4½ in. Check against the US industry size; none is entered."}
+provenance:
+  "parameters.plate_preset.options.eu_86":
+    {status: to_verify, note: "Typical European 86 mm square plate; the size is the constant values.eu_plate_size. Check against the industry size."}
+  "parameters.plate_preset.options.us_single_gang":
+    {status: to_verify, note: "Typical US single gang plate, 2¾ × 4½ in; the size is the constants values.us_plate_w and values.us_plate_h. Check against the US industry size."}
 rules:
   derived:
     plate_w:
-      expr: "if plate_preset = \"eu_86\" then 0.086 else (if plate_preset = \"us_single_gang\" then 0.0699 else width)"
+      expr: "if plate_preset = \"eu_86\" then eu_plate_size else (if plate_preset = \"us_single_gang\" then us_plate_w else width)"
       note: "Plate width of one gang. The US value is 2¾ in (to_verify)."
     plate_h:
-      expr: "if plate_preset = \"eu_86\" then 0.086 else (if plate_preset = \"us_single_gang\" then 0.1143 else height)"
+      expr: "if plate_preset = \"eu_86\" then eu_plate_size else (if plate_preset = \"us_single_gang\" then us_plate_h else height)"
       note: "Plate height. The US value is 4½ in (to_verify)."
     total_w: "plate_w + (gangs - 1) * gang_pitch"
     is_wall: "mount = \"wall\""

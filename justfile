@@ -54,13 +54,23 @@ check: build
     {{opo}} coverage --library . --ifc build/ifc -o build/coverage.md
     dirs=(build/library/templates/*/ build/library/objects/*/)
     if [ ${#dirs[@]} -gt 0 ]; then {{opo}} check --root build --ifc build/ifc/psets.json "${dirs[@]}"; fi
-    {{opo}} audit build
+    {{opo}} audit --known audit/known-overlaps.txt build
     just opo={{opo}} golden
-    just walls-one-solid
+    just layered-one-solid
 
-# A wall is one solid; no layer geometry in its 3D representations (decision 0028).
-walls-one-solid:
-    python3 ci/walls_one_solid.py
+# Hosted objects (windows, doors, openings) in walls of several kinds, with every head shape,
+# and a house storey under a pitched roof on a slab. Slow: the objects run side by side.
+scenes: build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    ids=$(ls build/library/objects | grep -E '^(window|door|opening)-' | grep -v '^window-roof$')
+    mkdir -p build/scenes
+    echo "$ids" | xargs -P 4 -I{} sh -c '{{opo}} audit --scenes build {} > build/scenes/{}.txt 2>&1 || { grep -v "^warning" build/scenes/{}.txt | head -30; exit 255; }'
+    {{opo}} audit --scenes build wall-brick-cavity roof-pitched
+
+# Every layered element is one solid in 3D; layer solids only with role layer_solid (decisions 0028, 0031).
+layered-one-solid:
+    python3 ci/layered_one_solid.py
 
 # Regression guard: the generated templates equal the frozen fixtures of the conformance suite
 # in the standard repository (checked out at the commit in opo-spec-version into ./opo-spec).

@@ -166,12 +166,28 @@ parameters:
     group: "Materials"
     options: "materials"
 slots: {}
+values:
+  body_radius: {value: 0.012, status: illustrative, note: "Radius of the threaded body of the head (also the least deflector size the check accepts is twice this); illustrative drawn size, no maker table entered."}
+  deflector_thickness: {value: 0.003, status: illustrative, note: "Thickness of the deflector disc; illustrative drawn size, no maker table entered."}
+  cover_plate_thickness: {value: 0.003, status: illustrative, note: "Thickness of the cover plate of a concealed head; illustrative drawn size, no maker table entered."}
+  bulb_radius: {value: 0.003, status: illustrative, note: "Radius of the glass bulb or fusible link between body and deflector; illustrative drawn size, no maker table entered."}
+  label_gap: {value: 0.04, status: illustrative, note: "Gap between the symbol and the plan text above it; illustrative drawn size, no maker table entered."}
+  code_text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code text in the plan; illustrative drawing size."}
 rules:
   derived:
-    ceil_z: "level.height"
-    r_body: "0.012"
-    t_defl: "0.003"
-    t_plate: "0.003"
+    underside:
+      expr: "if host.underside = null then level.height else host.underside"
+      note: "The lower face of the ceiling the head is placed in; with no ceiling host, the storey height (the object as before proposal 0048)."
+    ceil_z: "underside"
+    cut_top:
+      expr: "if body_length >= host.host_thickness then max(body_length, host.host_thickness + 0.01) else body_length"
+      note: "How far above the underside the cut of a concealed head goes: the depth of the cup (a pocket in the ceiling), or, when the cup is as deep as the ceiling or deeper, through it and 0.01 m past its top so no skin or shared face is left."
+    fy:
+      expr: "host.face_front"
+      note: "Front face of the host wall: the back of a sidewall head sits on it. Only the sidewall kind uses it."
+    r_body: "body_radius"
+    t_defl: "deflector_thickness"
+    t_plate: "cover_plate_thickness"
     s1: "body_length"
     s2: "body_length + bulb_length"
     s3: "body_length + bulb_length + t_defl"
@@ -211,7 +227,7 @@ recipe:
     args:
       start: "[0, 0, ceil_z - s2]"
       end: "[0, 0, ceil_z - s1]"
-      radius: "0.003"
+      radius: "bulb_radius"
   pendent_deflector:
     op: "cylinder"
     when: "kind = \"pendent\""
@@ -239,7 +255,7 @@ recipe:
     args:
       start: "[0, 0, base_z + s1]"
       end: "[0, 0, base_z + s2]"
-      radius: "0.003"
+      radius: "bulb_radius"
   upright_deflector:
     op: "cylinder"
     when: "kind = \"upright\""
@@ -251,22 +267,22 @@ recipe:
     op: "cylinder"
     when: "kind = \"sidewall\""
     args:
-      start: "[0, 0, base_z]"
-      end: "[0, s1, base_z]"
+      start: "[0, fy, base_z]"
+      end: "[0, fy + s1, base_z]"
       radius: "r_body"
   side_bulb:
     op: "cylinder"
     when: "kind = \"sidewall\""
     args:
-      start: "[0, s1, base_z]"
-      end: "[0, s2, base_z]"
-      radius: "0.003"
+      start: "[0, fy + s1, base_z]"
+      end: "[0, fy + s2, base_z]"
+      radius: "bulb_radius"
   side_deflector:
     op: "cylinder"
     when: "kind = \"sidewall\""
     args:
-      start: "[0, s2, base_z]"
-      end: "[0, s3, base_z]"
+      start: "[0, fy + s2, base_z]"
+      end: "[0, fy + s3, base_z]"
       radius: "deflector_diameter / 2"
   concealed_cup:
     op: "cylinder"
@@ -274,6 +290,13 @@ recipe:
     args:
       start: "[0, 0, ceil_z]"
       end: "[0, 0, ceil_z + body_length]"
+      radius: "cut_out / 2"
+  void:
+    op: "cylinder"
+    when: "kind = \"concealed\""
+    args:
+      start: "[0, 0, ceil_z - 0.01]"
+      end: "[0, 0, ceil_z + cut_top]"
       radius: "cut_out / 2"
   concealed_plate:
     op: "cylinder"
@@ -301,8 +324,8 @@ recipe:
     plane: "xy"
     when: "kind = \"sidewall\""
     args:
-      min: "[-deflector_diameter / 2, 0]"
-      max: "[deflector_diameter / 2, s3]"
+      min: "[-deflector_diameter / 2, fy]"
+      max: "[deflector_diameter / 2, fy + s3]"
   plan_cut_out:
     op: "circle"
     plane: "xy"
@@ -314,16 +337,16 @@ recipe:
     op: "circle"
     plane: "xy"
     args:
-      center: "[0, if kind = \"sidewall\" then s3 else 0]"
+      center: "[0, if kind = \"sidewall\" then fy + s3 else 0]"
       radius: "coverage_radius"
   plan_code:
     op: "text"
     plane: "xy"
     when: "symbol_code != \"\""
     args:
-      at: "[0, if kind = \"sidewall\" then s3 + 0.04 else deflector_diameter / 2 + 0.04]"
+      at: "[0, if kind = \"sidewall\" then fy + s3 + label_gap else deflector_diameter / 2 + label_gap]"
       value: "symbol_code"
-      height: "0.0025"
+      height: "code_text_height"
 representations:
   model.low:
     context: "model"
@@ -368,6 +391,8 @@ representations:
       - geometry: "side_bulb"
         material: "bulb_material"
         part: "Bulb"
+      - geometry: "void"
+        role: "void"
   model.medium:
     context: "model"
     lod: "medium"
@@ -415,6 +440,8 @@ representations:
       - geometry: "upright_stub"
         material: "body_material"
         part: "Pipe stub"
+      - geometry: "void"
+        role: "void"
   model.high:
     context: "model"
     lod: "high"
@@ -461,6 +488,8 @@ representations:
       - geometry: "upright_stub"
         material: "body_material"
         part: "Pipe stub"
+      - geometry: "void"
+        role: "void"
   plan.low:
     context: "plan"
     lod: "low"
@@ -542,11 +571,31 @@ representations:
       method: "cut"
 host:
   is_host: false
+  hosts:
+    - "IfcSlab"
+    - "IfcCovering"
+  inputs:
+    underside:
+      type: "length"
+      from: "bottom"
+      default: null
+    host_thickness:
+      type: "length"
+      from: "thickness"
+      default: 0.0
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to the ceiling it is placed in; not exported by opo-rs yet)"
+    note: "Concealed head only: the cut-out circle (cut_out) from 0.01 m below the underside up by the depth of the cup (body_length). In a ceiling deeper than the cup this is a pocket; in one the cup is as deep as or deeper than, it goes through. Only an element named as the host is cut; with no host the head sits at the storey height and cuts nothing."
   mounting:
     pendent: "free: body base on the ceiling underside, head hangs below"
     upright: "free: on a pipe stub under the ceiling, at distance drop below the ceiling underside"
     sidewall: "on_face: back of the body on the wall face, axis drop below the ceiling underside"
-    concealed: "recessed: cover plate flush with the ceiling underside, cup of cut_out diameter in the ceiling void"
+    concealed: "recessed: cover plate flush with the ceiling underside, cup of cut_out diameter in the ceiling void (the ceiling it is placed in is cut by the cut-out circle as deep as the cup: a pocket, or through when the cup is as deep as the ceiling)"
   insertion:
     point: "[0, 0, 0]"
     description: "Centre of the head in plan, at floor level; for a sidewall head the back of the body on the wall face (y points away from the wall)."
@@ -558,7 +607,7 @@ ports:
     flow_direction: "SINK"
     port_type: "PIPE"
     nominal_size: "pipe_size"
-    position: "[0, 0, port_z]"
+    position: "[0, if kind = \"sidewall\" then fy else 0, port_z]"
     direction: "if kind = \"upright\" then [0, 0, -1] else if kind = \"sidewall\" then [0, -1, 0] else [0, 0, 1]"
 materials:
   - "copper"

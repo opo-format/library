@@ -160,13 +160,25 @@ parameters:
     label: "Plate and box"
     group: "Materials"
     options: "materials"
+values:
+  eu_plate_size: {value: 0.086, status: to_verify, note: "Side of the typical European 86 mm square plate (width and height). Check against the industry size or a maker table; none is entered."}
+  us_plate_w: {value: 0.0699, status: to_verify, note: "Width of a US single gang plate, 2¾ in. Check against the US industry size; none is entered."}
+  us_plate_h: {value: 0.1143, status: to_verify, note: "Height of a US single gang plate, 4½ in. Check against the US industry size; none is entered."}
+  box_inset: {value: 0.005, status: illustrative, note: "How far the back box is smaller than the plate on each side, so the plate covers it; illustrative size, no maker table entered."}
+  plate_min_size: {value: 0.01, status: illustrative, note: "Smallest plate width or height the check accepts as able to hold a back box; illustrative limit, not from a norm."}
+  code_text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code text in the plan, in metres of the drawing; illustrative drawing size."}
+provenance:
+  "parameters.plate_preset.options.eu_86":
+    {status: to_verify, note: "Typical European 86 mm square plate; the size is the constant values.eu_plate_size. Check against the industry size."}
+  "parameters.plate_preset.options.us_single_gang":
+    {status: to_verify, note: "Typical US single gang plate, 2¾ × 4½ in; the size is the constants values.us_plate_w and values.us_plate_h. Check against the US industry size."}
 rules:
   derived:
     plate_w:
-      expr: "if plate_preset = \"eu_86\" then 0.086 else (if plate_preset = \"us_single_gang\" then 0.0699 else width)"
+      expr: "if plate_preset = \"eu_86\" then eu_plate_size else (if plate_preset = \"us_single_gang\" then us_plate_w else width)"
       note: "Plate width of one gang. The US value is 2¾ in (to_verify)."
     plate_h:
-      expr: "if plate_preset = \"eu_86\" then 0.086 else (if plate_preset = \"us_single_gang\" then 0.1143 else height)"
+      expr: "if plate_preset = \"eu_86\" then eu_plate_size else (if plate_preset = \"us_single_gang\" then us_plate_h else height)"
       note: "Plate height. The US value is 4½ in (to_verify)."
     total_w: "plate_w + (gangs - 1) * gang_pitch"
     fy:
@@ -174,14 +186,14 @@ rules:
       note: "Front face of the host wall: the back of the plate sits on it. The back box goes into the wall from there."
     plate_min: "[-total_w / 2, fy, mount_height - plate_h / 2]"
     plate_max: "[total_w / 2, fy + plate_thickness, mount_height + plate_h / 2]"
-    box_min: "[-total_w / 2 + 0.005, fy - depth, mount_height - plate_h / 2 + 0.005]"
-    box_max: "[total_w / 2 - 0.005, fy, mount_height + plate_h / 2 - 0.005]"
+    box_min: "[-total_w / 2 + box_inset, fy - depth, mount_height - plate_h / 2 + box_inset]"
+    box_max: "[total_w / 2 - box_inset, fy, mount_height + plate_h / 2 - box_inset]"
     port_at:
       expr: "[0, fy - depth, mount_height]"
       note: "Cable entry at the back of the box."
   checks:
     plate_fits_box:
-      expr: "total_w > 0.01 and plate_h > 0.01"
+      expr: "total_w > plate_min_size and plate_h > plate_min_size"
       severity: "error"
       message: "The plate is too small for a back box."
     above_floor:
@@ -231,7 +243,7 @@ recipe:
     args:
       at: "[0, fy + plate_thickness / 2]"
       value: "symbol_code"
-      height: "0.0025"
+      height: "code_text_height"
 representations:
   model.low:
     context: "model"

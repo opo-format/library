@@ -1,6 +1,6 @@
 id: window-fixed
 name: Fixed window
-version: "0.2.0"
+version: "0.3.1"
 status: draft
 priority: P2
 catalogue_id: O-11
@@ -105,6 +105,19 @@ parameters:
     limits:
       min: 0.05
       max: 0.4
+  sash_profile_kind:
+    type: choice
+    default: box
+    label: Profile of the sash
+    group: Sash
+    visible: not(direct_glazed)
+    options:
+    - box
+    - drawn
+    option_labels:
+      box: Box (sash width and depth)
+      drawn: Drawn outline
+    description: The four members of the fixed sash take a drawn section (lines and arcs, with holes), swept round the sash with mitred corners. The sash width and depth are then the size of the box around the outline and the sash width and depth values are not used.
   sash_width:
     type: length
     default: {value: 0.05, status: to_verify, note: "Illustrative section or thickness, not a maker or norm value; to verify against maker data for the chosen product."}
@@ -463,6 +476,21 @@ slots:
       closed: true
       non_self_intersecting: true
     description: 'Section of the frame members (frame profile drawn), in metres: lines and arcs, or a circle. u is the depth of the frame (towards the front of the wall) and v its width across the member, towards the opening; the size is the box around the true outline, centred on the frame axis.'
+  sash_outline:
+    type: curve_loop
+    plane: profile
+    default: [[-0.02, -0.03], [0.02, -0.03], [0.02, 0.03], [-0.02, 0.03]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: 'Section of the sash members (sash profile drawn), in metres: lines and arcs, or a circle. u is the depth of the sash and v its width across the member, towards the opening; the size is the box around the true outline, centred on the axis of the member.'
+  sash_holes:
+    type: curve_loop_list
+    plane: profile
+    default: []
+    rules:
+      inside: sash_outline
+    description: 'Holes of the drawn sash section: closed outlines inside it, lines and arcs.'
   frame_holes:
     type: curve_loop_list
     plane: profile
@@ -470,6 +498,15 @@ slots:
     rules:
       inside: frame_outline
     description: 'Holes of the drawn frame section: closed outlines inside it, lines and arcs.'
+values:
+  void_margin: {value: 0.01, status: illustrative, note: "How far the cut in the host reaches past its faces and the opening, so the cut is clean; a design choice, not a norm value."}
+  min_clear_glass: {value: 0.05, status: illustrative, note: "Least clear glass width and height the frame and sash may leave (check limit); illustrative, not from a norm."}
+  sill_inside_overhang: {value: 0.02, status: to_verify, note: "How far the interior sill board reaches past the opening on each side; illustrative section, check against maker data."}
+  sill_inside_thickness: {value: 0.02, status: to_verify, note: "Thickness of the interior sill board; illustrative section, check against maker data."}
+  sill_outside_overhang: {value: 0.03, status: to_verify, note: "How far the exterior sill board reaches past the opening on each side; illustrative section, check against maker data."}
+  sill_outside_thickness: {value: 0.03, status: to_verify, note: "Thickness of the exterior sill board; illustrative section, check against maker data."}
+  bead_depth: {value: 0.012, status: to_verify, note: "Depth of a glazing bead (thickness measured across the glass); illustrative section, check against maker data."}
+  bead_width: {value: 0.02, status: to_verify, note: "Visible width of a glazing bead along the glass edge; illustrative section, check against maker data."}
 rules:
   derived:
     frame_drawn: frame_profile_kind = "drawn"
@@ -485,6 +522,19 @@ rules:
     frame_shift:
       expr: '[-frame_box.centre[1], -frame_box.centre[2]]'
       note: Moves the drawn section so that the centre of its box is on the axis of the member.
+    sash_drawn: sash_profile_kind = "drawn" and not(direct_glazed)
+    sash_box:
+      expr: bounds(sash_outline)
+      note: 'The box around the true section (proposal 0016): arcs count by their curve.'
+    sww:
+      expr: if sash_drawn then sash_box.size[2] else sash_width
+      note: 'Width of the sash members across: the drawn section''s v extent, or the sash width.'
+    sdd:
+      expr: if sash_drawn then sash_box.size[1] else sash_depth
+      note: 'Depth of the sash: the drawn section''s u extent, or the sash depth.'
+    sash_shift:
+      expr: '[-sash_box.centre[1], -sash_box.centre[2]]'
+      note: Moves the drawn section so that the centre of its box is on the axis of the member.
     ow:
       expr: if nominal_reference = "frame_outside" then width + 2 * fitting_gap else width
       note: Width of the wall opening.
@@ -492,10 +542,10 @@ rules:
       expr: if nominal_reference = "frame_outside" then height + 2 * fitting_gap else height
       note: Height of the wall opening.
     is_recess: 'false'
-    y_from: host.y_min - 0.01
-    y_to: host.y_max + 0.01
-    z_from: host.bottom - 0.01
-    z_to: host.top + 0.01
+    y_from: host.y_min - void_margin
+    y_to: host.y_max + void_margin
+    z_from: host.bottom - void_margin
+    z_to: host.top + void_margin
     depth: host.thickness
     profile_points: '[[-ow / 2, sill_height], [ow / 2, sill_height], [ow / 2, sill_height + oh], [-ow / 2, sill_height + oh]]'
     open_width: ow
@@ -529,7 +579,7 @@ rules:
       expr: sum(for i in 1..count(profile_points) return profile_points[i][1] * profile_points[modulo(i, count(profile_points)) + 1][2] - profile_points[modulo(i, count(profile_points)) + 1][1] * profile_points[i][2]) > 0
       note: Counter-clockwise outlines have their inside on the left.
     sw:
-      expr: if direct_glazed then 0 else sash_width
+      expr: if direct_glazed then 0 else sww
       note: Sash stile and rail width; zero when glazed directly.
     gx0: xs0 + sw
     gx1: xs1 - sw
@@ -545,6 +595,14 @@ rules:
       note: Glazed area over opening area (Pset_WindowCommon GlazingAreaFraction).
     arrow_x: (xs0 + xs1) / 2
   checks:
+    frame_in_wall:
+      expr: "is_recess or abs(fy) + fd2 <= host.thickness / 2 + 0.001"
+      severity: "warning"
+      message: "The frame is deeper than the wall (with its offset): it sticks out of the wall on one or both sides."
+    sash_outline_area:
+      expr: not(sash_drawn) or (area(sash_outline) != null and area(sash_outline) - sum(concatenate([0], for h in sash_holes return area(h))) > 0)
+      severity: error
+      message: A drawn sash section must enclose an area, and its holes must leave some.
     frame_outline_area:
       expr: not(frame_drawn) or (area(frame_outline) != null and area(frame_outline) - sum(concatenate([0], for h in frame_holes return area(h))) > 0)
       severity: error
@@ -554,15 +612,15 @@ rules:
       severity: error
       message: The frame is wider than the opening.
     glazing_fits:
-      expr: clear_width > 0.05 and clear_height > 0.05
+      expr: clear_width > min_clear_glass and clear_height > min_clear_glass
       severity: error
       message: The frame and sash leave no room for the glass.
     sash_fits:
-      expr: direct_glazed or sash_depth <= fdp
+      expr: direct_glazed or sdd <= fdp
       severity: error
       message: The fixed sash is deeper than the frame.
     glass_fits_depth:
-      expr: glass_thickness <= (if direct_glazed then fdp else sash_depth)
+      expr: glass_thickness <= (if direct_glazed then fdp else sdd)
       severity: error
       message: The glazing unit is thicker than the frame or sash it sits in.
     guard_needed:
@@ -592,19 +650,26 @@ recipe:
     op: box
     when: interior_sill
     args:
-      min: '[x0 - 0.02, y_from, sill_height - 0.02]'
-      max: '[x1 + 0.02, fy - fd2, sill_height]'
+      min: '[x0 - sill_inside_overhang, y_from, sill_height - sill_inside_thickness]'
+      max: '[x1 + sill_inside_overhang, fy - fd2, sill_height]'
   void_sill_outside:
     op: box
     when: exterior_sill
     args:
-      min: '[x0 - 0.03, fy + fd2, sill_height - 0.03]'
-      max: '[x1 + 0.03, y_to, sill_height]'
+      min: '[x0 - sill_outside_overhang, fy + fd2, sill_height - sill_outside_thickness]'
+      max: '[x1 + sill_outside_overhang, y_to, sill_height]'
+  void_lintel:
+    op: box
+    when: 'lintel and lintel_profile = "rectangle"'
+    args:
+      min: '[x0 - fitting_gap - lintel_bearing, y_from, z1 + fitting_gap]'
+      max: '[x1 + fitting_gap + lintel_bearing, y_to, z1 + fitting_gap + lintel_height]'
+    note: 'The notch a solid lintel sits in; the lintel takes the full wall thickness.'
   void:
     op: union
     args:
-      items: '[void_wall, if interior_sill then void_sill_inside else null, if exterior_sill then void_sill_outside else null]'
-    note: The opening, plus the notches the sill boards sit in, so the boards and the wall never share space.
+      items: '[void_wall, if interior_sill then void_sill_inside else null, if exterior_sill then void_sill_outside else null, if lintel and lintel_profile = "rectangle" then void_lintel else null]'
+    note: 'The opening, plus the notches the sill boards and a solid lintel sit in, so they and the wall never share space.'
   elev_outline:
     op: boundary_curves
     plane: xz
@@ -614,19 +679,19 @@ recipe:
     op: box
     when: interior_sill
     args:
-      min: '[x0 - 0.02, host.y_min - sill_projection, sill_height - 0.02]'
-      max: '[x1 + 0.02, fy - fd2, sill_height]'
+      min: '[x0 - sill_inside_overhang, host.y_min - sill_projection, sill_height - sill_inside_thickness]'
+      max: '[x1 + sill_inside_overhang, fy - fd2, sill_height]'
   sill_outside:
     op: box
     when: exterior_sill
     args:
-      min: '[x0 - 0.03, fy + fd2, sill_height - 0.03]'
-      max: '[x1 + 0.03, host.y_max + sill_projection, sill_height]'
+      min: '[x0 - sill_outside_overhang, fy + fd2, sill_height - sill_outside_thickness]'
+      max: '[x1 + sill_outside_overhang, host.y_max + sill_projection, sill_height]'
   plan_sills:
     op: union
     plane: xy
     args:
-      items: '[if interior_sill then rectangle([x0 - 0.02, host.y_min - sill_projection], [x1 + 0.02, fy - fd2]) else null, if exterior_sill then rectangle([x0 - 0.03, fy + fd2], [x1 + 0.03, host.y_max + sill_projection]) else null]'
+      items: '[if interior_sill then rectangle([x0 - sill_inside_overhang, host.y_min - sill_projection], [x1 + sill_inside_overhang, fy - fd2]) else null, if exterior_sill then rectangle([x0 - sill_outside_overhang, fy + fd2], [x1 + sill_outside_overhang, host.y_max + sill_projection]) else null]'
   surround_2d:
     op: band
     plane: xz
@@ -649,7 +714,7 @@ recipe:
     when: surround and exterior_sill
     args:
       a: surround_2d
-      b: 'rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])'
+      b: 'rectangle([x0 - sill_outside_overhang, sill_height - sill_outside_thickness], [x1 + sill_outside_overhang, sill_height])'
     note: The exterior sill board takes its place in the surround band, so the two never share space.
   surround_outer_cut_2d:
     op: difference
@@ -657,7 +722,7 @@ recipe:
     when: surround and exterior_sill and surround_profile = "stepped"
     args:
       a: surround_outer_2d
-      b: 'rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])'
+      b: 'rectangle([x0 - sill_outside_overhang, sill_height - sill_outside_thickness], [x1 + sill_outside_overhang, sill_height])'
   surround_body:
     op: extrude
     plane: xz
@@ -679,7 +744,7 @@ recipe:
     when: lintel
     args:
       object: '"opo-format.org/library/templates/IfcBeam"'
-      values: '{predefined_type: "LINTEL", profile_kind: lintel_profile, ow: if lintel_profile = "rectangle" then host.thickness else lintel_width, depth: lintel_height, justification_v: "bottom", material: lintel_material}'
+      values: '{predefined_type: "LINTEL", profile_kind: lintel_profile, width: if lintel_profile = "rectangle" then host.thickness else lintel_width, depth: lintel_height, justification_v: "bottom", material: lintel_material}'
       inputs: '{path: [[x0 - fitting_gap - lintel_bearing, (host.y_min + host.y_max) / 2, z1 + fitting_gap], [x1 + fitting_gap + lintel_bearing, (host.y_min + host.y_max) / 2, z1 + fitting_gap]]}'
     note: 'Optional: the lintel belongs to the wall, but placing it with the window keeps it sized to the opening.'
   frame_section:
@@ -703,11 +768,26 @@ recipe:
     args:
       items: '[box([x0, fy - fd2, z0], [xs0, fy + fd2, z1]), box([xs1, fy - fd2, z0], [x1, fy + fd2, z1]), box([xs0, fy - fd2, zt], [xs1, fy + fd2, z1]), box([xs0, fy - fd2, z0], [xs1, fy + fd2, zb])]'
     note: Jambs, head and sill rail.
+  sash_section:
+    op: union
+    plane: profile
+    when: sash_drawn
+    args:
+      items: '[move(difference(region(sash_outline), for h in sash_holes return region(h)), sash_shift)]'
+    note: 'The section of the sash members in its own plane: u the depth, v the width across, centred on the axis.'
+  sash_swept:
+    op: sweep
+    when: sash_drawn
+    args:
+      profile: sash_section
+      path: '[[xs0 + sww / 2, fy, (zb + zt) / 2], [xs0 + sww / 2, fy, zt - sww / 2], [xs1 - sww / 2, fy, zt - sww / 2], [xs1 - sww / 2, fy, zb + sww / 2], [xs0 + sww / 2, fy, zb + sww / 2], [xs0 + sww / 2, fy, (zb + zt) / 2]]'
+      roll: "0"
+    note: The four sash members as one sweep round the centre line of the sash; the corners are mitred.
   sash:
     op: union
-    when: direct_glazed = false
+    when: direct_glazed = false and not(sash_drawn)
     args:
-      items: '[box([xs0, fy - sash_depth / 2, zb], [gx0, fy + sash_depth / 2, zt]), box([gx1, fy - sash_depth / 2, zb], [xs1, fy + sash_depth / 2, zt]), box([gx0, fy - sash_depth / 2, gz1], [gx1, fy + sash_depth / 2, zt]), box([gx0, fy - sash_depth / 2, zb], [gx1, fy + sash_depth / 2, gz0])]'
+      items: '[box([xs0, fy - sdd / 2, zb], [gx0, fy + sdd / 2, zt]), box([gx1, fy - sdd / 2, zb], [xs1, fy + sdd / 2, zt]), box([gx0, fy - sdd / 2, gz1], [gx1, fy + sdd / 2, zt]), box([gx0, fy - sdd / 2, zb], [gx1, fy + sdd / 2, gz0])]'
     note: 'Fixed sash: stiles and rails round the glass. It does not move.'
   pane:
     op: box
@@ -728,7 +808,7 @@ recipe:
   beads:
     op: union
     args:
-      items: '[box([gx0, fy - glass_thickness / 2 - 0.012, gz0], [gx0 + 0.02, fy - glass_thickness / 2, gz1]), box([gx1 - 0.02, fy - glass_thickness / 2 - 0.012, gz0], [gx1, fy - glass_thickness / 2, gz1]), box([gx0 + 0.02, fy - glass_thickness / 2 - 0.012, gz1 - 0.02], [gx1 - 0.02, fy - glass_thickness / 2, gz1]), box([gx0 + 0.02, fy - glass_thickness / 2 - 0.012, gz0], [gx1 - 0.02, fy - glass_thickness / 2, gz0 + 0.02])]'
+      items: '[box([gx0, fy - glass_thickness / 2 - bead_depth, gz0], [gx0 + bead_width, fy - glass_thickness / 2, gz1]), box([gx1 - bead_width, fy - glass_thickness / 2 - bead_depth, gz0], [gx1, fy - glass_thickness / 2, gz1]), box([gx0 + bead_width, fy - glass_thickness / 2 - bead_depth, gz1 - bead_width], [gx1 - bead_width, fy - glass_thickness / 2, gz1]), box([gx0 + bead_width, fy - glass_thickness / 2 - bead_depth, gz0], [gx1 - bead_width, fy - glass_thickness / 2, gz0 + bead_width])]'
     note: Glazing beads on the room side holding the glass (high LOD).
   plan_glass:
     op: union
@@ -786,6 +866,9 @@ representations:
     - geometry: sash
       material: frame_material
       part: Sash
+    - geometry: sash_swept
+      material: frame_material
+      part: Sash
     - geometry: pane
       material: '"glass"'
       part: Glazing
@@ -825,6 +908,9 @@ representations:
       material: frame_material
       part: Frame
     - geometry: sash
+      material: frame_material
+      part: Sash
+    - geometry: sash_swept
       material: frame_material
       part: Sash
     - geometry: pane

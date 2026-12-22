@@ -1,6 +1,6 @@
 id: "roof-pitched"
 name: "Pitched roof (shed, gable, hip, a slope for each edge)"
-version: "0.10.0"
+version: "0.13.1"
 status: "draft"
 priority: "P1"
 description: "Pitched roof over a closed boundary of straight edges: shed (one slope, on any boundary), gable (two slopes, ridge along the longer or a chosen side, rectangle), hip (on any boundary, optionally cut off flat at a height) or a slope for each edge (an angle for each edge in a list, 90° for a gable edge, optionally cut off flat). One slope angle, or the height of the ridge. Layers are measured square to the slope. The layers end at the eaves with a plumb cut (default) or a cut square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Holes are given in plan and cut straight down through every layer (exact solid difference, proposal 0017); the area and volume taken out are counted slope by slope (overlap_area, proposal 0040), so a hole may lie across ridges, hips and a flat top. Slopes of hip and per-edge roofs come from roof_planes (proposal 0034). Roofs that cut each other: the slot cut_by takes the top faces of a roof with priority (its derived value top_surface) and this roof ends under them. Plan lines and areas leave out what is cut away. Rounded corners (a convex boundary with each corner turned into an arc of one radius, the slope over each arc a true cone, hip form, proposal 0041 first stage) are plumb-cut only, with no holes and no cutting roofs. Not done: a level edge cut, other curved edges."
@@ -19,10 +19,10 @@ sheet:
   scope: "Shed (any boundary), gable (rectangle), hip (any boundary, flat cut-off) and a slope for each edge (any boundary, gable edges, flat cut-off), with layers, reference face, ridge and hip lines in plan and the area of each slope."
   not_in_scope:
   - "a gable edge that ends at an inward corner, and two edges in line with different slopes (roof_planes gives no roof there, proposal 0034)"
-  - "curved edges other than rounded corners of a convex boundary (proposal 0041, later stages); rounded corners take no holes, square cut or cutting roofs"
+  - "curved edges other than rounded corners and a drawn convex outline of lines and arcs with one angle (proposal 0041, later stages: concave arcs, several angles, flat cut-off, holes); rounded corners and a drawn outline take no holes, square cut or cutting roofs"
   - "a level edge cut; the square cut is made at eaves edges only (not at a gable edge, ridge or hip) and only trims the roof, never lengthens it; at a ridge or hip between slopes of different angle the layers meet with a small step, because each slope keeps its own thickness"
-  test_values: "Slope for each edge on 10 × 6 m, edges 1 and 3 at 30° and 45°, edges 2 and 4 gable edges (90°): ridge 10 m long, 2.196 m above the eaves, slopes together 74.981 m²; one slope for all at 30° gives the hip values below. Hip on 10 × 6 m at 30°, cut off flat at 1 m: five pieces, flat top 16.574 m², slopes together 66.718 m², volume 24.352 m³ with the default layers (0.365 m, measured square to the slope on the slopes, upright on the flat top). Shed 10° on an L of 10 × 10 m, arms 4 m wide, rising along y: slope 64.987 m². Boundary 10 × 6 m, 30°: gable ridge 10 m long and 1.732 m above the boundary, slopes together 69.282 m²; hip ridge 4 m long, 1.732 m high, slopes together 69.282 m²; shed 10° rising across the short side: high side 1.058 m above the low side, slope 60.926 m² (issue 136). Hip on an L of 10 × 10 m with arms 4 m wide, 30°: six slopes, a valley of 2.828 m in plan from the inner corner, ridges 12 m in all, ridge 1.155 m above the eaves, slopes together 73.901 m² (64 m² / cos 30°, issue 136). Hip on any other boundary, for example a T of two arms 4 m wide, 30°: slopes together plan area / cos 30° (proposal 0034)."
-  rules: "Rounded corners: corner_radius above 0 on a hip roof over a convex boundary: the roof of the boundary moved in by the radius, raised by radius × tan(slope), with a flat sloping strip along each edge and a true cone over each corner. Test: 10 × 6 m, radius 1 m, 30°, default layers: slopes together 68.291 m² (the plan area 60 − (4 − π) over cos 30°), volume 24.926 m³.  Edge cut: plumb leaves an upright face on the boundary; square cuts each eaves edge with a plane square to its slope through the point where the reference face meets the boundary, taking away a wedge of (t - depth of the reference)² tan(angle) / 2 for each metre of edge (less what the hip lines at its ends cut off), so with the boundary on the bottom face square equals plumb. Test: hip on 10 × 6 m, 30°, default layers: plumb volume 10.115 m³ on the 6 × 4 m default, square 9.365 m³. Gable roofs need an axis-aligned rectangular boundary (error; use a slope for each edge with 90° on the gable edges for other boundaries). Shed, hip and a slope for each edge take any simple boundary of straight edges; where roof_planes finds no roof (a boundary that crosses itself, a gable edge at an inward corner, two edges in line with different slopes) it is an error."
+  test_values: "Drawn outline 6 m of straight sides, a half-round end of radius 2 m at the right and a straight end at the left, form A slope for each edge, 30° and edge 4 (the straight end) at 45°: slopes together 35.567 m², volume 12.982 m³ (34.968 m² and 12.763 m³ with 30° everywhere). Gable on 6 × 4 m, 30°, flat cut-off at 1 m: slopes together 27.215 m² (27.713 m² without the cut), a flat top 0.536 m wide and 6 m long (3.215 m²). Slope for each edge on 10 × 6 m, edges 1 and 3 at 30° and 45°, edges 2 and 4 gable edges (90°): ridge 10 m long, 2.196 m above the eaves, slopes together 74.981 m²; one slope for all at 30° gives the hip values below. Hip on 10 × 6 m at 30°, cut off flat at 1 m: five pieces, flat top 16.574 m², slopes together 66.718 m², volume 24.352 m³ with the default layers (0.365 m, measured square to the slope on the slopes, upright on the flat top). Shed 10° on an L of 10 × 10 m, arms 4 m wide, rising along y: slope 64.987 m². Boundary 10 × 6 m, 30°: gable ridge 10 m long and 1.732 m above the boundary, slopes together 69.282 m²; hip ridge 4 m long, 1.732 m high, slopes together 69.282 m²; shed 10° rising across the short side: high side 1.058 m above the low side, slope 60.926 m² (issue 136). Hip on an L of 10 × 10 m with arms 4 m wide, 30°: six slopes, a valley of 2.828 m in plan from the inner corner, ridges 12 m in all, ridge 1.155 m above the eaves, slopes together 73.901 m² (64 m² / cos 30°, issue 136). Hip on any other boundary, for example a T of two arms 4 m wide, 30°: slopes together plan area / cos 30° (proposal 0034)."
+  rules: "Drawn outline (slot outline, form Hip with one angle, or A slope for each edge with an angle for each edge, arcs and the edges they meet without a corner sharing one; no gable edges): a closed convex curve of lines and arcs; planes over the straight edges, a true cone over each arc (roof_planes over arcs, proposal 0041). Test: a circle of 5 m radius at 30°: slopes 90.690 m², volume 33.102 m³ with the default layers; a stadium 8 × 6 m (half-round ends of 3 m radius, 2 m straight) at 30°: slopes 46.505 m², volume 16.974 m³; the outline of 10 × 6 m with 1 m corners gives the same 68.291 m² and 24.926 m³ as corner_radius 1.  Rounded corners: corner_radius above 0 on a hip roof over a convex boundary: the roof of the boundary moved in by the radius, raised by radius × tan(slope), with a flat sloping strip along each edge and a true cone over each corner. Test: 10 × 6 m, radius 1 m, 30°, default layers: slopes together 68.291 m² (the plan area 60 − (4 − π) over cos 30°), volume 24.926 m³.  Edge cut: plumb leaves an upright face on the boundary; square cuts each eaves edge with a plane square to its slope through the point where the reference face meets the boundary, taking away a wedge of (t - depth of the reference)² tan(angle) / 2 for each metre of edge (less what the hip lines at its ends cut off), so with the boundary on the bottom face square equals plumb. Test: hip on 10 × 6 m, 30°, default layers: plumb volume 10.115 m³ on the 6 × 4 m default, square 9.365 m³. Gable roofs need an axis-aligned rectangular boundary (error; use a slope for each edge with 90° on the gable edges for other boundaries). Shed, hip and a slope for each edge take any simple boundary of straight edges; where roof_planes finds no roof (a boundary that crosses itself, a gable edge at an inward corner, two edges in line with different slopes) it is an error."
 parameters:
   layers:
     type: "layers"
@@ -144,8 +144,8 @@ parameters:
     default: 0.0
     label: "Flat cut-off height"
     group: "Roof"
-    visible: "form = \"hip\" or form = \"by_edge\""
-    description: "0 = no cut-off. Above 0, the roof is cut off flat at this height above the eaves and the top is a level area (roof_planes, proposal 0034). Layers of the flat top are measured upright."
+    visible: "form = \"hip\" or form = \"by_edge\" or form = \"gable\""
+    description: "0 = no cut-off. Above 0, the roof is cut off flat at this height above the eaves and the top is a level area (roof_planes, proposal 0034). Layers of the flat top are measured upright. Hip, a slope for each edge, and gable on a rectangle (with the reference 'top' and a plumb cut); a shed is not cut off yet."
     limits:
       min: 0
       max: 20
@@ -163,6 +163,16 @@ parameters:
       auto: "The longer side"
       x: "x"
       y: "y"
+  ridge_offset:
+    type: "length"
+    default: 0.0
+    label: "Ridge offset from the middle"
+    group: "Roof"
+    visible: "form = \"gable\""
+    description: "Gable on a rectangle: moves the ridge across the span by this distance, towards +y when the ridge runs along x and towards +x when it runs along y. The ridge keeps the height it has when it is in the middle; the two slopes then have different angles (the angle is worked out for each side). 0 = in the middle. Needs the reference 'top'."
+    limits:
+      min: -20
+      max: 20
   shed_direction:
     type: "angle"
     default: 90.0
@@ -193,6 +203,16 @@ slots:
     type: "points"
     default: []
     description: "Form 'A slope for each edge': a list of [edge, angle]. Edge n runs from boundary point n to point n + 1 (the last edge back to point 1). An angle in degrees above 0 up to 90 is the slope of that edge; 90 makes a gable edge (a vertical wall edge that the roof does not slope away from). An edge not in the list has the slope of 'slope'. The first entry for an edge counts."
+  ridge_line:
+    type: "points"
+    default: []
+    description: "Gable on a rectangle: the place and direction of the ridge given by two points [[x1, y1], [x2, y2]] in plan. The line through them must run along x or along y (the ridge of a gable is parallel to a side); the ridge goes there instead of in the middle (it keeps the height it has in the middle, as for 'Ridge offset', which this replaces). Empty = use 'Ridge along' and 'Ridge offset'."
+  outline:
+    type: "curve"
+    default: null
+    rules:
+      closed: true
+    description: "A drawn outline of lines and arcs instead of 'boundary' (proposal 0041): a closed, convex curve, one angle for every edge (form 'Hip'), or an angle for each edge (form 'A slope for each edge'; edges are counted along the outline, and an arc and the edge it meets without a corner need the same angle). Leave empty to use the boundary. The roof over it is made of planes over the straight edges and true cones over the arcs. Not yet with holes, a roof that cuts it, a square cut at the eaves or a flat cut-off, nor where an arc's cone meets the far edge in a curve (the check says so)."
   cut_by:
     type: "points"
     default: []
@@ -205,33 +225,39 @@ slots:
       inside: "boundary"
 rules:
   derived:
+    curved:
+      expr: "outline != null"
+      note: "The roof is over a drawn outline of lines and arcs (slot 'outline') instead of the boundary points."
+    bnd:
+      expr: "if curved then divide(outline, 96) else boundary"
+      note: "The points the plan is worked out from: the boundary, or for a drawn outline 96 points along it (the roof itself uses the true arcs)."
     total_thickness: "sum(layers.thickness)"
     layer_start:
       expr: "for i in 1..count(layers) return sum(sublist(layers.thickness, 1, i)) - layers[i].thickness"
       note: "Depth of each layer's top face below the slab top."
     core_index: "if count(index_of(layers.core, true)) > 0 then index_of(layers.core, true)[1] else ceiling(count(layers) / 2)"
-    gross_area: "abs(sum(for i in 1..count(boundary) return boundary[i][1] * boundary[modulo(i, count(boundary)) + 1][2] - boundary[modulo(i, count(boundary)) + 1][1] * boundary[i][2])) / 2"
+    gross_area: "if curved then area(outline) else abs(sum(for i in 1..count(bnd) return bnd[i][1] * bnd[modulo(i, count(bnd)) + 1][2] - bnd[modulo(i, count(bnd)) + 1][1] * bnd[i][2])) / 2"
     holes_area: "sum(append(for h in holes return abs(sum(for i in 1..count(h) return h[i][1] * h[modulo(i, count(h)) + 1][2] - h[modulo(i, count(h)) + 1][1] * h[i][2])) / 2, 0))"
     net_area: "gross_area - holes_area"
-    closed_boundary: "append(boundary, boundary[1])"
-    perimeter: "sum(for i in 1..count(closed_boundary) - 1 return sqrt((closed_boundary[i + 1][1] - closed_boundary[i][1]) ** 2 + (closed_boundary[i + 1][2] - closed_boundary[i][2]) ** 2))"
-    x0: "min(for p in boundary return p[1])"
-    x1: "max(for p in boundary return p[1])"
-    y0: "min(for p in boundary return p[2])"
-    y1: "max(for p in boundary return p[2])"
-    n_pts: "count(boundary)"
+    closed_boundary: "append(bnd, bnd[1])"
+    perimeter: "if curved then length(outline) else sum(for i in 1..count(closed_boundary) - 1 return sqrt((closed_boundary[i + 1][1] - closed_boundary[i][1]) ** 2 + (closed_boundary[i + 1][2] - closed_boundary[i][2]) ** 2))"
+    x0: "min(for p in bnd return p[1])"
+    x1: "max(for p in bnd return p[1])"
+    y0: "min(for p in bnd return p[2])"
+    y1: "max(for p in bnd return p[2])"
+    n_pts: "count(bnd)"
     corner_count:
-      expr: "count(index_of(for p in boundary return (p[1] = x0 or p[1] = x1) and (p[2] = y0 or p[2] = y1), true))"
+      expr: "count(index_of(for p in bnd return (p[1] = x0 or p[1] = x1) and (p[2] = y0 or p[2] = y1), true))"
       note: "How many boundary points are corners of the box around the boundary."
     straight_sides:
-      expr: "count(index_of(for i in 1..count(boundary) return boundary[i][1] = boundary[modulo(i, count(boundary)) + 1][1] or boundary[i][2] = boundary[modulo(i, count(boundary)) + 1][2], false)) = 0"
+      expr: "count(index_of(for i in 1..count(bnd) return bnd[i][1] = bnd[modulo(i, count(bnd)) + 1][1] or bnd[i][2] = bnd[modulo(i, count(bnd)) + 1][2], false)) = 0"
       note: "Every side runs along x or y."
     l_candidate: "n_pts = 6 and corner_count = 3 and straight_sides"
     l_reflex:
-      expr: "if l_candidate then boundary[index_of(for p in boundary return p[1] != x0 and p[1] != x1 and p[2] != y0 and p[2] != y1, true)[1]] else null"
+      expr: "if l_candidate then bnd[index_of(for p in bnd return p[1] != x0 and p[1] != x1 and p[2] != y0 and p[2] != y1, true)[1]] else null"
       note: "The inner corner of the L: the one point that is not on the box around the boundary."
     l_miss:
-      expr: "if l_candidate and l_reflex != null then [[x0, y0], [x1, y0], [x1, y1], [x0, y1]][index_of(for c in [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] return count(index_of(for p in boundary return p[1] = c[1] and p[2] = c[2], true)) = 0, true)[1]] else null"
+      expr: "if l_candidate and l_reflex != null then [[x0, y0], [x1, y0], [x1, y1], [x0, y1]][index_of(for c in [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] return count(index_of(for p in bnd return p[1] = c[1] and p[2] = c[2], true)) = 0, true)[1]] else null"
       note: "The corner of the box around the boundary that is not a point of the boundary: the corner the L lacks. It does not depend on how wide the arms are."
     l_miss_x: "if l_miss = null then null else l_miss[1]"
     l_miss_y: "if l_miss = null then null else l_miss[2]"
@@ -245,19 +271,24 @@ rules:
       expr: "l_candidate and l_reflex != null and abs(l_w_x - l_w_y) < 0.000001 and size_x - l_w_x > 0.000001 and size_y - l_w_y > 0.000001"
       note: "An L whose two arms have the same width w. Its hip roof has one ridge along each arm, a hip at the end of each arm, and a valley from the inner corner."
     l_w: "if is_l then l_w_x else null"
+    rl_given: "form = \"gable\" and count(ridge_line) = 2"
+    ro_axis_ok:
+      expr: "not(rl_given) or (count(ridge_line[1]) = 2 and count(ridge_line[2]) = 2 and (abs(ridge_line[2][2] - ridge_line[1][2]) < 0.000001 or abs(ridge_line[2][1] - ridge_line[1][1]) < 0.000001) and abs(ridge_line[2][2] - ridge_line[1][2]) + abs(ridge_line[2][1] - ridge_line[1][1]) > 0.000001)"
+      note: "The two ridge points are different and the line through them runs along x or along y."
     along_x:
-      expr: "if form = \"gable\" then (if ridge_along = \"x\" then true else if ridge_along = \"y\" then false else size_x >= size_y) else size_x >= size_y"
+      expr: "if form = \"gable\" then (if rl_given then abs(ridge_line[2][2] - ridge_line[1][2]) <= abs(ridge_line[2][1] - ridge_line[1][1]) else if ridge_along = \"x\" then true else if ridge_along = \"y\" then false else size_x >= size_y) else size_x >= size_y"
       note: "True when the ridge runs along x."
     len_u: "if along_x then size_x else size_y"
     span_v: "if along_x then size_y else size_x"
+    ro: "if rl_given and ro_axis_ok then (if along_x then ridge_line[1][2] - (y0 + y1) / 2 else ridge_line[1][1] - (x0 + x1) / 2) else ridge_offset"
     dir_x: "cos(shed_direction)"
     dir_y: "sin(shed_direction)"
-    shed_proj: "for p in boundary return p[1] * dir_x + p[2] * dir_y"
+    shed_proj: "for p in bnd return p[1] * dir_x + p[2] * dir_y"
     shed_run: "max(shed_proj) - min(shed_proj)"
     is_rect: "abs(gross_area - size_x * size_y) < 0.000001 * max(1, gross_area)"
-    r_sign: "if sum(for i in 1..count(boundary) return boundary[i][1] * boundary[modulo(i, count(boundary)) + 1][2] - boundary[modulo(i, count(boundary)) + 1][1] * boundary[i][2]) >= 0 then 1 else -1"
-    bpoly: "if r_sign = 1 then boundary else reverse(boundary)"
-    rounded: "corner_radius > 0 and form = \"hip\""
+    r_sign: "if sum(for i in 1..count(bnd) return bnd[i][1] * bnd[modulo(i, count(bnd)) + 1][2] - bnd[modulo(i, count(bnd)) + 1][1] * bnd[i][2]) >= 0 then 1 else -1"
+    bpoly: "if r_sign = 1 then bnd else reverse(bnd)"
+    rounded: "corner_radius > 0 and form = \"hip\" and not(curved)"
     b_n: "count(bpoly)"
     b_u:
       expr: "for i in 1..b_n return [(bpoly[modulo(i, b_n) + 1][1] - bpoly[i][1]) / sqrt((bpoly[modulo(i, b_n) + 1][1] - bpoly[i][1]) ** 2 + (bpoly[modulo(i, b_n) + 1][2] - bpoly[i][2]) ** 2), (bpoly[modulo(i, b_n) + 1][2] - bpoly[i][2]) / sqrt((bpoly[modulo(i, b_n) + 1][1] - bpoly[i][1]) ** 2 + (bpoly[modulo(i, b_n) + 1][2] - bpoly[i][2]) ** 2)]"
@@ -266,26 +297,39 @@ rules:
     b_turn: "for i in 1..b_n return b_prev[i][1] * b_u[i][2] - b_prev[i][2] * b_u[i][1]"
     b_dot: "for i in 1..b_n return b_prev[i][1] * b_u[i][1] + b_prev[i][2] * b_u[i][2]"
     core:
-      expr: "if rounded then (for i in 1..b_n return [bpoly[i][1] + corner_radius * (-b_prev[i][2] - b_u[i][2]) / (1 + b_dot[i]), bpoly[i][2] + corner_radius * (b_prev[i][1] + b_u[i][1]) / (1 + b_dot[i])]) else boundary"
+      expr: "if rounded then (for i in 1..b_n return [bpoly[i][1] + corner_radius * (-b_prev[i][2] - b_u[i][2]) / (1 + b_dot[i]), bpoly[i][2] + corner_radius * (b_prev[i][1] + b_u[i][1]) / (1 + b_dot[i])]) else bnd"
       note: "With rounded corners: the boundary moved inwards by the radius (the centres of the corner arcs); else the boundary."
     core_ok:
       expr: "not(rounded) or (count(index_of(for t in b_turn return t > 0.000001, false)) = 0 and count(index_of(for i in 1..b_n return (core[modulo(i, b_n) + 1][1] - core[i][1]) * b_u[i][1] + (core[modulo(i, b_n) + 1][2] - core[i][2]) * b_u[i][2] > 0.000001, false)) = 0)"
       note: "Rounded corners need a convex boundary (every turn to the left) whose inset polygon keeps every edge pointing the same way."
+    offset_gable:
+      expr: "form = \"gable\" and (ro != 0 or cut_height > 0)"
+      note: "A gable with the ridge off the middle or with a flat cut-off: its slopes come from roof_planes, with a different angle on each side (the same angle when the ridge is in the middle)."
     general:
-      expr: "form = \"by_edge\" or (form = \"hip\" and ((not(is_rect) and not(is_l)) or cut_height > 0 or rounded))"
+      expr: "form = \"by_edge\" or offset_gable or (form = \"hip\" and ((not(is_rect) and not(is_l)) or cut_height > 0 or rounded)) or curved"
       note: "A roof whose slopes come from roof_planes: the form 'a slope for each edge', a hip roof on a boundary that is neither a rectangle nor an L with arms of the same width, and a hip roof with a flat cut-off."
     unit_roof:
-      expr: "if general and form = \"hip\" then roof_planes(core, 45) else null"
+      expr: "if general and form = \"hip\" and not(curved) then roof_planes(core, 45) else null"
       note: "The roof at 45 degrees: the height of each point is then its plan distance to the eaves, which gives the rise for any slope."
     unit_rise: "if unit_roof = null then 0 else max(for s in unit_roof.slopes return max(s.hz))"
     run: "if form = \"shed\" then shed_run else if form = \"by_edge\" then 0 else if general then unit_rise + (if rounded then corner_radius else 0) else if is_l then l_w / 2 else span_v / 2"
+    og_rise: "if slope_mode = \"angle\" then span_v / 2 * tan(slope) else ridge_height"
+    og_low: "atan2(og_rise, span_v / 2 + ro)"
+    og_high: "atan2(og_rise, span_v / 2 - ro)"
+    og_slopes:
+      expr: "if offset_gable then (for i in 1..count(bnd) return (if along_x then (if abs(bnd[i][2] - bnd[modulo(i, count(bnd)) + 1][2]) < 0.000001 then (if bnd[i][2] < y0 + 0.000001 then og_low else og_high) else 90) else (if abs(bnd[i][1] - bnd[modulo(i, count(bnd)) + 1][1]) < 0.000001 then (if bnd[i][1] < x0 + 0.000001 then og_low else og_high) else 90))) else null"
+      note: "The angle of each edge of the rectangle: the low side, the high side, 90 for the gable ends."
     pitch:
-      expr: "if slope_mode = \"angle\" or form = \"by_edge\" then slope else atan2(ridge_height, run)"
+      expr: "if offset_gable then max(og_low, og_high) else if slope_mode = \"angle\" or form = \"by_edge\" then slope else atan2(ridge_height, run)"
       note: "Slope angle in degrees."
+    roof_even: "if curved and form = \"by_edge\" then roof_planes(outline, pitch) else null"
+    curved_edge_count:
+      expr: "if curved and form = \"by_edge\" then (if roof_even = null then 0 else count(roof_even.slopes)) else 0"
+      note: "How many edges the drawn outline has (counted on a roof with the same angle everywhere)."
     edge_slope_list:
-      expr: "for i in 1..count(boundary) return (if count(index_of(for e in edge_slopes return e[1] = i, true)) > 0 then edge_slopes[index_of(for e in edge_slopes return e[1] = i, true)[1]][2] else pitch)"
+      expr: "for i in 1..(if curved then curved_edge_count else count(bnd)) return (if count(index_of(for e in edge_slopes return e[1] = i, true)) > 0 then edge_slopes[index_of(for e in edge_slopes return e[1] = i, true)[1]][2] else pitch)"
       note: "The slope of every edge: the listed angle, else 'slope'."
-    roof_slopes: "if form = \"by_edge\" then edge_slope_list else pitch"
+    roof_slopes: "if form = \"by_edge\" then edge_slope_list else if offset_gable then og_slopes else pitch"
     roof_options: "if cut_height > 0 then {cut_height: cut_height} else {}"
     rise: "run * tan(pitch)"
     cos_pitch: "cos(pitch)"
@@ -297,9 +341,9 @@ rules:
       expr: "if is_l then [{pts: [[0, 0], [size_x, 0], [size_x - l_w / 2, l_w / 2], [l_w / 2, l_w / 2]], hz: [0, 0, rise, rise]}, {pts: [[0, 0], [l_w / 2, l_w / 2], [l_w / 2, size_y - l_w / 2], [0, size_y]], hz: [0, rise, rise, 0]}, {pts: [[size_x, 0], [size_x, l_w], [size_x - l_w / 2, l_w / 2]], hz: [0, 0, rise]}, {pts: [[size_x, l_w], [l_w, l_w], [l_w / 2, l_w / 2], [size_x - l_w / 2, l_w / 2]], hz: [0, 0, rise, rise]}, {pts: [[l_w, l_w], [l_w, size_y], [l_w / 2, size_y - l_w / 2], [l_w / 2, l_w / 2]], hz: [0, 0, rise, rise]}, {pts: [[0, size_y], [l_w / 2, size_y - l_w / 2], [l_w, size_y]], hz: [0, rise, 0]}] else []"
       note: "The six slopes of the L-shaped hip roof in a frame u, v with the missing corner at (size_x, size_y): south slope, west slope, end of the arm along x, inner slope of that arm, inner slope of the other arm, end of the arm along y. hz is the height above the eaves."
     roof:
-      expr: "if general then roof_planes(core, roof_slopes, roof_options) else null"
+      expr: "if curved then roof_planes(outline, roof_slopes, roof_options) else if general then roof_planes(core, roof_slopes, roof_options) else null"
       note: "Slopes, ridges, hips, valleys, gables and the flat top of a roof from roof_planes (proposal 0034)."
-    roof_problem: "if general then roof_planes_problem(core, roof_slopes, roof_options) else null"
+    roof_problem: "if curved then roof_planes_problem(outline, roof_slopes, roof_options) else if general then roof_planes_problem(core, roof_slopes, roof_options) else null"
     ref_depth: "if reference = \"top\" then 0 else if reference = \"core_top\" then layer_start[core_index] else if reference = \"centre\" then total_thickness / 2 else total_thickness"
     hl:
       expr: "if rounded then corner_radius * tan(pitch) else 0"
@@ -308,11 +352,13 @@ rules:
       expr: "if rounded and core_ok then (for i in 1..b_n return {pts: [core[i], [core[i][1] + corner_radius * b_u[i][2], core[i][2] - corner_radius * b_u[i][1]], [core[modulo(i, b_n) + 1][1] + corner_radius * b_u[i][2], core[modulo(i, b_n) + 1][2] - corner_radius * b_u[i][1]], core[modulo(i, b_n) + 1]], hz: [hl, 0, 0, hl], cs: cos_pitch}) else []"
       note: "The sloping strip along every straight edge, between the inset edge and the eaves."
     cones:
-      expr: "if rounded and core_ok then (for i in 1..b_n return {cx: core[i][1], cy: core[i][2], a0: atan2(-b_prev[i][1], b_prev[i][2]), phi: atan2(b_turn[i], b_dot[i])}) else []"
+      expr: "if curved then (if roof = null then [] else (for i in index_of(for s in roof.slopes return s.surface = \"cone\", true) return {cx: roof.slopes[i].centre[1], cy: roof.slopes[i].centre[2], a0: roof.slopes[i].start_angle, phi: roof.slopes[i].sweep, r: roof.slopes[i].radius, tn: tan(roof.slopes[i].angle), cs: cos(roof.slopes[i].angle)})) else if rounded and core_ok then (for i in 1..b_n return {cx: core[i][1], cy: core[i][2], a0: atan2(-b_prev[i][1], b_prev[i][2]), phi: atan2(b_turn[i], b_dot[i]), r: corner_radius, tn: tan(pitch), cs: cos_pitch}) else []"
       note: "The cone over every rounded corner: centre, the direction (degrees) in which it starts (the outward normal of the edge before) and the angle it turns through."
-    cone_plan_area: "if rounded then sum(for c in cones return c.phi / 360 * 3.141592653589793 * corner_radius ** 2) else 0"
+    cone_plan_area: "if rounded or curved then sum(for c in cones return c.phi / 360 * 3.141592653589793 * c.r ** 2) else 0"
+    cone_slope_area: "sum(append(for c in cones return c.phi / 360 * 3.141592653589793 * c.r ** 2 / c.cs, 0))"
+    cone_layer_volume: "sum(append(for c in cones return c.phi / 360 * 3.141592653589793 * c.r ** 2 * total_thickness / c.cs, 0))"
     raw_pieces:
-      expr: "if general then (if roof = null then [] else concatenate(for s in roof.slopes return {pts: s.pts, hz: for h in s.hz return h + hl, cs: s.normal[3]}, for t in roof.tops return {pts: t.pts, hz: for p in t.pts return t.z + hl, cs: 1}, strips)) else if is_l and form = \"hip\" then for q in l_pieces_uv return {pts: for p in q.pts return [if l_sx = 1 then x0 + p[1] else x1 - p[1], if l_sy = 1 then y0 + p[2] else y1 - p[2]], hz: q.hz, cs: cos_pitch} else if form = \"shed\" then [{pts: boundary, hz: for v in shed_proj return tan(pitch) * (v - min(shed_proj)), cs: cos_pitch}] else for q in pieces_uv return {pts: for p in q.pts return (if along_x then [x0 + p[1], y0 + p[2]] else [x0 + p[2], y0 + p[1]]), hz: q.hz, cs: cos_pitch}"
+      expr: "if curved then (if roof = null then [] else (for i in index_of(for s in roof.slopes return s.surface = \"plane\", true) return {pts: for v in roof.slopes[i].vertices return [v[1], v[2]], hz: for v in roof.slopes[i].vertices return v[3], cs: roof.slopes[i].normal[3]})) else if general then (if roof = null then [] else concatenate(for s in roof.slopes return {pts: s.pts, hz: for h in s.hz return h + hl, cs: s.normal[3]}, for t in roof.tops return {pts: t.pts, hz: for p in t.pts return t.z + hl, cs: 1}, strips)) else if is_l and form = \"hip\" then for q in l_pieces_uv return {pts: for p in q.pts return [if l_sx = 1 then x0 + p[1] else x1 - p[1], if l_sy = 1 then y0 + p[2] else y1 - p[2]], hz: q.hz, cs: cos_pitch} else if form = \"shed\" then [{pts: bnd, hz: for v in shed_proj return tan(pitch) * (v - min(shed_proj)), cs: cos_pitch}] else for q in pieces_uv return {pts: for p in q.pts return (if along_x then [x0 + p[1], y0 + p[2]] else [x0 + p[2], y0 + p[1]]), hz: q.hz, cs: cos_pitch}"
       note: "Each slope as a plan polygon with the height of its corners and the cosine of its slope."
     pieces:
       expr: "for q in raw_pieces return {pts: q.pts, hz: q.hz, cs: q.cs, z0: elevation_offset + ref_depth / q.cs}"
@@ -322,7 +368,7 @@ rules:
       expr: "for q in pieces return (for k in 1..count(q.pts) return abs(q.hz[k]) < 0.000001 and abs(q.hz[modulo(k, count(q.pts)) + 1]) < 0.000001)"
       note: "For every slope, which of its edges lie at the eaves (both ends at height 0)."
     eave_basic:
-      expr: "for j in 1..count(pieces) return (for k in index_of(eave_flags[j], true) return {p: pieces[j].pts[k], r: pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1], sgn: piece_sign[j], cs: pieces[j].cs, kk: (((pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1] - pieces[j].pts[k][1]) * (pieces[j].pts[modulo(k + count(pieces[j].pts) - 2, count(pieces[j].pts)) + 1][1] - pieces[j].pts[k][1]) + (pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2] - pieces[j].pts[k][2]) * (pieces[j].pts[modulo(k + count(pieces[j].pts) - 2, count(pieces[j].pts)) + 1][2] - pieces[j].pts[k][2])) / abs((pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1] - pieces[j].pts[k][1]) * (pieces[j].pts[modulo(k + count(pieces[j].pts) - 2, count(pieces[j].pts)) + 1][2] - pieces[j].pts[k][2]) - (pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2] - pieces[j].pts[k][2]) * (pieces[j].pts[modulo(k + count(pieces[j].pts) - 2, count(pieces[j].pts)) + 1][1] - pieces[j].pts[k][1]))) + (((pieces[j].pts[k][1] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1]) * (pieces[j].pts[modulo(k + 1, count(pieces[j].pts)) + 1][1] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1]) + (pieces[j].pts[k][2] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2]) * (pieces[j].pts[modulo(k + 1, count(pieces[j].pts)) + 1][2] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2])) / abs((pieces[j].pts[k][1] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1]) * (pieces[j].pts[modulo(k + 1, count(pieces[j].pts)) + 1][2] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2]) - (pieces[j].pts[k][2] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2]) * (pieces[j].pts[modulo(k + 1, count(pieces[j].pts)) + 1][1] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1]))), len: sqrt((pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1] - pieces[j].pts[k][1]) ** 2 + (pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2] - pieces[j].pts[k][2]) ** 2)})"
+      expr: "for j in index_of(for q in pieces return true, true) return (for k in index_of(eave_flags[j], true) return {p: pieces[j].pts[k], r: pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1], sgn: piece_sign[j], cs: pieces[j].cs, kk: (((pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1] - pieces[j].pts[k][1]) * (pieces[j].pts[modulo(k + count(pieces[j].pts) - 2, count(pieces[j].pts)) + 1][1] - pieces[j].pts[k][1]) + (pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2] - pieces[j].pts[k][2]) * (pieces[j].pts[modulo(k + count(pieces[j].pts) - 2, count(pieces[j].pts)) + 1][2] - pieces[j].pts[k][2])) / abs((pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1] - pieces[j].pts[k][1]) * (pieces[j].pts[modulo(k + count(pieces[j].pts) - 2, count(pieces[j].pts)) + 1][2] - pieces[j].pts[k][2]) - (pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2] - pieces[j].pts[k][2]) * (pieces[j].pts[modulo(k + count(pieces[j].pts) - 2, count(pieces[j].pts)) + 1][1] - pieces[j].pts[k][1]))) + (((pieces[j].pts[k][1] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1]) * (pieces[j].pts[modulo(k + 1, count(pieces[j].pts)) + 1][1] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1]) + (pieces[j].pts[k][2] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2]) * (pieces[j].pts[modulo(k + 1, count(pieces[j].pts)) + 1][2] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2])) / abs((pieces[j].pts[k][1] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1]) * (pieces[j].pts[modulo(k + 1, count(pieces[j].pts)) + 1][2] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2]) - (pieces[j].pts[k][2] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2]) * (pieces[j].pts[modulo(k + 1, count(pieces[j].pts)) + 1][1] - pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1]))), len: sqrt((pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][1] - pieces[j].pts[k][1]) ** 2 + (pieces[j].pts[modulo(k, count(pieces[j].pts)) + 1][2] - pieces[j].pts[k][2]) ** 2)})"
       note: "The eaves edges of every slope: ends, side the slope lies on (sgn, 1 = left of the edge), cosine of its angle and length."
     eave_geo:
       expr: "for l in eave_basic return (for e in l return {p: e.p, len: e.len, kk: e.kk, cs: e.cs, sn: sqrt(1 - e.cs ** 2), ux: (e.r[1] - e.p[1]) / e.len, uy: (e.r[2] - e.p[2]) / e.len, mx: -e.sgn * (e.r[2] - e.p[2]) / e.len, my: e.sgn * (e.r[1] - e.p[1]) / e.len})"
@@ -332,10 +378,10 @@ rules:
       note: "The cutter of a square cut, as a rectangle in the cross-section of the eaves edge (s into the slope, z up): it lies on the outer side of the plane square to the slope through the point where the reference face meets the boundary."
     cut_margin: "2 * max(size_x, size_y) + 1"
     eave_cutters:
-      expr: "for j in 1..count(pieces) return (if edge_cut = \"square\" then (for i in index_of(for g in eave_geo[j] return true, true) return {r1: for c in eave_sz[j][i] return [eave_geo[j][i].p[1] - cut_margin * eave_geo[j][i].ux + c[1] * eave_geo[j][i].mx, eave_geo[j][i].p[2] - cut_margin * eave_geo[j][i].uy + c[1] * eave_geo[j][i].my, c[2]], r2: for c in eave_sz[j][i] return [eave_geo[j][i].p[1] + (eave_geo[j][i].len + cut_margin) * eave_geo[j][i].ux + c[1] * eave_geo[j][i].mx, eave_geo[j][i].p[2] + (eave_geo[j][i].len + cut_margin) * eave_geo[j][i].uy + c[1] * eave_geo[j][i].my, c[2]]}) else [])"
+      expr: "for j in index_of(for q in pieces return true, true) return (if edge_cut = \"square\" then (for i in index_of(for g in eave_geo[j] return true, true) return {r1: for c in eave_sz[j][i] return [eave_geo[j][i].p[1] - cut_margin * eave_geo[j][i].ux + c[1] * eave_geo[j][i].mx, eave_geo[j][i].p[2] - cut_margin * eave_geo[j][i].uy + c[1] * eave_geo[j][i].my, c[2]], r2: for c in eave_sz[j][i] return [eave_geo[j][i].p[1] + (eave_geo[j][i].len + cut_margin) * eave_geo[j][i].ux + c[1] * eave_geo[j][i].mx, eave_geo[j][i].p[2] + (eave_geo[j][i].len + cut_margin) * eave_geo[j][i].uy + c[1] * eave_geo[j][i].my, c[2]]}) else [])"
       note: "For every slope, one prism along each eaves edge (two rings of four points) that the square cut takes away."
     cut_volume:
-      expr: "if edge_cut = \"square\" then sum(for j in 1..count(pieces) return sum(append(for e in eave_geo[j] return e.len * ((total_thickness - ref_depth) / e.cs) * ((total_thickness - ref_depth) * e.sn) / 2 - e.kk * ((total_thickness - ref_depth) / e.cs) * ((total_thickness - ref_depth) * e.sn) ** 2 / 6, 0))) else 0"
+      expr: "if edge_cut = \"square\" then sum(for j in index_of(for q in pieces return true, true) return sum(append(for e in eave_geo[j] return e.len * ((total_thickness - ref_depth) / e.cs) * ((total_thickness - ref_depth) * e.sn) / 2 - e.kk * ((total_thickness - ref_depth) / e.cs) * ((total_thickness - ref_depth) * e.sn) ** 2 / 6, 0))) else 0"
       note: "Volume the square cut takes away at each eaves edge: a wedge of depth T = (t - reference depth) / cos and width T sin cos, as long as the edge less what the hip lines at its two ends cut off. Exact while the slope is deeper than the wedge."
     plan_areas: "for q in pieces return abs(sum(for i in 1..count(q.pts) return q.pts[i][1] * q.pts[modulo(i, count(q.pts)) + 1][2] - q.pts[modulo(i, count(q.pts)) + 1][1] * q.pts[i][2])) / 2"
     hole_over:
@@ -352,38 +398,38 @@ rules:
       expr: "for P in piece_poly3 return (if sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2])) = 0 then null else {a: -(sum(for i in 1..count(P) return (P[i][2] - P[modulo(i, count(P)) + 1][2]) * (P[i][3] + P[modulo(i, count(P)) + 1][3]))) / (sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2]))), b: -(sum(for i in 1..count(P) return (P[i][3] - P[modulo(i, count(P)) + 1][3]) * (P[i][1] + P[modulo(i, count(P)) + 1][1]))) / (sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2]))), c: ((sum(for i in 1..count(P) return (P[i][2] - P[modulo(i, count(P)) + 1][2]) * (P[i][3] + P[modulo(i, count(P)) + 1][3]))) * P[1][1] + (sum(for i in 1..count(P) return (P[i][3] - P[modulo(i, count(P)) + 1][3]) * (P[i][1] + P[modulo(i, count(P)) + 1][1]))) * P[1][2] + (sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2]))) * P[1][3]) / (sum(for i in 1..count(P) return (P[i][1] - P[modulo(i, count(P)) + 1][1]) * (P[i][2] + P[modulo(i, count(P)) + 1][2])))})"
       note: "The plane z = a x + b y + c of every slope of this roof."
     trim_pairs:
-      expr: "for j in 1..count(pieces) return (for i in cut_idx return {B: pieces[j].pts, A: cut_poly2[i], par: abs(piece_plane[j].a - cut_plane[i].a) + abs(piece_plane[j].b - cut_plane[i].b) < 0.000001, rem: piece_plane[j].c - cut_plane[i].c <= 0.000001, H: (if abs(piece_plane[j].a - cut_plane[i].a) + abs(piece_plane[j].b - cut_plane[i].b) < 0.000001 then [[-10000, -10000], [10000, -10000], [10000, 10000], [-10000, 10000]] else (for k in [1, 2, 3, 4] return [(-(piece_plane[j].c - cut_plane[i].c) * (piece_plane[j].a - cut_plane[i].a)) / ((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2) + (if k = 1 or k = 4 then -10000 else 10000) * (-(piece_plane[j].b - cut_plane[i].b)) / sqrt((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2) + (if k = 3 or k = 4 then 10000 else 0) * (-(piece_plane[j].a - cut_plane[i].a)) / sqrt((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2), (-(piece_plane[j].c - cut_plane[i].c) * (piece_plane[j].b - cut_plane[i].b)) / ((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2) + (if k = 1 or k = 4 then -10000 else 10000) * (piece_plane[j].a - cut_plane[i].a) / sqrt((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2) + (if k = 3 or k = 4 then 10000 else 0) * (-(piece_plane[j].b - cut_plane[i].b)) / sqrt((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2)]))})"
+      expr: "for j in index_of(for q in pieces return true, true) return (for i in cut_idx return {B: pieces[j].pts, A: cut_poly2[i], par: abs(piece_plane[j].a - cut_plane[i].a) + abs(piece_plane[j].b - cut_plane[i].b) < 0.000001, rem: piece_plane[j].c - cut_plane[i].c <= 0.000001, H: (if abs(piece_plane[j].a - cut_plane[i].a) + abs(piece_plane[j].b - cut_plane[i].b) < 0.000001 then [[-10000, -10000], [10000, -10000], [10000, 10000], [-10000, 10000]] else (for k in [1, 2, 3, 4] return [(-(piece_plane[j].c - cut_plane[i].c) * (piece_plane[j].a - cut_plane[i].a)) / ((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2) + (if k = 1 or k = 4 then -10000 else 10000) * (-(piece_plane[j].b - cut_plane[i].b)) / sqrt((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2) + (if k = 3 or k = 4 then 10000 else 0) * (-(piece_plane[j].a - cut_plane[i].a)) / sqrt((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2), (-(piece_plane[j].c - cut_plane[i].c) * (piece_plane[j].b - cut_plane[i].b)) / ((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2) + (if k = 1 or k = 4 then -10000 else 10000) * (piece_plane[j].a - cut_plane[i].a) / sqrt((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2) + (if k = 3 or k = 4 then 10000 else 0) * (-(piece_plane[j].b - cut_plane[i].b)) / sqrt((piece_plane[j].a - cut_plane[i].a) ** 2 + (piece_plane[j].b - cut_plane[i].b) ** 2)]))})"
       note: "For every slope of this roof and every top face of a roof that cuts it: the face's plan outline (A), whether the two planes are parallel (par), and then whether this slope lies at or under the other (rem), else H, a large plan polygon on the side where this roof is not higher than the other roof (D = this height - other height <= 0). The part of the slope inside A and H is cut away."
     trim_regions:
-      expr: "for j in 1..count(pieces) return (for e in (for ix in index_of(for e in trim_pairs[j] return (not(e.par) or e.rem), true) return trim_pairs[j][ix]) return {A: e.A, H: e.H})"
+      expr: "for j in index_of(for q in pieces return true, true) return (for e in (for ix in index_of(for e in trim_pairs[j] return (not(e.par) or e.rem), true) return trim_pairs[j][ix]) return {A: e.A, H: e.H})"
       note: "For every slope, the regions that are cut away, as plan polygons A (a face of the roof that cuts it) and H."
     trim_removed:
-      expr: "for j in 1..count(pieces) return sum(append(for e in trim_pairs[j] return (if e.par then (if e.rem then overlap_area(e.B, e.A) else 0) else overlap_area(e.B, e.A, e.H)), 0))"
+      expr: "for j in index_of(for q in pieces return true, true) return sum(append(for e in trim_pairs[j] return (if e.par then (if e.rem then overlap_area(e.B, e.A) else 0) else overlap_area(e.B, e.A, e.H)), 0))"
       note: "For every slope, the plan area cut away because it lies under a roof that cuts this one (a roof lying wholly in one plane under another counts too)."
     hole_removed:
-      expr: "for j in 1..count(pieces) return sum(append(flatten(for e in trim_pairs[j] return (for h in holes return (if e.par then (if e.rem then overlap_area(e.B, e.A, h) else 0) else overlap_area(e.B, e.A, e.H, h)))), 0))"
+      expr: "for j in index_of(for q in pieces return true, true) return sum(append(flatten(for e in trim_pairs[j] return (for h in holes return (if e.par then (if e.rem then overlap_area(e.B, e.A, h) else 0) else overlap_area(e.B, e.A, e.H, h)))), 0))"
       note: "For every slope, the plan area of its holes that lies in the cut-away part."
-    kept_plan_areas: "for j in 1..count(pieces) return plan_areas[j] - trim_removed[j]"
+    kept_plan_areas: "for j in index_of(for q in pieces return true, true) return plan_areas[j] - trim_removed[j]"
     slope_areas:
-      expr: "for i in 1..count(pieces) return kept_plan_areas[i] / pieces[i].cs"
+      expr: "for i in index_of(for q0 in pieces return true, true) return kept_plan_areas[i] / pieces[i].cs"
       note: "Area of each slope, measured on the slope."
     top_surface:
       expr: "for q in pieces return flatten(for k in 1..count(q.pts) return [q.pts[k][1], q.pts[k][2], q.z0 + q.hz[k]])"
       note: "The top face of every slope as a flat list x1, y1, z1, x2, y2, z2, ...: what another roof takes in its slot cut_by to end its layers at this one."
-    slopes_area: "sum(slope_areas) + cone_plan_area / cos_pitch"
+    slopes_area: "sum(append(slope_areas, 0)) + cone_slope_area"
     net_slope_areas:
-      expr: "for i in 1..count(pieces) return (kept_plan_areas[i] - hole_over[i] + hole_removed[i]) / pieces[i].cs"
+      expr: "for i in index_of(for q0 in pieces return true, true) return (kept_plan_areas[i] - hole_over[i] + hole_removed[i]) / pieces[i].cs"
       note: "Area of each slope less its holes, measured on the slope; both the cut-away part and the holes are taken out once."
-    net_slopes_area: "sum(net_slope_areas) + cone_plan_area / cos_pitch"
+    net_slopes_area: "sum(append(net_slope_areas, 0)) + cone_slope_area"
     ridge_length: "if general then (if roof = null then 0 else sum(append(for r in roof.ridges return r.length, 0))) else if form = \"gable\" then len_u else if form = \"hip\" then (if is_l then size_x + size_y - 2 * l_w else len_u - span_v) else 0"
     valley_length:
       expr: "if general then (if roof = null then 0 else sum(append(for v in roof.valleys return sqrt((v.end[1] - v.start[1]) ** 2 + (v.end[2] - v.start[2]) ** 2), 0))) else if form = \"hip\" and is_l then l_w * sqrt(2) / 2 else 0"
       note: "Length in plan of the valleys: from the inner corner of an L-shaped hip roof, or all valleys of a hip roof on a general boundary."
-    ridge_rise: "if form = \"shed\" then 0 else if general then max(append(for q in pieces return max(q.hz), 0)) else rise"
+    ridge_rise: "if form = \"shed\" then 0 else if general then max(concatenate(for q in pieces return max(q.hz), for c in cones return c.r * c.tn, [0])) else rise"
     top_z: "elevation_offset + (if reference = \"top\" then 0 else if reference = \"core_top\" then layer_start[core_index] else if reference = \"centre\" then total_thickness / 2 else total_thickness) / cos_pitch"
     bottom_z: "top_z - total_thickness / cos_pitch"
-    slopes_volume: "sum(for i in 1..count(pieces) return plan_areas[i] * total_thickness / pieces[i].cs) + cone_plan_area * total_thickness / cos_pitch"
-    roof_volume: "if count(cut_by) > 0 then null else slopes_volume - sum(for i in 1..count(pieces) return hole_over[i] * total_thickness / pieces[i].cs) - cut_volume"
+    slopes_volume: "sum(append(for i in index_of(for q in pieces return true, true) return plan_areas[i] * total_thickness / pieces[i].cs, 0)) + cone_layer_volume"
+    roof_volume: "if count(cut_by) > 0 then null else slopes_volume - sum(append(for i in index_of(for q0 in pieces return true, true) return hole_over[i] * total_thickness / pieces[i].cs, 0)) - cut_volume"
     cut_low: "min(append(for q in pieces return q.z0 - total_thickness / q.cs, top_z - total_thickness / cos_pitch)) - 1"
     cut_high: "max(append(for q in pieces return q.z0 + max(q.hz), top_z)) + 1"
   checks:
@@ -396,7 +442,7 @@ rules:
       severity: "error"
       message: "Every layer needs a thickness above zero."
     boundary_points:
-      expr: "count(boundary) >= 3"
+      expr: "count(bnd) >= 3"
       severity: "error"
       message: "The boundary needs at least three points."
     rectangle_boundary:
@@ -408,7 +454,7 @@ rules:
       severity: "error"
       message: "No roof over this boundary and these slopes (roof_problem says why): the boundary must be a simple polygon; a gable edge must not end at an inward corner, and two edges in line must have the same slope (proposal 0034 gives no roof there)."
     edge_slopes_valid:
-      expr: "count(index_of(for e in edge_slopes return count(e) = 2 and e[1] >= 1 and e[1] <= count(boundary) and e[1] = floor(e[1]) and e[2] > 0 and e[2] <= 90, false)) = 0"
+      expr: "count(index_of(for e in edge_slopes return count(e) = 2 and e[1] >= 1 and e[1] <= count(bnd) and e[1] = floor(e[1]) and e[2] > 0 and e[2] <= 90, false)) = 0"
       severity: "error"
       message: "Every entry of edge_slopes is [edge, angle] with an edge from 1 to the number of boundary points and an angle above 0 up to 90."
     rounded_ok:
@@ -419,6 +465,18 @@ rules:
       expr: "not(rounded) or (edge_cut = \"plumb\" and count(holes) = 0 and count(cut_by) = 0)"
       severity: "error"
       message: "Rounded corners are not done yet with a square edge cut, holes or a roof that cuts this one."
+    ridge_line_ok:
+      expr: "ro_axis_ok and (count(ridge_line) = 0 or count(ridge_line) = 2)"
+      severity: "error"
+      message: "The ridge line is two different points [[x1, y1], [x2, y2]] on a line that runs along x or along y."
+    ridge_offset_ok:
+      expr: "not(offset_gable) or (is_rect and abs(ro) < span_v / 2 - 0.000001 and reference = \"top\" and edge_cut = \"plumb\")"
+      severity: "error"
+      message: "A ridge off the middle needs a rectangular boundary, an offset smaller than half the span, the reference 'top', a plumb cut at the eaves (a gable with a flat cut-off also needs the reference 'top' and a plumb cut)."
+    curved_ok:
+      expr: "not(curved) or ((form = \"hip\" or form = \"by_edge\") and slope_mode = \"angle\" and (form = \"hip\" or count(index_of(for a in edge_slope_list return a >= 90, true)) = 0) and corner_radius = 0 and ridge_offset = 0 and edge_cut = \"plumb\" and cut_height = 0 and count(holes) = 0 and count(cut_by) = 0 and roof != null and count(index_of(for s in roof.slopes return s.straight, false)) = 0)"
+      severity: "error"
+      message: "A drawn outline needs the form Hip with the slope given by an angle, a convex outline, a plumb cut, no holes, no roof that cuts it and no flat cut-off, and an arc whose cone does not meet the far edge in a curve (roof_problem says why when there is no roof)."
     by_edge_angle:
       expr: "form != \"by_edge\" or slope_mode = \"angle\""
       severity: "error"
@@ -429,7 +487,7 @@ recipe:
     op: "difference"
     plane: "xy"
     args:
-      a: "polygon(boundary)"
+      a: "polygon(bnd)"
       b: "for h in holes return polygon(h)"
   hole_cutters:
     op: "for_each"
@@ -452,7 +510,7 @@ recipe:
       items: "layers"
       as: "layer"
       index: "i"
-      do: "for c in cones return rotate(move(revolve(polygon([[0, elevation_offset + ref_depth / cos_pitch + hl - layer_start[i] / cos_pitch], [corner_radius, elevation_offset + ref_depth / cos_pitch - layer_start[i] / cos_pitch], [corner_radius, elevation_offset + ref_depth / cos_pitch - (layer_start[i] + layer.thickness) / cos_pitch], [0, elevation_offset + ref_depth / cos_pitch + hl - (layer_start[i] + layer.thickness) / cos_pitch]]), [0, 0, 0], [0, 0, 1], c.phi, 48, 0), [c.cx, c.cy, 0]), [c.cx, c.cy, 0], c.a0)"
+      do: "for c in cones return rotate(move(revolve(polygon([[0, elevation_offset + ref_depth / c.cs + c.r * c.tn - layer_start[i] / c.cs], [c.r, elevation_offset + ref_depth / c.cs - layer_start[i] / c.cs], [c.r, elevation_offset + ref_depth / c.cs - (layer_start[i] + layer.thickness) / c.cs], [0, elevation_offset + ref_depth / c.cs + c.r * c.tn - (layer_start[i] + layer.thickness) / c.cs]]), [0, 0, 0], [0, 0, 1], c.phi, 48, 0), [c.cx, c.cy, 0]), [c.cx, c.cy, 0], c.a0)"
     note: "Each layer over a rounded corner: a true cone, the profile of the layer (a parallelogram with an upright outer side) turned about the corner's centre."
   body_cones:
     op: "for_each"
@@ -460,14 +518,14 @@ recipe:
     args:
       items: "cones"
       as: "c"
-      do: "rotate(move(revolve(polygon([[0, elevation_offset + ref_depth / cos_pitch + hl], [corner_radius, elevation_offset + ref_depth / cos_pitch], [corner_radius, elevation_offset + ref_depth / cos_pitch - total_thickness / cos_pitch], [0, elevation_offset + ref_depth / cos_pitch + hl - total_thickness / cos_pitch]]), [0, 0, 0], [0, 0, 1], c.phi, 48, 0), [c.cx, c.cy, 0]), [c.cx, c.cy, 0], c.a0)"
+      do: "rotate(move(revolve(polygon([[0, elevation_offset + ref_depth / c.cs + c.r * c.tn], [c.r, elevation_offset + ref_depth / c.cs], [c.r, elevation_offset + ref_depth / c.cs - total_thickness / c.cs], [0, elevation_offset + ref_depth / c.cs + c.r * c.tn - total_thickness / c.cs]]), [0, 0, 0], [0, 0, 1], c.phi, 48, 0), [c.cx, c.cy, 0]), [c.cx, c.cy, 0], c.a0)"
     note: "The whole roof over each rounded corner as one cone (low detail)."
   cone_arcs:
     op: "for_each"
     args:
       items: "cones"
       as: "c"
-      do: "arc([c.cx, c.cy], corner_radius, c.a0, c.a0 + c.phi)"
+      do: "arc([c.cx, c.cy], c.r, c.a0, c.a0 + c.phi)"
     note: "The eaves arc of every rounded corner."
   layer_solids:
     op: "for_each"
@@ -475,7 +533,7 @@ recipe:
       items: "layers"
       as: "layer"
       index: "i"
-      do: "for j in 1..count(pieces) return difference(difference(difference(loft([for k in 1..count(pieces[j].pts) return [pieces[j].pts[k][1], pieces[j].pts[k][2], pieces[j].z0 + pieces[j].hz[k] - layer_start[i] / pieces[j].cs], for k in 1..count(pieces[j].pts) return [pieces[j].pts[k][1], pieces[j].pts[k][2], pieces[j].z0 + pieces[j].hz[k] - (layer_start[i] + layer.thickness) / pieces[j].cs]]), hole_cutters), for c in eave_cutters[j] return loft([c.r1, c.r2])), trim_cutters)"
+      do: "for j in index_of(for q in pieces return true, true) return difference(difference(difference(loft([for k in 1..count(pieces[j].pts) return [pieces[j].pts[k][1], pieces[j].pts[k][2], pieces[j].z0 + pieces[j].hz[k] - layer_start[i] / pieces[j].cs], for k in 1..count(pieces[j].pts) return [pieces[j].pts[k][1], pieces[j].pts[k][2], pieces[j].z0 + pieces[j].hz[k] - (layer_start[i] + layer.thickness) / pieces[j].cs]]), hole_cutters), for c in eave_cutters[j] return loft([c.r1, c.r2])), trim_cutters)"
     note: "Each layer, slope by slope. Slopes meet exactly along ridges and hips because the edges are cut plumb."
   body:
     op: "for_each"
@@ -518,12 +576,18 @@ representations:
       context: "Body"
       targetView: "MODEL_VIEW"
     items:
+    - geometry: "body"
+      material: "layers[core_index].material"
+    - geometry: "body_cones"
+      material: "layers[core_index].material"
     - geometry: "layer_solids"
       material: "each.material"
       part: "Layer"
+      role: "layer_solid"
     - geometry: "layer_cones"
       material: "each.material"
       part: "Layer"
+      role: "layer_solid"
   model.high:
     context: "model"
     lod: "high"
@@ -534,12 +598,18 @@ representations:
       context: "Body"
       targetView: "MODEL_VIEW"
     items:
+    - geometry: "body"
+      material: "layers[core_index].material"
+    - geometry: "body_cones"
+      material: "layers[core_index].material"
     - geometry: "layer_solids"
       material: "each.material"
       part: "Layer"
+      role: "layer_solid"
     - geometry: "layer_cones"
       material: "each.material"
       part: "Layer"
+      role: "layer_solid"
   plan.low:
     context: "plan"
     lod: "low"
@@ -637,8 +707,7 @@ ifc:
       values:
         GrossArea: "slopes_area"
         NetArea: "net_slopes_area"
-      from_geometry:
-      - "ProjectedArea"
+        ProjectedArea: "sum(append(kept_plan_areas, 0)) + cone_plan_area"
   material_layer_set:
     layers: "layers"
     LayerSetDirection: "\"AXIS3\""

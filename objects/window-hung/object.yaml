@@ -1,6 +1,6 @@
 id: "window-hung"
 name: "Hung window (single / double hung)"
-version: "0.2.0"
+version: "0.2.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-09"
@@ -647,6 +647,10 @@ rules:
       expr: "sum(for i in 1..count(profile_points) return profile_points[i][1] * profile_points[modulo(i, count(profile_points)) + 1][2] - profile_points[modulo(i, count(profile_points)) + 1][1] * profile_points[i][2]) > 0"
       note: "Counter-clockwise outlines have their inside on the left."
   checks:
+    frame_in_wall:
+      expr: "is_recess or abs(fy) + fd2 <= host.thickness / 2 + 0.001"
+      severity: "warning"
+      message: "The frame is deeper than the wall (with its offset): it sticks out of the wall on one or both sides."
     frame_outline_area:
       expr: not(frame_drawn) or (area(frame_outline) != null and area(frame_outline) - sum(concatenate([0], for h in frame_holes return area(h))) > 0)
       severity: error
@@ -724,11 +728,18 @@ recipe:
     args:
       min: "[x0 - 0.03, fy + fd2, sill_height - 0.03]"
       max: "[x1 + 0.03, y_to, sill_height]"
+  void_lintel:
+    op: "box"
+    when: "lintel and lintel_profile = \"rectangle\""
+    args:
+      min: "[x0 - fitting_gap - lintel_bearing, y_from, z1 + fitting_gap]"
+      max: "[x1 + fitting_gap + lintel_bearing, y_to, z1 + fitting_gap + lintel_height]"
+    note: "The notch a solid lintel sits in; the lintel takes the full wall thickness."
   void:
     op: "union"
     args:
-      items: "[void_wall, if interior_sill then void_sill_inside else null, if exterior_sill then void_sill_outside else null]"
-    note: "The opening, plus the notches the sill boards sit in, so the boards and the wall never share space."
+      items: "[void_wall, if interior_sill then void_sill_inside else null, if exterior_sill then void_sill_outside else null, if lintel and lintel_profile = \"rectangle\" then void_lintel else null]"
+    note: "The opening, plus the notches the sill boards and a solid lintel sit in, so they and the wall never share space."
   elev_outline:
     op: "boundary_curves"
     plane: "xz"
@@ -890,7 +901,7 @@ recipe:
     when: "lintel"
     args:
       object: "\"opo-format.org/library/templates/IfcBeam\""
-      values: "{predefined_type: \"LINTEL\", profile_kind: lintel_profile, ow: if lintel_profile = \"rectangle\" then host.thickness else lintel_width, depth: lintel_height, justification_v: \"bottom\", material: lintel_material}"
+      values: "{predefined_type: \"LINTEL\", profile_kind: lintel_profile, width: if lintel_profile = \"rectangle\" then host.thickness else lintel_width, depth: lintel_height, justification_v: \"bottom\", material: lintel_material}"
       inputs: "{path: [[x0 - fitting_gap - lintel_bearing, (host.y_min + host.y_max) / 2, z1 + fitting_gap], [x1 + fitting_gap + lintel_bearing, (host.y_min + host.y_max) / 2, z1 + fitting_gap]]}"
     note: "Optional: the lintel belongs to the wall, but placing it with the window keeps it sized to the opening."
 representations:
