@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "S-01"
-description: "Fixed horizontal or vertical louvre blades in front of a window or a façade bay, held at a distance from the wall face by outriggers (brackets). The array is exactly as wide and as high as the opening it covers, and starts at the sill height, so nothing is built below the sill and the window sill board stays free. Blades are flat, aerofoil (lens) or rectangular tube, evenly spaced (by spacing or by count), tilted by a fixed angle. The frame is none (blades on their own brackets), end plates or a full perimeter. The louvre cuts nothing in its host: it sits on the outside face. The cut-off angle (profile angle at which the blades block direct sun) is derived for information. All sizes are illustrative design values, not maker or norm values."
+description: "Fixed horizontal or vertical louvre blades in front of a window or a façade bay, held at a distance from the wall face by outriggers (brackets). The array is exactly as wide and as high as the opening it covers, and starts at the sill height, so nothing is built below the sill and the window sill board stays free. Blades are flat, aerofoil (lens) or rectangular tube, evenly spaced (by spacing or by count), tilted by a fixed angle. The frame is none (blades on their own brackets), end plates or a full perimeter. The louvre cuts nothing in its host: it sits on the outside face. The cut-off angle (profile angle at which the blades block direct sun) is derived for information. The status of each size (illustrative or to verify) is in its status field; none is a maker or norm value."
 tags:
   - "shading"
   - "louvre"
@@ -37,22 +37,22 @@ sheet:
 parameters:
   width:
     type: "length"
-    default: 1.2
+    default: {value: 1.2, status: illustrative, note: "Illustrative default."}
     label: "Opening width"
     group: "Size"
     limits:
       min: 0.3
       max: 20
-    description: "Width of the opening or bay the louvre covers. The louvre is exactly this wide. Illustrative default."
+    description: "Width of the opening or bay the louvre covers. The louvre is exactly this wide."
   height:
     type: "length"
-    default: 1.4
+    default: {value: 1.4, status: illustrative, note: "Illustrative default."}
     label: "Opening height"
     group: "Size"
     limits:
       min: 0.3
       max: 20
-    description: "Height of the opening or bay the louvre covers. The louvre is exactly this high. Illustrative default."
+    description: "Height of the opening or bay the louvre covers. The louvre is exactly this high."
   sill_height:
     type: "length"
     default: 0.9
@@ -96,32 +96,30 @@ parameters:
       tube: "Rectangular tube"
   blade_depth:
     type: "length"
-    default: 0.2
+    default: {value: 0.2, status: to_verify, note: "Illustrative default (0.2 m), to verify against maker ranges."}
     label: "Blade depth (chord)"
     group: "Blades"
     limits:
       min: 0.05
       max: 0.6
-    description: "Across the blade, away from the wall. Illustrative default (0.2 m), to_verify against maker ranges."
+    description: "Across the blade, away from the wall."
   blade_thickness:
     type: "length"
-    default: 0.02
+    default: {value: 0.02, status: to_verify, note: "Illustrative default, to verify against maker ranges."}
     label: "Blade thickness"
     group: "Blades"
     limits:
       min: 0.005
       max: 0.15
-    description: "Illustrative default, to_verify against maker ranges."
   blade_wall:
     type: "length"
-    default: 0.003
+    default: {value: 0.003, status: to_verify, note: "Illustrative default, to verify against maker ranges."}
     label: "Tube wall thickness"
     group: "Blades"
     visible: "blade_profile = \"tube\""
     limits:
       min: 0.001
       max: 0.03
-    description: "Illustrative default, to_verify against maker ranges."
   layout:
     type: "choice"
     default: "spacing"
@@ -135,14 +133,14 @@ parameters:
       count: "By count"
   spacing:
     type: "length"
-    default: 0.3
+    default: {value: 0.3, status: to_verify, note: "Illustrative default (0.3 m), to verify."}
     label: "Spacing"
     group: "Blades"
     visible: "layout = \"spacing\""
     limits:
       min: 0.05
       max: 1.5
-    description: "Wanted centre-to-centre distance. The blades are spread evenly over the opening, so the real pitch (a derived value) is this or slightly more. Illustrative default (0.3 m), to_verify."
+    description: "Wanted centre-to-centre distance. The blades are spread evenly over the opening, so the real pitch (a derived value) is this or slightly more."
   count:
     type: "integer"
     default: 4
@@ -163,13 +161,13 @@ parameters:
     description: "Fixed tilt in degrees. Positive: the outer edge of the blade is lower (horizontal blades) or turned towards +x (vertical blades)."
   projection:
     type: "length"
-    default: 0.15
+    default: {value: 0.15, status: illustrative, note: "Illustrative default."}
     label: "Projection (gap to the wall)"
     group: "Frame"
     limits:
       min: 0.02
       max: 2
-    description: "Distance from the wall face to the back of the louvre. The brackets cross this gap. Illustrative default."
+    description: "Distance from the wall face to the back of the louvre. The brackets cross this gap."
   frame:
     type: "choice"
     default: "end_plates"
@@ -185,42 +183,41 @@ parameters:
       perimeter: "Perimeter frame"
   frame_width:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: illustrative, note: "Illustrative default."}
     label: "Frame member width"
     group: "Frame"
     visible: "frame != \"none\""
     limits:
       min: 0.01
       max: 0.2
-    description: "Seen in elevation, inside the opening outline. Illustrative default."
+    description: "Seen in elevation, inside the opening outline."
   bracket_size:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: illustrative, note: "Illustrative default; the structural design is out of scope."}
     label: "Bracket section"
     group: "Frame"
     limits:
       min: 0.01
       max: 0.2
-    description: "Square section of each outrigger. Illustrative default; the structural design is out of scope."
+    description: "Square section of each outrigger."
   bracket_spacing:
     type: "length"
-    default: 1.0
+    default: {value: 1.0, status: illustrative, note: "Illustrative default."}
     label: "Maximum bracket spacing"
     group: "Frame"
     visible: "frame != \"none\""
     limits:
       min: 0.3
       max: 3
-    description: "Brackets at both ends of each end member and evenly between, no further apart than this. Illustrative default. With no frame there is a bracket at each blade end."
+    description: "Brackets at both ends of each end member and evenly between, no further apart than this. With no frame there is a bracket at each blade end."
   max_span:
     type: "length"
-    default: 3.0
+    default: {value: 3.0, status: to_verify, note: "Data from the maker (to verify): the 3 m default is illustrative only."}
     label: "Maximum blade span between supports"
     group: "Rules"
     limits:
       min: 0.5
       max: 10
-    description: "Data from the maker (to_verify): the 3 m default is illustrative only."
   pivot_pins:
     type: "boolean"
     default: true
