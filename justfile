@@ -26,9 +26,13 @@ build:
     rm -rf build
     just opo={{opo}} ifc
     if [ -f templates/classes.yaml ]; then {{opo}} generate --library . --ifc build/ifc -o build; fi
+    # An object that nests another may come before it in the alphabet: build what fails once
+    # more after the others, so the nested objects are there.
+    failed=()
     for d in objects/*/; do
-        if [ -f "$d/object.yaml" ]; then {{opo}} build "$d" --library . -o build; fi
+        if [ -f "$d/object.yaml" ]; then {{opo}} build "$d" --library . -o build 2>/dev/null || failed+=("$d"); fi
     done
+    for d in "${failed[@]}"; do {{opo}} build "$d" --library . -o build; done
 
 # Build, then check every built template and object, the catalogue entries and the
 # per-class table (catalogue and coverage tables in build/, not committed).
