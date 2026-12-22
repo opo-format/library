@@ -1,6 +1,6 @@
 id: "curtain-wall-stick"
 name: "Stick curtain wall"
-version: "0.4.0"
+version: "0.5.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-16"
@@ -294,6 +294,69 @@ parameters:
       min: -180.0
       max: 180.0
     description: "Turns the transoms, the head and the sill around their axis, about the centre of their box."
+  has_supports:
+    type: "boolean"
+    default: false
+    label: "Supports behind the panels"
+    group: "Supports"
+    description: "Upright members behind the glazing at their own spacing, not on the grid lines (proposal 0030). They run from the base to the top of each straight run."
+  support_spacing:
+    type: "length"
+    default: 1.2
+    label: "Support spacing (at most)"
+    group: "Supports"
+    visible: "has_supports"
+    limits:
+      min: 0.3
+      max: 4.0
+    description: "The most the supports may be apart; each straight run is divided into the fewest equal bays that fit. Illustrative design value."
+  support_ends:
+    type: "boolean"
+    default: false
+    label: "Supports at the ends of each run"
+    group: "Supports"
+    visible: "has_supports"
+    description: "Off leaves the ends of each run to the jambs and corner posts."
+  support_offset:
+    type: "length"
+    default: 0.12
+    label: "Support distance behind the drawn line"
+    group: "Supports"
+    visible: "has_supports"
+    limits:
+      min: -0.5
+      max: 1.0
+    description: "How far behind the baseline the front face of a support is. Negative puts it in front. Illustrative design value."
+  support_width:
+    type: "length"
+    default: 0.05
+    label: "Support face width"
+    group: "Supports"
+    visible: "has_supports"
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Illustrative design value."
+  support_depth:
+    type: "length"
+    default: 0.15
+    label: "Support depth"
+    group: "Supports"
+    visible: "has_supports"
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Illustrative design value."
+  support_turn:
+    type: "angle"
+    default: 0.0
+    label: "Support turn"
+    group: "Supports"
+    visible: "has_supports"
+    limits:
+      min: -180.0
+      max: 180.0
+    description: "Turns the profile of each support about its axis (90 degrees puts the deep side along the wall)."
   joint_vertical:
     type: "choice"
     default: "captured"
@@ -446,6 +509,7 @@ parameters:
       corner_inside: "opo-format.org/library/objects/curtain-wall-mullion"
       bar: "opo-format.org/library/objects/curtain-wall-mullion"
       boundary: "opo-format.org/library/objects/curtain-wall-mullion"
+      support: "opo-format.org/library/objects/curtain-wall-mullion"
       default: "opo-format.org/library/objects/curtain-wall-mullion"
     description: "One object per edge condition: mullion, transom, bar (inside a cell with a grid of its own), jamb (wall ends), head (top), sill (bottom) corner (outside, where the baseline turns left) and corner_inside (where it turns right)."
   panel_classes:
@@ -469,7 +533,7 @@ slots:
   overrides:
     type: "overrides"
     default: []
-    description: "Edits of this placed wall: remove a transom or mullion to merge cells, change a class, put another object in a cell or on a segment, or lay a grid of its own in one cell (glazing bars: `{cell: \"c1.1\", grid: {u: {pattern: [{size: 2}], distribution: \"count\"}, v: {pattern: [1.5], distribution: \"positions\"}}}`, proposal 0031; its inner members have the class `bar` and the frame members' object). A cell edit `{cell: \"c1.1\", component: null}` (proposal 0028) or a cell with the class `empty` gets no panel (an opening in the glazing, frame members stay)."
+    description: "Edits of this placed wall: remove a transom or mullion to merge cells, change a class, put another object in a cell or on a segment. A grid of its own in one cell (glazing bars): `{cell: \"c1.1\", grid: {u: {pattern: [{size: 2}], distribution: \"count\"}, v: {pattern: [1.5], distribution: \"positions\"}}}` (proposal 0031); its inner members have the class `bar` and the frame members' object. A support edit `{support: \"s0.1\", component: null}` removes one support (proposal 0030). A cell edit `{cell: \"c1.1\", component: null}` (proposal 0028) or a cell with the class `empty` gets no panel (an opening in the glazing, frame members stay)."
 rules:
   derived:
     is_face:
@@ -636,6 +700,7 @@ recipe:
       v: "if rows_mode = \"sections\" then {sections: [{length: lower_height, pattern: lower_pattern, distribution: \"fixed\"}, {length: height - lower_height, pattern: upper_pattern, distribution: \"fixed\"}]} else if rows_mode = \"count\" then {pattern: [{size: rows_count, cls: \"vision\"}], distribution: \"count\"} else if rows_mode = \"size\" then {pattern: [{size: row_size, cls: \"vision\"}], distribution: \"fixed\", origin: rows_anchor, infill: \"partial\"} else {pattern: v_pattern, distribution: \"best_division\", within: flatten(for f in levels_within return if f = null then [] else [f])}"
       join: "join"
       overrides: "overrides"
+      supports: "if has_supports then [{direction: \"upright\", layout: {pattern: [{size: support_spacing}], distribution: \"max_spacing\"}, ends: support_ends, offset_across: support_offset, turn: support_turn}] else []"
       classes:
         segment: "if segment.line_cls = \"corner\" then (if flatten(for t in corner_turns return if abs(t.x - segment.start[1]) + abs(t.y - segment.start[2]) < 0.001 then [t.left] else [])[1] = false then \"corner_inside\" else \"corner\") else if segment.line_cls = \"border\" then (if segment.direction = \"v\" then \"jamb\" else if segment.start[3] < surface.base + 0.001 then \"sill\" else \"head\") else if segment.direction = \"v\" then \"mullion\" else \"transom\""
       widths: "{mullion: if has_mullions then reported(component_for(frame_classes, \"mullion\"), \"face_width\", {profile_width: mullion_width, profile_depth: mullion_depth, profile_turn: mullion_turn}) else 0, jamb: if has_edge_frame then reported(component_for(frame_classes, \"jamb\"), \"face_width\", {profile_width: edge_w_v, profile_depth: edge_d_v, profile_turn: mullion_turn}) else 0, head: if has_edge_frame then reported(component_for(frame_classes, \"head\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn}) else 0, sill: if has_edge_frame then reported(component_for(frame_classes, \"sill\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn}) else 0, bar: reported(component_for(frame_classes, \"bar\"), \"face_width\", {profile_width: mullion_width, profile_depth: mullion_depth, profile_turn: mullion_turn}), corner: corner_out_width, corner_inside: corner_in_width, transom: if has_transoms then reported(component_for(frame_classes, \"transom\"), \"face_width\", {profile_width: transom_width, profile_depth: transom_depth, profile_turn: transom_turn}) else 0}"
@@ -646,6 +711,13 @@ recipe:
       items: "for s in g.segments return if (s.cls = \"mullion\" and not(has_mullions)) or (s.cls = \"transom\" and not(has_transoms)) or ((s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") and not(has_edge_frame)) then null else s"
       as: "s"
       do: "if s = null then null else instance(if s.component != null then s.component else component_for(frame_classes, s.cls), if s.values != null then s.values else {profile_width: if s.cls = \"jamb\" then edge_w_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_w_h else if s.direction = \"v\" then mullion_width else transom_width, profile_depth: if s.cls = \"jamb\" then edge_d_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_d_h else if s.direction = \"v\" then mullion_depth else transom_depth, material: frame_material, joint: if s.direction = \"v\" then joint_vertical else joint_horizontal, cap_depth: cap_depth, glass_thickness: glass_thickness, glass_offset: glass_offset, shape: if s.cls = \"corner\" then \"corner_outside\" else if s.cls = \"corner_inside\" then \"corner_inside\" else \"straight\", glass_shift: glass_shift, corner_turn: outside_turn, profile_turn: if s.direction = \"v\" then mullion_turn else transom_turn, cap_on_frame: panel_place != \"front\"}, {path: s.path, normal: s.normal, trim_start: s.trim_start + (if join = \"v_continuous\" and s.direction = \"u\" then sum(append(flatten(for t in corner_turns return if abs(t.x - s.start[1]) + abs(t.y - s.start[2]) < 0.001 then [(if t.left then corner_out_width else corner_in_width) / 2] else []), 0)) else 0), trim_end: s.trim_end + (if join = \"v_continuous\" and s.direction = \"u\" then sum(append(flatten(for t in corner_turns return if abs(t.x - s.end[1]) + abs(t.y - s.end[2]) < 0.001 then [(if t.left then corner_out_width else corner_in_width) / 2] else []), 0)) else 0), left_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[1] then [c] else [])[1] else null), right_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[2] then [c] else [])[1] else null)})"
+  supports:
+    op: "for_each"
+    args:
+      items: "g.supports"
+      as: "s"
+      do: "instance(if s.component != null then s.component else component_for(frame_classes, s.cls), if s.values != null then s.values else {profile_width: support_width, profile_depth: support_depth, material: frame_material, joint: \"butt_joint\", glass_thickness: 0, glass_offset: 0, glass_shift: 0, shape: \"straight\", profile_turn: s.turn, cap_on_frame: false}, {path: s.path, normal: s.normal, trim_start: s.trim_start, trim_end: s.trim_end, left_cell: null, right_cell: null})"
+    note: "Supports behind the panels (proposal 0030): the front face of each is on its path, at the distance behind the drawn line given by the rule. They are not joined to the frame."
   panels:
     op: "for_each"
     args:
@@ -690,6 +762,9 @@ representations:
       - geometry: "panels"
         material: "glass_material"
         part: "Panels"
+      - geometry: "supports"
+        material: "frame_material"
+        part: "Supports"
       - geometry: "fire_stops_3d"
         material: "\"mineral_wool\""
         part: "Fire stops"
@@ -707,6 +782,9 @@ representations:
       - geometry: "panels"
         material: "glass_material"
         part: "Panels"
+      - geometry: "supports"
+        material: "frame_material"
+        part: "Supports"
       - geometry: "fire_stops_3d"
         material: "\"mineral_wool\""
         part: "Fire stops"
@@ -724,6 +802,9 @@ representations:
       - geometry: "panels"
         material: "glass_material"
         part: "Panels"
+      - geometry: "supports"
+        material: "frame_material"
+        part: "Supports"
       - geometry: "fire_stops_3d"
         material: "\"mineral_wool\""
         part: "Fire stops"
