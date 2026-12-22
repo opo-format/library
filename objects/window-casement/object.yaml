@@ -1,6 +1,6 @@
 id: "window-casement"
 name: "Casement / tilt-turn window"
-version: "0.9.0"
+version: "0.10.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-08"
@@ -548,9 +548,9 @@ parameters:
   round_sash:
     type: "choice"
     default: "fixed"
-    label: "Sash in a round window"
+    label: "Sash in a round or drawn window"
     group: "Panels"
-    visible: "outline_mode = \"round\""
+    visible: "outline_mode = \"round\" or outline_mode = \"custom\""
     options:
       - "fixed"
       - "pivot_v"
@@ -559,7 +559,7 @@ parameters:
       fixed: "Fixed pane"
       pivot_v: "Pivots about a vertical line through the middle"
       pivot_h: "Pivots about a horizontal line through the middle"
-    description: "Round mode: the pane can be a round sash that turns about its middle, the same width all round as the frame. The sash opening angle in 3D (sash_angle) turns it."
+    description: "Round or custom mode: the pane can be a sash that follows the outline and turns about the middle of the box around it, the same width all round as the frame. The sash opening angle in 3D (sash_angle) turns it."
   sash_angle:
     type: "angle"
     default: 0.0
@@ -1094,7 +1094,9 @@ rules:
     rect: "outline_mode = \"rectangle\""
     n: "if rect then panels else 1"
     arch_win: "outline_mode = \"arch\""
-    round_win: "outline_mode = \"round\""
+    round_win:
+      expr: "outline_mode = \"round\" or outline_mode = \"custom\""
+      note: "A round or drawn outline: the sash can pivot about the middle of the box around it."
     ops:
       expr: "if rect then sublist([panel_1_operation, panel_2_operation, panel_3_operation, panel_4_operation, panel_5_operation, panel_6_operation, panel_7_operation, panel_8_operation], 1, n) else if arch_win then [arch_sash] else if round_win then [round_sash] else [\"fixed\"]"
       note: "A custom outline has one fixed panel: sashes need straight hinge edges."
