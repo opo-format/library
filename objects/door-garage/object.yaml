@@ -1,11 +1,19 @@
 id: "door-garage"
 name: "Garage door"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "O-07"
-ifc:
-  class: "IfcDoor"
-  predefinedType: "DOOR"
+type_name: "Sectional garage door 2500 × 2125 opening"
+description: "Sectional, up-and-over or roller garage door set in the wall opening, closed. The door fills the opening exactly: a guide rail down each side, a head box at the top, and the panel between them, standing on the floor. Sectional: stacked section panels with joints; up-and-over: one panel; roller: one panel with a drum box behind the head. The horizontal tracks (sectional, up-and-over) or the drum (roller) lie inside, behind the wall, and are drawn overhead in plan with the open position dashed. All sizes and depths are illustrative working defaults, not maker data (to_verify)."
+tags:
+  - "door"
+  - "garage"
+  - "sectional"
+references:
+  - ref: "ifc-4.3-pset-doorliningproperties-pset-doorpanelproperties"
+    role: "IFC parameters"
+    used: "Names and meaning of PanelDepth, PanelWidth, PanelOperation, PanelPosition."
 sheet:
   scope: "Sectional, up-and-over or roller door: closed panel face with section joints, guide rails, headroom box. Open position drawn as overhead (dashed) in plan."
   not_in_scope:
@@ -16,3 +24,779 @@ sheet:
   rules: "Lintel height in host ≥ required headroom (check)."
   sizes: "EU sectional (makers' standard sizes, 125 mm steps): 2375, 2500 × 2000, 2125, 2250; double 5000 × 2000–2250 · UK: 7'0\" × 6'6\", 7'0\" × 7'0\"; double 14' × 7' · US: 8' × 7', 9' × 7'; double 16' × 7' / 8'."
   lod: "3D medium: panel with joints + rails; high + track overhead (hidden in plan)."
+  open_questions:
+    - "Section height, panel thickness, rail and head box sizes, headroom, side room and track length are illustrative defaults, to_verify against maker data (EN 13241 gives no sizes)."
+    - "Lintel and side space available are entered on the door because the host does not give them yet."
+    - "Roller slats and the drum are not modelled in detail: one panel and a drum box."
+parameters:
+  nominal_width:
+    type: "length"
+    default: 2.5
+    label: "Width of the opening"
+    group: "Size"
+    limits:
+      min: 1.5
+      max: 6.0
+      step:
+        metric: 0.125
+        imperial: 0.0127
+    description: "Sheet sizes (makers' standard, 125 mm steps): 2375 and 2500 wide, double 5000 wide. UK 14 ft and US 16 ft doubles are within the limits. To verify against maker ranges."
+  nominal_height:
+    type: "length"
+    default: 2.125
+    label: "Height of the opening"
+    group: "Size"
+    limits:
+      min: 1.8
+      max: 3.0
+      step:
+        metric: 0.125
+        imperial: 0.0127
+    description: "Sheet sizes: 2000, 2125, 2250 high. The opening reaches the floor: there is no sill."
+  door_type:
+    type: "choice"
+    default: "sectional"
+    label: "Type"
+    group: "Door"
+    options:
+      - "sectional"
+      - "up_and_over"
+      - "roller"
+    option_labels:
+      sectional: "Sectional"
+      up_and_over: "Up-and-over"
+      roller: "Roller"
+    description: "Sectional: stacked sections on horizontal tracks. Up-and-over: one panel on horizontal tracks. Roller: one panel (slats not drawn) with a drum box behind the head instead of tracks."
+  section_height:
+    type: "length"
+    default: 0.5
+    label: "Section height"
+    group: "Door"
+    limits:
+      min: 0.3
+      max: 0.8
+    description: "Wanted height of one section (sectional only). The number of sections is derived from the panel height, each section being the same. Illustrative default, to_verify against maker ranges."
+  leaf_thickness:
+    type: "length"
+    default: 0.04
+    label: "Panel thickness"
+    group: "Door"
+    limits:
+      min: 0.02
+      max: 0.08
+    description: "IFC PanelDepth. Illustrative default (40 mm sandwich panel), to_verify against maker ranges."
+  rail_width:
+    type: "length"
+    default: 0.06
+    label: "Guide rail width"
+    group: "Rails"
+    limits:
+      min: 0.03
+      max: 0.15
+    description: "Width of the guide rail in the plane of the door, at each side, inside the opening. Illustrative default, to_verify."
+  rail_depth:
+    type: "length"
+    default: 0.08
+    label: "Guide rail depth"
+    group: "Rails"
+    limits:
+      min: 0.05
+      max: 0.2
+    description: "Depth of the guide rail through the wall, flush with the inside face of the wall. Illustrative default, to_verify. Must not exceed the wall thickness."
+  head_height:
+    type: "length"
+    default: 0.06
+    label: "Head box height"
+    group: "Rails"
+    limits:
+      min: 0.03
+      max: 0.2
+    description: "Height of the head box (top seal and track housing) at the top of the opening. Illustrative default, to_verify."
+  headroom:
+    type: "length"
+    default: 0.3
+    label: "Headroom required"
+    group: "Space"
+    limits:
+      min: 0.1
+      max: 0.6
+    description: "Lintel space the door needs above the opening (sectional and up-and-over: track curve; roller: drum box). Also the height of the roller drum box. Illustrative default, to_verify against maker data."
+  side_room:
+    type: "length"
+    default: 0.1
+    label: "Side room required"
+    group: "Space"
+    limits:
+      min: 0.0
+      max: 0.3
+    description: "Room needed beside the opening at each side. Illustrative default, to_verify against maker data."
+  lintel_space:
+    type: "length"
+    default: 0.3
+    label: "Lintel space available"
+    group: "Space"
+    limits:
+      min: 0.0
+      max: 2.0
+    description: "Free height above the opening, inside, taken from the building. Checked against the headroom required. The host does not yet give this value, so it is entered here."
+  side_space:
+    type: "length"
+    default: 0.15
+    label: "Side space available"
+    group: "Space"
+    limits:
+      min: 0.0
+      max: 2.0
+    description: "Free width beside the opening at each side, inside. Checked against the side room required."
+  frame_material:
+    type: "material"
+    default: "steel"
+    label: "Rail material"
+    group: "Materials"
+    options: "materials"
+  leaf_material:
+    type: "material"
+    default: "sheet_metal"
+    label: "Panel material"
+    group: "Materials"
+    options: "materials"
+slots: {}
+rules:
+  derived:
+    opening_width: "nominal_width"
+    opening_height: "nominal_height"
+    sectional: "door_type = \"sectional\""
+    roller: "door_type = \"roller\""
+    has_track: "door_type = \"sectional\" or door_type = \"up_and_over\""
+    seat_y:
+      expr: "(host.face_front - host.face_back) / 2"
+      note: "Centre of the wall thickness, from the wall's location line (proposal 0004)."
+    y_front: "host.face_front - seat_y"
+    y_back: "-host.face_back - seat_y"
+    rail_y0:
+      expr: "y_back"
+      note: "Back (inside) face of the rails and the head box: flush with the inside face of the wall."
+    rail_y1: "rail_y0 + rail_depth"
+    leaf_y0: "rail_y0 + (rail_depth - leaf_thickness) / 2"
+    leaf_y1: "leaf_y0 + leaf_thickness"
+    panel_x0: "-opening_width / 2 + rail_width"
+    panel_x1: "opening_width / 2 - rail_width"
+    panel_h:
+      expr: "opening_height - head_height"
+      note: "The panel stands on the floor and meets the head box."
+    n:
+      expr: "if sectional then min(6, max(2, floor(panel_h / section_height + 0.5))) else 1"
+      note: "Number of sections."
+    sec_h: "panel_h / n"
+    track_length:
+      expr: "if roller then 0 else opening_height + 0.5"
+      note: "Horizontal track behind the wall: the door height plus a working allowance (illustrative, to_verify)."
+    drum_d: "headroom"
+    void_from: "y_back - mm(10)"
+    void_to: "y_front + mm(10)"
+  checks:
+    panel_min:
+      expr: "panel_x1 - panel_x0 >= mm(800)"
+      severity: "error"
+      message: "The panel is narrower than 800 mm."
+    rail_in_wall:
+      expr: "rail_depth <= host.thickness"
+      severity: "error"
+      message: "The guide rail is deeper than the wall."
+    headroom_ok:
+      expr: "lintel_space >= headroom"
+      severity: "warning"
+      message: "The lintel space above the opening is less than the headroom the door needs."
+    side_room_ok:
+      expr: "side_space >= side_room"
+      severity: "warning"
+      message: "The space beside the opening is less than the side room the door needs."
+recipe:
+  opening:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-opening_width / 2, 0]"
+      max: "[opening_width / 2, opening_height]"
+  void:
+    op: "extrude"
+    args:
+      profile: "opening"
+      from: "void_from"
+      to: "void_to"
+    note: "The cut is the opening, from the floor to the head, the full width of the door: the same outline as the rails and the head box."
+  rail_l:
+    op: "box"
+    args:
+      min: "[-opening_width / 2, rail_y0, 0]"
+      max: "[panel_x0, rail_y1, panel_h]"
+  rail_r:
+    op: "box"
+    args:
+      min: "[panel_x1, rail_y0, 0]"
+      max: "[opening_width / 2, rail_y1, panel_h]"
+  head:
+    op: "box"
+    args:
+      min: "[-opening_width / 2, rail_y0, panel_h]"
+      max: "[opening_width / 2, rail_y1, opening_height]"
+  panel_low:
+    op: "box"
+    args:
+      min: "[panel_x0, leaf_y0, 0]"
+      max: "[panel_x1, leaf_y1, panel_h]"
+  sec_1:
+    op: "box"
+    args:
+      min: "[panel_x0, leaf_y0, 0 * sec_h]"
+      max: "[panel_x1, leaf_y1, 1 * sec_h]"
+  sec_2:
+    op: "box"
+    when: "n >= 2"
+    args:
+      min: "[panel_x0, leaf_y0, 1 * sec_h]"
+      max: "[panel_x1, leaf_y1, 2 * sec_h]"
+  sec_3:
+    op: "box"
+    when: "n >= 3"
+    args:
+      min: "[panel_x0, leaf_y0, 2 * sec_h]"
+      max: "[panel_x1, leaf_y1, 3 * sec_h]"
+  sec_4:
+    op: "box"
+    when: "n >= 4"
+    args:
+      min: "[panel_x0, leaf_y0, 3 * sec_h]"
+      max: "[panel_x1, leaf_y1, 4 * sec_h]"
+  sec_5:
+    op: "box"
+    when: "n >= 5"
+    args:
+      min: "[panel_x0, leaf_y0, 4 * sec_h]"
+      max: "[panel_x1, leaf_y1, 5 * sec_h]"
+  sec_6:
+    op: "box"
+    when: "n >= 6"
+    args:
+      min: "[panel_x0, leaf_y0, 5 * sec_h]"
+      max: "[panel_x1, leaf_y1, 6 * sec_h]"
+  track_l:
+    op: "box"
+    when: "has_track"
+    args:
+      min: "[-opening_width / 2, rail_y0 - track_length, panel_h]"
+      max: "[panel_x0, rail_y0, opening_height]"
+  track_r:
+    op: "box"
+    when: "has_track"
+    args:
+      min: "[panel_x1, rail_y0 - track_length, panel_h]"
+      max: "[opening_width / 2, rail_y0, opening_height]"
+  drum:
+    op: "box"
+    when: "roller"
+    args:
+      min: "[-opening_width / 2, rail_y0 - drum_d, panel_h]"
+      max: "[opening_width / 2, rail_y0, panel_h + drum_d]"
+  panel_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[panel_x0, 0]"
+      max: "[panel_x1, panel_h]"
+  sec_outline_1:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[panel_x0, 0 * sec_h]"
+      max: "[panel_x1, 1 * sec_h]"
+  sec_outline_2:
+    op: "rectangle"
+    plane: "xz"
+    when: "n >= 2"
+    args:
+      min: "[panel_x0, 1 * sec_h]"
+      max: "[panel_x1, 2 * sec_h]"
+  sec_outline_3:
+    op: "rectangle"
+    plane: "xz"
+    when: "n >= 3"
+    args:
+      min: "[panel_x0, 2 * sec_h]"
+      max: "[panel_x1, 3 * sec_h]"
+  sec_outline_4:
+    op: "rectangle"
+    plane: "xz"
+    when: "n >= 4"
+    args:
+      min: "[panel_x0, 3 * sec_h]"
+      max: "[panel_x1, 4 * sec_h]"
+  sec_outline_5:
+    op: "rectangle"
+    plane: "xz"
+    when: "n >= 5"
+    args:
+      min: "[panel_x0, 4 * sec_h]"
+      max: "[panel_x1, 5 * sec_h]"
+  sec_outline_6:
+    op: "rectangle"
+    plane: "xz"
+    when: "n >= 6"
+    args:
+      min: "[panel_x0, 5 * sec_h]"
+      max: "[panel_x1, 6 * sec_h]"
+  rail_l_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-opening_width / 2, 0]"
+      max: "[panel_x0, panel_h]"
+  rail_r_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[panel_x1, 0]"
+      max: "[opening_width / 2, panel_h]"
+  head_outline:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-opening_width / 2, panel_h]"
+      max: "[opening_width / 2, opening_height]"
+  panel_plan:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[panel_x0, leaf_y0]"
+      max: "[panel_x1, leaf_y1]"
+  rail_l_plan:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-opening_width / 2, rail_y0]"
+      max: "[panel_x0, rail_y1]"
+  rail_r_plan:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[panel_x1, rail_y0]"
+      max: "[opening_width / 2, rail_y1]"
+  open_plan:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_track"
+    args:
+      min: "[panel_x0, rail_y0 - track_length]"
+      max: "[panel_x1, rail_y0 - track_length + leaf_thickness]"
+  drum_plan:
+    op: "rectangle"
+    plane: "xy"
+    when: "roller"
+    args:
+      min: "[-opening_width / 2, rail_y0 - drum_d]"
+      max: "[opening_width / 2, rail_y0]"
+  track_l_plan:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_track"
+    args:
+      min: "[-opening_width / 2, rail_y0 - track_length]"
+      max: "[panel_x0, rail_y0]"
+  track_r_plan:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_track"
+    args:
+      min: "[panel_x1, rail_y0 - track_length]"
+      max: "[opening_width / 2, rail_y0]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panel_low"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "rail_l"
+        material: "frame_material"
+        part: "Rail"
+        category: "frame"
+      - geometry: "rail_r"
+        material: "frame_material"
+        part: "Rail"
+        category: "frame"
+      - geometry: "head"
+        material: "frame_material"
+        part: "Head"
+        category: "frame"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "sec_1"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "sec_2"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "sec_3"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "sec_4"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "sec_5"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "sec_6"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "rail_l"
+        material: "frame_material"
+        part: "Rail"
+        category: "frame"
+      - geometry: "rail_r"
+        material: "frame_material"
+        part: "Rail"
+        category: "frame"
+      - geometry: "head"
+        material: "frame_material"
+        part: "Head"
+        category: "frame"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "sec_1"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "sec_2"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "sec_3"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "sec_4"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "sec_5"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "sec_6"
+        material: "leaf_material"
+        part: "Panel"
+        category: "leaf"
+      - geometry: "rail_l"
+        material: "frame_material"
+        part: "Rail"
+        category: "frame"
+      - geometry: "rail_r"
+        material: "frame_material"
+        part: "Rail"
+        category: "frame"
+      - geometry: "head"
+        material: "frame_material"
+        part: "Head"
+        category: "frame"
+      - geometry: "track_l"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+      - geometry: "track_r"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+      - geometry: "drum"
+        material: "frame_material"
+        part: "Drum box"
+        category: "frame"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "cut_or_project"
+    overlay:
+      - geometry: "panel_plan"
+        class: "cut"
+        category: "leaf"
+      - geometry: "rail_l_plan"
+        class: "cut"
+        category: "frame"
+      - geometry: "rail_r_plan"
+        class: "cut"
+        category: "frame"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "cut_or_project"
+    overlay:
+      - geometry: "panel_plan"
+        class: "cut"
+        category: "leaf"
+      - geometry: "rail_l_plan"
+        class: "cut"
+        category: "frame"
+      - geometry: "rail_r_plan"
+        class: "cut"
+        category: "frame"
+      - geometry: "track_l_plan"
+        class: "overhead"
+        category: "frame"
+      - geometry: "track_r_plan"
+        class: "overhead"
+        category: "frame"
+      - geometry: "open_plan"
+        class: "overhead"
+        category: "leaf"
+      - geometry: "drum_plan"
+        class: "overhead"
+        category: "frame"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "cut_or_project"
+    overlay:
+      - geometry: "panel_plan"
+        class: "cut"
+        category: "leaf"
+      - geometry: "rail_l_plan"
+        class: "cut"
+        category: "frame"
+      - geometry: "rail_r_plan"
+        class: "cut"
+        category: "frame"
+      - geometry: "track_l_plan"
+        class: "overhead"
+        category: "frame"
+      - geometry: "track_r_plan"
+        class: "overhead"
+        category: "frame"
+      - geometry: "open_plan"
+        class: "overhead"
+        category: "leaf"
+      - geometry: "drum_plan"
+        class: "overhead"
+        category: "frame"
+  elevation.low:
+    context: "elevation"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "panel_outline"
+        class: "projected"
+      - geometry: "rail_l_outline"
+        class: "projected"
+      - geometry: "rail_r_outline"
+        class: "projected"
+      - geometry: "head_outline"
+        class: "projected"
+  elevation.medium:
+    context: "elevation"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "sec_outline_1"
+        class: "projected"
+      - geometry: "sec_outline_2"
+        class: "projected"
+      - geometry: "sec_outline_3"
+        class: "projected"
+      - geometry: "sec_outline_4"
+        class: "projected"
+      - geometry: "sec_outline_5"
+        class: "projected"
+      - geometry: "sec_outline_6"
+        class: "projected"
+      - geometry: "rail_l_outline"
+        class: "projected"
+      - geometry: "rail_r_outline"
+        class: "projected"
+      - geometry: "head_outline"
+        class: "projected"
+  elevation.high:
+    context: "elevation"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "sec_outline_1"
+        class: "projected"
+      - geometry: "sec_outline_2"
+        class: "projected"
+      - geometry: "sec_outline_3"
+        class: "projected"
+      - geometry: "sec_outline_4"
+        class: "projected"
+      - geometry: "sec_outline_5"
+        class: "projected"
+      - geometry: "sec_outline_6"
+        class: "projected"
+      - geometry: "rail_l_outline"
+        class: "projected"
+      - geometry: "rail_r_outline"
+        class: "projected"
+      - geometry: "head_outline"
+        class: "projected"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  hosts:
+    - "IfcWall"
+  inputs:
+    thickness:
+      type: "length"
+      from: "thickness"
+      default: 0.115
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+    face_back:
+      type: "length"
+      from: "face_back"
+      default: 0.0575
+    core_front:
+      type: "length"
+      from: "core_front"
+      default: 0.0575
+    core_back:
+      type: "length"
+      from: "core_back"
+      default: 0.0575
+  seat:
+    to: "axis"
+    offset: "seat_y"
+  head: "[[-opening_width / 2, 0, opening_height], [opening_width / 2, 0, opening_height]]"
+  void:
+    geometry: "void"
+    ifc: "IfcOpeningElement"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the opening width, at finished floor level, at the centre of the wall. x along the wall, y through it (front = the outside, the side the door is seen from), z up. The opening reaches the floor: nothing lies below it."
+  flip:
+    "y":
+      label: "Side of the door"
+      values:
+        - "front"
+        - "back"
+  snap_points:
+    - name: "opening_left"
+      point: "[-opening_width / 2, 0, 0]"
+    - name: "opening_right"
+      point: "[opening_width / 2, 0, 0]"
+    - name: "opening_head"
+      point: "[0, 0, opening_height]"
+handles:
+  - parameter: "nominal_width"
+    view:
+      - "elevation"
+      - "model"
+    at: "[opening_width / 2, 0, opening_height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "nominal_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, opening_height]"
+    axis: "z"
+materials:
+  - "steel"
+  - "sheet_metal"
+ifc:
+  class: "IfcDoor"
+  predefinedType: "DOOR"
+  properties:
+    bsi::ifc::prop::OverallWidth: "opening_width"
+    bsi::ifc::prop::OverallHeight: "opening_height"
+    bsi::ifc::prop::OperationType: "if roller then \"ROLLINGUP\" else \"USERDEFINED\""
+    bsi::ifc::prop::PanelDepth: "leaf_thickness"
+    bsi::ifc::prop::PanelWidth: "1"
+    bsi::ifc::prop::PanelOperation: "if roller then \"ROLLINGUP\" else \"USERDEFINED\""
+    bsi::ifc::prop::PanelPosition: "\"MIDDLE\""
+  property_sets:
+    Pset_DoorPanelProperties:
+      - "PanelDepth"
+      - "PanelWidth"
+      - "PanelOperation"
+      - "PanelPosition"
+  parameter_pset: "OPO_Parameters"
+  note: "Sectional and up-and-over use USERDEFINED (ObjectType SECTIONAL / UP_AND_OVER) until the IFC definitions of the LIFTING_* values are confirmed to fit (see the sheet)."
