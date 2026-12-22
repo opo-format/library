@@ -1,6 +1,6 @@
 id: "door-single-swing"
 name: "Single swing door"
-version: "0.4.1"
+version: "0.5.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-01"
@@ -188,6 +188,100 @@ parameters:
         metric: 0.001
         imperial: 0.0015875
     description: "IFC PanelDepth."
+  leaf_glazing:
+    type: "choice"
+    default: "none"
+    label: "Glazing"
+    group: "Glazing"
+    options:
+      - "none"
+      - "full"
+      - "vision"
+    option_labels:
+      none: "Solid leaf"
+      full: "Glass in a frame (stiles and rails)"
+      vision: "Vision panel"
+    description: "A solid leaf (the default), a leaf of stiles and rails around one glass, or a solid leaf with a rectangular vision panel."
+  stile_width:
+    type: "length"
+    default: 0.1
+    label: "Stile width"
+    group: "Glazing"
+    visible: "leaf_glazing = \"full\""
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Width of the stile at each side of the glass. Working default, not a norm."
+  top_rail:
+    type: "length"
+    default: 0.1
+    label: "Top rail"
+    group: "Glazing"
+    visible: "leaf_glazing = \"full\""
+    limits:
+      min: 0.03
+      max: 0.4
+    description: "Height of the rail above the glass. Working default, not a norm."
+  bottom_rail:
+    type: "length"
+    default: 0.2
+    label: "Bottom rail"
+    group: "Glazing"
+    visible: "leaf_glazing = \"full\""
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Height of the rail below the glass. Working default, not a norm."
+  vision_width:
+    type: "length"
+    default: 0.3
+    label: "Vision panel width"
+    group: "Glazing"
+    visible: "leaf_glazing = \"vision\""
+    limits:
+      min: 0.05
+      max: 1.0
+    description: "Width of the glass seen. Working default, not a norm."
+  vision_height:
+    type: "length"
+    default: 0.9
+    label: "Vision panel height"
+    group: "Glazing"
+    visible: "leaf_glazing = \"vision\""
+    limits:
+      min: 0.05
+      max: 2.0
+    description: "Height of the glass seen. Working default, not a norm."
+  vision_x:
+    type: "length"
+    default: 0.0
+    label: "Vision panel, across"
+    group: "Glazing"
+    visible: "leaf_glazing = \"vision\""
+    limits:
+      min: -0.5
+      max: 0.5
+    description: "Middle of the glass from the middle of the leaf, positive towards the right as seen from the front (x of the door)."
+  vision_z:
+    type: "length"
+    default: 1.0
+    label: "Vision panel, height"
+    group: "Glazing"
+    visible: "leaf_glazing = \"vision\""
+    limits:
+      min: 0.0
+      max: 2.0
+    description: "Underside of the glass above the underside of the leaf. Working default, not a norm."
+  glass_thickness:
+    type: "length"
+    default: 0.024
+    label: "Glass thickness"
+    group: "Glazing"
+    visible: "leaf_glazing != \"none\""
+    limits:
+      min: 0.004
+      max: 0.04
+    description: "Thickness of the glass, centred in the leaf. Working default, not a norm."
   leaf_lap:
     type: "length"
     default: 0.0095
@@ -333,6 +427,13 @@ parameters:
     label: "Leaf material"
     group: "Materials"
     options: "materials"
+  glass_material:
+    type: "material"
+    default: "glass"
+    label: "Glass material"
+    group: "Materials"
+    visible: "leaf_glazing != \"none\""
+    options: "materials"
   hardware_material:
     type: "material"
     default: "stainless_steel"
@@ -393,7 +494,23 @@ rules:
     hinge_z:
       expr: "[bottom_gap + mm(250), bottom_gap + leaf_height - mm(250), bottom_gap + leaf_height / 2]"
       note: "Typical hinge positions (250 mm from leaf ends, third hinge centred). Not a norm value."
+    glazed: "leaf_glazing != \"none\""
+    glass_x0: "if leaf_glazing = \"full\" then -leaf_width / 2 + stile_width else vision_x - vision_width / 2"
+    glass_x1: "if leaf_glazing = \"full\" then leaf_width / 2 - stile_width else vision_x + vision_width / 2"
+    glass_z0: "if leaf_glazing = \"full\" then bottom_gap + bottom_rail else bottom_gap + vision_z"
+    glass_z1: "if leaf_glazing = \"full\" then bottom_gap + leaf_height - top_rail else bottom_gap + vision_z + vision_height"
+    glass_width: "glass_x1 - glass_x0"
+    glass_height: "glass_z1 - glass_z0"
+    glass_area: "glass_width * glass_height"
   checks:
+    glass_fits_leaf:
+      expr: "not(glazed) or (glass_width > 0 and glass_height > 0 and glass_x0 >= -leaf_width / 2 + mm(30) and glass_x1 <= leaf_width / 2 - mm(30) and glass_z0 >= bottom_gap + mm(30) and glass_z1 <= bottom_gap + leaf_height - mm(30) and (leaf_type = \"flush\" or glass_x0 >= -leaf_width / 2 + leaf_lap + mm(30) and glass_x1 <= leaf_width / 2 - leaf_lap - mm(30) and glass_z1 <= bottom_gap + leaf_height - leaf_lap_top - mm(30)))"
+      severity: "error"
+      message: "The glass does not fit in the leaf: it needs at least 30 mm of leaf round it (more over the lap of a rebated leaf)."
+    glass_thin_enough:
+      expr: "not(glazed) or glass_thickness < leaf_thickness"
+      severity: "error"
+      message: "The glass is as thick as the leaf or thicker."
     leaf_min:
       expr: "leaf_width >= mm(400)"
       severity: "error"
@@ -529,25 +646,60 @@ recipe:
       profile: "rectangle([-rebate_width / 2, 0], [rebate_width / 2, threshold_thickness])"
       from: "-lining_depth / 2"
       to: "lining_depth / 2"
+  glass_outline:
+    op: "rectangle"
+    plane: "xz"
+    when: "glazed"
+    args:
+      min: "[glass_x0, glass_z0]"
+      max: "[glass_x1, glass_z1]"
+  leaf_face:
+    op: "difference"
+    when: "glazed"
+    args:
+      a: "leaf_outline"
+      b: "glass_outline"
+    note: "The leaf seen from the front, less the glass."
+  leaf_core_face:
+    op: "difference"
+    when: "glazed and leaf_type = \"rebated\""
+    args:
+      a: "leaf_core_outline"
+      b: "glass_outline"
+  glass_closed:
+    op: "extrude"
+    when: "glazed"
+    args:
+      profile: "glass_outline"
+      from: "(leaf_front + leaf_back) / 2 - glass_thickness / 2"
+      to: "(leaf_front + leaf_back) / 2 + glass_thickness / 2"
+  glass:
+    op: "rotate"
+    when: "glazed"
+    args:
+      geometry: "glass_closed"
+      center: "[hinge[1], hinge[2], 0]"
+      angle: "leaf_angle"
+    note: "The glass turns with the leaf."
   leaf_flush:
     op: "extrude"
     when: "leaf_type = \"flush\""
     args:
-      profile: "leaf_outline"
+      profile: "if glazed then leaf_face else leaf_outline"
       from: "leaf_back"
       to: "leaf_front"
   leaf_lap_part:
     op: "extrude"
     when: "leaf_type = \"rebated\""
     args:
-      profile: "leaf_outline"
+      profile: "if glazed then leaf_face else leaf_outline"
       from: "leaf_front - leaf_lap_thickness"
       to: "leaf_front"
   leaf_core:
     op: "extrude"
     when: "leaf_type = \"rebated\""
     args:
-      profile: "leaf_core_outline"
+      profile: "if glazed then leaf_core_face else leaf_core_outline"
       from: "leaf_back"
       to: "leaf_front - leaf_lap_thickness"
   leaf_closed:
@@ -792,6 +944,10 @@ representations:
         material: "leaf_material"
         part: "Leaf"
         category: "leaf"
+      - geometry: "glass"
+        material: "glass_material"
+        part: "Glass"
+        category: "glass"
       - geometry: "handle_simple"
         material: "hardware_material"
         part: "Hardware"
@@ -830,6 +986,10 @@ representations:
         material: "leaf_material"
         part: "Leaf"
         category: "leaf"
+      - geometry: "glass"
+        material: "glass_material"
+        part: "Glass"
+        category: "glass"
       - geometry: "handle"
         material: "hardware_material"
         part: "Hardware"
@@ -1041,6 +1201,7 @@ handles:
     center: "hinge"
 materials:
   - "painted_timber"
+  - "glass"
   - "stainless_steel"
 ifc:
   class: "IfcDoor"
