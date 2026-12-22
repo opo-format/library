@@ -1,9 +1,9 @@
 id: "roof-pitched"
 name: "Pitched roof (shed, gable, hip)"
-version: "0.3.0"
+version: "0.4.0"
 status: "draft"
 priority: "P1"
-description: "Pitched roof on a rectangular plan boundary: shed (one slope), gable (two slopes, ridge along the longer or a chosen side) or hip (four slopes, ridge along the longer side). One slope angle, or the height of the ridge. Layers are measured square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Edges are cut plumb (upright). Slice of issue 136: rectangles, and for the hip form an L-shaped boundary with two arms of the same width; holes are cut straight down through every layer (exact solid difference, proposal 0017); other boundaries, a slope per edge, level and square edge cuts, a flat cut-off for hips and curved edges are not done yet."
+description: "Pitched roof on a rectangular plan boundary: shed (one slope), gable (two slopes, ridge along the longer or a chosen side) or hip (four slopes, ridge along the longer side). One slope angle, or the height of the ridge. Layers are measured square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Edges are cut plumb (upright). Slice of issue 136: rectangles, and for the hip form any simple boundary of straight edges, with one slope angle for all edges (the roof is the weighted straight skeleton from roof_planes, proposal 0034); holes are cut straight down through every layer (exact solid difference, proposal 0017); shed and gable roofs on other boundaries, a slope per edge, gable edges, level and square edge cuts, a flat cut-off for hips and curved edges are not done yet."
 tags:
 - "roof"
 - "pitched"
@@ -18,12 +18,12 @@ references:
 sheet:
   scope: "Shed, gable and hip roofs on a rectangular boundary, with layers, reference face, ridge and hip lines in plan and the area of each slope."
   not_in_scope:
-  - "boundaries that are neither a rectangle nor (hip only) an L with arms of the same width (needs a straight skeleton)"
-  - "a slope for each edge, flat cut-off of a hip, curved edges"
+  - "shed and gable roofs on a boundary that is not a rectangle"
+  - "a slope for each edge or gable edges (roof_planes can do it; the object has no parameter for it yet), flat cut-off of a hip, curved edges"
   - "level and square edge cuts"
   - "roofs that cut each other"
-  test_values: "Boundary 10 × 6 m, 30°: gable ridge 10 m long and 1.732 m above the boundary, slopes together 69.282 m²; hip ridge 4 m long, 1.732 m high, slopes together 69.282 m²; shed 10° rising across the short side: high side 1.058 m above the low side, slope 60.926 m² (issue 136). Hip on an L of 10 × 10 m with arms 4 m wide, 30°: six slopes, a valley of 2.828 m in plan from the inner corner, ridges 12 m in all, ridge 1.155 m above the eaves, slopes together 73.901 m² (64 m² / cos 30°, issue 136)."
-  rules: "The boundary must be an axis-aligned rectangle, or for a hip roof an L with two arms of the same width (error)."
+  test_values: "Boundary 10 × 6 m, 30°: gable ridge 10 m long and 1.732 m above the boundary, slopes together 69.282 m²; hip ridge 4 m long, 1.732 m high, slopes together 69.282 m²; shed 10° rising across the short side: high side 1.058 m above the low side, slope 60.926 m² (issue 136). Hip on an L of 10 × 10 m with arms 4 m wide, 30°: six slopes, a valley of 2.828 m in plan from the inner corner, ridges 12 m in all, ridge 1.155 m above the eaves, slopes together 73.901 m² (64 m² / cos 30°, issue 136). Hip on any other boundary, for example a T of two arms 4 m wide, 30°: slopes together plan area / cos 30° (proposal 0034)."
+  rules: "Shed and gable roofs need an axis-aligned rectangular boundary (error). A hip roof takes any simple boundary of straight edges; where roof_planes finds no roof (for example two edges in line, or a boundary that crosses itself) it is an error."
 parameters:
   layers:
     type: "layers"
@@ -212,7 +212,15 @@ rules:
     dir_x: "cos(shed_direction)"
     dir_y: "sin(shed_direction)"
     shed_run: "abs(dir_x) * size_x + abs(dir_y) * size_y"
-    run: "if form = \"shed\" then shed_run else if is_l then l_w / 2 else span_v / 2"
+    is_rect: "abs(gross_area - size_x * size_y) < 0.000001 * max(1, gross_area)"
+    general:
+      expr: "form = \"hip\" and not(is_rect) and not(is_l)"
+      note: "A hip roof on a boundary that is neither a rectangle nor an L with arms of the same width: its slopes come from roof_planes."
+    unit_roof:
+      expr: "if general then roof_planes(boundary, 45) else null"
+      note: "The roof at 45 degrees: the height of each point is then its plan distance to the eaves, which gives the rise for any slope."
+    unit_rise: "if unit_roof = null then 0 else max(for s in unit_roof.slopes return max(s.hz))"
+    run: "if form = \"shed\" then shed_run else if general then unit_rise else if is_l then l_w / 2 else span_v / 2"
     pitch:
       expr: "if slope_mode = \"angle\" then slope else atan2(ridge_height, run)"
       note: "Slope angle in degrees."
@@ -225,17 +233,21 @@ rules:
     l_pieces_uv:
       expr: "if is_l then [{pts: [[0, 0], [size_x, 0], [size_x - l_w / 2, l_w / 2], [l_w / 2, l_w / 2]], hz: [0, 0, rise, rise]}, {pts: [[0, 0], [l_w / 2, l_w / 2], [l_w / 2, size_y - l_w / 2], [0, size_y]], hz: [0, rise, rise, 0]}, {pts: [[size_x, 0], [size_x, l_w], [size_x - l_w / 2, l_w / 2]], hz: [0, 0, rise]}, {pts: [[size_x, l_w], [l_w, l_w], [l_w / 2, l_w / 2], [size_x - l_w / 2, l_w / 2]], hz: [0, 0, rise, rise]}, {pts: [[l_w, l_w], [l_w, size_y], [l_w / 2, size_y - l_w / 2], [l_w / 2, l_w / 2]], hz: [0, 0, rise, rise]}, {pts: [[0, size_y], [l_w / 2, size_y - l_w / 2], [l_w, size_y]], hz: [0, rise, 0]}] else []"
       note: "The six slopes of the L-shaped hip roof in a frame u, v with the missing corner at (size_x, size_y): south slope, west slope, end of the arm along x, inner slope of that arm, inner slope of the other arm, end of the arm along y. hz is the height above the eaves."
+    roof:
+      expr: "if general then roof_planes(boundary, pitch) else null"
+      note: "Slopes, ridges, hips and valleys of the hip roof on a general boundary (proposal 0034)."
+    roof_problem: "if general then roof_planes_problem(boundary, pitch) else null"
     pieces:
-      expr: "if is_l and form = \"hip\" then for q in l_pieces_uv return {pts: for p in q.pts return [if l_sx = 1 then x0 + p[1] else x1 - p[1], if l_sy = 1 then y0 + p[2] else y1 - p[2]], hz: q.hz} else if form = \"shed\" then [{pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], hz: for p in [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] return tan(pitch) * ((p[1] - (if dir_x >= 0 then x0 else x1)) * dir_x + (p[2] - (if dir_y >= 0 then y0 else y1)) * dir_y)}] else for q in pieces_uv return {pts: for p in q.pts return (if along_x then [x0 + p[1], y0 + p[2]] else [x0 + p[2], y0 + p[1]]), hz: q.hz}"
+      expr: "if general then (if roof = null then [] else for s in roof.slopes return {pts: s.pts, hz: s.hz}) else if is_l and form = \"hip\" then for q in l_pieces_uv return {pts: for p in q.pts return [if l_sx = 1 then x0 + p[1] else x1 - p[1], if l_sy = 1 then y0 + p[2] else y1 - p[2]], hz: q.hz} else if form = \"shed\" then [{pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], hz: for p in [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] return tan(pitch) * ((p[1] - (if dir_x >= 0 then x0 else x1)) * dir_x + (p[2] - (if dir_y >= 0 then y0 else y1)) * dir_y)}] else for q in pieces_uv return {pts: for p in q.pts return (if along_x then [x0 + p[1], y0 + p[2]] else [x0 + p[2], y0 + p[1]]), hz: q.hz}"
       note: "Each slope as a plan polygon with the height of its corners."
     slope_areas:
       expr: "for q in pieces return abs(sum(for i in 1..count(q.pts) return q.pts[i][1] * q.pts[modulo(i, count(q.pts)) + 1][2] - q.pts[modulo(i, count(q.pts)) + 1][1] * q.pts[i][2])) / 2 / cos_pitch"
       note: "Area of each slope, measured on the slope."
     slopes_area: "sum(slope_areas)"
-    ridge_length: "if form = \"gable\" then len_u else if form = \"hip\" then (if is_l then size_x + size_y - 2 * l_w else len_u - span_v) else 0"
+    ridge_length: "if general then (if roof = null then 0 else sum(append(for r in roof.ridges return r.length, 0))) else if form = \"gable\" then len_u else if form = \"hip\" then (if is_l then size_x + size_y - 2 * l_w else len_u - span_v) else 0"
     valley_length:
-      expr: "if form = \"hip\" and is_l then l_w * sqrt(2) / 2 else 0"
-      note: "Length in plan of the valley from the inner corner of an L-shaped hip roof."
+      expr: "if general then (if roof = null then 0 else sum(append(for v in roof.valleys return sqrt((v.end[1] - v.start[1]) ** 2 + (v.end[2] - v.start[2]) ** 2), 0))) else if form = \"hip\" and is_l then l_w * sqrt(2) / 2 else 0"
+      note: "Length in plan of the valleys: from the inner corner of an L-shaped hip roof, or all valleys of a hip roof on a general boundary."
     ridge_rise: "if form = \"shed\" then 0 else rise"
     top_z: "elevation_offset + (if reference = \"top\" then 0 else if reference = \"core_top\" then layer_start[core_index] else if reference = \"centre\" then total_thickness / 2 else total_thickness) / cos_pitch"
     bottom_z: "top_z - total_thickness / cos_pitch"
@@ -256,9 +268,13 @@ rules:
       severity: "error"
       message: "The boundary needs at least three points."
     rectangle_boundary:
-      expr: "abs(gross_area - size_x * size_y) < 0.000001 * max(1, gross_area) or (form = \"hip\" and is_l)"
+      expr: "is_rect or form = \"hip\""
       severity: "error"
-      message: "This slice of the pitched roof needs an axis-aligned rectangular boundary, or for a hip roof an L with two arms of the same width."
+      message: "Shed and gable roofs need an axis-aligned rectangular boundary; only a hip roof takes any boundary."
+    roof_found:
+      expr: "not(general) or roof != null"
+      severity: "error"
+      message: "No hip roof over this boundary (roof_problem says why): the boundary must be a simple polygon without two edges in line."
   rulesets: {}
 recipe:
   region:
