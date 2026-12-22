@@ -26,7 +26,7 @@ sheet:
   ifc: "IfcRailing · GUARDRAIL / BALUSTRADE · `Pset_RailingCommon` (Height, Diameter, IsExternal)"
   based_on: "Bonsai railing generator (reference: FRAMELESS_PANEL and other types) · IFC · `guards`, `handrails`."
   inputs: "Slot `path` (polyline / curve in plan; on stairs the host stair supplies the 3D pitch path) · host: slab edge, stair flight, ramp."
-  parameters: "`height` (default from rule set: 42\" IBC / 36\" IRC; EU no EN/ISO value, default 1.0 m (project value)) · `infill` balusters | rails | glass | mesh · `baluster_spacing` (max clear gap from rule set: 4\" US, 0.1 m UK where required; EU project value, default 0.1 m) · `post_spacing` (default 1.2 m / 4') · profiles: top rail, posts, balusters (preset sections) · `with_posts` · `post_place`, `infill_place`, `rail_place` (inside, centre or outside the path) with `*_distance` · `rail_lift`, `rail_stop_start`, `rail_stop_end` · `baluster_spread`, `baluster_top_gap` · `post_turn`, `rail_shape` (round, square or drawn outline) and `infill_shape` (round or square) with `rail_turn` and `infill_turn` (degrees) · `mount` top | side (fascia) · `glass_thickness`, `clamp_type`."
+  parameters: "`height` (default from rule set: 42\" IBC / 36\" IRC; EU no EN/ISO value, default 1.0 m (project value)) · `infill` balusters | rails | glass | mesh · `baluster_spacing` (max clear gap from rule set: 4\" US, 0.1 m UK where required; EU project value, default 0.1 m) · `post_spacing` (default 1.2 m / 4') · profiles: top rail, posts, balusters (preset sections) · `with_posts` · `post_place`, `infill_place`, `rail_place` (inside, centre or outside the path) with `*_distance` · `rail_lift`, `rail_stop_start`, `rail_stop_end` · `middle_rail` with `middle_rail_height`, `middle_rail_distance` and `middle_rail_diameter` · `post_gap` (clear distance from the face of a post to the nearest baluster) · `baluster_spread`, `baluster_top_gap` · `post_turn`, `rail_shape` (round, square or drawn outline) and `infill_shape` (round or square) with `rail_turn` and `infill_turn` (degrees) · `mount` top | side (fascia) · `glass_thickness`, `clamp_type`."
   rules: "Height ≥ rule set (on stairs measured from the pitch line) · clear gap ≤ rule set (computed from spacing and baluster width) · if top rail is the handrail: height within handrail range."
   lod: "3D: low panel · medium posts, top rail, balusters/panel · high + fixings, end returns. Plan: line + posts (medium). Elevation: infill pattern."
 parameters:
@@ -486,6 +486,53 @@ parameters:
       min: 0.0
       max: 2.0
     description: "How far the top rail stops before the last point of the path, measured along the rail."
+  middle_rail:
+    type: "boolean"
+    default: false
+    label: "Middle rail"
+    group: "Middle rail"
+    visible: "mount != \"wall\""
+    description: "A second, round rail along the path at its own height and its own distance across. It is a part of its own; the posts and the infill are not cut for it."
+  middle_rail_height:
+    type: "length"
+    default: 0.5
+    label: "Middle rail height"
+    group: "Middle rail"
+    visible: "mount != \"wall\" and middle_rail"
+    limits:
+      min: 0.05
+      max: 2.0
+    description: "Height of the middle rail's centre above the path (on stairs: above the pitch line). Working default, not a norm."
+  middle_rail_distance:
+    type: "length"
+    default: 0.0
+    label: "Middle rail across the path"
+    group: "Middle rail"
+    visible: "mount != \"wall\" and middle_rail"
+    limits:
+      min: -0.5
+      max: 0.5
+    description: "Sideways distance of the middle rail's centre from the path, positive towards the open side (the drop, see `outside`)."
+  middle_rail_diameter:
+    type: "length"
+    default: 0.03
+    label: "Middle rail diameter"
+    group: "Middle rail"
+    visible: "mount != \"wall\" and middle_rail"
+    limits:
+      min: 0.01
+      max: 0.1
+    description: "Working default, not a norm."
+  post_gap:
+    type: "length"
+    default: 0.0
+    label: "Gap from the face of a post"
+    group: "Infill"
+    visible: "infill = \"balusters\" and with_posts and mount != \"wall\""
+    limits:
+      min: 0.0
+      max: 0.5
+    description: "Clear distance from the face of a post to the nearest baluster, measured from the face and not the post's centre. Used by the even spread and by the spreads that start or end at a post. 0 keeps the clear gap for the start and end spreads and equal openings for the even spread."
   panel_width:
     type: "length"
     default: 1.2
@@ -714,16 +761,22 @@ rules:
     bay_free:
       expr: "for b in bays return b.b - b.a - (if has_posts then post_w else 0)"
       note: "Clear length of each bay between the faces of its posts."
+    mid_path:
+      expr: "if middle_rail and mount != \"wall\" then (for i in 1..count(gpath) return [gpath[i][1] + vn[i][1] * middle_rail_distance, gpath[i][2] + vn[i][2] * middle_rail_distance, gpath[i][3] + middle_rail_height]) else gpath"
+      note: "The line of the middle rail's centre: the path moved across and up."
     bal_gcl: "bal_pitch - infill_w"
+    post_g:
+      expr: "if post_gap > 0 then post_gap else bal_gcl"
+      note: "Clear distance from the face of a post to the first baluster of a bay that starts or ends at the post: the post gap, or the clear gap of the spacing."
     bay_n:
-      expr: "for f in bay_free return if baluster_spread = \"even\" then max(0, ceiling((f - bal_gcl) / bal_pitch)) else max(0, floor((f - bal_gcl) / bal_pitch))"
+      expr: "for f in bay_free return if baluster_spread = \"even\" then (if post_gap > 0 then (if f - 2 * post_gap < infill_w then 0 else ceiling((f - 2 * post_gap + bal_gcl) / bal_pitch)) else max(0, ceiling((f - bal_gcl) / bal_pitch))) else max(0, floor((f - (if baluster_spread = \"middle\" then bal_gcl else post_g)) / bal_pitch))"
       note: "Balusters in each bay. Evenly: the fewest that keep every opening, post to baluster included, within the clear gap. Otherwise as many as fit at the spacing."
     bay_pc:
-      expr: "for k in 1..count(bays) return if baluster_spread = \"even\" then max(0, (bay_free[k] - bay_n[k] * infill_w) / (bay_n[k] + 1)) + infill_w else bal_pitch"
+      expr: "for k in 1..count(bays) return if baluster_spread = \"even\" then (if post_gap > 0 then (if bay_n[k] > 1 then (bay_free[k] - 2 * post_gap - infill_w) / (bay_n[k] - 1) else 0) else max(0, (bay_free[k] - bay_n[k] * infill_w) / (bay_n[k] + 1)) + infill_w) else bal_pitch"
       note: "Centre-to-centre distance of the balusters in each bay."
     bay_c0:
-      expr: "for k in 1..count(bays) return if baluster_spread = \"even\" then bay_pc[k] - infill_w / 2 else if baluster_spread = \"start\" then bal_gcl + infill_w / 2 else if baluster_spread = \"end\" then bay_free[k] - bal_gcl - infill_w / 2 - (bay_n[k] - 1) * bal_pitch else bay_free[k] / 2 - (bay_n[k] - 1) * bal_pitch / 2"
-      note: "Distance from the face of the first post to the centre of the first baluster of each bay."
+      expr: "for k in 1..count(bays) return if baluster_spread = \"even\" then (if post_gap > 0 then post_gap + infill_w / 2 else bay_pc[k] - infill_w / 2) else if baluster_spread = \"start\" then post_g + infill_w / 2 else if baluster_spread = \"end\" then bay_free[k] - post_g - infill_w / 2 - (bay_n[k] - 1) * bal_pitch else bay_free[k] / 2 - (bay_n[k] - 1) * bal_pitch / 2"
+      note: "Distance from the face of the first post to the centre of the first baluster of each bay (with a post gap: that gap plus half a baluster, for the even, start and end spreads)."
     bay_o:
       expr: "for k in 1..count(bays) return if bay_n[k] < 1 then max(0, bay_free[k]) else max(bay_c0[k] - infill_w / 2, bay_free[k] - bay_c0[k] - (bay_n[k] - 1) * bay_pc[k] - infill_w / 2, if bay_n[k] > 1 then bay_pc[k] - infill_w else 0)"
       note: "Largest clear opening in each bay: at either post or between balusters."
@@ -820,6 +873,10 @@ rules:
       expr: "not(rail_on) or (rail_stop_start < rail_base_len[1] - 0.001 and rail_stop_end < rail_base_len[n_seg] - 0.001 and (n_seg > 1 or rail_stop_start + rail_stop_end < rail_base_len[1] - 0.001))"
       severity: "error"
       message: "The top rail stops leave no rail on the first or last stretch."
+    middle_rail_fits:
+      expr: "not(middle_rail) or mount = \"wall\" or (middle_rail_height - middle_rail_diameter / 2 > 0 and middle_rail_height + middle_rail_diameter / 2 < height)"
+      severity: "warning"
+      message: "The middle rail does not lie between the path and the guard height."
     infill_fits:
       expr: "mount = \"wall\" or infill_top - (if infill = \"balusters\" then baluster_top_gap else 0) > bottom_gap"
       severity: "error"
@@ -914,6 +971,21 @@ recipe:
     args:
       min: "[-infill_diameter / 2, -infill_diameter / 2]"
       max: "[infill_diameter / 2, infill_diameter / 2]"
+  mid_profile:
+    op: "circle"
+    plane: "profile"
+    when: "middle_rail and mount != \"wall\""
+    args:
+      center: "[0, 0]"
+      radius: "middle_rail_diameter / 2"
+    note: "Section of the middle rail."
+  middle_rail_body:
+    op: "sweep"
+    when: "middle_rail and mount != \"wall\""
+    args:
+      profile: "mid_profile"
+      path: "mid_path"
+    note: "The middle rail: one sweep along its line, mitred at the corners."
   rails:
     op: "for_each"
     when: "infill = \"rails\" and has_infill"
@@ -990,6 +1062,8 @@ representations:
         material: "material"
       - geometry: "top_rail_drawn"
         material: "material"
+      - geometry: "middle_rail_body"
+        material: "material"
       - geometry: "post_bodies"
         material: "material"
       - geometry: "post_bodies_drawn"
@@ -1016,6 +1090,9 @@ representations:
       - geometry: "top_rail_drawn"
         material: "material"
         part: "Top rail"
+      - geometry: "middle_rail_body"
+        material: "material"
+        part: "Middle rail"
       - geometry: "balusters"
         material: "material"
         part: "Infill"
@@ -1058,6 +1135,9 @@ representations:
       - geometry: "top_rail_drawn"
         material: "material"
         part: "Top rail"
+      - geometry: "middle_rail_body"
+        material: "material"
+        part: "Middle rail"
       - geometry: "balusters"
         material: "material"
         part: "Infill"
