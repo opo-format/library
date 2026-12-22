@@ -397,6 +397,19 @@ parameters:
     - name: FrameThickness
       measure: IfcPositiveLengthMeasure
     optional: false
+values:
+  void_margin: {value: 0.01, status: illustrative, note: "How far the cut in the host reaches past its faces and the opening, so the cut is clean; a design choice, not a norm value."}
+  default_pitch: {value: 30, status: illustrative, note: "Roof pitch (degrees) used when the host gives none; an illustrative default, not a norm value."}
+  flat_flashing_height: {value: 0.005, status: illustrative, note: "Height of a flat flashing above the roof face, a thin sheet as drawn; illustrative size, no maker table."}
+  min_clear_glass: {value: 0.05, status: illustrative, note: "Least clear glass width and height the frame and sash may leave (check limit); illustrative, not from a norm."}
+  handle_half_width: {value: 0.04, status: illustrative, note: "Half the length of the handle across the sash; illustrative size, not a maker value."}
+  handle_projection: {value: 0.03, status: illustrative, note: "How far the handle stands off the room face of the sash; illustrative size, not a maker value."}
+  handle_length: {value: 0.02, status: illustrative, note: "Length of the handle along the sash edge; illustrative size, not a maker value."}
+  pin_half_size: {value: 0.01, status: illustrative, note: "Half the side of the square pivot pin; illustrative size, not a maker value."}
+  hinge_half_thickness: {value: 0.01, status: illustrative, note: "Half the thickness of a top hinge across the sash; illustrative size, not a maker value."}
+  hinge_height: {value: 0.01, status: illustrative, note: "Height of a top hinge above the glass edge; illustrative size, not a maker value."}
+  hinge_inset: {value: 0.05, status: illustrative, note: "Distance from the glass edge to the near end of a top hinge; illustrative position."}
+  hinge_outer: {value: 0.12, status: illustrative, note: "Distance from the glass edge to the far end of a top hinge; illustrative position."}
 rules:
   derived:
     fd2: frame_depth / 2
@@ -405,10 +418,10 @@ rules:
       note: 'Outer frame width: the roof opening is the frame outline.'
     oh: height
     is_recess: 'false'
-    y_from: host.y_min - 0.01
-    y_to: host.y_max + 0.01
-    z_from: host.bottom - 0.01
-    z_to: host.top + 0.01
+    y_from: host.y_min - void_margin
+    y_to: host.y_max + void_margin
+    z_from: host.bottom - void_margin
+    z_to: host.top + void_margin
     depth: host.thickness
     profile_points: '[[-ow / 2, sill_height], [ow / 2, sill_height], [ow / 2, sill_height + oh], [-ow / 2, sill_height + oh]]'
     open_width: ow
@@ -441,13 +454,13 @@ rules:
       expr: (gz0 + gz1) / 2
       note: 'Mid-height of the glass: the pivot axis of a centre-pivot sash.'
     pitch:
-      expr: if host.pitch = null then 30 else host.pitch
+      expr: if host.pitch = null then default_pitch else host.pitch
       note: Roof pitch read from the host (degrees); 30 if the host gives none.
     run:
       expr: cos(pitch)
       note: Plan length per metre measured up the slope.
     flash_h:
-      expr: if flashing = "profiled" then flashing_height else 0.005
+      expr: if flashing = "profiled" then flashing_height else flat_flashing_height
       note: Height of the flashing above the roof face; a flat flashing is a thin sheet.
     fl_out: flashing_width
     ex:
@@ -467,7 +480,7 @@ rules:
       severity: error
       message: The frame is wider than the opening.
     glazing_fits:
-      expr: clear_width > 0.05 and clear_height > 0.05
+      expr: clear_width > min_clear_glass and clear_height > min_clear_glass
       severity: error
       message: The frame and sash leave no room for the glass.
     sash_fits:
@@ -547,20 +560,20 @@ recipe:
     op: box
     note: Handle on the room side of the sash (high detail).
     args:
-      min: '[-0.04, fy - sash_depth / 2 - 0.03, if handle = "top" then gz1 - 0.02 else gz0 - 0.0]'
-      max: '[0.04, fy - sash_depth / 2, if handle = "top" then gz1 + 0.0 else gz0 + 0.02]'
+      min: '[-handle_half_width, fy - sash_depth / 2 - handle_projection, if handle = "top" then gz1 - handle_length else gz0 - 0.0]'
+      max: '[handle_half_width, fy - sash_depth / 2, if handle = "top" then gz1 + 0.0 else gz0 + handle_length]'
   pivot_pins:
     op: union
     when: operation = "centre_pivot"
     note: Pivot pins at mid-height (high detail).
     args:
-      items: '[box([xs0, fy - 0.01, gmid - 0.01], [gx0, fy + 0.01, gmid + 0.01]), box([gx1, fy - 0.01, gmid - 0.01], [xs1, fy + 0.01, gmid + 0.01])]'
+      items: '[box([xs0, fy - pin_half_size, gmid - pin_half_size], [gx0, fy + pin_half_size, gmid + pin_half_size]), box([gx1, fy - pin_half_size, gmid - pin_half_size], [xs1, fy + pin_half_size, gmid + pin_half_size])]'
   hinges:
     op: union
     when: operation = "top_hung"
     note: Top hinges (high detail).
     args:
-      items: '[box([gx0 + 0.05, fy - 0.01, gz1], [gx0 + 0.12, fy + 0.01, gz1 + 0.01]), box([gx1 - 0.12, fy - 0.01, gz1], [gx1 - 0.05, fy + 0.01, gz1 + 0.01])]'
+      items: '[box([gx0 + hinge_inset, fy - hinge_half_thickness, gz1], [gx0 + hinge_outer, fy + hinge_half_thickness, gz1 + hinge_height]), box([gx1 - hinge_outer, fy - hinge_half_thickness, gz1], [gx1 - hinge_inset, fy + hinge_half_thickness, gz1 + hinge_height])]'
   plan_outline:
     op: union
     plane: xy

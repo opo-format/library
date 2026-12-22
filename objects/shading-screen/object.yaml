@@ -256,6 +256,8 @@ parameters:
       - name: "SurfaceColour"
         measure: "IfcLabel"
     optional: false
+values:
+  min_clear_top: {value: 0.1, status: illustrative, note: "Least height between the lowest point the fabric reaches and the bottom of the cassette (check limit); illustrative, not from a norm."}
 rules:
   derived:
     top: "sill_height + height"
@@ -317,7 +319,7 @@ rules:
       severity: "error"
       message: "The bottom bar is too shallow to hold the fabric in line with the guides."
     clear_height:
-      expr: "clear_top > 0.1"
+      expr: "clear_top > min_clear_top"
       severity: "error"
       message: "The opening is too low for the screen."
     below_host_base:

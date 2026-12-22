@@ -223,6 +223,10 @@ parameters:
       - name: "SurfaceColour"
         measure: "IfcLabel"
     optional: false
+values:
+  bottom_bar_height: {value: 0.03, status: illustrative, note: "Height of the bottom bar of the curtain, drawn as a solid bar; illustrative size, no maker table entered."}
+  min_clear_top: {value: 0.1, status: illustrative, note: "Least height between the sill and the bottom of the box (check limit); illustrative, not from a norm."}
+  void_margin: {value: 0.01, status: illustrative, note: "How far the recess in the host reaches past its outer face, so the cut is clean; a design choice, not a norm value."}
 rules:
   derived:
     top: "sill_height + height"
@@ -256,7 +260,7 @@ rules:
     curtain_length: "lowered * clear_top"
     cz0: "cz1 - curtain_length"
     has_curtain: "curtain_length > 0.001"
-    bar_height: "min(0.03, curtain_length)"
+    bar_height: "min(bottom_bar_height, curtain_length)"
     pitch: "slat_height + (if ventilated then gap_height else 0)"
     slat_zone: "curtain_length - bar_height"
     slat_count: "if slat_zone > 0.001 then ceiling(slat_zone / pitch) else 0"
@@ -288,7 +292,7 @@ rules:
       severity: "error"
       message: "The ventilation gap must be smaller than the slat."
     box_leaves_opening:
-      expr: "clear_top > 0.1"
+      expr: "clear_top > min_clear_top"
       severity: "error"
       message: "The frame-top box leaves no opening to cover: the box is too big for the opening height."
     lintel_fits_host:
@@ -311,7 +315,7 @@ recipe:
     when: "void_needed"
     args:
       min: "[-width / 2, by0, bz0]"
-      max: "[width / 2, host.y_max + 0.01, bz1]"
+      max: "[width / 2, host.y_max + void_margin, bz1]"
     note: "Lintel box: the recess in the host that the coil box sits in."
   void:
     op: "union"
