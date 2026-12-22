@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "T-01"
-description: "One lift in its shaft: car with front (and optionally rear) doors, a landing door at every served level, the shaft space and the pit and headroom, with a landing clearance zone in front of each door. The shaft walls are not part of the object; the shaft is reserved and checked. Car and door sizes, clearances, pit, headroom, load and speed are illustrative design values, not norm or maker values; the EN 81-70 type minimums in the checks and every size are to_verify against EN 81-70, EN 81-20 and ISO 4190-1 (paid norms; the type minimums are those of the object sheet, not read from the norm) before the object is stable. Slab openings and levels-from-the-project are not yet generated: the served levels are a count at an even spacing."
+description: "One lift in its shaft: car with front (and optionally rear) doors, a landing door at every served level, the shaft space and the pit and headroom, with a landing clearance zone in front of each door. By default the shaft walls are not part of the object; the shaft is reserved and checked. With `shaft_walls` on, the object also draws the four shaft walls with an opening at every landing door, the exact outline of the door frame (thickness illustrative, to_verify). Car and door sizes, clearances, pit, headroom, load and speed are illustrative design values, not norm or maker values; the EN 81-70 type minimums in the checks and every size are to_verify against EN 81-70, EN 81-20 and ISO 4190-1 (paid norms; the type minimums are those of the object sheet, not read from the norm) before the object is stable. Slab openings and levels-from-the-project are not yet generated: the served levels are a count at an even spacing."
 tags:
   - "transport"
   - "lift"
@@ -25,7 +25,7 @@ sheet:
   sizes: "EN 81-70 types 1–5 as variants · rated loads and matching car sizes from ISO 4190-1 *(to collect)* · US typical car sizes by maker *(to collect)*."
   lod: "Plan low: shaft rectangle with a cross · medium: car outline, doors (open line), shaft · high: door panels, frames, car wall thickness. Section: pit, car at the lowest level, headroom zone."
   open_questions:
-    - "Whether the shaft walls should be generated as a nested wall assembly (option) or always left to the wall tool."
+    - "Whether the shaft walls (option `shaft_walls`, a single solid with openings, default off) should become a nested wall assembly, or stay left to the wall tool."
 parameters:
   car_type:
     type: "choice"
@@ -222,6 +222,21 @@ parameters:
     limits:
       min: 0.8
       max: 5.0
+  shaft_walls:
+    type: "boolean"
+    default: false
+    label: "Draw the shaft walls"
+    group: "Shaft"
+    description: "Off (default): the shaft is reserved space only and the walls are left to the wall tool. On: the object also draws the four shaft walls around the shaft space, from the pit floor to the top of the headroom, with an opening at every landing door (and rear door) exactly the outline of the landing door frame (frame outer width and head) from the landing floor up. Wall thickness is illustrative and to_verify."
+  shaft_wall_thickness:
+    type: "length"
+    default: {value: 0.2, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the structural design and fire rules."}
+    label: "Shaft wall thickness"
+    group: "Shaft"
+    visible: "shaft_walls = true"
+    limits:
+      min: 0.1
+      max: 0.6
   pit_depth:
     type: "length"
     default: {value: 1.2, status: to_verify, note: "Illustrative value, to verify: it depends on the speed class (ISO 4190-1)."}
@@ -306,6 +321,13 @@ parameters:
     label: "Doors"
     group: "Materials"
     options: "materials"
+  shaft_wall_material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Shaft walls"
+    group: "Materials"
+    options: "materials"
+    visible: "shaft_walls = true"
   frame_material:
     type: "material"
     default: "steel"
@@ -325,6 +347,14 @@ rules:
     shaft_d: "if shaft_mode = \"derived\" then car_depth + (door_clear + panel_thickness + shaft_clear_front) + shaft_back else shaft_depth_in"
     shaft_y1: "shaft_y0 + shaft_d"
     top_level_z: "(stops - 1) * level_height"
+    wt: "shaft_wall_thickness"
+    sw_x0: "-shaft_w / 2 - wt"
+    sw_x1: "shaft_w / 2 + wt"
+    sw_z0: "-pit_depth"
+    sw_z1: "top_level_z + headroom"
+    open_x0: "dx0 - frame_width"
+    open_x1: "dx1 + frame_width"
+    open_h: "door_height + frame_width"
     min_door: "if car_type = \"custom\" then 0 else if car_type = \"type_1\" then 0.8 else if car_type = \"type_5\" then 1.1 else 0.9"
     car_ok: "car_type = \"custom\" or (car_type = \"type_1\" and car_width >= 1.0 and car_depth >= 1.25) or (car_type = \"type_2\" and car_width >= 1.1 and car_depth >= 1.4) or (car_type = \"type_3\" and car_width >= 1.1 and car_depth >= 2.1) or (car_type = \"type_4\" and min(car_width, car_depth) >= 1.4 and max(car_width, car_depth) >= 1.6) or (car_type = \"type_5\" and min(car_width, car_depth) >= 1.4 and max(car_width, car_depth) >= 2.0)"
   checks:
@@ -352,6 +382,14 @@ rules:
       expr: "headroom > car_height + 0.5"
       severity: "warning"
       message: "The headroom is small for the car (illustrative limit, to_verify against ISO 4190-1)."
+    landing_opening_in_shaft:
+      expr: "open_x0 >= -shaft_w / 2 and open_x1 <= shaft_w / 2"
+      severity: "warning"
+      message: "The landing door frame is wider than the shaft: the wall opening would reach the shaft side walls."
+    landing_opening_in_level:
+      expr: "open_h < level_height"
+      severity: "error"
+      message: "The landing opening is as high as the spacing of the levels."
     pit_not_zero:
       expr: "pit_depth > 0"
       severity: "error"
@@ -463,6 +501,30 @@ recipe:
       items: "for j in 1..stops return (j - 1) * level_height"
       as: "z"
       do: "union(box([dx0 - frame_width, car_depth + door_clear - 0.02, z], [dx0, car_depth + door_clear + panel_thickness + 0.02, z + door_height + frame_width]), box([dx1, car_depth + door_clear - 0.02, z], [dx1 + frame_width, car_depth + door_clear + panel_thickness + 0.02, z + door_height + frame_width]), box([dx0, car_depth + door_clear - 0.02, z + door_height], [dx1, car_depth + door_clear + panel_thickness + 0.02, z + door_height + frame_width]))"
+  shaft_wall_front:
+    op: "difference"
+    when: "shaft_walls = true"
+    args:
+      a: "box([sw_x0, shaft_y0 - wt, sw_z0], [sw_x1, shaft_y0, sw_z1])"
+      b: "for j in 1..stops return box([open_x0, shaft_y0 - wt - 0.01, (j - 1) * level_height], [open_x1, shaft_y0 + 0.01, (j - 1) * level_height + open_h])"
+  shaft_wall_back:
+    op: "difference"
+    when: "shaft_walls = true"
+    args:
+      a: "box([sw_x0, shaft_y1, sw_z0], [sw_x1, shaft_y1 + wt, sw_z1])"
+      b: "if through then (for j in 1..stops return box([open_x0, shaft_y1 - 0.01, (j - 1) * level_height], [open_x1, shaft_y1 + wt + 0.01, (j - 1) * level_height + open_h])) else []"
+  shaft_wall_left:
+    op: "box"
+    when: "shaft_walls = true"
+    args:
+      min: "[sw_x0, shaft_y0, sw_z0]"
+      max: "[-shaft_w / 2, shaft_y1, sw_z1]"
+  shaft_wall_right:
+    op: "box"
+    when: "shaft_walls = true"
+    args:
+      min: "[shaft_w / 2, shaft_y0, sw_z0]"
+      max: "[sw_x1, shaft_y1, sw_z1]"
   shaft_space:
     op: "box"
     args:
@@ -474,6 +536,13 @@ recipe:
     args:
       min: "[-shaft_w / 2, shaft_y0]"
       max: "[shaft_w / 2, shaft_y1]"
+  plan_shaft_walls:
+    op: "difference"
+    when: "shaft_walls = true"
+    plane: "xy"
+    args:
+      a: "rectangle([sw_x0, shaft_y0 - wt], [sw_x1, shaft_y1 + wt])"
+      b: "[rectangle([-shaft_w / 2, shaft_y0], [shaft_w / 2, shaft_y1]), rectangle([open_x0, shaft_y0 - wt - 0.01], [open_x1, shaft_y0 + 0.01]), if through then rectangle([open_x0, shaft_y1 - 0.01], [open_x1, shaft_y1 + wt + 0.01]) else null]"
   plan_cross_1:
     op: "line"
     plane: "xy"
@@ -599,6 +668,18 @@ representations:
       - geometry: "car_solid"
         material: "car_material"
         part: "Car"
+      - geometry: "shaft_wall_front"
+        material: "shaft_wall_material"
+        part: "Shaft walls"
+      - geometry: "shaft_wall_back"
+        material: "shaft_wall_material"
+        part: "Shaft walls"
+      - geometry: "shaft_wall_left"
+        material: "shaft_wall_material"
+        part: "Shaft walls"
+      - geometry: "shaft_wall_right"
+        material: "shaft_wall_material"
+        part: "Shaft walls"
   model.medium:
     context: "model"
     lod: "medium"
@@ -655,6 +736,18 @@ representations:
       - geometry: "landing_doors_rear"
         material: "door_material"
         part: "Landing doors"
+      - geometry: "shaft_wall_front"
+        material: "shaft_wall_material"
+        part: "Shaft walls"
+      - geometry: "shaft_wall_back"
+        material: "shaft_wall_material"
+        part: "Shaft walls"
+      - geometry: "shaft_wall_left"
+        material: "shaft_wall_material"
+        part: "Shaft walls"
+      - geometry: "shaft_wall_right"
+        material: "shaft_wall_material"
+        part: "Shaft walls"
   model.high:
     context: "model"
     lod: "high"
@@ -716,6 +809,18 @@ representations:
       - geometry: "landing_frames_rear"
         material: "frame_material"
         part: "Landing door frames"
+      - geometry: "shaft_wall_front"
+        material: "shaft_wall_material"
+        part: "Shaft walls"
+      - geometry: "shaft_wall_back"
+        material: "shaft_wall_material"
+        part: "Shaft walls"
+      - geometry: "shaft_wall_left"
+        material: "shaft_wall_material"
+        part: "Shaft walls"
+      - geometry: "shaft_wall_right"
+        material: "shaft_wall_material"
+        part: "Shaft walls"
   plan.low:
     context: "plan"
     lod: "low"
@@ -732,6 +837,8 @@ representations:
         class: "projected"
       - geometry: "plan_cross_2"
         class: "projected"
+      - geometry: "plan_shaft_walls"
+        class: "cut"
   plan.medium:
     context: "plan"
     lod: "medium"
@@ -759,6 +866,8 @@ representations:
         role: "clearance"
       - geometry: "plan_code"
         class: "annotation"
+      - geometry: "plan_shaft_walls"
+        class: "cut"
   plan.high:
     context: "plan"
     lod: "high"
@@ -799,6 +908,8 @@ representations:
         role: "clearance"
       - geometry: "plan_code"
         class: "annotation"
+      - geometry: "plan_shaft_walls"
+        class: "cut"
 host:
   is_host: false
   insertion:
@@ -808,6 +919,7 @@ host:
 materials:
   - "stainless_steel"
   - "steel"
+  - "reinforced_concrete"
 ifc:
   class: "IfcTransportElement"
   predefinedType: "ELEVATOR"
