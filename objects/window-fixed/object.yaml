@@ -4,7 +4,7 @@ version: "0.2.0"
 status: draft
 priority: P2
 catalogue_id: O-11
-description: 'Fixed window in a wall opening: a frame with one pane that does not open, glazed directly into the frame or held in a fixed sash, with an optional grid of glazing bars, interior and exterior sills, lintel and surround as in window-casement. Also usable as the glazed panel inside a larger window. Defaults are illustrative design values, not maker or norm values.'
+description: 'Fixed window in a wall opening: a frame with one pane that does not open, glazed directly into the frame or held in a fixed sash, with an optional grid of glazing bars, interior and exterior sills, lintel and surround as in window-casement. Also usable as the glazed panel inside a larger window. The status of each default (illustrative or to verify) is in its status field; none is a maker or norm value.'
 tags:
 - window
 - fixed
@@ -28,7 +28,7 @@ sheet:
 parameters:
   width:
     type: length
-    default: 1.2
+    default: {value: 1.2, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Width
     group: Size
     limits:
@@ -36,7 +36,7 @@ parameters:
       max: 50
   height:
     type: length
-    default: 1.2
+    default: {value: 1.2, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Height
     group: Size
     limits:
@@ -44,7 +44,7 @@ parameters:
       max: 50
   sill_height:
     type: length
-    default: 0.9
+    default: {value: 0.9, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Bottom above host base
     group: Placement
     limits:
@@ -91,7 +91,7 @@ parameters:
     description: The four members of the outer frame take a drawn section (lines and arcs, with holes), swept round the frame with mitred corners. The frame width and depth are then the size of the box around the outline and the frame width and depth values are not used. Mullions, sashes and stops keep their boxes.
   frame_width:
     type: length
-    default: 0.07
+    default: {value: 0.07, status: to_verify, note: "Illustrative section or thickness, not a maker or norm value; to verify against maker data for the chosen product."}
     label: Frame width (lining thickness)
     group: Frame
     limits:
@@ -99,7 +99,7 @@ parameters:
       max: 0.3
   frame_depth:
     type: length
-    default: 0.08
+    default: {value: 0.08, status: to_verify, note: "Illustrative section or thickness, not a maker or norm value; to verify against maker data for the chosen product."}
     label: Frame depth
     group: Frame
     limits:
@@ -107,7 +107,7 @@ parameters:
       max: 0.4
   sash_width:
     type: length
-    default: 0.05
+    default: {value: 0.05, status: to_verify, note: "Illustrative section or thickness, not a maker or norm value; to verify against maker data for the chosen product."}
     label: Sash width
     group: Fixed sash
     limits:
@@ -116,7 +116,7 @@ parameters:
     visible: direct_glazed = false
   sash_depth:
     type: length
-    default: 0.04
+    default: {value: 0.04, status: to_verify, note: "Illustrative section or thickness, not a maker or norm value; to verify against maker data for the chosen product."}
     label: Sash depth
     group: Fixed sash
     limits:
@@ -125,7 +125,7 @@ parameters:
     visible: direct_glazed = false
   glass_thickness:
     type: length
-    default: 0.024
+    default: {value: 0.024, status: to_verify, note: "Illustrative section or thickness, not a maker or norm value; to verify against maker data for the chosen product."}
     label: Glazing unit thickness
     group: Glazing
     limits:
@@ -150,7 +150,7 @@ parameters:
       max: 8
   bar_width:
     type: length
-    default: 0.025
+    default: {value: 0.025, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Glazing bar width
     group: Glazing bars
     visible: bar_rows > 0 or bar_columns > 0
@@ -178,7 +178,7 @@ parameters:
     group: Sills
   sill_projection:
     type: length
-    default: 0.04
+    default: {value: 0.04, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Sill projection beyond the wall face
     group: Sills
     limits:
@@ -198,7 +198,7 @@ parameters:
     description: A nested IfcBeam (LINTEL) the width of the wall, bearing on each side of the opening.
   lintel_height:
     type: length
-    default: 0.2
+    default: {value: 0.2, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Lintel height
     group: Lintel
     visible: lintel
@@ -207,7 +207,7 @@ parameters:
       max: 1.0
   lintel_bearing:
     type: length
-    default: 0.15
+    default: {value: 0.15, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Bearing on each side
     group: Lintel
     visible: lintel
@@ -232,7 +232,7 @@ parameters:
       i_section: Steel I-section
   lintel_width:
     type: length
-    default: 0.1
+    default: {value: 0.1, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Lintel width (steel profiles)
     group: Lintel
     visible: lintel and lintel_profile != "rectangle"
@@ -260,7 +260,7 @@ parameters:
       stepped: Stepped (two bands)
   surround_width:
     type: length
-    default: 0.15
+    default: {value: 0.15, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Surround width
     group: Surround
     visible: surround
@@ -269,7 +269,7 @@ parameters:
       max: 0.6
   surround_depth:
     type: length
-    default: 0.04
+    default: {value: 0.04, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
     label: Surround projection from the wall
     group: Surround
     visible: surround
