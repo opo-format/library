@@ -704,12 +704,27 @@ recipe:
       path: band_path
       left: if outline_ccw then -surround_width / 2 else surround_width
       right: if outline_ccw then -surround_width else surround_width / 2
+  surround_cut_2d:
+    op: difference
+    plane: xz
+    when: surround and exterior_sill
+    args:
+      a: surround_2d
+      b: 'rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])'
+    note: The exterior sill board takes its place in the surround band, so the two never share space.
+  surround_outer_cut_2d:
+    op: difference
+    plane: xz
+    when: surround and exterior_sill and surround_profile = "stepped"
+    args:
+      a: surround_outer_2d
+      b: 'rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])'
   surround_body:
     op: extrude
     plane: xz
     when: surround
     args:
-      profile: surround_2d
+      profile: if exterior_sill then surround_cut_2d else surround_2d
       from: host.y_max
       to: host.y_max + (if surround_profile = "stepped" then surround_depth / 2 else surround_depth)
   surround_step:
@@ -717,7 +732,7 @@ recipe:
     plane: xz
     when: surround and surround_profile = "stepped"
     args:
-      profile: surround_outer_2d
+      profile: if exterior_sill then surround_outer_cut_2d else surround_outer_2d
       from: host.y_max
       to: host.y_max + surround_depth
   lintel_obj:
