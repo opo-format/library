@@ -299,6 +299,12 @@ parameters:
     default: "UP"
     label: "Walking line label"
     group: "Drawing"
+  arrow_label_down:
+    type: "text"
+    default: "DN"
+    label: "Walking line label on the floor above"
+    group: "Drawing"
+    description: "Written at the top step in the plan of the floor the stair arrives at (plan_above, proposal 0057)."
   Pset_ConcreteElementGeneral:
     type: "property_set"
     default: {}
@@ -658,6 +664,27 @@ recipe:
       at: "[tread_going / 2, -0.12]"
       value: "arrow_label"
       height: "0.0025"
+  arrow_down:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "[[tread_going / 2 + 0.15, -0.075], [tread_going / 2, 0], [tread_going / 2 + 0.15, 0.075]]"
+    note: "Arrowhead at the bottom end of the walking line: the plan of the floor above shows the flight going down."
+  label_down:
+    op: "text"
+    plane: "xy"
+    args:
+      at: "[run - tread_going / 2, -0.12]"
+      value: "arrow_label_down"
+      height: "0.0025"
+  step_numbers_down:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "for j in 1..treads return j"
+      as: "j"
+      do: "text([tread_x[j] + tread_d[j] / 2, -hw * 0.6], treads + 1 - j, 0.002)"
+    note: "Tread numbers, counted down from the top."
   tread_boards:
     op: "for_each"
     when: "has_stringers"
@@ -739,6 +766,27 @@ recipe:
     when: "arrow != null"
     args:
       geometry: "arrow"
+      by: "[first_riser_offset, 0]"
+  arrow_down_placed:
+    op: "move"
+    plane: "xy"
+    when: "arrow_down != null"
+    args:
+      geometry: "arrow_down"
+      by: "[first_riser_offset, 0]"
+  label_down_placed:
+    op: "move"
+    plane: "xy"
+    when: "label_down != null"
+    args:
+      geometry: "label_down"
+      by: "[first_riser_offset, 0]"
+  step_numbers_down_placed:
+    op: "move"
+    plane: "xy"
+    when: "step_numbers_down != null"
+    args:
+      geometry: "step_numbers_down"
       by: "[first_riser_offset, 0]"
   body_placed:
     op: "move"
@@ -1031,6 +1079,87 @@ representations:
     derive:
       from: "model.{lod}"
       method: "project"
+  plan_above.low:
+    context: "plan_above"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the stair arrives at (proposal 0057): the whole flight seen from above, walking line with the arrow at the bottom, DN at the top, steps counted down. The slab's opening and what lies under the slab are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "project"
+      cut_height: "top_z + 1.5"
+      exclude_parts:
+        - "Railing"
+    overlay:
+      - geometry: "walk_line_placed"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "arrow_down_placed"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label_down_placed"
+        class: "annotation"
+      - geometry: "plan_rails_placed"
+        class: "projected"
+        role: "railing_line"
+  plan_above.medium:
+    context: "plan_above"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the stair arrives at (proposal 0057): the whole flight seen from above, walking line with the arrow at the bottom, DN at the top, steps counted down. The slab's opening and what lies under the slab are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "project"
+      cut_height: "top_z + 1.5"
+    overlay:
+      - geometry: "walk_line_placed"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "arrow_down_placed"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label_down_placed"
+        class: "annotation"
+      - geometry: "step_numbers_down_placed"
+        class: "annotation"
+        role: "step_numbers"
+  plan_above.high:
+    context: "plan_above"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the stair arrives at (proposal 0057): the whole flight seen from above, walking line with the arrow at the bottom, DN at the top, steps counted down. The slab's opening and what lies under the slab are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "project"
+      cut_height: "top_z + 1.5"
+    overlay:
+      - geometry: "walk_line_placed"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "arrow_down_placed"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label_down_placed"
+        class: "annotation"
+      - geometry: "step_numbers_down_placed"
+        class: "annotation"
+        role: "step_numbers"
 host:
   is_host: false
   level: "Base on a storey, top at the next storey (or a set rise)."
