@@ -1,6 +1,6 @@
 id: "railing-guard"
 name: "Railing / guard"
-version: "0.7.0"
+version: "0.8.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-07"
@@ -113,6 +113,19 @@ parameters:
     limits:
       min: 0.02
       max: 0.15
+  post_align:
+    type: "choice"
+    default: "upright"
+    label: "Posts on a slope"
+    group: "Posts"
+    visible: "mount != \"wall\" and with_posts and post_shape != \"drawn\""
+    options:
+      - "upright"
+      - "slope"
+    option_labels:
+      upright: "Kept vertical"
+      slope: "Square to the rail"
+    description: "On a sloping rail: posts stand upright (today), or lean so that they stand square to the rail. A leaning post keeps its foot on the ground point and its top level. Not used for a drawn post outline, and on a level rail both are the same."
   post_top_cut:
     type: "choice"
     default: "rail"
@@ -889,12 +902,22 @@ rules:
 recipe:
   post_bodies:
     op: "for_each"
-    when: "has_posts and post_shape != \"drawn\""
+    when: "has_posts and post_shape != \"drawn\" and post_align = \"upright\""
     args:
       items: "posts_g"
       as: "q"
       index: "n"
       do: "if rail_on and post_top_cut = \"rail\" and abs(rail_d[post_points[n].s][3]) > 0.000001 and abs(rail_d[post_points[n].s][3]) < 0.99 then difference(extrude(polygon(post_polys[n]), q.g + post_bottom, q.z + height + post_w * abs(rail_d[post_points[n].s][3]) / sqrt(rail_d[post_points[n].s][1] ** 2 + rail_d[post_points[n].s][2] ** 2)), loft([[[rail_base[post_points[n].s][1] - rail_d[post_points[n].s][1] * 3 * post_w + rail_a[post_points[n].s][1] * (-1) + rail_v[post_points[n].s][1] * (-rail_w / 2), rail_base[post_points[n].s][2] - rail_d[post_points[n].s][2] * 3 * post_w + rail_a[post_points[n].s][2] * (-1) + rail_v[post_points[n].s][2] * (-rail_w / 2), rail_base[post_points[n].s][3] - rail_d[post_points[n].s][3] * 3 * post_w + rail_a[post_points[n].s][3] * (-1) + rail_v[post_points[n].s][3] * (-rail_w / 2)], [rail_base[post_points[n].s][1] - rail_d[post_points[n].s][1] * 3 * post_w + rail_a[post_points[n].s][1] * (1) + rail_v[post_points[n].s][1] * (-rail_w / 2), rail_base[post_points[n].s][2] - rail_d[post_points[n].s][2] * 3 * post_w + rail_a[post_points[n].s][2] * (1) + rail_v[post_points[n].s][2] * (-rail_w / 2), rail_base[post_points[n].s][3] - rail_d[post_points[n].s][3] * 3 * post_w + rail_a[post_points[n].s][3] * (1) + rail_v[post_points[n].s][3] * (-rail_w / 2)], [rail_base[post_points[n].s][1] - rail_d[post_points[n].s][1] * 3 * post_w + rail_a[post_points[n].s][1] * (1) + rail_v[post_points[n].s][1] * (rail_w), rail_base[post_points[n].s][2] - rail_d[post_points[n].s][2] * 3 * post_w + rail_a[post_points[n].s][2] * (1) + rail_v[post_points[n].s][2] * (rail_w), rail_base[post_points[n].s][3] - rail_d[post_points[n].s][3] * 3 * post_w + rail_a[post_points[n].s][3] * (1) + rail_v[post_points[n].s][3] * (rail_w)], [rail_base[post_points[n].s][1] - rail_d[post_points[n].s][1] * 3 * post_w + rail_a[post_points[n].s][1] * (-1) + rail_v[post_points[n].s][1] * (rail_w), rail_base[post_points[n].s][2] - rail_d[post_points[n].s][2] * 3 * post_w + rail_a[post_points[n].s][2] * (-1) + rail_v[post_points[n].s][2] * (rail_w), rail_base[post_points[n].s][3] - rail_d[post_points[n].s][3] * 3 * post_w + rail_a[post_points[n].s][3] * (-1) + rail_v[post_points[n].s][3] * (rail_w)]], [[rail_base[post_points[n].s + 1][1] + rail_d[post_points[n].s][1] * 3 * post_w + rail_a[post_points[n].s][1] * (-1) + rail_v[post_points[n].s][1] * (-rail_w / 2), rail_base[post_points[n].s + 1][2] + rail_d[post_points[n].s][2] * 3 * post_w + rail_a[post_points[n].s][2] * (-1) + rail_v[post_points[n].s][2] * (-rail_w / 2), rail_base[post_points[n].s + 1][3] + rail_d[post_points[n].s][3] * 3 * post_w + rail_a[post_points[n].s][3] * (-1) + rail_v[post_points[n].s][3] * (-rail_w / 2)], [rail_base[post_points[n].s + 1][1] + rail_d[post_points[n].s][1] * 3 * post_w + rail_a[post_points[n].s][1] * (1) + rail_v[post_points[n].s][1] * (-rail_w / 2), rail_base[post_points[n].s + 1][2] + rail_d[post_points[n].s][2] * 3 * post_w + rail_a[post_points[n].s][2] * (1) + rail_v[post_points[n].s][2] * (-rail_w / 2), rail_base[post_points[n].s + 1][3] + rail_d[post_points[n].s][3] * 3 * post_w + rail_a[post_points[n].s][3] * (1) + rail_v[post_points[n].s][3] * (-rail_w / 2)], [rail_base[post_points[n].s + 1][1] + rail_d[post_points[n].s][1] * 3 * post_w + rail_a[post_points[n].s][1] * (1) + rail_v[post_points[n].s][1] * (rail_w), rail_base[post_points[n].s + 1][2] + rail_d[post_points[n].s][2] * 3 * post_w + rail_a[post_points[n].s][2] * (1) + rail_v[post_points[n].s][2] * (rail_w), rail_base[post_points[n].s + 1][3] + rail_d[post_points[n].s][3] * 3 * post_w + rail_a[post_points[n].s][3] * (1) + rail_v[post_points[n].s][3] * (rail_w)], [rail_base[post_points[n].s + 1][1] + rail_d[post_points[n].s][1] * 3 * post_w + rail_a[post_points[n].s][1] * (-1) + rail_v[post_points[n].s][1] * (rail_w), rail_base[post_points[n].s + 1][2] + rail_d[post_points[n].s][2] * 3 * post_w + rail_a[post_points[n].s][2] * (-1) + rail_v[post_points[n].s][2] * (rail_w), rail_base[post_points[n].s + 1][3] + rail_d[post_points[n].s][3] * 3 * post_w + rail_a[post_points[n].s][3] * (-1) + rail_v[post_points[n].s][3] * (rail_w)]]])) else extrude(polygon(post_polys[n]), q.g + post_bottom, q.z + (if rail_on then infill_top else height))"
+  post_bodies_slope:
+    op: "for_each"
+    plane: "profile"
+    when: "has_posts and post_shape != \"drawn\" and post_align = \"slope\""
+    args:
+      items: "posts_g"
+      as: "q"
+      index: "n"
+      do: "sweep(rectangle([-post_size / 2, -post_size / 2], [post_size / 2, post_size / 2]), [[q.x, q.y, q.g + post_bottom], [q.x - (if rail_on and abs(rail_d[post_points[n].s][3]) < 0.99 then rail_d[post_points[n].s][3] else 0) * (q.z + (if rail_on then infill_top else height) - q.g - post_bottom) / sqrt(1 - (if rail_on and abs(rail_d[post_points[n].s][3]) < 0.99 then rail_d[post_points[n].s][3] else 0) ** 2) * pd[post_points[n].s][1], q.y - (if rail_on and abs(rail_d[post_points[n].s][3]) < 0.99 then rail_d[post_points[n].s][3] else 0) * (q.z + (if rail_on then infill_top else height) - q.g - post_bottom) / sqrt(1 - (if rail_on and abs(rail_d[post_points[n].s][3]) < 0.99 then rail_d[post_points[n].s][3] else 0) ** 2) * pd[post_points[n].s][2], q.z + (if rail_on then infill_top else height)]], post_turn, \"horizontal\", \"horizontal\")"
+    note: "Posts square to a sloping rail: the foot stays on the ground point, the axis leans down the slope, the ends are level."
   post_bodies_drawn:
     op: "for_each"
     when: "has_posts and post_shape = \"drawn\""
@@ -1043,6 +1066,8 @@ representations:
         material: "material"
       - geometry: "post_bodies"
         material: "material"
+      - geometry: "post_bodies_slope"
+        material: "material"
       - geometry: "post_bodies_drawn"
         material: "material"
   model.medium:
@@ -1057,6 +1082,8 @@ representations:
       targetView: "MODEL_VIEW"
     items:
       - geometry: "post_bodies"
+        material: "material"
+      - geometry: "post_bodies_slope"
         material: "material"
       - geometry: "post_bodies_drawn"
         material: "material"
@@ -1099,6 +1126,8 @@ representations:
       targetView: "MODEL_VIEW"
     items:
       - geometry: "post_bodies"
+        material: "material"
+      - geometry: "post_bodies_slope"
         material: "material"
       - geometry: "post_bodies_drawn"
         material: "material"
