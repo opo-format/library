@@ -24,7 +24,7 @@ sheet:
 parameters:
   tray:
     type: "choice"
-    default: "raised"
+    default: {value: "raised", status: "illustrative", note: "Illustrative heights."}
     label: "Tray"
     group: "Tray"
     options:
@@ -35,7 +35,7 @@ parameters:
       raised: "Raised"
       low: "Low profile"
       level: "Level access"
-    description: "Raised and low trays stand on the floor; a level tray is flush with the floor. Illustrative heights."
+    description: "Raised and low trays stand on the floor; a level tray is flush with the floor."
   shape:
     type: "choice"
     default: "rectangle"
@@ -50,53 +50,51 @@ parameters:
     description: "A quadrant tray is a quarter circle in the corner, with its radius equal to the width and its depth ignored. A square is a rectangle with equal sides."
   width:
     type: "length"
-    default: 1.2
+    default: {value: 1.2, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
     label: "Width"
     group: "Size"
     limits:
       min: 0.6
       max: 2.4
-    description: "Along the back wall. Illustrative default, to_verify. The sheet lists 0.76 to 1.7 m."
+    description: "Along the back wall. The sheet lists 0.76 to 1.7 m."
   depth:
     type: "length"
-    default: 0.8
+    default: {value: 0.8, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
     label: "Depth"
     group: "Size"
     visible: "shape = \"rectangle\""
     limits:
       min: 0.6
       max: 1.2
-    description: "Away from the back wall. Illustrative default, to_verify. The sheet lists 0.76 to 0.9 m."
+    description: "Away from the back wall. The sheet lists 0.76 to 0.9 m."
   raised_height:
     type: "length"
-    default: 0.15
+    default: {value: 0.15, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
     label: "Height of a raised tray"
     group: "Size"
     visible: "tray = \"raised\""
     limits:
       min: 0.05
       max: 0.4
-    description: "Illustrative default, to_verify."
   low_height:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
     label: "Height of a low-profile tray"
     group: "Size"
     visible: "tray = \"low\""
     limits:
       min: 0.02
       max: 0.1
-    description: "Illustrative default, to_verify."
   level_thickness:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
     label: "Thickness of a level-access tray"
     group: "Size"
     visible: "tray = \"level\""
     limits:
       min: 0.01
       max: 0.1
-    description: "Below the floor surface. Illustrative default, to_verify."
+    description: "Below the floor surface."
   drain:
     type: "choice"
     default: "point"
@@ -111,23 +109,23 @@ parameters:
     description: "Point: a round drain. Linear: a channel along the back wall."
   drain_offset:
     type: "length"
-    default: 0
+    default: {value: 0, status: "illustrative", note: "Illustrative design choice."}
     label: "Drain offset"
     group: "Drain"
     visible: "drain = \"point\""
     limits:
       min: -1
       max: 1
-    description: "Point drain, along x from the middle of the tray. Illustrative."
+    description: "Point drain, along x from the middle of the tray."
   drain_size:
     type: "length"
-    default: 0.1
+    default: {value: 0.1, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
     label: "Drain outside diameter"
     group: "Drain"
     limits:
       min: 0.04
       max: 0.2
-    description: "Grate of a point drain, or width of the channel. Illustrative default, to_verify."
+    description: "Grate of a point drain, or width of the channel."
   enclosure:
     type: "choice"
     default: "door"
@@ -146,107 +144,102 @@ parameters:
     description: "Glass screen along the front edge (away from the back wall). On a quadrant tray it follows the arc and is fixed (panel, door) or sliding."
   screen_height:
     type: "length"
-    default: 2.0
+    default: {value: 2.0, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
     label: "Height of the screen"
     group: "Enclosure"
     visible: "enclosure != \"none\""
     limits:
       min: 1.0
       max: 2.4
-    description: "Above the tray. Illustrative default, to_verify."
+    description: "Above the tray."
   screen_thickness:
     type: "length"
-    default: 0.008
+    default: {value: 0.008, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
     label: "Glass thickness"
     group: "Enclosure"
     visible: "enclosure != \"none\""
     limits:
       min: 0.004
       max: 0.03
-    description: "Illustrative default, to_verify."
   panel_width:
     type: "length"
-    default: 0.9
+    default: {value: 0.9, status: "illustrative", note: "Illustrative design choice."}
     label: "Width of the fixed panel"
     group: "Enclosure"
     visible: "enclosure = \"panel\" and shape = \"rectangle\""
     limits:
       min: 0.2
       max: 2.4
-    description: "Fixed panel from the negative x end. Illustrative."
+    description: "Fixed panel from the negative x end."
   door_width:
     type: "length"
-    default: 0.7
+    default: {value: 0.7, status: "illustrative", note: "Illustrative design choice."}
     label: "Width of the door"
     group: "Enclosure"
     visible: "enclosure = \"door\" and shape = \"rectangle\""
     limits:
       min: 0.3
       max: 1.2
-    description: "Hinged at the positive x end; the rest of the front is a fixed panel. Illustrative."
+    description: "Hinged at the positive x end; the rest of the front is a fixed panel."
   head_height:
     type: "length"
-    default: 2.0
+    default: {value: 2.0, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
     label: "Height of the shower head"
     group: "Fittings"
     limits:
       min: 1.6
       max: 2.6
-    description: "Above the floor. Illustrative default, to_verify."
+    description: "Above the floor."
   head_offset:
     type: "length"
-    default: 0
+    default: {value: 0, status: "illustrative", note: "Illustrative design choice."}
     label: "Position of head and mixer"
     group: "Fittings"
     limits:
       min: -1
       max: 1
-    description: "Along x from the middle of the back wall. Illustrative."
+    description: "Along x from the middle of the back wall."
   mixer_height:
     type: "length"
-    default: 1.05
+    default: {value: 1.05, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
     label: "Height of the mixer"
     group: "Fittings"
     limits:
       min: 0.7
       max: 1.5
-    description: "Above the floor. Illustrative default, to_verify."
+    description: "Above the floor."
   head_size:
     type: "length"
-    default: 0.2
+    default: {value: 0.2, status: "illustrative", note: "Illustrative design choice."}
     label: "Diameter of the shower head"
     group: "Fittings"
     limits:
       min: 0.05
       max: 0.5
-    description: "Illustrative."
   water_size:
     type: "length"
-    default: 0.022
+    default: {value: 0.022, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
     label: "Water connection outside diameter"
     group: "Fittings"
     limits:
       min: 0.008
       max: 0.1
-    description: "Illustrative default, to_verify."
   waste_size:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
     label: "Waste connection outside diameter"
     group: "Fittings"
     limits:
       min: 0.02
       max: 0.2
-    description: "Illustrative default, to_verify."
   clearance_front:
     type: "length"
-    default: 0.7
+    default: {value: 0.7, status: "to_verify", note: "Illustrative default; to verify against the project rules."}
     label: "Clearance in front"
     group: "Clearance"
     limits:
       min: 0
       max: 3
-    description: "Illustrative default, to_verify against the project rules."
   tray_material:
     type: "material"
     default: "plastic"
