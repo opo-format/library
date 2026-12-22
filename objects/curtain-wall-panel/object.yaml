@@ -87,6 +87,10 @@ slots:
     type: "point"
     default: [0.0, -1.0, 0.0]
     description: "Front of the façade (panel interface)."
+  voids:
+    type: "polygon_list"
+    default: []
+    description: "Openings strictly inside the outline (proposal 0029 §2): closed loops of 3D points in the frame of the outline, clockwise. Empty for a panel without openings."
 interface:
   name: "panel"
   inputs:
@@ -138,15 +142,17 @@ rules:
       message: "The panel outline is too small (the frames are wider than the cell)."
 recipe:
   glass:
-    op: "loft"
+    op: "difference"
     args:
-      sections: "[for p in outline return [p[1] + normal[1] * (glass_shift + glass_thickness / 2), p[2] + normal[2] * (glass_shift + glass_thickness / 2), p[3] + normal[3] * (glass_shift + glass_thickness / 2)], for p in outline return [p[1] + normal[1] * (glass_shift - glass_thickness / 2), p[2] + normal[2] * (glass_shift - glass_thickness / 2), p[3] + normal[3] * (glass_shift - glass_thickness / 2)]]"
+      a: "[loft([for p in outline return [p[1] + normal[1] * (glass_shift + glass_thickness / 2), p[2] + normal[2] * (glass_shift + glass_thickness / 2), p[3] + normal[3] * (glass_shift + glass_thickness / 2)], for p in outline return [p[1] + normal[1] * (glass_shift - glass_thickness / 2), p[2] + normal[2] * (glass_shift - glass_thickness / 2), p[3] + normal[3] * (glass_shift - glass_thickness / 2)]])]"
+      b: "concatenate(for v in voids return [loft([for p in v return [p[1] + normal[1] * (glass_shift + glass_thickness / 2 + 0.05), p[2] + normal[2] * (glass_shift + glass_thickness / 2 + 0.05), p[3] + normal[3] * (glass_shift + glass_thickness / 2 + 0.05)], for p in v return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - 0.05), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - 0.05), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - 0.05)]])])"
     note: "The outline (any number of corners) pulled through the thickness of the glass."
   back:
-    op: "loft"
+    op: "difference"
     when: "kind = \"spandrel\""
     args:
-      sections: "[for p in outline return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap)], for p in outline return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness)]]"
+      a: "[loft([for p in outline return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap)], for p in outline return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness)]])]"
+      b: "concatenate(for v in voids return [loft([for p in v return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap + 0.05), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap + 0.05), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap + 0.05)], for p in v return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness - 0.05), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness - 0.05), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness - 0.05)]])])"
   plan_glass:
     op: "line"
     plane: "xy"
