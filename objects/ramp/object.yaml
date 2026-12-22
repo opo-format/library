@@ -243,8 +243,11 @@ rules:
     clear_width:
       expr: "width - (if has_left then 2 * rail_inset else 0) - (if has_right then 2 * rail_inset else 0)"
       note: "Clear width between handrails (or the edge when there is no handrail on that side)."
-    rail_path_left: "for p in top_pts return [p[1], hw - rail_inset, p[2] + handrail_height]"
-    rail_path_right: "for p in top_pts return [p[1], -hw + rail_inset, p[2] + handrail_height]"
+    rail_pts:
+      expr: "for i in 1..n_top return [if i = 1 then top_pts[i][1] + 0.025 else if i = n_top then top_pts[i][1] - 0.025 else top_pts[i][1], if lb > 0 then top_pts[i][2] else if i = 1 then top_pts[i][2] + 0.025 * gradient else if i = n_top then top_pts[i][2] - 0.025 * gradient else top_pts[i][2]]"
+      note: "Surface line for the handrails, pulled in by half a post (0.025 m, the guard's default post) at both ends so the end posts stand on the ramp and not past its ends. On a flight that starts at the end the height follows the slope."
+    rail_path_left: "for p in rail_pts return [p[1], hw - rail_inset, p[2] + handrail_height]"
+    rail_path_right: "for p in rail_pts return [p[1], -hw + rail_inset, p[2] + handrail_height]"
     edge_posts:
       expr: "concatenate(top_pts, for i in 1..n_top - 1 return [(top_pts[i][1] + top_pts[i + 1][1]) / 2, (top_pts[i][2] + top_pts[i + 1][2]) / 2])"
       note: "Posts of a wheel-guard rail: at every change of slope and half-way along each stretch."
