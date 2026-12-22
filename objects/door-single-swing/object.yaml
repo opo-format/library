@@ -685,7 +685,7 @@ recipe:
     op: "difference"
     args:
       a: "stop_outline"
-      b: "clear_outline"
+      b: "if threshold then union([clear_outline, rectangle([-rebate_width / 2, 0], [rebate_width / 2, threshold_thickness])]) else clear_outline"
   stop:
     op: "extrude"
     args:
@@ -785,7 +785,7 @@ recipe:
   panel_low:
     op: "extrude"
     args:
-      profile: "frame_outline"
+      profile: "rebate_outline"
       from: "leaf_back"
       to: "leaf_front"
   frame_low:
