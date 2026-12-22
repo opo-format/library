@@ -193,18 +193,21 @@ rules:
       note: "Plate height. The US value is 4½ in (to_verify)."
     total_w: "plate_w + (gangs - 1) * gang_pitch"
     is_wall: "mount = \"wall\""
+    fy:
+      expr: "if is_wall then host.face_front else 0"
+      note: "Front face of the host wall: the back of the plate sits on it. The back box goes into the wall from there."
     plate_min:
-      expr: "if is_wall then [-total_w / 2, 0, mount_height - plate_h / 2] else [-total_w / 2, -plate_h / 2, 0]"
+      expr: "if is_wall then [-total_w / 2, fy, mount_height - plate_h / 2] else [-total_w / 2, -plate_h / 2, 0]"
     plate_max:
-      expr: "if is_wall then [total_w / 2, plate_thickness, mount_height + plate_h / 2] else [total_w / 2, plate_h / 2, plate_thickness]"
+      expr: "if is_wall then [total_w / 2, fy + plate_thickness, mount_height + plate_h / 2] else [total_w / 2, plate_h / 2, plate_thickness]"
     box_min:
-      expr: "if is_wall then [-total_w / 2 + 0.005, -depth, mount_height - plate_h / 2 + 0.005] else [-total_w / 2 + 0.005, -plate_h / 2 + 0.005, -depth]"
+      expr: "if is_wall then [-total_w / 2 + 0.005, fy - depth, mount_height - plate_h / 2 + 0.005] else [-total_w / 2 + 0.005, -plate_h / 2 + 0.005, -depth]"
     box_max:
-      expr: "if is_wall then [total_w / 2 - 0.005, 0, mount_height + plate_h / 2 - 0.005] else [total_w / 2 - 0.005, plate_h / 2 - 0.005, 0]"
+      expr: "if is_wall then [total_w / 2 - 0.005, fy, mount_height + plate_h / 2 - 0.005] else [total_w / 2 - 0.005, plate_h / 2 - 0.005, 0]"
     plan_d: "if is_wall then plate_thickness else plate_h"
-    plan_y0: "if is_wall then 0 else -plate_h / 2"
+    plan_y0: "if is_wall then fy else -plate_h / 2"
     port_at:
-      expr: "if is_wall then [0, -depth, mount_height] else [0, 0, -depth]"
+      expr: "if is_wall then [0, fy - depth, mount_height] else [0, 0, -depth]"
       note: "Cable entry at the back of the box."
     port_dir:
       expr: "if is_wall then [0, -1, 0] else [0, 0, -1]"
@@ -376,6 +379,11 @@ representations:
       method: "cut"
 host:
   is_host: false
+  inputs:
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
   mounting:
     wall: "on_face: back of the plate on the host wall face, plate centre at mount_height"
     floor: "in the host floor: plate flush on the floor face"
