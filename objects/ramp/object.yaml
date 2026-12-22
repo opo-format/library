@@ -212,6 +212,19 @@ parameters:
     label: "Slope arrow label"
     group: "Drawing"
 slots: {}
+values:
+  handrail_edge_distance: {value: 0.1, status: illustrative, note: "Distance of the handrail line from the edge of the ramp, clear of the kerb; illustrative size, no maker table entered."}
+  post_half_width: {value: 0.025, status: illustrative, note: "Half the width of a handrail or guard post (the default post of the guard), used to pull the rail in at both ends and to size the edge posts; illustrative size, no maker table entered."}
+  kerb_width: {value: 0.05, status: illustrative, note: "Width of the kerb or the edge post strip across the ramp; illustrative size, no maker table entered."}
+  edge_rail_strip: {value: 0.05, status: illustrative, note: "Height of the strip at the top of the posts of a wheel-guard rail; illustrative size, no maker table entered."}
+  arrow_start: {value: 0.2, status: illustrative, note: "Distance from the bottom end to the start of the direction arrow in the plan; illustrative size, no maker table entered."}
+  arrow_end_gap: {value: 0.1, status: illustrative, note: "Gap between the arrow tip and the top end in the plan; illustrative size, no maker table entered."}
+  arrow_head_start: {value: 0.25, status: illustrative, note: "Distance from the top end to where the arrow head starts; illustrative size, no maker table entered."}
+  arrow_head_half_width: {value: 0.075, status: illustrative, note: "Half the width of the arrow head; illustrative size, no maker table entered."}
+  label_offset: {value: 0.12, status: illustrative, note: "Distance from the plan centre line to the direction text; illustrative size, no maker table entered."}
+  slope_label_offset: {value: 0.08, status: illustrative, note: "Distance from the plan centre line to the slope text; illustrative size, no maker table entered."}
+  slope_label_gap: {value: 0.3, status: illustrative, note: "Distance between the slope figure and the percent sign in the plan; illustrative size, no maker table entered."}
+  code_text_height: {value: 0.0025, status: illustrative, note: "Height of the plan text; illustrative drawing size."}
 rules:
   derived:
     total_rise: "if rise_mode = \"storey\" then level.height else rise_value"
@@ -238,22 +251,22 @@ rules:
     has_left: "handrails = \"both\" or handrails = \"left\""
     has_right: "handrails = \"both\" or handrails = \"right\""
     rail_inset:
-      expr: "0.1"
+      expr: "handrail_edge_distance"
       note: "Handrail line from the edge, clear of the kerb."
     clear_width:
       expr: "width - (if has_left then 2 * rail_inset else 0) - (if has_right then 2 * rail_inset else 0)"
       note: "Clear width between handrails (or the edge when there is no handrail on that side)."
     rail_pts:
-      expr: "for i in 1..n_top return [if i = 1 then top_pts[i][1] + 0.025 else if i = n_top then top_pts[i][1] - 0.025 else top_pts[i][1], if lb > 0 then top_pts[i][2] else if i = 1 then top_pts[i][2] + 0.025 * gradient else if i = n_top then top_pts[i][2] - 0.025 * gradient else top_pts[i][2]]"
+      expr: "for i in 1..n_top return [if i = 1 then top_pts[i][1] + post_half_width else if i = n_top then top_pts[i][1] - post_half_width else top_pts[i][1], if lb > 0 then top_pts[i][2] else if i = 1 then top_pts[i][2] + post_half_width * gradient else if i = n_top then top_pts[i][2] - post_half_width * gradient else top_pts[i][2]]"
       note: "Surface line for the handrails, pulled in by half a post (0.025 m, the guard's default post) at both ends so the end posts stand on the ramp and not past its ends. On a flight that starts at the end the height follows the slope."
     rail_path_left: "for p in rail_pts return [p[1], hw - rail_inset, p[2] + handrail_height]"
     rail_path_right: "for p in rail_pts return [p[1], -hw + rail_inset, p[2] + handrail_height]"
     edge_posts:
       expr: "concatenate(top_pts, for i in 1..n_top - 1 return [(top_pts[i][1] + top_pts[i + 1][1]) / 2, (top_pts[i][2] + top_pts[i + 1][2]) / 2])"
       note: "Posts of a wheel-guard rail: at every change of slope and half-way along each stretch."
-    kerb_w: "0.05"
+    kerb_w: "kerb_width"
     edge_profile:
-      expr: "if edge_protection = \"kerb\" then concatenate(top_pts, for i in 1..n_top return [top_pts[n_top + 1 - i][1], top_pts[n_top + 1 - i][2] + edge_height]) else concatenate(for p in top_pts return [p[1], p[2] + edge_height - 0.05], for i in 1..n_top return [top_pts[n_top + 1 - i][1], top_pts[n_top + 1 - i][2] + edge_height])"
+      expr: "if edge_protection = \"kerb\" then concatenate(top_pts, for i in 1..n_top return [top_pts[n_top + 1 - i][1], top_pts[n_top + 1 - i][2] + edge_height]) else concatenate(for p in top_pts return [p[1], p[2] + edge_height - edge_rail_strip], for i in 1..n_top return [top_pts[n_top + 1 - i][1], top_pts[n_top + 1 - i][2] + edge_height])"
       note: "Kerb: a strip of the full height on the surface. Rail: a 50 mm strip at the top of the posts."
     slope_pct: "round(gradient * 1000) / 10"
   checks:
@@ -323,14 +336,14 @@ recipe:
     args:
       items: "edge_posts"
       as: "p"
-      do: "box([p[1] - 0.025, hw - kerb_w, p[2]], [p[1] + 0.025, hw, p[2] + edge_height - 0.05])"
+      do: "box([p[1] - post_half_width, hw - kerb_w, p[2]], [p[1] + post_half_width, hw, p[2] + edge_height - edge_rail_strip])"
   edge_posts_right:
     op: "for_each"
     when: "edge_protection = \"rail\""
     args:
       items: "edge_posts"
       as: "p"
-      do: "box([p[1] - 0.025, -hw, p[2]], [p[1] + 0.025, -hw + kerb_w, p[2] + edge_height - 0.05])"
+      do: "box([p[1] - post_half_width, -hw, p[2]], [p[1] + post_half_width, -hw + kerb_w, p[2] + edge_height - edge_rail_strip])"
   railing_left_obj:
     op: "instance"
     when: "has_left"
@@ -365,34 +378,34 @@ recipe:
     op: "polyline"
     plane: "xy"
     args:
-      points: "[[0.2, 0], [run - 0.1, 0]]"
+      points: "[[arrow_start, 0], [run - arrow_end_gap, 0]]"
   arrow:
     op: "polyline"
     plane: "xy"
     args:
-      points: "[[run - 0.25, -0.075], [run - 0.1, 0], [run - 0.25, 0.075]]"
+      points: "[[run - arrow_head_start, -arrow_head_half_width], [run - arrow_end_gap, 0], [run - arrow_head_start, arrow_head_half_width]]"
   label:
     op: "text"
     plane: "xy"
     args:
-      at: "[0.2, -0.12]"
+      at: "[arrow_start, -label_offset]"
       value: "arrow_label"
-      height: "0.0025"
+      height: "code_text_height"
   slope_text:
     op: "text"
     plane: "xy"
     args:
-      at: "[run / 2, 0.08]"
+      at: "[run / 2, slope_label_offset]"
       value: "slope_pct"
-      height: "0.0025"
+      height: "code_text_height"
     note: "Gradient in per cent, written beside the slope arrow."
   slope_unit:
     op: "text"
     plane: "xy"
     args:
-      at: "[run / 2 + 0.3, 0.08]"
+      at: "[run / 2 + slope_label_gap, slope_label_offset]"
       value: "\"%\""
-      height: "0.0025"
+      height: "code_text_height"
   plan_rails:
     op: "union"
     plane: "xy"
