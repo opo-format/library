@@ -107,6 +107,24 @@ parameters:
       min: 0.0
       max: 0.3
     description: "How much longer the pocket is than the leaf. Working default from the object sheet, not a norm."
+  pocket_clearance:
+    type: "length"
+    default: {value: 0.02, status: "to_verify", note: "Illustrative free space between the open leaf and each pocket face; to verify against the pocket-door kit maker data."}
+    label: "Clearance leaf to pocket face"
+    group: "Pocket"
+    limits:
+      min: 0.0
+      max: 0.05
+    description: "Free space on each side of the leaf inside the pocket. The pocket is never thinner than the leaf plus this clearance on both sides. Illustrative, not a norm."
+  pocket_skin:
+    type: "length"
+    default: {value: 0.03, status: "to_verify", note: "Illustrative wall left on each side of the pocket; to verify against the pocket-door kit maker data."}
+    label: "Wall left each side of pocket"
+    group: "Pocket"
+    limits:
+      min: 0.0
+      max: 0.2
+    description: "Least wall thickness left on each side of the pocket. Used for the wall thickness the object needs. Illustrative, not a norm."
   floor_gap:
     type: "length"
     default: 0.007
@@ -178,8 +196,14 @@ rules:
     seat_y: "wall_centre"
     leaf_y0: "-leaf_thickness / 2"
     leaf_y1: "leaf_thickness / 2"
-    pocket_y0: "-cassette_thickness / 2"
-    pocket_y1: "cassette_thickness / 2"
+    pocket_depth:
+      expr: "max(cassette_thickness, leaf_thickness + 2 * pocket_clearance)"
+      note: "Thickness of the cavity: the pocket thickness, or more if the leaf plus clearance on both sides needs it, so the open leaf always lies inside the cavity."
+    wall_thickness_needed:
+      expr: "pocket_depth + 2 * pocket_skin"
+      note: "Least thickness of the host wall: the cavity plus wall on both sides. Illustrative (to_verify)."
+    pocket_y0: "-pocket_depth / 2"
+    pocket_y1: "pocket_depth / 2"
     lx0: "if bi then -opening_width / 2 + dx else -leaf_width / 2 + dx"
     lx1: "if bi then dx else leaf_width / 2 + dx"
     l2x0: "dx2"
@@ -187,16 +211,20 @@ rules:
     void_from: "-host.face_back - seat_y - mm(10)"
     pull_x: "if slide_dir < 0 then lx1 - mm(60) else lx0 + mm(60)"
     pull_x2: "l2x0 + mm(60)"
-    wall_left_each_side: "(host.thickness - cassette_thickness) / 2"
+    wall_left_each_side: "(host.thickness - pocket_depth) / 2"
   checks:
     leaf_min:
       expr: "leaf_width >= mm(400)"
       severity: "error"
       message: "Leaf is narrower than 400 mm."
     host_thick_enough:
-      expr: "host.thickness >= cassette_thickness"
+      expr: "host.thickness >= pocket_depth"
       severity: "error"
       message: "The wall is thinner than the pocket: a pocket of this thickness does not fit in it."
+    wall_thick_for_pocket:
+      expr: "host.thickness >= wall_thickness_needed"
+      severity: "warning"
+      message: "The host wall is too thin for the leaf and pocket: it needs at least the pocket thickness (leaf plus clearance both sides, or the set pocket thickness if larger) plus the wall left on each side of the pocket; see the derived value wall_thickness_needed. Use a thicker wall or a thinner leaf."
     leaf_in_pocket:
       expr: "leaf_thickness < cassette_thickness"
       severity: "error"
@@ -609,23 +637,23 @@ host:
     thickness:
       type: "length"
       from: "thickness"
-      default: 0.115
+      default: 0.2
     face_front:
       type: "length"
       from: "face_front"
-      default: 0.0575
+      default: 0.1
     face_back:
       type: "length"
       from: "face_back"
-      default: 0.0575
+      default: 0.1
     core_front:
       type: "length"
       from: "core_front"
-      default: 0.0575
+      default: 0.1
     core_back:
       type: "length"
       from: "core_back"
-      default: 0.0575
+      default: 0.1
   seat:
     to: "axis"
     offset: "seat_y"
