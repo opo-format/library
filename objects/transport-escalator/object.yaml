@@ -1,11 +1,15 @@
 id: "transport-escalator"
 name: "Escalator"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "T-02"
-ifc:
-  class: "IfcTransportElement"
-  predefinedType: "ESCALATOR"
+description: "One escalator between two levels, drawn in side view and plan: truss with a bearing block at each end, steps (flat steps at both ends and an inclined run), comb plates, side panels, balustrades (glass or panel) with moving handrails, and the outlines of the openings the truss needs in the floors (a pit at the lower landing, a slot in the upper slab sized for the headroom) and the free zone at each end. The inclination check follows the object sheet (30 degrees, or 35 degrees only up to 6 m rise and 0.5 m/s). Every size, the headroom, the free zones and the step geometry are illustrative design values, not norm or maker values: they are to_verify against EN 115-1 (paid norm, not read) and the maker before the object is stable. Truss depth is maker data and is to_verify. The drive stations, handrail returns and newels are not drawn. The slab openings are drawn as plan outlines; the application cuts the slabs."
+tags:
+  - "transport"
+  - "escalator"
+  - "circulation"
+template: "IfcTransportElement"
 sheet:
   scope: "One escalator between two levels: truss (with supports at top and bottom), steps, balustrades (glass or panel) with moving handrails, comb plates and landing plates, floor openings and the clearance zones at each end. Direction up/down as data and symbol."
   not_in_scope:
@@ -17,3 +21,703 @@ sheet:
   rules: "Inclination: ≤ 30°, or ≤ 35° only when rise ≤ 6 m and speed ≤ 0.5 m/s (EN 115-1; error otherwise) · free zone at each end ≥ min *(EN 115-1 value to verify)* (annotation and check against walls) · headroom above the steps ≥ min *(to verify)* · slab opening derived from the truss and clearances."
   sizes: "Step width × inclination combinations (0.6 / 0.8 / 1.0 m × 27.3° / 30° / 35°) as variants."
   lod: "Plan: outline with direction arrow and step lines (low: outline + arrow) · section: truss, steps, balustrade, handrail · high: comb plates, handrail profile."
+parameters:
+  rise_mode:
+    type: "choice"
+    default: "storey"
+    label: "Total rise"
+    group: "Rise"
+    options:
+      - "storey"
+      - "value"
+    option_labels:
+      storey: "Storey height"
+      value: "Value"
+  rise_value:
+    type: "length"
+    default: 3.5
+    label: "Total rise"
+    group: "Rise"
+    visible: "rise_mode = \"value\""
+    limits:
+      min: 1.0
+      max: 20
+  inclination:
+    type: "choice"
+    default: "a30"
+    label: "Inclination"
+    group: "Geometry"
+    options:
+      - "a27_3"
+      - "a30"
+      - "a35"
+    option_labels:
+      a27_3: "27.3 degrees"
+      a30: "30 degrees"
+      a35: "35 degrees"
+    description: "The sheet allows 30 degrees, or 35 degrees only up to 6 m rise and 0.5 m/s (EN 115-1, to_verify); the inclination check reports an error otherwise."
+  step_width:
+    type: "choice"
+    default: "w1000"
+    label: "Step width"
+    group: "Geometry"
+    options:
+      - "w600"
+      - "w800"
+      - "w1000"
+    option_labels:
+      w600: "0.6 m"
+      w800: "0.8 m"
+      w1000: "1.0 m"
+  riser:
+    type: "length"
+    default: 0.2
+    label: "Riser (nominal)"
+    group: "Steps"
+    limits:
+      min: 0.1
+      max: 0.3
+    description: "Illustrative default, to_verify against EN 115-1 and the maker. The number of steps is the total rise divided by it, rounded; the drawn riser is the exact share."
+  tread:
+    type: "length"
+    default: 0.4
+    label: "Depth of a flat step"
+    group: "Steps"
+    limits:
+      min: 0.3
+      max: 0.5
+    description: "Illustrative default, to_verify. The depth of a step on the incline follows from the riser and the inclination."
+  horizontal_steps:
+    type: "integer"
+    default: 2
+    label: "Flat steps at each end"
+    group: "Steps"
+    limits:
+      min: 1
+      max: 4
+    description: "Sheet default 2; the EN 115-1 minimum per speed is to_verify."
+  step_thickness:
+    type: "length"
+    default: 0.08
+    label: "Step thickness"
+    group: "Steps"
+    limits:
+      min: 0.04
+      max: 0.2
+    description: "Vertical thickness of the steps at the toe of the risers, also the comb plate thickness. Illustrative default."
+  comb_depth:
+    type: "length"
+    default: 0.15
+    label: "Comb plate depth"
+    group: "Steps"
+    limits:
+      min: 0.05
+      max: 0.4
+    description: "Along the run. Illustrative default."
+  truss_depth:
+    type: "length"
+    default: 0.9
+    label: "Truss depth"
+    group: "Truss"
+    limits:
+      min: 0.5
+      max: 1.6
+    description: "Vertical depth of the truss under the step underside. Maker data: no value is known, this default is illustrative and to_verify."
+  support_depth:
+    type: "length"
+    default: 0.1
+    label: "Bearing block height"
+    group: "Truss"
+    limits:
+      min: 0.03
+      max: 0.4
+    description: "Height of the steel bearing block under each truss end. Illustrative default. The structure under the blocks is not part of the object."
+  balustrade:
+    type: "choice"
+    default: "glass"
+    label: "Balustrade"
+    group: "Balustrade"
+    options:
+      - "glass"
+      - "panel"
+    option_labels:
+      glass: "Glass"
+      panel: "Panel"
+  balustrade_height:
+    type: "length"
+    default: 0.9
+    label: "Balustrade height"
+    group: "Balustrade"
+    limits:
+      min: 0.7
+      max: 1.3
+    description: "Top of the handrail above the step line: above the floor on the flat steps and above the line through the step toes on the incline. Sheet default 0.9 m, typical; EN 115-1 value to_verify."
+  speed:
+    type: "number"
+    default: 0.5
+    label: "Speed (m/s)"
+    group: "Data"
+    limits:
+      min: 0.1
+      max: 1.5
+    description: "Data. The default 0.5 m/s is illustrative, to_verify against the maker; the inclination check uses it."
+  direction:
+    type: "choice"
+    default: "up"
+    label: "Direction"
+    group: "Data"
+    options:
+      - "up"
+      - "down"
+      - "reversible"
+    option_labels:
+      up: "Up (from the lower landing)"
+      down: "Down (from the upper landing)"
+      reversible: "Reversible"
+    description: "Data and plan arrow. The lower landing is always at the origin."
+  headroom:
+    type: "length"
+    default: 2.3
+    label: "Headroom above the steps"
+    group: "Clearance"
+    limits:
+      min: 2.0
+      max: 4.0
+    description: "Clear height above the steps. The slab opening is sized so that it is met. Illustrative default, to_verify against EN 115-1."
+  slab_thickness:
+    type: "length"
+    default: 0.3
+    label: "Upper slab thickness"
+    group: "Clearance"
+    limits:
+      min: 0.1
+      max: 0.6
+    description: "Used to find where the upper slab must be open. Illustrative default."
+  opening_margin:
+    type: "length"
+    default: 0.05
+    label: "Opening margin at the sides"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 0.3
+    description: "Gap between the truss sides and the floor openings. Illustrative default."
+  free_zone:
+    type: "length"
+    default: 2.5
+    label: "Free zone at each end"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 6
+    description: "Drawn as an annotation at both landings. Illustrative default, to_verify against EN 115-1."
+  symbol_code:
+    type: "text"
+    default: "ESC"
+    label: "Plan symbol code"
+    group: "Drawing"
+  truss_material:
+    type: "material"
+    default: "steel"
+    label: "Truss and bearing blocks"
+    group: "Materials"
+    options: "materials"
+  step_material:
+    type: "material"
+    default: "aluminium"
+    label: "Steps and comb plates"
+    group: "Materials"
+    options: "materials"
+  panel_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Side panels and solid balustrade"
+    group: "Materials"
+    options: "materials"
+  glass_material:
+    type: "material"
+    default: "glass"
+    label: "Glass balustrade"
+    group: "Materials"
+    options: "materials"
+  handrail_material:
+    type: "material"
+    default: "plastic"
+    label: "Handrails"
+    group: "Materials"
+    options: "materials"
+slots: {}
+rules:
+  derived:
+    a: "if inclination = \"a27_3\" then 27.3 else if inclination = \"a35\" then 35 else 30"
+    tan_a: "tan(a)"
+    rise_h: "if rise_mode = \"storey\" then level.height else rise_value"
+    sw: "if step_width = \"w600\" then 0.6 else if step_width = \"w800\" then 0.8 else 1.0"
+    n: "max(1, round(rise_h / riser))"
+    rs: "rise_h / n"
+    t: "rs / tan_a"
+    run_h: "rise_h / tan_a"
+    fl: "horizontal_steps * tread"
+    c: "comb_depth"
+    st: "step_thickness"
+    td: "truss_depth"
+    xf: "c + fl"
+    xe: "xf + run_h"
+    len_x: "xe + fl + c"
+    side_w: "0.16"
+    ht: "sw / 2 + side_w"
+    yg: "sw / 2 + side_w / 2"
+    pt: "if balustrade = \"glass\" then 0.012 else 0.03"
+    hr_w: "0.08"
+    hr_h: "0.045"
+    skirt_w: "0.04"
+    dk: "rs + 0.05"
+    sup_len: "0.3"
+    bal_h: "balustrade_height"
+    truss_pts: "[[0, -st], [xf, -st], [xe, rise_h - st], [len_x, rise_h - st], [len_x, rise_h - st - td], [xe, rise_h - st - td], [xf, -st - td], [0, -st - td]]"
+    side_pts: "[[0, -st], [xf, -st], [xe, rise_h - st], [len_x, rise_h - st], [len_x, rise_h + dk], [xe, rise_h + dk], [xf, dk], [0, dk]]"
+    glass_pts: "[[0, dk], [xf, dk], [xe, rise_h + dk], [len_x, rise_h + dk], [len_x, rise_h + bal_h - hr_h], [xe, rise_h + bal_h - hr_h], [xf, bal_h - hr_h], [0, bal_h - hr_h]]"
+    rail_pts: "[[0, bal_h - hr_h], [xf, bal_h - hr_h], [xe, rise_h + bal_h - hr_h], [len_x, rise_h + bal_h - hr_h], [len_x, rise_h + bal_h], [xe, rise_h + bal_h], [xf, bal_h], [0, bal_h]]"
+    x_up0: "max(xf, xf + (rise_h - slab_thickness - headroom) / tan_a)"
+    x_pit: "min(xe, xf + (st + td) / tan_a)"
+    step_xs: "concatenate(for k in 1..horizontal_steps + 1 return c + (k - 1) * tread, for k in 1..n return xf + k * t, for k in 2..horizontal_steps + 1 return xe + (k - 1) * tread)"
+    xm: "len_x / 2"
+    open_y: "ht + opening_margin"
+    pit_floor: "-(st + td + support_depth)"
+    code_text: "if direction = \"up\" then \"UP\" else if direction = \"down\" then \"DOWN\" else \"UP/DOWN\""
+    pitch: "a"
+  checks:
+    inclination_ok:
+      expr: "a <= 30 or (a <= 35 and rise_h <= 6 and speed <= 0.5)"
+      severity: "error"
+      message: "The inclination is above 30 degrees: 35 degrees is allowed only up to 6 m rise and 0.5 m/s (object sheet, to_verify against EN 115-1)."
+    flat_steps_ok:
+      expr: "horizontal_steps >= 2"
+      severity: "warning"
+      message: "Fewer than 2 flat steps at an end (sheet minimum, to_verify against EN 115-1)."
+    headroom_ok:
+      expr: "headroom >= 2.3"
+      severity: "warning"
+      message: "The headroom above the steps is below the illustrative minimum of 2.3 m (to_verify against EN 115-1)."
+    balustrade_clear:
+      expr: "bal_h - hr_h > dk"
+      severity: "error"
+      message: "The balustrade is too low for the side panels."
+    glass_fits_side:
+      expr: "yg + hr_w / 2 <= ht"
+      severity: "error"
+      message: "The handrail does not fit on the side panel."
+recipe:
+  truss_profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "truss_pts"
+  truss:
+    op: "extrude"
+    plane: "xz"
+    args:
+      profile: "truss_profile"
+      from: "-ht"
+      to: "ht"
+    note: "Truss over the full width, from the lower to the upper end."
+  steps_flat:
+    op: "union"
+    args:
+      items: "[box([c, -sw / 2, -st], [xf, sw / 2, 0]), box([xe, -sw / 2, rise_h - st], [len_x - c, sw / 2, rise_h])]"
+    note: "The flat steps at both ends, level with the floors."
+  steps_incline:
+    op: "for_each"
+    plane: "xz"
+    args:
+      items: "for i in 1..n return i"
+      as: "i"
+      do: "extrude(polygon([[xf + (i - 1) * t, (i - 1) * rs - st], [xf + (i - 1) * t, i * rs], [xf + i * t, i * rs], [xf + i * t, i * rs - st]]), -sw / 2, sw / 2)"
+    note: "One step on the incline: a tread at the height of its riser, its underside on the truss line. Each step touches the next one at the face of its riser."
+  comb_plates:
+    op: "union"
+    args:
+      items: "[box([0, -sw / 2, -st], [c, sw / 2, 0]), box([len_x - c, -sw / 2, rise_h - st], [len_x, sw / 2, rise_h])]"
+    note: "Comb plate at each landing, on the truss and against the first and last step."
+  side_profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "side_pts"
+  side_panels:
+    op: "union"
+    plane: "xz"
+    args:
+      items: "[extrude(side_profile, sw / 2, ht), extrude(side_profile, -ht, -sw / 2)]"
+    note: "Side panels either side of the steps, from the truss top to the top of the deck."
+  skirt_panels:
+    op: "union"
+    plane: "xz"
+    args:
+      items: "[extrude(side_profile, sw / 2, sw / 2 + skirt_w), extrude(side_profile, -sw / 2 - skirt_w, -sw / 2)]"
+    note: "High detail: the skirt next to the steps."
+  deck_panels:
+    op: "union"
+    plane: "xz"
+    args:
+      items: "[extrude(side_profile, sw / 2 + skirt_w, ht), extrude(side_profile, -ht, -sw / 2 - skirt_w)]"
+    note: "High detail: the balustrade base outside the skirt."
+  glass_profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "glass_pts"
+  glass_panels:
+    op: "union"
+    plane: "xz"
+    when: "balustrade = \"glass\""
+    args:
+      items: "[extrude(glass_profile, yg - pt / 2, yg + pt / 2), extrude(glass_profile, -yg - pt / 2, -yg + pt / 2)]"
+  solid_panels:
+    op: "union"
+    plane: "xz"
+    when: "balustrade = \"panel\""
+    args:
+      items: "[extrude(glass_profile, yg - pt / 2, yg + pt / 2), extrude(glass_profile, -yg - pt / 2, -yg + pt / 2)]"
+  rail_profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "rail_pts"
+  handrails:
+    op: "union"
+    plane: "xz"
+    args:
+      items: "[extrude(rail_profile, yg - hr_w / 2, yg + hr_w / 2), extrude(rail_profile, -yg - hr_w / 2, -yg + hr_w / 2)]"
+    note: "Moving handrail on top of each balustrade, straight over the whole length; returns and newels are not drawn."
+  supports:
+    op: "union"
+    args:
+      items: "[box([0, -ht, -st - td - support_depth], [sup_len, ht, -st - td]), box([len_x - sup_len, -ht, rise_h - st - td - support_depth], [len_x, ht, rise_h - st - td])]"
+    note: "Steel bearing block under each truss end."
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[0, -ht]"
+      max: "[len_x, ht]"
+  plan_steps_area:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[0, -sw / 2]"
+      max: "[len_x, sw / 2]"
+  plan_step_lines:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "step_xs"
+      as: "x"
+      do: "line([x, -sw / 2], [x, sw / 2])"
+    note: "One line at the front of each step: flat steps, steps on the incline, flat steps."
+  plan_comb_low:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[0, -sw / 2]"
+      max: "[c, sw / 2]"
+  plan_comb_up:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[len_x - c, -sw / 2]"
+      max: "[len_x, sw / 2]"
+  plan_rail_left:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[0, yg]"
+      end: "[len_x, yg]"
+  plan_rail_right:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[0, -yg]"
+      end: "[len_x, -yg]"
+  plan_arrow_shaft:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[xm - 0.5, 0]"
+      end: "[xm + 0.5, 0]"
+  plan_arrow_fwd:
+    op: "polyline"
+    plane: "xy"
+    when: "direction != \"down\""
+    args:
+      points: "[[xm + 0.35, -0.1], [xm + 0.5, 0], [xm + 0.35, 0.1]]"
+  plan_arrow_back:
+    op: "polyline"
+    plane: "xy"
+    when: "direction != \"up\""
+    args:
+      points: "[[xm - 0.35, -0.1], [xm - 0.5, 0], [xm - 0.35, 0.1]]"
+  plan_open_upper:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[x_up0, -open_y]"
+      max: "[len_x, open_y]"
+    note: "Slab opening above the steps: from where the headroom needs it to the upper landing edge, where the comb plate ends."
+  plan_open_lower:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[0, -open_y]"
+      max: "[x_pit, open_y]"
+    note: "Pit under the lower landing: from the lower comb plate edge to where the truss underside meets the floor."
+  plan_free_lower:
+    op: "rectangle"
+    plane: "xy"
+    when: "free_zone > 0"
+    args:
+      min: "[-free_zone, -ht]"
+      max: "[0, ht]"
+  plan_free_upper:
+    op: "rectangle"
+    plane: "xy"
+    when: "free_zone > 0"
+    args:
+      min: "[len_x, -ht]"
+      max: "[len_x + free_zone, ht]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[xm, 0.25]"
+      value: "code_text"
+      height: "0.0025"
+  plan_symbol:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[xm, -0.25]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "truss"
+        material: "truss_material"
+        part: "Truss"
+      - geometry: "steps_flat"
+        material: "step_material"
+        part: "Steps"
+      - geometry: "steps_incline"
+        material: "step_material"
+        part: "Steps"
+      - geometry: "comb_plates"
+        material: "step_material"
+        part: "Comb plates"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "truss"
+        material: "truss_material"
+        part: "Truss"
+      - geometry: "steps_flat"
+        material: "step_material"
+        part: "Steps"
+      - geometry: "steps_incline"
+        material: "step_material"
+        part: "Steps"
+      - geometry: "comb_plates"
+        material: "step_material"
+        part: "Comb plates"
+      - geometry: "side_panels"
+        material: "panel_material"
+        part: "Side panels"
+      - geometry: "glass_panels"
+        material: "glass_material"
+        part: "Balustrade"
+      - geometry: "solid_panels"
+        material: "panel_material"
+        part: "Balustrade"
+      - geometry: "handrails"
+        material: "handrail_material"
+        part: "Handrails"
+      - geometry: "supports"
+        material: "truss_material"
+        part: "Bearing blocks"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "truss"
+        material: "truss_material"
+        part: "Truss"
+      - geometry: "steps_flat"
+        material: "step_material"
+        part: "Steps"
+      - geometry: "steps_incline"
+        material: "step_material"
+        part: "Steps"
+      - geometry: "comb_plates"
+        material: "step_material"
+        part: "Comb plates"
+      - geometry: "skirt_panels"
+        material: "panel_material"
+        part: "Skirts"
+      - geometry: "deck_panels"
+        material: "panel_material"
+        part: "Balustrade base"
+      - geometry: "glass_panels"
+        material: "glass_material"
+        part: "Balustrade"
+      - geometry: "solid_panels"
+        material: "panel_material"
+        part: "Balustrade"
+      - geometry: "handrails"
+        material: "handrail_material"
+        part: "Handrails"
+      - geometry: "supports"
+        material: "truss_material"
+        part: "Bearing blocks"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_arrow_shaft"
+        class: "projected"
+      - geometry: "plan_arrow_fwd"
+        class: "projected"
+      - geometry: "plan_arrow_back"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_step_lines"
+        class: "projected"
+      - geometry: "plan_rail_left"
+        class: "projected"
+      - geometry: "plan_rail_right"
+        class: "projected"
+      - geometry: "plan_arrow_shaft"
+        class: "projected"
+      - geometry: "plan_arrow_fwd"
+        class: "projected"
+      - geometry: "plan_arrow_back"
+        class: "projected"
+      - geometry: "plan_open_upper"
+        class: "annotation"
+        role: "opening"
+      - geometry: "plan_open_lower"
+        class: "annotation"
+        role: "opening"
+      - geometry: "plan_free_lower"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_free_upper"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_steps_area"
+        class: "projected"
+      - geometry: "plan_comb_low"
+        class: "projected"
+      - geometry: "plan_comb_up"
+        class: "projected"
+      - geometry: "plan_step_lines"
+        class: "projected"
+      - geometry: "plan_rail_left"
+        class: "projected"
+      - geometry: "plan_rail_right"
+        class: "projected"
+      - geometry: "plan_arrow_shaft"
+        class: "projected"
+      - geometry: "plan_arrow_fwd"
+        class: "projected"
+      - geometry: "plan_arrow_back"
+        class: "projected"
+      - geometry: "plan_open_upper"
+        class: "annotation"
+        role: "opening"
+      - geometry: "plan_open_lower"
+        class: "annotation"
+        role: "opening"
+      - geometry: "plan_free_lower"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_free_upper"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+host:
+  is_host: false
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the lower comb plate front edge at the finished floor of the lower level. x runs along the escalator towards the upper level, y across, z up."
+  slab_opening:
+    note: "plan_open_upper (upper slab, from where the headroom needs it to the upper landing edge) and plan_open_lower (pit under the lower landing) are the outlines the application cuts. They start and end on the comb plate edges (x = 0 and x = the upper end of the object) and are the truss width plus the opening margin on each side."
+  clearance: "plan_free_lower and plan_free_upper (annotation zones at each landing, used for clash checks; not exported as geometry)"
+materials:
+  - "steel"
+  - "aluminium"
+  - "stainless_steel"
+  - "glass"
+  - "plastic"
+ifc:
+  class: "IfcTransportElement"
+  predefinedType: "ESCALATOR"
+  parameter_pset: "OPO_Parameters"
