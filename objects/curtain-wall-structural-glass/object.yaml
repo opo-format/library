@@ -1,10 +1,21 @@
 id: "curtain-wall-structural-glass"
 name: "Structural glass façade (glass fins, point-fixed)"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "O-18"
-ifc:
-  class: "IfcCurtainWall"
+description: "Frameless glass wall on a drawn straight baseline: large laminated glass panes with butt joints, stabilised by laminated glass fins behind (or in front of) the joints, with floor and head channels (shoes) and joint clamps bolted through the joints to the fins. Panes are the swappable curtain-wall-panel object. The panes fit exactly in the channels (no gap, no overlap), the fins start where the channels end and the clamps sit on the face opposite the fin. One straight run only in this version: corners, cable nets, splices and spider fittings are not modelled. Every default is an illustrative design value, not a maker or norm value; structural glass design is the engineer's job (CEN/TS 19100)."
+tags:
+  - "curtain wall"
+  - "facade"
+  - "structural glass"
+  - "glass fin"
+template: "IfcCurtainWall"
+references:
+  - ref: "ifc-4.3-add2-ifccurtainwall"
+    role: "IFC parameters"
+    used: "Class, USERDEFINED predefined type with the STRUCTURAL_GLASS object type, aggregation of panels, fins and accessories."
+
 sheet:
   scope: "Frameless, Apple-store-style glass walls: large laminated glass panes with **butt joints** (silicone), stabilised by **glass fins** (perpendicular glass beams) and/or a cable net or steel structure, fixed by **point fittings** (spider brackets, countersunk or clamp bolts), **linear clamps** or **structural bonding**. Floor and head channels (shoes), fin-to-pane connections, corner butt-glazing. Very tall single panes and laminated fin splices."
   ifc: "IfcCurtainWall · USERDEFINED (STRUCTURAL_GLASS) · glass panels IfcPlate CURTAIN_PANEL · fins IfcMember USERDEFINED (GLASS_FIN) · Fixings in IFC: spider fittings, clamps and slab brackets as `IfcDiscreteAccessory` (BRACKET for slab anchors and spiders, SHOE for floor and head channels; clamps USERDEFINED `ObjectType` CLAMP), bolts as `IfcMechanicalFastener` · BOLT / ANCHORBOLT."
@@ -13,3 +24,608 @@ sheet:
   lod: "medium: panes, fins, simple fitting blocks · high: spider arms and bolt heads, shoe channels, splice plates · plan: pane lines + fins (cut, hatched as glass) + fittings symbols."
   open_questions:
     - "Whether cable-net façades become their own object."
+
+parameters:
+  columns_mode:
+    type: "choice"
+    default: "module"
+    label: "Columns"
+    group: "Grid"
+    options:
+      - "module"
+      - "count"
+    option_labels:
+      module: "Panes of about one width (best division of the run)"
+      count: "A fixed number of panes along the run (1 is a single pane)"
+    description: "How the run is divided between the butt joints."
+  module:
+    type: "length"
+    default: {value: 1.8, status: "illustrative", note: "Illustrative pane width; real maximums come from the glass maker."}
+    label: "Pane width (target)"
+    group: "Grid"
+    limits:
+      min: 0.6
+      max: 4.0
+    visible: "columns_mode = \"module\""
+    description: "Target width; the panes are scaled to fit the run (best division)."
+  columns_count:
+    type: "integer"
+    default: 3
+    label: "Panes along the run"
+    group: "Grid"
+    limits:
+      min: 1
+      max: 40
+    visible: "columns_mode = \"count\""
+  rows_mode:
+    type: "choice"
+    default: "count"
+    label: "Rows"
+    group: "Grid"
+    options:
+      - "count"
+      - "size"
+    option_labels:
+      count: "A fixed number of rows over the height (1 is one pane floor to ceiling)"
+      size: "Rows of a fixed height from the bottom, the rest in a lower row at the top"
+    description: "How the height is divided between horizontal butt joints."
+  rows_count:
+    type: "integer"
+    default: 1
+    label: "Rows"
+    group: "Grid"
+    limits:
+      min: 1
+      max: 20
+    visible: "rows_mode = \"count\""
+  row_height:
+    type: "length"
+    default: {value: 3.0, status: "illustrative", note: "Illustrative row height."}
+    label: "Row height"
+    group: "Grid"
+    limits:
+      min: 0.6
+      max: 8.0
+    visible: "rows_mode = \"size\""
+  pane_layers:
+    type: "integer"
+    default: {value: 3, status: "illustrative", note: "Illustrative laminate build-up (3 layers); the maker or an engineer sets it."}
+    label: "Glass layers of a pane"
+    group: "Glazing"
+    limits:
+      min: 2
+      max: 6
+  layer_thickness:
+    type: "length"
+    default: {value: 0.012, status: "illustrative", note: "Illustrative 12 mm layers; check against the maker's range."}
+    label: "Glass layer thickness"
+    group: "Glazing"
+    limits:
+      min: 0.006
+      max: 0.025
+  interlayer_thickness:
+    type: "length"
+    default: {value: 0.0015, status: "to_verify", note: "Interlayer foil (PVB or ionoplast) thickness: take from the maker's data sheet."}
+    label: "Interlayer thickness"
+    group: "Glazing"
+    limits:
+      min: 0.0005
+      max: 0.005
+  butt_joint_width:
+    type: "length"
+    default: {value: 0.015, status: "to_verify", note: "The sheet suggests 15 to 20 mm; confirm with the sealant maker (EN norm for silicone glazing)."}
+    label: "Butt joint width"
+    group: "Glazing"
+    limits:
+      min: 0.006
+      max: 0.03
+    description: "Gap between panes, in both directions. The silicone in it is not modelled (the gap is left open, clamp bolts cross it)."
+  glass_material:
+    type: "material"
+    default: "glass"
+    label: "Glass"
+    group: "Materials"
+    options: "materials"
+  has_fins:
+    type: "boolean"
+    default: true
+    label: "Glass fins"
+    group: "Fins"
+    description: "A laminated glass fin behind (or in front of) every inner vertical joint, bonded to the panes by the clamps."
+  fin_side:
+    type: "choice"
+    default: "inside"
+    label: "Fin side"
+    group: "Fins"
+    visible: "has_fins"
+    options:
+      - "inside"
+      - "outside"
+    option_labels:
+      inside: "Inside (behind the panes)"
+      outside: "Outside (in front of the panes)"
+    description: "The side of the panes the fins stand on; the clamps are on the other side."
+  fin_depth:
+    type: "length"
+    default: {value: 0.3, status: "illustrative", note: "Illustrative; the engineer sets it from the span (rule of thumb below)."}
+    label: "Fin depth"
+    group: "Fins"
+    limits:
+      min: 0.05
+      max: 1.0
+    visible: "has_fins"
+  fin_layers:
+    type: "integer"
+    default: {value: 3, status: "illustrative", note: "Illustrative laminate build-up of the fin."}
+    label: "Fin plies"
+    group: "Fins"
+    limits:
+      min: 2
+      max: 6
+    visible: "has_fins"
+  fin_layer_thickness:
+    type: "length"
+    default: {value: 0.012, status: "illustrative", note: "Illustrative 12 mm plies."}
+    label: "Fin ply thickness"
+    group: "Fins"
+    limits:
+      min: 0.006
+      max: 0.025
+    visible: "has_fins"
+  fin_span_ratio:
+    type: "number"
+    default: {value: 15.0, status: "to_verify", note: "Rule of thumb only (warning); take it from the maker or leave it to the engineer under CEN/TS 19100."}
+    label: "Fin span to depth (at most)"
+    group: "Fins"
+    limits:
+      min: 5.0
+      max: 40.0
+    visible: "has_fins"
+  fitting_type:
+    type: "choice"
+    default: "clamp"
+    label: "Fittings"
+    group: "Fittings"
+    visible: "has_fins"
+    options:
+      - "none"
+      - "clamp"
+    option_labels:
+      none: "None"
+      clamp: "Joint clamp: a plate on the face opposite the fin, bolted through the joint to the fin"
+    description: "Spider fittings, countersunk bolts and structural bonding are not modelled in this version."
+  fitting_edge:
+    type: "length"
+    default: {value: 0.12, status: "illustrative", note: "Illustrative; the minimum edge distance is a maker value (below)."}
+    label: "Distance of a clamp from the pane edge"
+    group: "Fittings"
+    limits:
+      min: 0.04
+      max: 0.5
+    visible: "has_fins"
+    description: "From the pane edge to the centre of the clamp, at the bottom and at the top of each pane."
+  fitting_edge_min:
+    type: "length"
+    default: {value: 0.06, status: "to_verify", note: "Minimum edge distance of a point fixing: take it from the maker or the engineer (warning only)."}
+    label: "Smallest edge distance"
+    group: "Fittings"
+    limits:
+      min: 0.0
+      max: 0.3
+    visible: "has_fins"
+  fitting_size:
+    type: "length"
+    default: {value: 0.08, status: "illustrative", note: "Illustrative square plate."}
+    label: "Clamp plate size"
+    group: "Fittings"
+    limits:
+      min: 0.04
+      max: 0.3
+    visible: "has_fins"
+  fitting_thickness:
+    type: "length"
+    default: {value: 0.01, status: "illustrative", note: "Illustrative."}
+    label: "Clamp plate thickness"
+    group: "Fittings"
+    limits:
+      min: 0.004
+      max: 0.04
+    visible: "has_fins"
+  bolt_diameter:
+    type: "length"
+    default: {value: 0.01, status: "illustrative", note: "Illustrative; must be smaller than the butt joint."}
+    label: "Bolt diameter"
+    group: "Fittings"
+    limits:
+      min: 0.004
+      max: 0.03
+    visible: "has_fins"
+  fitting_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Fitting material"
+    group: "Materials"
+    options: "materials"
+  has_base_shoe:
+    type: "boolean"
+    default: true
+    label: "Floor channel (shoe)"
+    group: "Channels"
+    description: "A U channel in which the panes stand. Off: the panes stand on the base level."
+  has_head_channel:
+    type: "boolean"
+    default: true
+    label: "Head channel"
+    group: "Channels"
+    description: "A U channel over the panes. Off: the panes stop at the top level."
+  channel_depth:
+    type: "length"
+    default: {value: 0.1, status: "illustrative", note: "Illustrative overall height of a channel, floor included."}
+    label: "Channel depth"
+    group: "Channels"
+    limits:
+      min: 0.03
+      max: 0.3
+  channel_floor:
+    type: "length"
+    default: {value: 0.015, status: "illustrative", note: "Illustrative."}
+    label: "Channel floor thickness"
+    group: "Channels"
+    limits:
+      min: 0.005
+      max: 0.05
+  channel_wall:
+    type: "length"
+    default: {value: 0.015, status: "illustrative", note: "Illustrative. The slot is exactly as wide as the pane: gaskets and setting blocks are not modelled."}
+    label: "Channel cheek thickness"
+    group: "Channels"
+    limits:
+      min: 0.005
+      max: 0.05
+  channel_recess:
+    type: "length"
+    default: {value: 0.0, status: "illustrative", note: "Illustrative; 0 puts the channels on the floor and under the ceiling."}
+    label: "Recess into the floor and ceiling"
+    group: "Channels"
+    limits:
+      min: 0.0
+      max: 0.2
+    description: "How far the channels sink below the base level and above the top level. The panes then reach that much lower and higher."
+  channel_material:
+    type: "material"
+    default: "aluminium"
+    label: "Channel material"
+    group: "Materials"
+    options: "materials"
+  pane_max_width:
+    type: "length"
+    default: {value: 3.0, status: "to_verify", note: "Maker maximum of the glass supplier (warning only)."}
+    label: "Largest pane width"
+    group: "Limits"
+    limits:
+      min: 0.5
+      max: 8.0
+  pane_max_height:
+    type: "length"
+    default: {value: 6.0, status: "to_verify", note: "Maker maximum of the glass supplier (warning only)."}
+    label: "Largest pane height"
+    group: "Limits"
+    limits:
+      min: 0.5
+      max: 15.0
+  panel_classes:
+    type: "component"
+    interface: "panel"
+    default: null
+    label: "Panes"
+    group: "Components"
+    classes:
+      vision: "opo-format.org/library/objects/curtain-wall-panel"
+      default: "opo-format.org/library/objects/curtain-wall-panel"
+slots:
+  surface:
+    type: "surface"
+    default:
+      baseline: [[0.0, 0.0], [5.4, 0.0]]
+      base: 0.0
+      top: 3.6
+    description: "One straight baseline in plan (the centre of the glass, front to the right) with the base and top levels of the floor and the ceiling the channels are fixed to. Base and top are the floor and ceiling, not the glass: the glass reaches into the channels."
+  overrides:
+    type: "overrides"
+    default: []
+    description: "Edits of this placed wall: a pane given another object, or `component: null` for an open cell (the fins and clamps stay)."
+rules:
+  derived:
+    r_rec:
+      expr: "channel_recess"
+      note: "How far the channels sink into the floor and rise into the ceiling."
+    p0x: "surface.baseline[1][1]"
+    p0y: "surface.baseline[1][2]"
+    dx_raw: "surface.baseline[2][1] - surface.baseline[1][1]"
+    dy_raw: "surface.baseline[2][2] - surface.baseline[1][2]"
+    run_length:
+      expr: "sqrt(dx_raw * dx_raw + dy_raw * dy_raw)"
+      note: "Length of the one straight run; the panes and the channels span it exactly."
+    dx: "dx_raw / run_length"
+    dy: "dy_raw / run_length"
+    ang:
+      expr: "atan2(dy_raw, dx_raw)"
+      note: "Turn of the wall from the x axis, in degrees. The channels, fins and clamps are built along x with the front towards -y and turned by this."
+    pane_t:
+      expr: "pane_layers * layer_thickness + (pane_layers - 1) * interlayer_thickness"
+      note: "Thickness of a laminated pane."
+    fin_t:
+      expr: "fin_layers * fin_layer_thickness + (fin_layers - 1) * interlayer_thickness"
+      note: "Thickness of a laminated fin."
+    base: "surface.base"
+    top: "surface.top"
+    zb:
+      expr: "base - channel_recess"
+      note: "Underside of the floor channel."
+    zt:
+      expr: "top + channel_recess"
+      note: "Top side of the head channel."
+    gb:
+      expr: "if has_base_shoe then zb + channel_floor else base"
+      note: "Bottom of the glass: on the floor of the channel, or on the base level."
+    gt:
+      expr: "if has_head_channel then zt - channel_floor else top"
+      note: "Top of the glass: against the underside of the head channel's floor, or at the top level."
+    fb:
+      expr: "if has_base_shoe then zb + channel_depth else gb"
+      note: "Where the fins start: at the top edge of the floor channel, so they never run into its cheeks."
+    ft:
+      expr: "if has_head_channel then zt - channel_depth else gt"
+      note: "Where the fins end: at the lower edge of the head channel."
+    pane_h: "gt - gb"
+    fin_on: "has_fins"
+    fit_on: "has_fins and fitting_type = \"clamp\""
+    fin_a0:
+      expr: "if fin_side = \"inside\" then -pane_t / 2 - fin_depth else pane_t / 2"
+      note: "Distance of the fin's far face from the wall line, positive to the front (outside): a fin touches the pane face it stands on."
+    fin_a1: "if fin_side = \"inside\" then -pane_t / 2 else pane_t / 2 + fin_depth"
+    plate_a0:
+      expr: "if fin_side = \"inside\" then pane_t / 2 else -pane_t / 2 - fitting_thickness"
+      note: "Clamp plates sit on the face of the panes opposite the fin."
+    plate_a1: "if fin_side = \"inside\" then pane_t / 2 + fitting_thickness else -pane_t / 2"
+    row_est:
+      expr: "if rows_mode = \"count\" then pane_h / rows_count else row_height"
+      note: "Height of a full row of panes."
+    col_est:
+      expr: "if columns_mode = \"count\" then run_length / columns_count else module"
+      note: "Width of a pane (the target width when the run is divided on a module)."
+  checks:
+    one_straight_run:
+      expr: "surface.face = null and count(surface.baseline) = 2"
+      severity: "error"
+      message: "This object is one straight run of glass: give a baseline of two points. Corners (butt-glazed) are not modelled yet."
+    clear_height:
+      expr: "ft > fb and pane_h > 0.3"
+      severity: "error"
+      message: "The channels leave no clear height for the fins and panes: lower the channel depth or raise the wall."
+    bolt_in_joint:
+      expr: "fit_on = false or bolt_diameter < butt_joint_width - 0.002"
+      severity: "error"
+      message: "The bolt must be at least 2 mm thinner than the butt joint it passes through, or it would run into the glass."
+    clamp_on_pane:
+      expr: "fit_on = false or fitting_edge >= fitting_size / 2"
+      severity: "error"
+      message: "The clamp plate would run past the edge of the pane (a plate of the next row would meet it): the edge distance must be at least half the plate size."
+    clamps_fit_row:
+      expr: "fit_on = false or row_est >= 2 * fitting_edge + fitting_size"
+      severity: "error"
+      message: "A row of panes is too low for a clamp at the bottom and one at the top: lower the edge distance or the plate size, or use fewer rows."
+    pane_width_max:
+      expr: "col_est <= pane_max_width"
+      severity: "warning"
+      message: "A pane is wider than the largest pane width (a maker value still to verify)."
+    pane_height_max:
+      expr: "row_est <= pane_max_height"
+      severity: "warning"
+      message: "A pane is higher than the largest pane height (a maker value still to verify)."
+    clamp_edge_distance:
+      expr: "fit_on = false or fitting_edge >= fitting_edge_min"
+      severity: "warning"
+      message: "A clamp is closer to the pane edge than the smallest edge distance (a maker value still to verify)."
+    fin_depth_rule:
+      expr: "fin_on = false or (ft - fb) / fin_depth <= fin_span_ratio"
+      severity: "warning"
+      message: "The fin is shallow for its height (rule of thumb only). Structural glass design under CEN/TS 19100 is the engineer's job."
+recipe:
+  g:
+    op: "grid"
+    args:
+      surface: "{baseline: surface.baseline, base: gb, top: gt}"
+      u: "if columns_mode = \"count\" then {pattern: [{size: columns_count}], distribution: \"count\"} else {pattern: [{size: module, flexible: true}], distribution: \"best_division\"}"
+      v: "if rows_mode = \"size\" then {pattern: [{size: row_height, cls: \"vision\"}], distribution: \"fixed\", origin: \"start\", infill: \"partial\"} else {pattern: [{size: rows_count, cls: \"vision\"}], distribution: \"count\"}"
+      overrides: "overrides"
+      widths: "{mullion: butt_joint_width, transom: butt_joint_width, bar: butt_joint_width, jamb: 0, head: 0, sill: 0, corner: 0, corner_inside: 0}"
+    note: "Panes between butt joints; no frame members. The joint width is the gap between panes, the wall ends and the top and bottom edges are free (the channels hold them)."
+  panels:
+    op: "for_each"
+    args:
+      items: "pieces(g)"
+      as: "c"
+      do: "if c.empty = true or c.subdivided = true or c.cls = \"empty\" then null else instance(if c.component != null then c.component else component_for(panel_classes, c.cls), if c.values != null then c.values else {kind: \"vision\", glass_thickness: pane_t, glass_shift: 0, glass_material: glass_material}, {outline: c.panel_outline, voids: c.voids, normal: c.normal, insets: c.insets})"
+    note: "One laminated pane per cell, as thick as the slot of the channels."
+  base_shoe_local:
+    op: "union"
+    when: "has_base_shoe"
+    args:
+      items: "[box([0, -(pane_t / 2 + channel_wall), zb], [run_length, pane_t / 2 + channel_wall, zb + channel_floor]), box([0, -(pane_t / 2 + channel_wall), zb + channel_floor], [run_length, -pane_t / 2, zb + channel_depth]), box([0, pane_t / 2, zb + channel_floor], [run_length, pane_t / 2 + channel_wall, zb + channel_depth])]"
+    note: "U channel along the wall (x along the run, front towards -y): a floor and two cheeks, the slot exactly the thickness of the pane."
+  base_shoe_turned:
+    op: "rotate"
+    when: "has_base_shoe"
+    args:
+      geometry: "base_shoe_local"
+      center: "[0, 0, 0]"
+      angle: "ang"
+      axis: "[0, 0, 1]"
+  base_shoe:
+    op: "move"
+    when: "has_base_shoe"
+    args:
+      geometry: "base_shoe_turned"
+      by: "[p0x, p0y, 0]"
+  head_channel_local:
+    op: "union"
+    when: "has_head_channel"
+    args:
+      items: "[box([0, -(pane_t / 2 + channel_wall), zt - channel_floor], [run_length, pane_t / 2 + channel_wall, zt]), box([0, -(pane_t / 2 + channel_wall), zt - channel_depth], [run_length, -pane_t / 2, zt - channel_floor]), box([0, pane_t / 2, zt - channel_depth], [run_length, pane_t / 2 + channel_wall, zt - channel_floor])]"
+    note: "The same channel upside down under the ceiling."
+  head_channel_turned:
+    op: "rotate"
+    when: "has_head_channel"
+    args:
+      geometry: "head_channel_local"
+      center: "[0, 0, 0]"
+      angle: "ang"
+      axis: "[0, 0, 1]"
+  head_channel:
+    op: "move"
+    when: "has_head_channel"
+    args:
+      geometry: "head_channel_turned"
+      by: "[p0x, p0y, 0]"
+  fins:
+    op: "for_each"
+    when: "fin_on"
+    args:
+      items: "flatten(for r in runs(g) return if r.cls = \"mullion\" and r.direction = \"v\" and r.path[1][3] < gb + 0.001 then [{s: (r.path[1][1] - p0x) * dx + (r.path[1][2] - p0y) * dy}] else [])"
+      as: "c"
+      do: "move(rotate(box([c.s - fin_t / 2, -fin_a1, fb], [c.s + fin_t / 2, -fin_a0, ft]), [0, 0, 0], ang, [0, 0, 1]), [p0x, p0y, 0])"
+    note: "A laminated fin centred on every inner vertical joint (one for the whole height, not one per row), against the face of the panes, between the channels."
+  plates:
+    op: "for_each"
+    when: "fit_on"
+    args:
+      items: "flatten(for p in pieces(g) return if p.empty = true or p.cls = \"empty\" or (p.panel_outline[1][1] - p0x) * dx + (p.panel_outline[1][2] - p0y) * dy < 0.001 then [] else [{s: (p.panel_outline[1][1] - p0x) * dx + (p.panel_outline[1][2] - p0y) * dy - butt_joint_width / 2, z: max(p.panel_outline[1][3] + fitting_edge, fb + fitting_size / 2)}, {s: (p.panel_outline[1][1] - p0x) * dx + (p.panel_outline[1][2] - p0y) * dy - butt_joint_width / 2, z: min(p.panel_outline[4][3] - fitting_edge, ft - fitting_size / 2)}])"
+      as: "c"
+      do: "move(rotate(box([c.s - fitting_size / 2, -plate_a1, c.z - fitting_size / 2], [c.s + fitting_size / 2, -plate_a0, c.z + fitting_size / 2]), [0, 0, 0], ang, [0, 0, 1]), [p0x, p0y, 0])"
+    note: "A clamp plate on the face opposite the fin, across the joint, near the bottom and the top of each pane next to an inner joint, kept clear of the channels."
+  bolts:
+    op: "for_each"
+    when: "fit_on"
+    args:
+      items: "flatten(for p in pieces(g) return if p.empty = true or p.cls = \"empty\" or (p.panel_outline[1][1] - p0x) * dx + (p.panel_outline[1][2] - p0y) * dy < 0.001 then [] else [{s: (p.panel_outline[1][1] - p0x) * dx + (p.panel_outline[1][2] - p0y) * dy - butt_joint_width / 2, z: max(p.panel_outline[1][3] + fitting_edge, fb + fitting_size / 2)}, {s: (p.panel_outline[1][1] - p0x) * dx + (p.panel_outline[1][2] - p0y) * dy - butt_joint_width / 2, z: min(p.panel_outline[4][3] - fitting_edge, ft - fitting_size / 2)}])"
+      as: "c"
+      do: "move(rotate(cylinder([c.s, pane_t / 2, c.z], [c.s, -pane_t / 2, c.z], bolt_diameter / 2), [0, 0, 0], ang, [0, 0, 1]), [p0x, p0y, 0])"
+    note: "The bolt runs through the butt joint, from the fin to the clamp plate; it touches neither pane."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panels"
+        material: glass_material
+        part: "Panes"
+      - geometry: "fins"
+        material: glass_material
+        part: "Fins"
+      - geometry: "base_shoe"
+        material: channel_material
+        part: "Floor channel"
+      - geometry: "head_channel"
+        material: channel_material
+        part: "Head channel"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panels"
+        material: glass_material
+        part: "Panes"
+      - geometry: "fins"
+        material: glass_material
+        part: "Fins"
+      - geometry: "base_shoe"
+        material: channel_material
+        part: "Floor channel"
+      - geometry: "head_channel"
+        material: channel_material
+        part: "Head channel"
+      - geometry: "plates"
+        material: fitting_material
+        part: "Clamp plates"
+  model.high:
+    context: "model"
+    lod: "high"
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panels"
+        material: glass_material
+        part: "Panes"
+      - geometry: "fins"
+        material: glass_material
+        part: "Fins"
+      - geometry: "base_shoe"
+        material: channel_material
+        part: "Floor channel"
+      - geometry: "head_channel"
+        material: channel_material
+        part: "Head channel"
+      - geometry: "plates"
+        material: fitting_material
+        part: "Clamp plates"
+      - geometry: "bolts"
+        material: fitting_material
+        part: "Bolts"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "cut"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "cut_or_project"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "cut_or_project"
+host:
+  is_host: false
+  level: "Base and top levels of the surface input (the floor and the ceiling the channels are fixed to)."
+  nested:
+    objects:
+      - "opo-format.org/library/objects/curtain-wall-panel"
+    note: "Default panel object; another can be chosen per pane."
+materials:
+  - "glass"
+  - "aluminium"
+  - "stainless_steel"
+ifc:
+  class: "IfcCurtainWall"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "\"STRUCTURAL_GLASS\""
+  parameter_pset: "OPO_Parameters"
+  decomposition: "IfcCurtainWall aggregating one IfcPlate (CURTAIN_PANEL) per pane, one IfcMember per fin and the channels and clamps (IfcRelAggregates)."
