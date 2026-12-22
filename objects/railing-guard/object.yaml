@@ -355,6 +355,16 @@ parameters:
     limits:
       min: 0.04
       max: 0.5
+  post_gap:
+    type: "length"
+    default: 0.0
+    label: "Gap from the post face"
+    group: "Infill"
+    visible: "infill = \"balusters\" and with_posts and mount != \"wall\""
+    limits:
+      min: 0.0
+      max: 0.3
+    description: "The clear distance from the face of a post to the nearest baluster, for the even, start, middle and end spreads. 0: as before (the same as the gaps between balusters, or the clear gap)."
   baluster_spread:
     type: "choice"
     default: "even"
@@ -801,14 +811,15 @@ rules:
       expr: "for b in bays return b.b - b.a - (if has_posts then post_w else 0)"
       note: "Clear length of each bay between the faces of its posts."
     bal_gcl: "bal_pitch - infill_w"
+    pgap: "if post_gap > 0 then post_gap else bal_gcl"
     bay_n:
-      expr: "for f in bay_free return if baluster_spread = \"even\" then max(0, ceiling((f - bal_gcl) / bal_pitch)) else max(0, floor((f - bal_gcl) / bal_pitch))"
+      expr: "for f in bay_free return if baluster_spread = \"even\" then max(0, ceiling((f - 2 * pgap + bal_gcl) / bal_pitch)) else max(0, floor((f - 2 * pgap + bal_gcl) / bal_pitch))"
       note: "Balusters in each bay. Evenly: the fewest that keep every opening, post to baluster included, within the clear gap. Otherwise as many as fit at the spacing."
     bay_pc:
-      expr: "for k in 1..count(bays) return if baluster_spread = \"even\" then max(0, (bay_free[k] - bay_n[k] * infill_w) / (bay_n[k] + 1)) + infill_w else bal_pitch"
+      expr: "for k in 1..count(bays) return if baluster_spread = \"even\" then (if post_gap > 0 and bay_n[k] > 1 then max(0, bay_free[k] - 2 * post_gap - bay_n[k] * infill_w) / (bay_n[k] - 1) + infill_w else max(0, (bay_free[k] - bay_n[k] * infill_w) / (bay_n[k] + 1)) + infill_w) else bal_pitch"
       note: "Centre-to-centre distance of the balusters in each bay."
     bay_c0:
-      expr: "for k in 1..count(bays) return if baluster_spread = \"even\" then bay_pc[k] - infill_w / 2 else if baluster_spread = \"start\" then bal_gcl + infill_w / 2 else if baluster_spread = \"end\" then bay_free[k] - bal_gcl - infill_w / 2 - (bay_n[k] - 1) * bal_pitch else bay_free[k] / 2 - (bay_n[k] - 1) * bal_pitch / 2"
+      expr: "for k in 1..count(bays) return if baluster_spread = \"even\" then (if post_gap > 0 and bay_n[k] > 1 then post_gap + infill_w / 2 else bay_pc[k] - infill_w / 2) else if baluster_spread = \"start\" then pgap + infill_w / 2 else if baluster_spread = \"end\" then bay_free[k] - pgap - infill_w / 2 - (bay_n[k] - 1) * bal_pitch else bay_free[k] / 2 - (bay_n[k] - 1) * bal_pitch / 2"
       note: "Distance from the face of the first post to the centre of the first baluster of each bay."
     bay_o:
       expr: "for k in 1..count(bays) return if bay_n[k] < 1 then max(0, bay_free[k]) else max(bay_c0[k] - infill_w / 2, bay_free[k] - bay_c0[k] - (bay_n[k] - 1) * bay_pc[k] - infill_w / 2, if bay_n[k] > 1 then bay_pc[k] - infill_w else 0)"
