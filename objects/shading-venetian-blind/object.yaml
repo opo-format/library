@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "S-03"
-description: "Retractable slat blind on the outside face of a window or door: a headbox (exposed above the opening, concealed in the lintel, or none), slats (flat, curved C or Z profile) at a set tilt angle, two guide rails or guide wires, and a bottom rail. The blind hangs from the head of the opening down to a lowered fraction of its height; fully lowered, its bottom rail rests on the sill line, so the sill and anything below it stay clear. Every part starts on the host's outer face or on the neighbouring part, with no gaps and no overlaps; a concealed headbox cuts exactly its own slot in the lintel. All sizes are illustrative design values, not maker or norm values."
+description: "Retractable slat blind on the outside face of a window or door: a headbox (exposed above the opening, concealed in the lintel, or none), slats (flat, curved C or Z profile) at a set tilt angle, two guide rails or guide wires, and a bottom rail. The blind hangs from the head of the opening down to a lowered fraction of its height; fully lowered, its bottom rail rests on the sill line, so the sill and anything below it stay clear. Every part starts on the host's outer face or on the neighbouring part, with no gaps and no overlaps; a concealed headbox cuts exactly its own slot in the lintel. The status of each size (illustrative or to verify) is in its status field; none is a maker or norm value."
 tags:
   - "shading"
   - "blind"
@@ -26,22 +26,22 @@ sheet:
 parameters:
   width:
     type: "length"
-    default: 1.2
+    default: {value: 1.2, status: illustrative, note: "Illustrative default."}
     label: "Width"
     group: "Size"
     limits:
       min: 0.3
       max: 6
-    description: "Overall width of the blind, outside the guides, centred on the opening. Illustrative default."
+    description: "Overall width of the blind, outside the guides, centred on the opening."
   height:
     type: "length"
-    default: 1.2
+    default: {value: 1.2, status: illustrative, note: "Illustrative default."}
     label: "Height"
     group: "Size"
     limits:
       min: 0.3
       max: 6
-    description: "Height from the sill line to the head of the opening, under the headbox. Illustrative default."
+    description: "Height from the sill line to the head of the opening, under the headbox."
   sill_height:
     type: "length"
     default: 0.9
@@ -75,32 +75,30 @@ parameters:
       Z: "Z profile"
   slat_width:
     type: "length"
-    default: 0.08
+    default: {value: 0.08, status: to_verify, note: "Illustrative default; common slat widths of 60, 80 and 90 mm are to verify against public maker data."}
     label: "Slat width"
     group: "Slats"
     limits:
       min: 0.03
       max: 0.15
-    description: "Illustrative default; common slat widths of 60, 80 and 90 mm are to_verify against public maker data."
   slat_thickness:
     type: "length"
-    default: 0.001
+    default: {value: 0.001, status: to_verify, note: "Illustrative default, to verify."}
     label: "Slat thickness"
     group: "Slats"
     limits:
       min: 0.0003
       max: 0.01
-    description: "Illustrative default, to_verify."
   slat_rise:
     type: "length"
-    default: 0.008
+    default: {value: 0.008, status: to_verify, note: "Illustrative default, to verify."}
     label: "Slat curve rise"
     group: "Slats"
     visible: "slat_profile != \"flat\""
     limits:
       min: 0.001
       max: 0.05
-    description: "Height of the C curve or the Z step. Illustrative default, to_verify."
+    description: "Height of the C curve or the Z step."
   slat_angle:
     type: "angle"
     default: 30.0
@@ -135,34 +133,32 @@ parameters:
       wires: "Guide wires"
   rail_width:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify."}
     label: "Guide rail width"
     group: "Guides"
     visible: "guide = \"rails\""
     limits:
       min: 0.01
       max: 0.15
-    description: "Illustrative default, to_verify."
   rail_depth:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify."}
     label: "Guide rail depth"
     group: "Guides"
     visible: "guide = \"rails\""
     limits:
       min: 0.01
       max: 0.15
-    description: "Illustrative default, to_verify."
   wire_diameter:
     type: "length"
-    default: 0.004
+    default: {value: 0.004, status: to_verify, note: "Illustrative default, to verify."}
     label: "Guide wire size"
     group: "Guides"
     visible: "guide = \"wires\""
     limits:
       min: 0.002
       max: 0.02
-    description: "Drawn as a square wire of this size. Illustrative default, to_verify."
+    description: "Drawn as a square wire of this size."
   box:
     type: "choice"
     default: "exposed"
@@ -178,55 +174,52 @@ parameters:
       none: "None"
   box_height:
     type: "length"
-    default: 0.15
+    default: {value: 0.15, status: to_verify, note: "Illustrative default, to verify."}
     label: "Headbox height"
     group: "Headbox"
     visible: "box != \"none\""
     limits:
       min: 0.05
       max: 0.5
-    description: "Illustrative default, to_verify. The stack height of a real blind is derived from the blind height and slat width using maker data (to collect)."
+    description: "The stack height of a real blind is derived from the blind height and slat width using maker data (to collect)."
   box_depth:
     type: "length"
-    default: 0.12
+    default: {value: 0.12, status: to_verify, note: "Illustrative default, to verify."}
     label: "Headbox depth"
     group: "Headbox"
     visible: "box != \"none\""
     limits:
       min: 0.05
       max: 0.5
-    description: "Illustrative default, to_verify."
   packed_thickness:
     type: "length"
-    default: 0.003
+    default: {value: 0.003, status: to_verify, note: "Illustrative default, to verify."}
     label: "Packed thickness per slat"
     group: "Headbox"
     visible: "box != \"none\""
     limits:
       min: 0.0005
       max: 0.02
-    description: "Stack height per slat when raised, used only for the headbox fit check. Illustrative default, to_verify."
+    description: "Stack height per slat when raised, used only for the headbox fit check."
   bottom_rail_height:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify."}
     label: "Bottom rail height"
     group: "Slats"
     limits:
       min: 0.01
       max: 0.1
-    description: "Illustrative default, to_verify."
   bottom_rail_depth:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify."}
     label: "Bottom rail depth"
     group: "Slats"
     limits:
       min: 0.01
       max: 0.15
-    description: "Illustrative default, to_verify."
   wind_class:
     type: "choice"
-    default: "unspecified"
+    default: {value: "unspecified", status: to_verify, note: "No class is entered: the class values and their wind pressures (EN 13659) are to verify against the maker's data."}
     label: "Wind resistance class"
     group: "Data"
     options:
@@ -238,14 +231,13 @@ parameters:
       - "4"
       - "5"
       - "6"
-    description: "Data only (EN 13659 wind resistance classes). It does not change the geometry. The class values and their wind pressures are to_verify; none is entered."
+    description: "Data only (EN 13659 wind resistance classes). It does not change the geometry."
   body_material:
     type: "material"
-    default: "aluminium"
+    default: {value: "aluminium", status: illustrative, note: "Illustrative default."}
     label: "Material"
     group: "Materials"
     options: "materials"
-    description: "Illustrative default."
 rules:
   derived:
     x0: "-width / 2"
