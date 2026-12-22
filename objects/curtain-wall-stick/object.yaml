@@ -91,10 +91,12 @@ parameters:
       - "storeys"
       - "count"
       - "size"
+      - "sections"
     option_labels:
       storeys: "A spandrel and a vision zone in every storey"
       count: "A fixed number over the whole height (1 is a single cell)"
       size: "Cells of a fixed height, the rest in a cell at one end"
+      sections: "A lower part and an upper part, each with a spandrel and a vision zone of its own height"
     description: "How the height is divided between the transoms."
   rows_count:
     type: "integer"
@@ -130,6 +132,36 @@ parameters:
       start: "The bottom"
       center: "The middle"
       end: "The top"
+  lower_height:
+    type: "length"
+    default: 3.3
+    label: "Height of the lower part"
+    group: "Grid"
+    visible: "rows_mode = \"sections\""
+    limits:
+      min: 0.6
+      max: 12.0
+    description: "The wall from its base up to this height is the lower part; the rest is the upper part (proposal 0031, `layout` with sections). A part may be lower than the storey height minimum."
+  lower_spandrel:
+    type: "length"
+    default: 0.9
+    label: "Spandrel height of the lower part"
+    group: "Grid"
+    visible: "rows_mode = \"sections\""
+    limits:
+      min: 0.0
+      max: 2.0
+    description: "Opaque zone at the bottom of the lower part; 0 for full-height vision."
+  upper_spandrel:
+    type: "length"
+    default: 0.9
+    label: "Spandrel height of the upper part"
+    group: "Grid"
+    visible: "rows_mode = \"sections\""
+    limits:
+      min: 0.0
+      max: 2.0
+    description: "Opaque zone at the bottom of the upper part; 0 for full-height vision."
   storey_height:
     type: "length"
     default: 3.3
@@ -475,10 +507,11 @@ parameters:
       sill: "opo-format.org/library/objects/curtain-wall-mullion"
       corner: "opo-format.org/library/objects/curtain-wall-mullion"
       corner_inside: "opo-format.org/library/objects/curtain-wall-mullion"
+      bar: "opo-format.org/library/objects/curtain-wall-mullion"
       boundary: "opo-format.org/library/objects/curtain-wall-mullion"
       support: "opo-format.org/library/objects/curtain-wall-mullion"
       default: "opo-format.org/library/objects/curtain-wall-mullion"
-    description: "One object per edge condition: mullion, transom, jamb (wall ends), head (top), sill (bottom) corner (outside, where the baseline turns left) and corner_inside (where it turns right)."
+    description: "One object per edge condition: mullion, transom, bar (inside a cell with a grid of its own), jamb (wall ends), head (top), sill (bottom) corner (outside, where the baseline turns left) and corner_inside (where it turns right)."
   panel_classes:
     type: "component"
     interface: "panel"
@@ -500,7 +533,7 @@ slots:
   overrides:
     type: "overrides"
     default: []
-    description: "Edits of this placed wall: remove a transom or mullion to merge cells, change a class, put another object in a cell or on a segment. A support edit `{support: \"s0.1\", component: null}` removes one support (proposal 0030). A cell edit `{cell: \"c1.1\", component: null}` (proposal 0028) or a cell with the class `empty` gets no panel (an opening in the glazing, frame members stay)."
+    description: "Edits of this placed wall: remove a transom or mullion to merge cells, change a class, put another object in a cell or on a segment. A grid of its own in one cell (glazing bars): `{cell: \"c1.1\", grid: {u: {pattern: [{size: 2}], distribution: \"count\"}, v: {pattern: [1.5], distribution: \"positions\"}}}` (proposal 0031); its inner members have the class `bar` and the frame members' object. A support edit `{support: \"s0.1\", component: null}` removes one support (proposal 0030). A cell edit `{cell: \"c1.1\", component: null}` (proposal 0028) or a cell with the class `empty` gets no panel (an opening in the glazing, frame members stay)."
   holes:
     type: "holes"
     default: []
@@ -587,18 +620,28 @@ rules:
       expr: "if rows_mode != \"size\" then [] else if rows_anchor = \"center\" then [modulo(height / 2 - row_size / 2 + 0.0001, row_size) - 0.0001, modulo(height / 2 + row_size / 2 + 0.0001, row_size) - 0.0001] else [modulo(height + 0.0001, row_size) - 0.0001]"
       note: "Height of the partial row at each end of the wall (about 0 where the rows fit exactly)."
     floors:
-      expr: "for k in 1..max(1, ceiling(height / storey_height - 0.001)) return (k - 1) * storey_height"
-      note: "Floor levels above the base inside the wall."
+      expr: "if rows_mode = \"sections\" then [0, lower_height] else for k in 1..max(1, ceiling(height / storey_height - 0.001)) return (k - 1) * storey_height"
+      note: "Floor levels above the base inside the wall. With the rows in sections the lower part is the first storey and the upper part starts at the next floor."
     levels_within:
       expr: "for f in floors return if f > 0 then f else null"
       note: "Break points of the vertical layout."
     top_storey:
       expr: "height - max(floors)"
       note: "Height of the top storey, which can be lower than the others."
+    lower_pattern:
+      expr: "if lower_spandrel > 0 then [{size: lower_spandrel, cls: \"spandrel\"}, {size: lower_height - lower_spandrel, cls: \"vision\"}] else [{size: lower_height, cls: \"vision\"}]"
+      note: "Rows of the lower part when the rows are in sections: a spandrel and a vision zone."
+    upper_pattern:
+      expr: "if upper_spandrel > 0 then [{size: upper_spandrel, cls: \"spandrel\"}, {size: height - lower_height - upper_spandrel, cls: \"vision\"}] else [{size: height - lower_height, cls: \"vision\"}]"
+      note: "Rows of the upper part when the rows are in sections."
     v_pattern:
       expr: "if spandrel_height > 0 then [{size: spandrel_height, cls: \"spandrel\"}, {size: storey_height - spandrel_height, flexible: true, cls: \"vision\"}] else [{size: storey_height, flexible: true, cls: \"vision\"}]"
       note: "Per storey: a spandrel zone, then vision."
   checks:
+    sections_fit:
+      expr: "rows_mode != \"sections\" or (lower_height > lower_spandrel + transom_w + 0.01 and height - lower_height > upper_spandrel + transom_w + 0.01)"
+      severity: "error"
+      message: "The wall is too low for the two parts: the lower part must be higher than its spandrel zone plus the transom width, and the upper part (the wall height less the lower part) higher than its spandrel zone plus the transom width."
     spandrel_fits:
       expr: "rows_mode != \"storeys\" or spandrel_height < storey_height - 0.3"
       severity: "error"
@@ -658,14 +701,14 @@ recipe:
     args:
       surface: "surface"
       u: "if columns_mode = \"count\" then {pattern: [{size: columns_count}], distribution: \"count\"} else if columns_mode = \"size\" then {pattern: [{size: column_size}], distribution: \"fixed\", origin: columns_anchor, infill: \"partial\"} else {pattern: [{size: module, flexible: true}], distribution: \"best_division\"}"
-      v: "if rows_mode = \"count\" then {pattern: [{size: rows_count, cls: \"vision\"}], distribution: \"count\"} else if rows_mode = \"size\" then {pattern: [{size: row_size, cls: \"vision\"}], distribution: \"fixed\", origin: rows_anchor, infill: \"partial\"} else {pattern: v_pattern, distribution: \"best_division\", within: flatten(for f in levels_within return if f = null then [] else [f])}"
+      v: "if rows_mode = \"sections\" then {sections: [{length: lower_height, pattern: lower_pattern, distribution: \"fixed\"}, {length: height - lower_height, pattern: upper_pattern, distribution: \"fixed\"}]} else if rows_mode = \"count\" then {pattern: [{size: rows_count, cls: \"vision\"}], distribution: \"count\"} else if rows_mode = \"size\" then {pattern: [{size: row_size, cls: \"vision\"}], distribution: \"fixed\", origin: rows_anchor, infill: \"partial\"} else {pattern: v_pattern, distribution: \"best_division\", within: flatten(for f in levels_within return if f = null then [] else [f])}"
       join: "join"
       overrides: "overrides"
       holes: "holes"
       supports: "if has_supports then [{direction: \"upright\", layout: {pattern: [{size: support_spacing}], distribution: \"max_spacing\"}, ends: support_ends, offset_across: support_offset, turn: support_turn}] else []"
       classes:
         segment: "if segment.line_cls = \"corner\" then (if flatten(for t in corner_turns return if abs(t.x - segment.start[1]) + abs(t.y - segment.start[2]) < 0.001 then [t.left] else [])[1] = false then \"corner_inside\" else \"corner\") else if segment.line_cls = \"border\" then (if segment.direction = \"v\" then \"jamb\" else if segment.start[3] < surface.base + 0.001 then \"sill\" else \"head\") else if segment.direction = \"v\" then \"mullion\" else \"transom\""
-      widths: "{mullion: if has_mullions then reported(component_for(frame_classes, \"mullion\"), \"face_width\", {profile_width: mullion_width, profile_depth: mullion_depth, profile_turn: mullion_turn}) else 0, jamb: if has_edge_frame then reported(component_for(frame_classes, \"jamb\"), \"face_width\", {profile_width: edge_w_v, profile_depth: edge_d_v, profile_turn: mullion_turn}) else 0, head: if has_edge_frame then reported(component_for(frame_classes, \"head\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn}) else 0, sill: if has_edge_frame then reported(component_for(frame_classes, \"sill\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn}) else 0, corner: corner_out_width, corner_inside: corner_in_width, transom: if has_transoms then reported(component_for(frame_classes, \"transom\"), \"face_width\", {profile_width: transom_width, profile_depth: transom_depth, profile_turn: transom_turn}) else 0}"
+      widths: "{mullion: if has_mullions then reported(component_for(frame_classes, \"mullion\"), \"face_width\", {profile_width: mullion_width, profile_depth: mullion_depth, profile_turn: mullion_turn}) else 0, jamb: if has_edge_frame then reported(component_for(frame_classes, \"jamb\"), \"face_width\", {profile_width: edge_w_v, profile_depth: edge_d_v, profile_turn: mullion_turn}) else 0, head: if has_edge_frame then reported(component_for(frame_classes, \"head\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn}) else 0, sill: if has_edge_frame then reported(component_for(frame_classes, \"sill\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn}) else 0, bar: reported(component_for(frame_classes, \"bar\"), \"face_width\", {profile_width: mullion_width, profile_depth: mullion_depth, profile_turn: mullion_turn}), corner: corner_out_width, corner_inside: corner_in_width, transom: if has_transoms then reported(component_for(frame_classes, \"transom\"), \"face_width\", {profile_width: transom_width, profile_depth: transom_depth, profile_turn: transom_turn}) else 0}"
     note: "Mullions on the module, a spandrel and a vision zone in every storey."
   frames:
     op: "for_each"
@@ -685,7 +728,7 @@ recipe:
     args:
       items: "pieces(g)"
       as: "c"
-      do: "if c.empty = true or c.cls = \"empty\" then null else instance(if c.component != null then c.component else component_for(panel_classes, c.cls), if c.values != null then c.values else {kind: if c.cls = \"spandrel\" then \"spandrel\" else \"vision\", glass_thickness: glass_thickness, glass_shift: panel_shift, glass_material: glass_material, back_material: back_material}, {outline: c.panel_outline, normal: c.normal, insets: c.insets})"
+      do: "if c.empty = true or c.subdivided = true or c.cls = \"empty\" then null else instance(if c.component != null then c.component else component_for(panel_classes, c.cls), if c.values != null then c.values else {kind: if c.cls = \"spandrel\" then \"spandrel\" else \"vision\", glass_thickness: glass_thickness, glass_shift: panel_shift, glass_material: glass_material, back_material: back_material}, {outline: c.panel_outline, normal: c.normal, insets: c.insets})"
   fire_stops_3d:
     op: "for_each"
     plane: "xy"
@@ -706,7 +749,7 @@ recipe:
     op: "for_each"
     plane: "xy"
     args:
-      items: "for c in pieces(g) return if c.row = 0 and abs(c.panel_outline[1][3] - c.panel_outline[2][3]) < 0.001 then c else null"
+      items: "flatten(for c in g.cells return if c.row = 0 and c.parent = null and c.empty = false and c.cls != \"empty\" then (for p in c.pieces return if abs(p.panel_outline[1][3] - p.panel_outline[2][3]) < 0.001 then [p] else []) else [])"
       as: "c"
       do: "if c = null or c.empty = true or c.cls = \"empty\" then null else line([c.panel_outline[1][1], c.panel_outline[1][2]], [c.panel_outline[2][1], c.panel_outline[2][2]])"
 representations:
