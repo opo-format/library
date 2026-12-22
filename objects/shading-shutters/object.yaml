@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P3"
 catalogue_id: "S-05"
-description: "Shutters in front of a window or door opening, on the outside face of the wall: hinged wing shutters (one or two leaves), folding (concertina) shutters stacked to one side, or sliding panel shutters on a top track that park beside the opening. Each leaf has a frame and a solid, louvred (fixed slats) or perforated infill. Hinged leaves turn about their hinge by the open angle, folding leaves zigzag by the fold angle, sliding panels run in separate lanes to a parked position; the plan shows the leaves, the swing arcs and the track. The opening size is a parameter until the object can read its host window. All sizes are illustrative design values, not maker or norm values; none is cited, and EN 13659 is named only as the product standard."
+description: "Shutters in front of a window or door opening, on the outside face of the wall: hinged wing shutters (one or two leaves), folding (concertina) shutters stacked to one side, or sliding panel shutters on a top track that park beside the opening. Each leaf has a frame and a solid, louvred (fixed slats) or perforated infill. Hinged leaves turn about their hinge by the open angle, folding leaves zigzag by the fold angle, sliding panels run in separate lanes to a parked position; the plan shows the leaves, the swing arcs and the track. The opening size is a parameter until the object can read its host window. The status of each size (to verify) is in its status field; none is cited, and EN 13659 is named only as the product standard."
 tags:
   - "shading"
   - "shutter"
@@ -52,22 +52,22 @@ parameters:
       perforated: "Perforated (round holes)"
   width:
     type: "length"
-    default: 1.2
+    default: {value: 1.2, status: to_verify, note: "Illustrative default, to verify."}
     label: "Opening width"
     group: "Size"
     limits:
       min: 0.3
       max: 6
-    description: "Width of the window or door opening the shutters cover. Stands in for the hosted window until the object can read one. Illustrative default, to_verify."
+    description: "Width of the window or door opening the shutters cover. Stands in for the hosted window until the object can read one."
   height:
     type: "length"
-    default: 1.2
+    default: {value: 1.2, status: to_verify, note: "Illustrative default, to verify."}
     label: "Opening height"
     group: "Size"
     limits:
       min: 0.3
       max: 4
-    description: "Height of the opening the shutters cover. Illustrative default, to_verify."
+    description: "Height of the opening the shutters cover."
   sill_height:
     type: "length"
     default: 0.9
@@ -78,13 +78,13 @@ parameters:
       max: 10
   lap:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: to_verify, note: "Illustrative default, to verify."}
     label: "Overlap on the wall"
     group: "Size"
     limits:
       min: 0
       max: 0.5
-    description: "How far the shutter set reaches past the opening on each of its four sides. Illustrative default, to_verify."
+    description: "How far the shutter set reaches past the opening on each of its four sides."
   leaves:
     type: "integer"
     default: 2
@@ -105,31 +105,30 @@ parameters:
     description: "Seen from outside. Hinged with one leaf: the side of the hinge. Folding: the side the leaves are hinged to the reveal. Sliding: the side the panels park."
   wall_gap:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify."}
     label: "Gap to the wall face"
     group: "Placement"
     limits:
       min: 0.005
       max: 0.3
-    description: "From the wall face to the back of the leaves. Illustrative default, to_verify."
+    description: "From the wall face to the back of the leaves."
   leaf_thickness:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: to_verify, note: "Illustrative default, to verify."}
     label: "Leaf thickness"
     group: "Size"
     limits:
       min: 0.01
       max: 0.15
-    description: "Illustrative default, to_verify."
   frame_width:
     type: "length"
-    default: 0.07
+    default: {value: 0.07, status: to_verify, note: "Illustrative default, to verify."}
     label: "Frame width (stiles and rails)"
     group: "Size"
     limits:
       min: 0.02
       max: 0.3
-    description: "Illustrative default, to_verify. Limited to a third of the leaf width."
+    description: "Limited to a third of the leaf width."
   open_angle:
     type: "angle"
     default: 90
@@ -151,44 +150,41 @@ parameters:
       max: 1
   panel_overlap:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: to_verify, note: "Illustrative default, to verify."}
     label: "Overlap of sliding panels"
     group: "Size"
     visible: "kind = \"sliding\""
     limits:
       min: 0
       max: 0.3
-    description: "Illustrative default, to_verify."
   lane_gap:
     type: "length"
-    default: 0.01
+    default: {value: 0.01, status: to_verify, note: "Illustrative default, to verify."}
     label: "Gap between lanes"
     group: "Size"
     visible: "kind = \"sliding\""
     limits:
       min: 0
       max: 0.1
-    description: "Illustrative default, to_verify."
   track_height:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: to_verify, note: "Illustrative default, to verify."}
     label: "Track height"
     group: "Size"
     visible: "kind = \"sliding\""
     limits:
       min: 0.01
       max: 0.2
-    description: "Illustrative default, to_verify."
   parking_space:
     type: "length"
-    default: 0.8
+    default: {value: 0.8, status: to_verify, note: "A project value, not a norm; illustrative default, to verify."}
     label: "Parking space beside the opening"
     group: "Placement"
     visible: "kind = \"sliding\""
     limits:
       min: 0
       max: 10
-    description: "Clear wall length beside the opening on the parking side. A project value, not a norm; illustrative default, to_verify. Must be at least the panel width."
+    description: "Clear wall length beside the opening on the parking side. Must be at least the panel width."
   clear_beside:
     type: "length"
     default: 0
@@ -201,44 +197,41 @@ parameters:
     description: "Free wall length beside the shutter set on the side the leaves swing to, up to the next opening or façade element. 0 means not given and the swing is not checked. Stands in for a query of the neighbours."
   slat_pitch:
     type: "length"
-    default: 0.045
+    default: {value: 0.045, status: to_verify, note: "Illustrative default, to verify."}
     label: "Slat pitch"
     group: "Louvres"
     visible: "infill = \"louvred\""
     limits:
       min: 0.02
       max: 0.15
-    description: "Illustrative default, to_verify."
   slat_tilt:
     type: "angle"
-    default: 35
+    default: {value: 35, status: to_verify, note: "Illustrative default, to verify."}
     label: "Slat tilt"
     group: "Louvres"
     visible: "infill = \"louvred\""
     limits:
       min: 0
       max: 60
-    description: "Illustrative default, to_verify."
   hole_pitch:
     type: "length"
-    default: 0.1
+    default: {value: 0.1, status: to_verify, note: "Illustrative default, to verify."}
     label: "Hole pitch"
     group: "Perforation"
     visible: "infill = \"perforated\""
     limits:
       min: 0.03
       max: 0.5
-    description: "Illustrative default, to_verify."
   hole_diameter:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: to_verify, note: "Illustrative default, to verify."}
     label: "Hole diameter"
     group: "Perforation"
     visible: "infill = \"perforated\""
     limits:
       min: 0.01
       max: 0.3
-    description: "Illustrative default, to_verify. Must be smaller than the pitch."
+    description: "Must be smaller than the pitch."
   leaf_material:
     type: "material"
     default: "painted_timber"
