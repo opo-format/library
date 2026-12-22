@@ -1,6 +1,6 @@
 id: "window-casement"
 name: "Casement / tilt-turn window"
-version: "0.11.0"
+version: "0.11.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-08"
@@ -1237,6 +1237,10 @@ rules:
       expr: "if count(index_of(opens, true)) > 0 then sash_inner_w * sash_inner_h else 0"
       note: "Net clear opening of one opening sash (for escape windows)."
   checks:
+    frame_in_wall:
+      expr: "is_recess or abs(fy) + fd2 <= host.thickness / 2 + 0.001"
+      severity: "warning"
+      message: "The frame is deeper than the wall (with its offset): it sticks out of the wall on one or both sides."
     frame_outline_area:
       expr: "not(frame_drawn) or (area(frame_outline) != null and area(frame_outline) - sum(concatenate([0], for h in frame_holes return area(h))) > 0)"
       severity: "error"
@@ -1358,11 +1362,18 @@ recipe:
     args:
       min: "[x0 - outer_sill_overhang, fy + fd2, sill_z - outer_sill_thickness]"
       max: "[x1 + outer_sill_overhang, y_to, sill_z]"
+  void_lintel:
+    op: "box"
+    when: "lintel and lintel_profile = \"rectangle\""
+    args:
+      min: "[x0 - fitting_gap - lintel_bearing, y_from, z1 + fitting_gap]"
+      max: "[x1 + fitting_gap + lintel_bearing, y_to, z1 + fitting_gap + lintel_height]"
+    note: "The notch a solid lintel sits in; the lintel takes the full wall thickness."
   void:
     op: "union"
     args:
-      items: "[void_wall, if interior_sill then void_sill_inside else null, if exterior_sill then void_sill_outside else null]"
-    note: "The opening, plus the notches the sill boards sit in, so the boards and the wall never share space."
+      items: "[void_wall, if interior_sill then void_sill_inside else null, if exterior_sill then void_sill_outside else null, if lintel and lintel_profile = \"rectangle\" then void_lintel else null]"
+    note: "The opening, plus the notches the sill boards and a solid lintel sit in, so they and the wall never share space."
   elev_outline:
     op: "boundary_curves"
     plane: "xz"
