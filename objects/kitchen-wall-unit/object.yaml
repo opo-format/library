@@ -153,6 +153,18 @@ parameters:
     label: "Handles"
     group: "Materials"
     options: "materials"
+values:
+  handle_h: {value: 0.1, status: illustrative, note: "Length of a vertical bar handle on a door; illustrative size, no maker table entered."}
+  min_unit_height: {value: 0.25, status: illustrative, note: "Least height of the unit (the check message says 25 cm); illustrative check limit."}
+  min_mount_height: {value: 0.45, status: illustrative, note: "Least clear height of the unit above the worktop; the sheet names 450 mm as the EU minimum (to_verify, no norm entered)."}
+  shaker_inset: {value: 0.06, status: illustrative, note: "Distance of the raised panel of a shaker front from the edges of the front; illustrative size."}
+  shaker_relief: {value: 0.004, status: illustrative, note: "How far the raised panel of a shaker front stands proud of the front; illustrative size."}
+  bar_half_width: {value: 0.0075, status: illustrative, note: "Half the width of a bar handle; illustrative size."}
+  bar_standoff: {value: 0.03, status: illustrative, note: "How far a bar handle stands out from the front; illustrative size."}
+  handle_rise: {value: 0.05, status: illustrative, note: "Height of the bottom of a handle above the bottom of the front; illustrative size."}
+  knob_half_size: {value: 0.015, status: illustrative, note: "Half the side of a knob handle; illustrative size."}
+  knob_standoff: {value: 0.025, status: illustrative, note: "How far a knob handle stands out from the front; illustrative size."}
+  knob_top: {value: 0.08, status: illustrative, note: "Height of the top of a knob handle above the bottom of the front (the knob is 0.03 m high); illustrative size."}
 rules:
   derived:
     z0: "worktop_height + mount_height"
@@ -160,14 +172,13 @@ rules:
     front_w: "width / cols"
     front_boxes: "for i in 1..cols return [-width / 2 + (i - 1) * front_w + front_gap / 2, -width / 2 + i * front_w - front_gap / 2, z0 + front_gap / 2, z0 + height - front_gap / 2]"
     shelf_z: "for k in 1..shelf_count return z0 + k * height / (shelf_count + 1)"
-    handle_h: "0.1"
   checks:
     unit_has_height:
-      expr: "height > 0.25"
+      expr: "height > min_unit_height"
       severity: "error"
       message: "The unit is lower than 25 cm."
     clear_above_worktop:
-      expr: "mount_height >= 0.45"
+      expr: "mount_height >= min_mount_height"
       severity: "warning"
       message: "The unit hangs less than 450 mm above the worktop (the sheet names 450 mm as the EU minimum, to_verify)."
 recipe:
@@ -208,21 +219,21 @@ recipe:
     args:
       items: "front_boxes"
       as: "b"
-      do: "box([b[1] + 0.06, -front_thickness - 0.004, b[3] + 0.06], [b[2] - 0.06, -front_thickness, b[4] - 0.06])"
+      do: "box([b[1] + shaker_inset, -front_thickness - shaker_relief, b[3] + shaker_inset], [b[2] - shaker_inset, -front_thickness, b[4] - shaker_inset])"
   handles_bar:
     op: "for_each"
     when: "handle = \"bar\" and fronts != \"open\""
     args:
       items: "front_boxes"
       as: "b"
-      do: "box([(b[1] + b[2]) / 2 - 0.0075, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0) - 0.03, b[3] + 0.05], [(b[1] + b[2]) / 2 + 0.0075, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0), b[3] + 0.05 + handle_h])"
+      do: "box([(b[1] + b[2]) / 2 - bar_half_width, -front_thickness - (if front_style = \"shaker\" then shaker_relief else 0) - bar_standoff, b[3] + handle_rise], [(b[1] + b[2]) / 2 + bar_half_width, -front_thickness - (if front_style = \"shaker\" then shaker_relief else 0), b[3] + handle_rise + handle_h])"
   handles_knob:
     op: "for_each"
     when: "handle = \"knob\" and fronts != \"open\""
     args:
       items: "front_boxes"
       as: "b"
-      do: "box([(b[1] + b[2]) / 2 - 0.015, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0) - 0.025, b[3] + 0.05], [(b[1] + b[2]) / 2 + 0.015, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0), b[3] + 0.08])"
+      do: "box([(b[1] + b[2]) / 2 - knob_half_size, -front_thickness - (if front_style = \"shaker\" then shaker_relief else 0) - knob_standoff, b[3] + handle_rise], [(b[1] + b[2]) / 2 + knob_half_size, -front_thickness - (if front_style = \"shaker\" then shaker_relief else 0), b[3] + knob_top])"
   plan_outline:
     op: "rectangle"
     plane: "xy"
