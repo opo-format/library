@@ -35,7 +35,7 @@ parameters:
       value: "Value"
   rise_value:
     type: "length"
-    default: 3.5
+    default: {value: 3.5, status: illustrative, note: "Design choice for the default; not taken from a norm or a maker."}
     label: "Total rise"
     group: "Rise"
     visible: "rise_mode = \"value\""
@@ -71,67 +71,67 @@ parameters:
       w1000: "1.0 m"
   riser:
     type: "length"
-    default: 0.2
+    default: {value: 0.2, status: to_verify, note: "Illustrative value, to verify against EN 115-1 and the maker."}
     label: "Riser (nominal)"
     group: "Steps"
     limits:
       min: 0.1
       max: 0.3
-    description: "Illustrative default, to_verify against EN 115-1 and the maker. The number of steps is the total rise divided by it, rounded; the drawn riser is the exact share."
+    description: "The number of steps is the total rise divided by it, rounded; the drawn riser is the exact share."
   tread:
     type: "length"
-    default: 0.4
+    default: {value: 0.4, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
     label: "Depth of a flat step"
     group: "Steps"
     limits:
       min: 0.3
       max: 0.5
-    description: "Illustrative default, to_verify. The depth of a step on the incline follows from the riser and the inclination."
+    description: "The depth of a step on the incline follows from the riser and the inclination."
   horizontal_steps:
     type: "integer"
-    default: 2
+    default: {value: 2, status: to_verify, note: "The default 2 is the object sheet's; the EN 115-1 minimum per speed is to verify."}
+    description: "Number of horizontal steps at each end."
     label: "Flat steps at each end"
     group: "Steps"
     limits:
       min: 1
       max: 4
-    description: "Sheet default 2; the EN 115-1 minimum per speed is to_verify."
   step_thickness:
     type: "length"
-    default: 0.08
+    default: {value: 0.08, status: illustrative, note: "Illustrative value."}
     label: "Step thickness"
     group: "Steps"
     limits:
       min: 0.04
       max: 0.2
-    description: "Vertical thickness of the steps at the toe of the risers, also the comb plate thickness. Illustrative default."
+    description: "Vertical thickness of the steps at the toe of the risers, also the comb plate thickness."
   comb_depth:
     type: "length"
-    default: 0.15
+    default: {value: 0.15, status: illustrative, note: "Illustrative value."}
     label: "Comb plate depth"
     group: "Steps"
     limits:
       min: 0.05
       max: 0.4
-    description: "Along the run. Illustrative default."
+    description: "Along the run."
   truss_depth:
     type: "length"
-    default: 0.9
+    default: {value: 0.9, status: to_verify, note: "Maker data: no value is known, this default is illustrative and to verify."}
     label: "Truss depth"
     group: "Truss"
     limits:
       min: 0.5
       max: 1.6
-    description: "Vertical depth of the truss under the step underside. Maker data: no value is known, this default is illustrative and to_verify."
+    description: "Vertical depth of the truss under the step underside."
   support_depth:
     type: "length"
-    default: 0.1
+    default: {value: 0.1, status: illustrative, note: "Illustrative value."}
     label: "Bearing block height"
     group: "Truss"
     limits:
       min: 0.03
       max: 0.4
-    description: "Height of the steel bearing block under each truss end. Illustrative default. The structure under the blocks is not part of the object."
+    description: "Height of the steel bearing block under each truss end. The structure under the blocks is not part of the object."
   balustrade:
     type: "choice"
     default: "glass"
@@ -145,22 +145,22 @@ parameters:
       panel: "Panel"
   balustrade_height:
     type: "length"
-    default: 0.9
+    default: {value: 0.9, status: to_verify, note: "Sheet default 0.9 m, typical; EN 115-1 value to verify."}
     label: "Balustrade height"
     group: "Balustrade"
     limits:
       min: 0.7
       max: 1.3
-    description: "Top of the handrail above the step line: above the floor on the flat steps and above the line through the step toes on the incline. Sheet default 0.9 m, typical; EN 115-1 value to_verify."
+    description: "Top of the handrail above the step line: above the floor on the flat steps and above the line through the step toes on the incline."
   speed:
     type: "number"
-    default: 0.5
+    default: {value: 0.5, status: to_verify, note: "The default 0.5 m/s is illustrative, to verify against the maker; the inclination check uses it."}
     label: "Speed (m/s)"
     group: "Data"
     limits:
       min: 0.1
       max: 1.5
-    description: "Data. The default 0.5 m/s is illustrative, to_verify against the maker; the inclination check uses it."
+    description: "Data."
   direction:
     type: "choice"
     default: "up"
@@ -177,40 +177,40 @@ parameters:
     description: "Data and plan arrow. The lower landing is always at the origin."
   headroom:
     type: "length"
-    default: 2.3
+    default: {value: 2.3, status: to_verify, note: "Illustrative value, to verify against EN 115-1."}
     label: "Headroom above the steps"
     group: "Clearance"
     limits:
       min: 2.0
       max: 4.0
-    description: "Clear height above the steps. The slab opening is sized so that it is met. Illustrative default, to_verify against EN 115-1."
+    description: "Clear height above the steps. The slab opening is sized so that it is met."
   slab_thickness:
     type: "length"
-    default: 0.3
+    default: {value: 0.3, status: illustrative, note: "Illustrative value."}
     label: "Upper slab thickness"
     group: "Clearance"
     limits:
       min: 0.1
       max: 0.6
-    description: "Used to find where the upper slab must be open. Illustrative default."
+    description: "Used to find where the upper slab must be open."
   opening_margin:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: illustrative, note: "Illustrative value."}
     label: "Opening margin at the sides"
     group: "Clearance"
     limits:
       min: 0
       max: 0.3
-    description: "Gap between the truss sides and the floor openings. Illustrative default."
+    description: "Gap between the truss sides and the floor openings."
   free_zone:
     type: "length"
-    default: 2.5
+    default: {value: 2.5, status: to_verify, note: "Illustrative value, to verify against EN 115-1."}
     label: "Free zone at each end"
     group: "Clearance"
     limits:
       min: 0
       max: 6
-    description: "Drawn as an annotation at both landings. Illustrative default, to_verify against EN 115-1."
+    description: "Drawn as an annotation at both landings."
   symbol_code:
     type: "text"
     default: "ESC"
