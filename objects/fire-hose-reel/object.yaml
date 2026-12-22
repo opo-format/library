@@ -1,11 +1,15 @@
 id: "fire-hose-reel"
 name: "Fire hose reel / cabinet"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "M-06"
-ifc:
-  class: "IfcFireSuppressionTerminal"
-  predefinedType: "HOSEREEL"
+description: "Wall-mounted or recessed hose reel cabinet: a sheet-steel box (back, sides, top, bottom), a hinged door and a hose drum with its hub. Surface mounting stands on the wall face; recessed mounting sits in the host wall and cuts a void that equals the cabinet's outer outline (width x height x depth) exactly. The door is drawn closed in the model; the plan shows its swing. All sizes, the sheet thickness and the mounting height are illustrative design values, not maker or norm values (EN 671-1 is not yet checked against them); every one is to_verify."
+tags:
+  - "fire"
+  - "hose reel"
+  - "cabinet"
+template: "IfcFireSuppressionTerminal"
 sheet:
   scope: "Wall-mounted or recessed hose reel cabinet: cabinet size, recess into the host wall, door swing."
   ifc: "IfcFireSuppressionTerminal · HOSEREEL (FIREHYDRANT for landing valves)"
@@ -15,3 +19,508 @@ sheet:
   rules: "Recessed depth ≤ host wall thickness (check) · door swing clear (warning)."
   sizes: "Maker sizes *(to collect)*."
   lod: "Plan: cabinet outline + swing · elevation: cabinet face."
+parameters:
+  mount:
+    type: "choice"
+    default: "surface"
+    label: "Mounting"
+    group: "Placement"
+    options:
+      - "surface"
+      - "recessed"
+    option_labels:
+      surface: "Surface mounted on the wall face"
+      recessed: "Recessed into the host wall"
+  width:
+    type: "length"
+    default: 0.7
+    label: "Cabinet width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 1.5
+    description: "Illustrative default, to_verify against a maker's data."
+  height:
+    type: "length"
+    default: 0.75
+    label: "Cabinet height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 1.5
+    description: "Illustrative default, to_verify against a maker's data."
+  depth:
+    type: "length"
+    default: 0.15
+    label: "Cabinet depth (body, without door)"
+    group: "Size"
+    limits:
+      min: 0.1
+      max: 0.6
+    description: "Illustrative default, to_verify. Recessed: the depth cut into the host wall, from the wall face to the back of the cabinet."
+  height_to_centre:
+    type: "length"
+    default: 1.3
+    label: "Centre above the floor"
+    group: "Placement"
+    limits:
+      min: 0.2
+      max: 3
+    description: "Project value; the illustrative default 1.3 m is to_verify (EN 671-1 gives no value entered here)."
+  sheet_thickness:
+    type: "length"
+    default: 0.002
+    label: "Sheet thickness"
+    group: "Size"
+    limits:
+      min: 0.001
+      max: 0.01
+    description: "Illustrative default, to_verify."
+  door_thickness:
+    type: "length"
+    default: 0.02
+    label: "Door thickness"
+    group: "Size"
+    limits:
+      min: 0.005
+      max: 0.05
+    description: "Illustrative default, to_verify. The door stands in front of the body, on its front edge."
+  door_swing:
+    type: "choice"
+    default: "left"
+    label: "Door hinged on"
+    group: "Door"
+    options:
+      - "left"
+      - "right"
+  opening_angle:
+    type: "angle"
+    default: 90.0
+    label: "Plan opening angle"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 180.0
+  reel_diameter:
+    type: "length"
+    default: 0.5
+    label: "Hose drum diameter"
+    group: "Size"
+    limits:
+      min: 0.1
+      max: 1.2
+    description: "Illustrative default, to_verify. Reduced automatically to fit inside the cabinet with 10 mm to spare."
+  reel_length:
+    type: "length"
+    default: 0.1
+    label: "Hose drum length (along the depth)"
+    group: "Size"
+    limits:
+      min: 0.03
+      max: 0.4
+    description: "Illustrative default, to_verify. Reduced automatically to fit the cabinet depth."
+  inlet_size:
+    type: "length"
+    default: 0.025
+    label: "Water inlet size"
+    group: "Connections"
+    limits:
+      min: 0.01
+      max: 0.1
+    description: "Illustrative default, to_verify."
+  clearance_front:
+    type: "length"
+    default: 0.8
+    label: "Clearance in front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 3
+    description: "Project value; the illustrative default 0.8 m (a little more than the default door width) is to_verify. The door-swing check wants at least the door width."
+  symbol_code:
+    type: "text"
+    default: "FHR"
+    label: "Plan symbol code"
+    group: "Drawing"
+  casing_material:
+    type: "material"
+    default: "steel"
+    label: "Cabinet and door"
+    group: "Materials"
+    options: "materials"
+  reel_material:
+    type: "material"
+    default: "steel"
+    label: "Hose drum"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    is_recessed: "mount = \"recessed\""
+    t: "sheet_thickness"
+    face_y:
+      expr: "host.y_max"
+      note: "Front face of the host wall (the face the cabinet is on)."
+    y0:
+      expr: "if is_recessed then face_y - depth else face_y"
+      note: "Back of the cabinet. Recessed: the bottom of the void in the wall."
+    y1: "y0 + depth"
+    z0: "height_to_centre - height / 2"
+    z1: "height_to_centre + height / 2"
+    x0: "-width / 2"
+    x1: "width / 2"
+    door_y1: "y1 + door_thickness"
+    inner_w: "width - 2 * t"
+    inner_h: "height - 2 * t"
+    reel_r: "min(reel_diameter / 2, min(inner_w, inner_h) / 2 - 0.01)"
+    hub_len: "0.03"
+    reel_len: "min(reel_length, depth - t - hub_len - 0.01)"
+    reel_zc: "height_to_centre"
+    hub_r: "min(0.04, reel_r / 2)"
+    hinge_left: "door_swing = \"left\""
+    hinge_x: "if hinge_left then x0 else x1"
+    handle_x0: "if hinge_left then x1 - 0.06 else x0 + 0.04"
+    handle_x1: "if hinge_left then x1 - 0.04 else x0 + 0.06"
+    swing_a0: "if hinge_left then 0 else 180 - opening_angle"
+    swing_a1: "if hinge_left then opening_angle else 180"
+    leaf_tip: "[hinge_x + (if hinge_left then 1 else -1) * width * cos(opening_angle), door_y1 + width * sin(opening_angle)]"
+    port_at:
+      expr: "[0, y0, reel_zc]"
+      note: "Water inlet at the back of the cabinet, behind the drum."
+    void_volume: "width * height * depth"
+  checks:
+    recess_fits:
+      expr: "not(is_recessed) or depth < host.thickness"
+      severity: "error"
+      message: "A recessed cabinet must be shallower than its host wall."
+    above_floor:
+      expr: "z0 > 0"
+      severity: "error"
+      message: "The cabinet reaches the floor; raise it."
+    fits_storey:
+      expr: "z1 < level.height"
+      severity: "warning"
+      message: "The cabinet is above the storey height."
+    drum_fits:
+      expr: "reel_r > 0.03 and reel_len > 0.01"
+      severity: "error"
+      message: "The cabinet is too small for the hose drum."
+    door_swing_clear:
+      expr: "clearance_front >= width"
+      severity: "warning"
+      message: "The door swing is not clear: keep a clearance in front at least as wide as the door."
+  rulesets: {}
+recipe:
+  back:
+    op: "box"
+    args:
+      min: "[x0, y0, z0]"
+      max: "[x1, y0 + t, z1]"
+  side_left:
+    op: "box"
+    args:
+      min: "[x0, y0 + t, z0]"
+      max: "[x0 + t, y1, z1]"
+  side_right:
+    op: "box"
+    args:
+      min: "[x1 - t, y0 + t, z0]"
+      max: "[x1, y1, z1]"
+  top:
+    op: "box"
+    args:
+      min: "[x0 + t, y0 + t, z1 - t]"
+      max: "[x1 - t, y1, z1]"
+  bottom:
+    op: "box"
+    args:
+      min: "[x0 + t, y0 + t, z0]"
+      max: "[x1 - t, y1, z0 + t]"
+  door:
+    op: "box"
+    args:
+      min: "[x0, y1, z0]"
+      max: "[x1, door_y1, z1]"
+  handle:
+    op: "box"
+    args:
+      min: "[handle_x0, door_y1, height_to_centre - 0.06]"
+      max: "[handle_x1, door_y1 + 0.02, height_to_centre + 0.06]"
+  drum:
+    op: "cylinder"
+    args:
+      start: "[0, y0 + t, reel_zc]"
+      end: "[0, y0 + t + reel_len, reel_zc]"
+      radius: "reel_r"
+  hub:
+    op: "cylinder"
+    args:
+      start: "[0, y0 + t + reel_len, reel_zc]"
+      end: "[0, y0 + t + reel_len + hub_len, reel_zc]"
+      radius: "hub_r"
+  void:
+    op: "box"
+    when: "is_recessed"
+    args:
+      min: "[x0, y0, z0]"
+      max: "[x1, face_y, z1]"
+    note: "Exactly the cabinet's outer outline: same width, height and depth, back at the back of the cabinet, front on the wall face."
+  plan_body:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[x0, y0]"
+      max: "[x1, door_y1]"
+  plan_swing:
+    op: "arc"
+    plane: "xy"
+    args:
+      center: "[hinge_x, door_y1]"
+      radius: "width"
+      start_angle: "swing_a0"
+      end_angle: "swing_a1"
+  plan_leaf:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[hinge_x, door_y1]"
+      end: "leaf_tip"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    when: "clearance_front > 0"
+    args:
+      min: "[x0, door_y1]"
+      max: "[x1, door_y1 + clearance_front]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, (y0 + door_y1) / 2]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "back"
+        material: "casing_material"
+        part: "Back"
+      - geometry: "side_left"
+        material: "casing_material"
+        part: "Sides"
+      - geometry: "side_right"
+        material: "casing_material"
+        part: "Sides"
+      - geometry: "top"
+        material: "casing_material"
+        part: "Top and bottom"
+      - geometry: "bottom"
+        material: "casing_material"
+        part: "Top and bottom"
+      - geometry: "door"
+        material: "casing_material"
+        part: "Door"
+      - geometry: "void"
+        role: "void"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "back"
+        material: "casing_material"
+        part: "Back"
+      - geometry: "side_left"
+        material: "casing_material"
+        part: "Sides"
+      - geometry: "side_right"
+        material: "casing_material"
+        part: "Sides"
+      - geometry: "top"
+        material: "casing_material"
+        part: "Top and bottom"
+      - geometry: "bottom"
+        material: "casing_material"
+        part: "Top and bottom"
+      - geometry: "door"
+        material: "casing_material"
+        part: "Door"
+      - geometry: "drum"
+        material: "reel_material"
+        part: "Hose drum"
+      - geometry: "void"
+        role: "void"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "back"
+        material: "casing_material"
+        part: "Back"
+      - geometry: "side_left"
+        material: "casing_material"
+        part: "Sides"
+      - geometry: "side_right"
+        material: "casing_material"
+        part: "Sides"
+      - geometry: "top"
+        material: "casing_material"
+        part: "Top and bottom"
+      - geometry: "bottom"
+        material: "casing_material"
+        part: "Top and bottom"
+      - geometry: "door"
+        material: "casing_material"
+        part: "Door"
+      - geometry: "drum"
+        material: "reel_material"
+        part: "Hose drum"
+      - geometry: "hub"
+        material: "reel_material"
+        part: "Hub"
+      - geometry: "handle"
+        material: "casing_material"
+        part: "Handle"
+      - geometry: "void"
+        role: "void"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_swing"
+        class: "annotation"
+      - geometry: "plan_leaf"
+        class: "annotation"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_swing"
+        class: "annotation"
+      - geometry: "plan_leaf"
+        class: "annotation"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  hosts:
+    - "IfcWall"
+  inputs:
+    thickness:
+      type: "length"
+      default: 0.2
+    y_min:
+      type: "length"
+      default: -0.1
+    y_max:
+      type: "length"
+      default: 0.1
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to the host), recessed mounting only"
+  mounting:
+    surface: "on_face: back of the cabinet on the host wall front face (y_max)"
+    recessed: "in_wall: cabinet back at y_max - depth, void exactly the cabinet outline"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the cabinet width on the host axis at floor level; the cabinet's z range is height_to_centre -/+ height / 2."
+ports:
+  - name: "water"
+    system_type: "FIREPROTECTION"
+    flow_direction: "SINK"
+    port_type: "PIPE"
+    nominal_size: "inlet_size"
+    position: "port_at"
+    direction: "[0, -1, 0]"
+handles:
+  - parameter: "height_to_centre"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, height_to_centre]"
+    axis: "z"
+materials:
+  - "steel"
+ifc:
+  class: "IfcFireSuppressionTerminal"
+  predefinedType: "HOSEREEL"
+  parameter_pset: "OPO_Parameters"
