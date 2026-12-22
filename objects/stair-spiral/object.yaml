@@ -93,6 +93,12 @@ parameters:
     limits:
       min: 5
       max: 60
+  floor_makes_last_riser:
+    type: "boolean"
+    default: false
+    label: "Upper floor makes the last riser"
+    group: "Geometry"
+    description: "On: the last step is one riser below the upper floor, so the floor itself is the landing and the stair has no landing platform of its own. Off: the stair has its own landing platform level with the upper floor. Same name and meaning on every stair."
   landing_angle:
     type: "angle"
     default: 24.0
@@ -178,6 +184,13 @@ parameters:
     default: true
     label: "Handrail on the outer side"
     group: "Railings"
+  handrail_runon:
+    type: "boolean"
+    default: false
+    label: "Handrail runs on round the landing"
+    group: "Railings"
+    visible: "handrail"
+    description: "On: the handrail continues level from the top of the helix round the landing, so it reaches the upper floor. Off: it stops at the top of the helix."
   handrail_height:
     type: "length"
     default: 0.9
@@ -499,6 +512,7 @@ recipe:
       do: "region({start: [r_out * cos(a0[j]), r_out * sin(a0[j])], segments: [{arc: {through: [r_out * cos((a0[j] + a1[j]) / 2), r_out * sin((a0[j] + a1[j]) / 2)], to: [r_out * cos(a1[j]), r_out * sin(a1[j])]}}, {line: {to: [r_in * cos(a1[j]), r_in * sin(a1[j])]}}, {arc: {through: [r_in * cos((a0[j] + a1[j]) / 2), r_in * sin((a0[j] + a1[j]) / 2)], to: [r_in * cos(a0[j]), r_in * sin(a0[j])]}}], closed: true})"
   landing_body:
     op: "extrude"
+    when: "not(floor_makes_last_riser)"
     args:
       profile: "region({start: [r_out * cos(landing_a0), r_out * sin(landing_a0)], segments: [{arc: {through: [r_out * cos((landing_a0 + landing_a1) / 2), r_out * sin((landing_a0 + landing_a1) / 2)], to: [r_out * cos(landing_a1), r_out * sin(landing_a1)]}}, {line: {to: [r_in * cos(landing_a1), r_in * sin(landing_a1)]}}, {arc: {through: [r_in * cos((landing_a0 + landing_a1) / 2), r_in * sin((landing_a0 + landing_a1) / 2)], to: [r_in * cos(landing_a0), r_in * sin(landing_a0)]}}], closed: true})"
       from: "total_rise - tread_thickness"
@@ -507,7 +521,7 @@ recipe:
     op: "cylinder"
     args:
       start: "[0, 0, 0]"
-      end: "[0, 0, total_rise]"
+      end: "[0, 0, if floor_makes_last_riser then total_rise - riser else total_rise]"
       radius: "r_in"
   rail_profile:
     op: "circle"
@@ -535,6 +549,15 @@ recipe:
       angle: "turn_sign * turn"
       rise: "treads * riser"
     note: "A round bar along a true helix: the profile turns about the column axis and climbs with the treads."
+  handrail_runon:
+    op: "for_each"
+    plane: "xz"
+    when: "handrail and handrail_runon"
+    args:
+      items: "[1]"
+      as: "k"
+      do: "rotate(revolve(circle([rail_r, treads * riser + riser / 2 + handrail_height], handrail_radius), [0, 0, 0], [0, 0, 1], turn_sign * landing_angle, 24, 0), [0, 0, 0], sa + turn_sign * turn, [0, 0, 1])"
+    note: "The handrail run-on: from the top of the helix it continues level round the landing, at the height it reached."
   baluster_posts:
     op: "for_each"
     when: "handrail and balusters"
@@ -637,6 +660,9 @@ representations:
       - geometry: "handrail_body"
         material: "column_material"
         part: "Handrail"
+      - geometry: "handrail_runon"
+        material: "column_material"
+        part: "Handrail"
       - geometry: "handrail_body_placed"
         material: "column_material"
         part: "Handrail"
@@ -668,6 +694,9 @@ representations:
         material: "column_material"
         part: "Column"
       - geometry: "handrail_body"
+        material: "column_material"
+        part: "Handrail"
+      - geometry: "handrail_runon"
         material: "column_material"
         part: "Handrail"
       - geometry: "handrail_body_placed"

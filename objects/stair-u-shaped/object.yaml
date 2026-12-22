@@ -179,6 +179,12 @@ parameters:
       stair: "Balustrade standing on the stair"
       wall: "Handrail on wall brackets"
     description: "On the stair: posts set into the steps along the nosing line, balusters, top rail as the handrail. On a wall: the handrail alone, on brackets to a wall along the stair edge."
+  floor_makes_last_riser:
+    type: "boolean"
+    default: true
+    label: "Upper floor makes the last riser"
+    group: "Geometry"
+    description: "On: the last step of the stair is one riser below the upper floor and the floor edge makes the last riser. Off: the stair has its own last riser up to the floor and a slab behind it, so its last step is level with the upper floor. Same name and meaning on every stair."
   handrail_height:
     type: "length"
     default: 0.9
@@ -404,7 +410,7 @@ rules:
       expr: "min(under_x0 + (z_land - waist_thickness) * going / riser, run1 + land_len)"
       note: "Where the underside of flight 1 meets the underside of the landing, so the two read as one slab."
     profile1_points: "if structure = \"waist\" then concatenate([[0, 0]], steps1, [[run1, z_land]], if has_landing then [[run1, z_land - waist_thickness], [x_m, z_land - waist_thickness]] else [[run1, z_land - riser - waist_v]], [[under_x0, under_z0]]) else concatenate([[0, 0]], steps1, [[run1, z_land], [run1, 0]])"
-    profile2_points: "if structure = \"waist\" then concatenate([[0, z_land]], steps2, [[run2, total_rise], [run2, total_rise - riser - waist_v]], if ua >= 0 then [[ua, z_land - waist_thickness], [0, z_land - waist_thickness]] else [[0, z_land + riser - waist_v]]) else concatenate([[0, z_land]], steps2, [[run2, total_rise], [run2, 0], [0, 0]])"
+    profile2_points: "if structure = \"waist\" then concatenate([[0, z_land]], steps2, if floor_makes_last_riser then [[run2, total_rise], [run2, total_rise - riser - waist_v]] else [[run2, total_rise], [run2 + going, total_rise], [run2 + going, total_rise - waist_v]], if ua >= 0 then [[ua, z_land - waist_thickness], [0, z_land - waist_thickness]] else [[0, z_land + riser - waist_v]]) else concatenate([[0, z_land]], steps2, [[run2, total_rise], [run2, 0], [0, 0]])"
     mirror_y:
       expr: "turn = \"right\""
       note: "A right turn is the left turn mirrored across the axis of flight 1."
