@@ -1,12 +1,15 @@
 id: "kitchen-base-unit"
 name: "Kitchen base unit"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "F-08"
-ifc:
-  class: "IfcFurniture"
-  predefinedType: "USERDEFINED"
-  objectType: "KITCHEN_BASE_UNIT"
+description: "Kitchen floor unit under the worktop: a carcase on a set-back plinth with a front layout preset (one door, two doors, drawer and door, three or four drawers), slab or shaker fronts and bar, knob, recessed or no handles. The carcase height follows from the worktop height chain. Plan shows the outline with the front line, hidden under the worktop. All sizes and the front layouts are illustrative design values, not norm or maker values; none is cited, so none is marked as from a source (to_verify)."
+tags:
+  - "kitchen"
+  - "base unit"
+  - "furniture"
+template: "IfcFurniture"
 sheet:
   scope: "Floor unit under the worktop: carcase, plinth, fronts (doors, drawers, combinations), internal shelf, handles; special types: sink base, hob/oven housing, corner (blind / L), drawer stack."
   not_in_scope:
@@ -18,3 +21,345 @@ sheet:
   rules: "Height chain gives the EN 1116 worktop height (850/900/950) or US 36\" · built-under recess for appliances ≥ EN 1116 minimum."
   sizes: "EU widths 0.15, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.8, 0.9, 1.0, 1.2 m *(maker steps; appliance housings 0.4 / 0.5 / 0.6 / 0.9 m from EN 1116)* · US widths 9\"–48\" in 3\" steps, height 34½\", depth 24\"."
   lod: "3D: low box · medium carcase, plinth, fronts with joints, handles · high + front style, drawer joints. Plan: low/medium outline + front line (front dashed where under worktop) · elevation: fronts and handles."
+parameters:
+  width:
+    type: "length"
+    default: 0.6
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.15
+      max: 1.2
+    description: "Illustrative default, to_verify against maker steps (0.15 to 1.2 m) before the object is stable."
+  depth:
+    type: "length"
+    default: 0.56
+    label: "Depth"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.7
+    description: "Carcase depth, without the front. Illustrative default, to_verify (24 in in the US market, a separate size catalogue)."
+  worktop_height:
+    type: "length"
+    default: 0.9
+    label: "Worktop height"
+    group: "Height chain"
+    limits:
+      min: 0.8
+      max: 1.0
+    description: "Top of the worktop above the floor. Illustrative default, to_verify against EN 1116 (850, 900 and 950 mm are named in the sheet but not checked here)."
+  worktop_thickness:
+    type: "length"
+    default: 0.04
+    label: "Worktop thickness"
+    group: "Height chain"
+    limits:
+      min: 0.01
+      max: 0.1
+    description: "Illustrative default, to_verify."
+  plinth_height:
+    type: "length"
+    default: 0.12
+    label: "Plinth height"
+    group: "Height chain"
+    limits:
+      min: 0.05
+      max: 0.2
+    description: "Illustrative default in the 0.1 to 0.15 m range of the sheet, to_verify."
+  plinth_setback:
+    type: "length"
+    default: 0.05
+    label: "Plinth setback"
+    group: "Height chain"
+    limits:
+      min: 0
+      max: 0.15
+    description: "Distance of the plinth front behind the carcase front. Illustrative default, to_verify."
+  carcase_thickness:
+    type: "length"
+    default: 0.018
+    label: "Carcase thickness"
+    group: "Carcase"
+    limits:
+      min: 0.012
+      max: 0.03
+    description: "Illustrative default from the sheet (0.018 m), to_verify."
+  fronts:
+    type: "choice"
+    default: "doors_2"
+    label: "Front layout"
+    group: "Fronts"
+    options:
+      - "door_1"
+      - "doors_2"
+      - "drawer_door"
+      - "drawers_3"
+      - "drawers_4"
+    option_labels:
+      door_1: "One door"
+      doors_2: "Two doors"
+      drawer_door: "One drawer and one door"
+      drawers_3: "Three drawers"
+      drawers_4: "Four drawers"
+  front_style:
+    type: "choice"
+    default: "slab"
+    label: "Front style"
+    group: "Fronts"
+    options:
+      - "slab"
+      - "shaker"
+    option_labels:
+      slab: "Slab"
+      shaker: "Shaker"
+  handle:
+    type: "choice"
+    default: "bar"
+    label: "Handle"
+    group: "Fronts"
+    options:
+      - "bar"
+      - "knob"
+      - "recessed"
+      - "none"
+    option_labels:
+      bar: "Bar"
+      knob: "Knob"
+      recessed: "Recessed"
+      none: "None"
+  front_thickness:
+    type: "length"
+    default: 0.018
+    label: "Front thickness"
+    group: "Fronts"
+    limits:
+      min: 0.01
+      max: 0.04
+    description: "Illustrative default, to_verify."
+  front_gap:
+    type: "length"
+    default: 0.003
+    label: "Gap between fronts"
+    group: "Fronts"
+    limits:
+      min: 0.001
+      max: 0.01
+    description: "Illustrative default, to_verify."
+  drawer_front_height:
+    type: "length"
+    default: 0.2
+    label: "Drawer front height (drawer and door)"
+    group: "Fronts"
+    limits:
+      min: 0.1
+      max: 0.4
+    description: "Height of the single drawer in the drawer and door layout. Illustrative default, to_verify."
+  carcase_material:
+    type: "material"
+    default: "timber"
+    label: "Carcase"
+    group: "Materials"
+    options: "materials"
+  front_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Fronts"
+    group: "Materials"
+    options: "materials"
+  handle_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Handles"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    carcase_height: "worktop_height - worktop_thickness - plinth_height"
+    cols: "if fronts = \"doors_2\" then 2 else 1"
+    rows: "if fronts = \"drawer_door\" then 2 else if fronts = \"drawers_3\" then 3 else if fronts = \"drawers_4\" then 4 else 1"
+    nfronts: "cols * rows"
+    front_w: "width / cols"
+    row_h: "carcase_height / rows"
+    front_boxes: "for i in 1..nfronts return [if cols = 2 then -width / 2 + (i - 1) * front_w + front_gap / 2 else -width / 2 + front_gap / 2, if cols = 2 then -width / 2 + i * front_w - front_gap / 2 else width / 2 - front_gap / 2, if fronts = \"drawer_door\" then (if i = 1 then plinth_height + carcase_height - drawer_front_height + front_gap / 2 else plinth_height + front_gap / 2) else plinth_height + (if cols = 2 then 0 else rows - i) * row_h + front_gap / 2, if fronts = \"drawer_door\" then (if i = 1 then plinth_height + carcase_height - front_gap / 2 else plinth_height + carcase_height - drawer_front_height - front_gap / 2) else plinth_height + (if cols = 2 then 1 else rows - i + 1) * row_h - front_gap / 2]"
+    handle_h: "0.1"
+  checks:
+    carcase_has_height:
+      expr: "carcase_height > 0.4"
+      severity: "error"
+      message: "The height chain leaves less than 40 cm for the carcase."
+    drawer_fits:
+      expr: "drawer_front_height < carcase_height - 0.1"
+      severity: "error"
+      message: "The drawer front leaves less than 10 cm for the door below it."
+recipe:
+  carcase_body:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, plinth_height]"
+      max: "[width / 2, depth, plinth_height + carcase_height]"
+  plinth_body:
+    op: "box"
+    args:
+      min: "[-width / 2 + carcase_thickness, plinth_setback, 0]"
+      max: "[width / 2 - carcase_thickness, depth - carcase_thickness, plinth_height]"
+  fronts_all:
+    op: "for_each"
+    args:
+      items: "front_boxes"
+      as: "b"
+      do: "box([b[1], -front_thickness, b[3]], [b[2], 0, b[4]])"
+  shaker_panels:
+    op: "for_each"
+    when: "front_style = \"shaker\""
+    args:
+      items: "front_boxes"
+      as: "b"
+      do: "box([b[1] + 0.06, -front_thickness - 0.004, b[3] + 0.06], [b[2] - 0.06, -front_thickness, b[4] - 0.06])"
+  handles_bar:
+    op: "for_each"
+    when: "handle = \"bar\""
+    args:
+      items: "front_boxes"
+      as: "b"
+      do: "box([(b[1] + b[2]) / 2 - 0.0075, -front_thickness - 0.03, if cols = 2 then (b[3] + b[4]) / 2 - handle_h / 2 else b[4] - 0.05 - 0.015], [(b[1] + b[2]) / 2 + 0.0075, -front_thickness, if cols = 2 then (b[3] + b[4]) / 2 + handle_h / 2 else b[4] - 0.05])"
+  handles_knob:
+    op: "for_each"
+    when: "handle = \"knob\""
+    args:
+      items: "front_boxes"
+      as: "b"
+      do: "box([(b[1] + b[2]) / 2 - 0.015, -front_thickness - 0.025, (b[3] + b[4]) / 2 - 0.015], [(b[1] + b[2]) / 2 + 0.015, -front_thickness, (b[3] + b[4]) / 2 + 0.015])"
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, -front_thickness]"
+      max: "[width / 2, depth]"
+  plan_front_line:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[-width / 2, 0]"
+      end: "[width / 2, 0]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcase_body"
+        material: "carcase_material"
+        part: "Carcase"
+      - geometry: "plinth_body"
+        material: "carcase_material"
+        part: "Plinth"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcase_body"
+        material: "carcase_material"
+        part: "Carcase"
+      - geometry: "plinth_body"
+        material: "carcase_material"
+        part: "Plinth"
+      - geometry: "fronts_all"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "handles_bar"
+        material: "handle_material"
+        part: "Handles"
+      - geometry: "handles_knob"
+        material: "handle_material"
+        part: "Knobs"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcase_body"
+        material: "carcase_material"
+        part: "Carcase"
+      - geometry: "plinth_body"
+        material: "carcase_material"
+        part: "Plinth"
+      - geometry: "fronts_all"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "shaker_panels"
+        material: "front_material"
+        part: "Shaker panels"
+      - geometry: "handles_bar"
+        material: "handle_material"
+        part: "Handles"
+      - geometry: "handles_knob"
+        material: "handle_material"
+        part: "Knobs"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "hidden"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "hidden"
+      - geometry: "plan_front_line"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "hidden"
+      - geometry: "plan_front_line"
+        class: "projected"
+materials:
+  - "timber"
+  - "painted_timber"
+  - "stainless_steel"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "KITCHEN_BASE_UNIT"
+  parameter_pset: "OPO_Parameters"
