@@ -1,6 +1,6 @@
 id: "curtain-wall-structural-glass"
 name: "Structural glass façade (glass fins, point-fixed)"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-18"
@@ -362,6 +362,9 @@ rules:
       note: "Thickness of a laminated fin."
     base: "surface.base"
     top: "surface.top"
+    qto_gross_side:
+      expr: "run_length * (top - base)"
+      note: "IFC GrossSideArea: the straight run of glass times its height. There are no openings, so the net area is the same."
     zb:
       expr: "base - channel_recess"
       note: "Underside of the floor channel."
@@ -628,6 +631,13 @@ materials:
   - "stainless_steel"
 ifc:
   class: "IfcCurtainWall"
+  quantities:
+    Qto_CurtainWallQuantities:
+      values:
+        Length: "run_length"
+        Height: "top - base"
+        GrossSideArea: "qto_gross_side"
+        NetSideArea: "qto_gross_side"
   predefinedType: "\"USERDEFINED\""
   objectType: "\"STRUCTURAL_GLASS\""
   parameter_pset: "OPO_Parameters"
