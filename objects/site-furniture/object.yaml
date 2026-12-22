@@ -47,32 +47,32 @@ parameters:
       planter: "Planter box"
   length:
     type: "length"
-    default: 0
+    default: {value: 0, status: "to_verify", note: "0 means the typical size of the kind (bench 1.8 m, bin 0.5 m, planter 1.2 m); those typical sizes are illustrative: check against maker catalogue sizes."}
     label: "Length"
     group: "Size"
     visible: "kind = \"bench\" or kind = \"bin\" or kind = \"planter\""
     limits:
       min: 0
       max: 6
-    description: "0 uses the typical value of the kind (illustrative, to_verify): bench 1.8 m, bin 0.5 m, planter 1.2 m."
+    description: "0 uses the typical value of the kind."
   width:
     type: "length"
-    default: 0
+    default: {value: 0, status: "to_verify", note: "0 means the typical size of the kind (bench 0.5 m, rack 0.5 m hoop width, bollard 0.15 m, bin 0.5 m, planter 0.6 m); those typical sizes are illustrative: check against maker catalogue sizes."}
     label: "Width (bollard: diameter)"
     group: "Size"
     limits:
       min: 0
       max: 3
-    description: "0 uses the typical value of the kind (illustrative, to_verify): bench 0.5 m, rack 0.5 m (hoop width), bollard 0.15 m, bin 0.5 m, planter 0.6 m."
+    description: "0 uses the typical value of the kind."
   height:
     type: "length"
-    default: 0
+    default: {value: 0, status: "to_verify", note: "0 means the typical size of the kind (bench seat 0.45 m, rack 0.85 m, bollard 0.9 m, bin 0.9 m, planter 0.6 m); those typical sizes are illustrative: check against maker catalogue sizes."}
     label: "Height (bench: seat height)"
     group: "Size"
     limits:
       min: 0
       max: 2
-    description: "0 uses the typical value of the kind (illustrative, to_verify): bench seat 0.45 m, rack 0.85 m, bollard 0.9 m, bin 0.9 m, planter 0.6 m."
+    description: "0 uses the typical value of the kind."
   count:
     type: "integer"
     default: 1
@@ -85,34 +85,34 @@ parameters:
     description: "Stands or bollards along the local x axis, centred on the insertion point."
   spacing:
     type: "length"
-    default: 1.0
+    default: {value: 1.0, status: "illustrative", note: "Bike stand spacing of 1.0 m is the sheet's default; a design choice, to check against project rules."}
     label: "Spacing, centre to centre"
     group: "Row"
     visible: "kind = \"bike_rack\" or kind = \"bollard\""
     limits:
       min: 0.1
       max: 5
-    description: "Bike stand spacing default 1.0 m, from the sheet; illustrative, to_verify."
+    description: "Spacing of the stands or bollards."
   min_spacing:
     type: "length"
-    default: 0.7
+    default: {value: 0.7, status: "illustrative", note: "Project value for the spacing check (0.7 m); design choice."}
     label: "Smallest allowed stand spacing"
     group: "Row"
     visible: "kind = \"bike_rack\""
     limits:
       min: 0
       max: 5
-    description: "Project value for the spacing check. 0.7 m is an illustrative default, to_verify."
+    description: "Project value for the spacing check."
   clear_aisle:
     type: "length"
-    default: 1.5
+    default: {value: 1.5, status: "illustrative", note: "Project value for the layout (1.5 m); design choice."}
     label: "Clear aisle beside the stands"
     group: "Row"
     visible: "kind = \"bike_rack\""
     limits:
       min: 0
       max: 5
-    description: "Data for the layout; project value. 1.5 m is an illustrative default, to_verify."
+    description: "Data for the layout; project value."
   backrest:
     type: "boolean"
     default: true
@@ -121,14 +121,13 @@ parameters:
     visible: "kind = \"bench\""
   back_height:
     type: "length"
-    default: 0.4
+    default: {value: 0.4, status: "illustrative", note: "Design choice for the backrest height."}
     label: "Backrest height above the seat"
     group: "Bench"
     visible: "kind = \"bench\" and backrest"
     limits:
       min: 0.1
       max: 1.0
-    description: "Illustrative default, to_verify."
   armrests:
     type: "boolean"
     default: false
@@ -155,14 +154,14 @@ parameters:
       max: 0.15
   member:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: "illustrative", note: "Design choice. Planter walls use at least 0.04 m."}
     label: "Member size"
     group: "Detail"
     visible: "kind = \"bench\" or kind = \"bike_rack\" or kind = \"planter\""
     limits:
       min: 0.02
       max: 0.15
-    description: "Backrest and armrest thickness, bike stand tube side, planter wall thickness (planter walls use at least 0.04 m). Illustrative."
+    description: "Backrest and armrest thickness, bike stand tube side, planter wall thickness (planter walls use at least 0.04 m)."
   frame_material:
     type: "material"
     default: "steel"
