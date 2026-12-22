@@ -1,11 +1,17 @@
 id: "shading-shutters"
 name: "Hinged / sliding shutters"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "S-05"
-ifc:
-  class: "IfcShadingDevice"
-  predefinedType: "SHUTTER"
+description: "Shutters in front of a window or door opening, on the outside face of the wall: hinged wing shutters (one or two leaves), folding (concertina) shutters stacked to one side, or sliding panel shutters on a top track that park beside the opening. Each leaf has a frame and a solid, louvred (fixed slats) or perforated infill. Hinged leaves turn about their hinge by the open angle, folding leaves zigzag by the fold angle, sliding panels run in separate lanes to a parked position; the plan shows the leaves, the swing arcs and the track. The opening size is a parameter until the object can read its host window. All sizes are illustrative design values, not maker or norm values; none is cited, and EN 13659 is named only as the product standard."
+tags:
+  - "shading"
+  - "shutter"
+  - "hinged"
+  - "folding"
+  - "sliding"
+template: "IfcShadingDevice"
 sheet:
   scope: "Wing shutters (one or two leaves hinged at the reveal or the face), folding (concertina) shutters and sliding panel shutters on a top track. Panel infill: solid, louvred (fixed slats) or perforated."
   not_in_scope:
@@ -17,3 +23,570 @@ sheet:
   rules: "Shared rules + open leaves clear of adjacent openings and façade elements (warning) · sliding: parking space beside the opening ≥ leaf width (check)."
   sizes: "None (host-driven)."
   lod: "Plan: leaf lines with swing arcs (hinged) or track and parked panels (sliding)."
+parameters:
+  kind:
+    type: "choice"
+    default: "hinged"
+    label: "Kind"
+    group: "Type"
+    options:
+      - "hinged"
+      - "folding"
+      - "sliding"
+    option_labels:
+      hinged: "Hinged wing shutters (one or two leaves)"
+      folding: "Folding (concertina) shutters"
+      sliding: "Sliding panel shutters on a top track"
+  infill:
+    type: "choice"
+    default: "louvred"
+    label: "Infill"
+    group: "Type"
+    options:
+      - "solid"
+      - "louvred"
+      - "perforated"
+    option_labels:
+      solid: "Solid panel"
+      louvred: "Louvred (fixed slats)"
+      perforated: "Perforated (round holes)"
+  width:
+    type: "length"
+    default: 1.2
+    label: "Opening width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 6
+    description: "Width of the window or door opening the shutters cover. Stands in for the hosted window until the object can read one. Illustrative default, to_verify."
+  height:
+    type: "length"
+    default: 1.2
+    label: "Opening height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 4
+    description: "Height of the opening the shutters cover. Illustrative default, to_verify."
+  sill_height:
+    type: "length"
+    default: 0.9
+    label: "Opening bottom above host base"
+    group: "Placement"
+    limits:
+      min: -1
+      max: 10
+  lap:
+    type: "length"
+    default: 0.05
+    label: "Overlap on the wall"
+    group: "Size"
+    limits:
+      min: 0
+      max: 0.5
+    description: "How far the shutter set reaches past the opening on each of its four sides. Illustrative default, to_verify."
+  leaves:
+    type: "integer"
+    default: 2
+    label: "Leaves / panels"
+    group: "Size"
+    limits:
+      min: 1
+      max: 8
+    description: "Hinged: 1 or 2 leaves. Folding: 2 or more leaves. Sliding: 1 or more panels, each in its own lane."
+  side:
+    type: "choice"
+    default: "left"
+    label: "Hinge / parking side"
+    group: "Placement"
+    options:
+      - "left"
+      - "right"
+    description: "Seen from outside. Hinged with one leaf: the side of the hinge. Folding: the side the leaves are hinged to the reveal. Sliding: the side the panels park."
+  wall_gap:
+    type: "length"
+    default: 0.03
+    label: "Gap to the wall face"
+    group: "Placement"
+    limits:
+      min: 0.005
+      max: 0.3
+    description: "From the wall face to the back of the leaves. Illustrative default, to_verify."
+  leaf_thickness:
+    type: "length"
+    default: 0.04
+    label: "Leaf thickness"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.15
+    description: "Illustrative default, to_verify."
+  frame_width:
+    type: "length"
+    default: 0.07
+    label: "Frame width (stiles and rails)"
+    group: "Size"
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Illustrative default, to_verify. Limited to a third of the leaf width."
+  open_angle:
+    type: "angle"
+    default: 90
+    label: "Open angle"
+    group: "Operation"
+    visible: "kind != \"sliding\""
+    limits:
+      min: 0
+      max: 180
+    description: "Hinged: how far each leaf is turned out from the wall (0 closed). Folding: the angle of each leaf to the wall line, alternate leaves the other way (0 closed, the leaves in line)."
+  slide_position:
+    type: "number"
+    default: 0
+    label: "Slide position (0 closed, 1 parked)"
+    group: "Operation"
+    visible: "kind = \"sliding\""
+    limits:
+      min: 0
+      max: 1
+  panel_overlap:
+    type: "length"
+    default: 0.05
+    label: "Overlap of sliding panels"
+    group: "Size"
+    visible: "kind = \"sliding\""
+    limits:
+      min: 0
+      max: 0.3
+    description: "Illustrative default, to_verify."
+  lane_gap:
+    type: "length"
+    default: 0.01
+    label: "Gap between lanes"
+    group: "Size"
+    visible: "kind = \"sliding\""
+    limits:
+      min: 0
+      max: 0.1
+    description: "Illustrative default, to_verify."
+  track_height:
+    type: "length"
+    default: 0.04
+    label: "Track height"
+    group: "Size"
+    visible: "kind = \"sliding\""
+    limits:
+      min: 0.01
+      max: 0.2
+    description: "Illustrative default, to_verify."
+  parking_space:
+    type: "length"
+    default: 0.8
+    label: "Parking space beside the opening"
+    group: "Placement"
+    visible: "kind = \"sliding\""
+    limits:
+      min: 0
+      max: 10
+    description: "Clear wall length beside the opening on the parking side. A project value, not a norm; illustrative default, to_verify. Must be at least the panel width."
+  clear_beside:
+    type: "length"
+    default: 0
+    label: "Free wall beside the set (hinged, folding)"
+    group: "Placement"
+    visible: "kind != \"sliding\""
+    limits:
+      min: 0
+      max: 10
+    description: "Free wall length beside the shutter set on the side the leaves swing to, up to the next opening or façade element. 0 means not given and the swing is not checked. Stands in for a query of the neighbours."
+  slat_pitch:
+    type: "length"
+    default: 0.045
+    label: "Slat pitch"
+    group: "Louvres"
+    visible: "infill = \"louvred\""
+    limits:
+      min: 0.02
+      max: 0.15
+    description: "Illustrative default, to_verify."
+  slat_tilt:
+    type: "angle"
+    default: 35
+    label: "Slat tilt"
+    group: "Louvres"
+    visible: "infill = \"louvred\""
+    limits:
+      min: 0
+      max: 60
+    description: "Illustrative default, to_verify."
+  hole_pitch:
+    type: "length"
+    default: 0.1
+    label: "Hole pitch"
+    group: "Perforation"
+    visible: "infill = \"perforated\""
+    limits:
+      min: 0.03
+      max: 0.5
+    description: "Illustrative default, to_verify."
+  hole_diameter:
+    type: "length"
+    default: 0.04
+    label: "Hole diameter"
+    group: "Perforation"
+    visible: "infill = \"perforated\""
+    limits:
+      min: 0.01
+      max: 0.3
+    description: "Illustrative default, to_verify. Must be smaller than the pitch."
+  leaf_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Leaves"
+    group: "Materials"
+    options: "materials"
+  hardware_material:
+    type: "material"
+    default: "steel"
+    label: "Hinges and track"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    is_hinged: "kind = \"hinged\""
+    is_folding: "kind = \"folding\""
+    is_sliding: "kind = \"sliding\""
+    s: "if side = \"left\" then 1 else -1"
+    set_width:
+      expr: "width + 2 * lap"
+      note: "Width of the whole shutter set, across the opening and the overlap."
+    z0: "sill_height - lap"
+    z1: "sill_height + height + lap"
+    leaf_height: "z1 - z0"
+    base_y: "wall_gap"
+    leaf_front: "wall_gap + leaf_thickness"
+    leaf_width:
+      expr: "if is_sliding then (set_width + (leaves - 1) * panel_overlap) / leaves else set_width / leaves"
+      note: "Width of one leaf or panel. Sliding panels overlap by panel_overlap."
+    fw: "min(frame_width, leaf_width / 3)"
+    leaf_defs:
+      expr: "for i in 0..(leaves - 1) return {x0: (if is_hinged then (if leaves = 1 then (if s = 1 then -set_width / 2 else set_width / 2 - leaf_width) else -set_width / 2 + i * leaf_width) else if is_folding then (if s = 1 then -set_width / 2 + i * leaf_width else set_width / 2 - (i + 1) * leaf_width) else -set_width / 2 + i * (leaf_width - panel_overlap)), hx: (if is_hinged then (if leaves = 1 then (if s = 1 then -set_width / 2 else set_width / 2) else (if i = 0 then -set_width / 2 else -set_width / 2 + i * leaf_width + leaf_width)) else if is_folding then (if s = 1 then -set_width / 2 + i * leaf_width else set_width / 2 - i * leaf_width) else -set_width / 2 + i * (leaf_width - panel_overlap)), ang: (if is_hinged then (if leaves = 1 then s * open_angle else if i = 0 then open_angle else -open_angle) else if is_folding then s * (if modulo(i, 2) = 0 then open_angle else -open_angle) else 0), mx: (if is_hinged then 0 else if is_folding then -s * i * leaf_width * (1 - cos(open_angle)) else slide_position * ((if s = 1 then -set_width / 2 - leaf_width else set_width / 2) - (-set_width / 2 + i * (leaf_width - panel_overlap)))), my: (if is_hinged then 0 else if is_folding then (if modulo(i, 2) = 1 then leaf_width * sin(open_angle) else 0) else i * (leaf_thickness + lane_gap))}"
+      note: "One entry per leaf, in the closed position: x0 (left edge), hx (hinge x), ang (turn about the hinge, degrees), mx and my (shift after the turn: folding leaves follow the hinge points, sliding panels run to their lane and position)."
+    hinge_zs: "[z0 + 0.15, (z0 + z1) / 2, z1 - 0.15]"
+    hinge_list:
+      expr: "if is_sliding then [] else flatten(for c in leaf_defs return for z in hinge_zs return {x: c.hx + c.mx, y: base_y + c.my, z: z})"
+      note: "Hinge pin centres, three to a leaf, at the hinge side of each leaf."
+    slat_n: "max(1, floor((leaf_height - 2 * fw) / slat_pitch))"
+    slat_zs: "for k in 0..(slat_n - 1) return z0 + fw + (k + 0.5) * (leaf_height - 2 * fw) / slat_n"
+    slat_chord: "leaf_thickness * 0.9 / cos(slat_tilt)"
+    hole_cols: "max(1, floor((leaf_width - 2 * fw) / hole_pitch))"
+    hole_rows: "max(1, floor((leaf_height - 2 * fw) / hole_pitch))"
+    hole_xs: "for i in 0..(hole_cols - 1) return (i + 0.5) * (leaf_width - 2 * fw) / hole_cols"
+    hole_zs: "for j in 0..(hole_rows - 1) return z0 + fw + (j + 0.5) * (leaf_height - 2 * fw) / hole_rows"
+    track_x0: "if is_sliding then (if s = 1 then -set_width / 2 - leaf_width else -set_width / 2) else 0"
+    track_x1: "if is_sliding then (if s = 1 then set_width / 2 else set_width / 2 + leaf_width) else 0"
+    track_length:
+      expr: "track_x1 - track_x0"
+      note: "Top track: the set width plus one panel width on the parking side. 0 for hinged and folding."
+    lanes_depth: "leaves * leaf_thickness + (leaves - 1) * lane_gap"
+    swing_overhang:
+      expr: "if is_sliding then 0 else max(0, -leaf_width * cos(open_angle))"
+      note: "How far the first leaf reaches beyond the set sideways when opened past a right angle."
+    depth: "if is_sliding then wall_gap + lanes_depth else if is_hinged and open_angle > 0 then wall_gap + leaf_width * sin(open_angle) + leaf_thickness else if is_folding and open_angle > 0 then wall_gap + leaf_width * sin(open_angle) + leaf_thickness else leaf_front"
+    area: "set_width * leaf_height"
+  checks:
+    hinged_leaves:
+      expr: "not(is_hinged) or leaves <= 2"
+      severity: "error"
+      message: "Hinged shutters have one or two leaves; use folding for more."
+    folding_leaves:
+      expr: "not(is_folding) or leaves >= 2"
+      severity: "error"
+      message: "Folding shutters need at least two leaves."
+    parking_space_fits:
+      expr: "not(is_sliding) or parking_space >= leaf_width"
+      severity: "error"
+      message: "The parking space beside the opening is narrower than a sliding panel."
+    leaves_clear_beside:
+      expr: "is_sliding or clear_beside <= 0 or swing_overhang <= clear_beside"
+      severity: "warning"
+      message: "The open leaves reach past the free wall beside the set, into a neighbouring opening or façade element."
+    holes_fit_pitch:
+      expr: "infill != \"perforated\" or hole_diameter < hole_pitch"
+      severity: "error"
+      message: "The hole diameter must be smaller than the hole pitch."
+    leaf_wide_enough:
+      expr: "leaf_width > 2 * frame_width"
+      severity: "warning"
+      message: "The leaves are narrower than twice the frame width; the frame width is reduced."
+    fits_storey:
+      expr: "z1 + (if is_sliding then track_height else 0) <= level.height"
+      severity: "warning"
+      message: "The shutter set reaches above the storey height."
+  rulesets: {}
+recipe:
+  leaf_low:
+    op: "for_each"
+    args:
+      items: "leaf_defs"
+      as: "c"
+      do: "move(rotate(box([c.x0, base_y, z0], [c.x0 + leaf_width, leaf_front, z1]), [c.hx, base_y, 0], c.ang), [c.mx, c.my, 0])"
+  frames:
+    op: "for_each"
+    args:
+      items: "leaf_defs"
+      as: "c"
+      do: "move(rotate(union([box([c.x0, base_y, z0], [c.x0 + fw, leaf_front, z1]), box([c.x0 + leaf_width - fw, base_y, z0], [c.x0 + leaf_width, leaf_front, z1]), box([c.x0 + fw, base_y, z0], [c.x0 + leaf_width - fw, leaf_front, z0 + fw]), box([c.x0 + fw, base_y, z1 - fw], [c.x0 + leaf_width - fw, leaf_front, z1])]), [c.hx, base_y, 0], c.ang), [c.mx, c.my, 0])"
+  infill_solid:
+    op: "for_each"
+    when: "infill = \"solid\""
+    args:
+      items: "leaf_defs"
+      as: "c"
+      do: "move(rotate(box([c.x0 + fw, base_y + 0.008, z0 + fw], [c.x0 + leaf_width - fw, leaf_front - 0.008, z1 - fw]), [c.hx, base_y, 0], c.ang), [c.mx, c.my, 0])"
+  infill_louvred:
+    op: "for_each"
+    when: "infill = \"louvred\""
+    args:
+      items: "leaf_defs"
+      as: "c"
+      do: "move(rotate(union(for z in slat_zs return rotate(box([c.x0 + fw, base_y + leaf_thickness / 2 - slat_chord / 2, z - 0.003], [c.x0 + leaf_width - fw, base_y + leaf_thickness / 2 + slat_chord / 2, z + 0.003]), [c.x0 + fw, base_y + leaf_thickness / 2, z], slat_tilt, [1, 0, 0])), [c.hx, base_y, 0], c.ang), [c.mx, c.my, 0])"
+  perforated_profile:
+    op: "difference"
+    plane: "xz"
+    when: "infill = \"perforated\""
+    args:
+      a: "[rectangle([fw, z0 + fw], [leaf_width - fw, z1 - fw])]"
+      b: "flatten(for hx in hole_xs return for hz in hole_zs return circle([fw + hx, hz], hole_diameter / 2))"
+    note: "The panel outline with the round holes, drawn with the leaf's left edge at x = 0 and moved into place for each leaf."
+  perforated_panel:
+    op: "extrude"
+    when: "infill = \"perforated\""
+    args:
+      profile: "perforated_profile"
+      from: "base_y + 0.008"
+      to: "leaf_front - 0.008"
+  infill_perforated:
+    op: "for_each"
+    when: "infill = \"perforated\""
+    args:
+      items: "leaf_defs"
+      as: "c"
+      do: "move(rotate(move(perforated_panel, [c.x0, 0, 0]), [c.hx, base_y, 0], c.ang), [c.mx, c.my, 0])"
+  hinges:
+    op: "for_each"
+    args:
+      items: "hinge_list"
+      as: "h"
+      do: "cylinder([h.x, h.y, h.z - 0.04], [h.x, h.y, h.z + 0.04], 0.012)"
+  track:
+    op: "box"
+    when: "is_sliding"
+    args:
+      min: "[track_x0, base_y - 0.01, z1]"
+      max: "[track_x1, base_y + lanes_depth + 0.01, z1 + track_height]"
+  plan_leaves:
+    op: "for_each"
+    args:
+      items: "leaf_defs"
+      as: "c"
+      do: "move(rotate(rectangle([c.x0, base_y], [c.x0 + leaf_width, leaf_front]), [c.hx, base_y], c.ang), [c.mx, c.my])"
+  plan_swing:
+    op: "for_each"
+    when: "is_hinged and open_angle > 0"
+    args:
+      items: "leaf_defs"
+      as: "c"
+      do: "arc([c.hx, base_y], leaf_width, (if c.x0 = c.hx then 0 else 180 - open_angle), (if c.x0 = c.hx then open_angle else 180))"
+    note: "Swing of each hinged leaf, from the closed position to the open angle."
+  plan_track:
+    op: "rectangle"
+    plane: "xy"
+    when: "is_sliding"
+    args:
+      min: "[track_x0, base_y - 0.01]"
+      max: "[track_x1, base_y + lanes_depth + 0.01]"
+  plan_hinges:
+    op: "for_each"
+    when: "not(is_sliding)"
+    args:
+      items: "leaf_defs"
+      as: "c"
+      do: "circle([c.hx + c.mx, base_y + c.my], 0.012)"
+  plan_wall_line:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[-set_width / 2 - 0.1, 0]"
+      end: "[set_width / 2 + 0.1, 0]"
+    note: "The wall face the shutters sit on, as a reference line."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "leaf_low"
+        material: "leaf_material"
+        part: "Leaves"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "frames"
+        material: "leaf_material"
+        part: "Frames"
+      - geometry: "infill_solid"
+        material: "leaf_material"
+        part: "Infill"
+      - geometry: "infill_louvred"
+        material: "leaf_material"
+        part: "Infill"
+      - geometry: "infill_perforated"
+        material: "leaf_material"
+        part: "Infill"
+      - geometry: "track"
+        material: "hardware_material"
+        part: "Track"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "frames"
+        material: "leaf_material"
+        part: "Frames"
+      - geometry: "infill_solid"
+        material: "leaf_material"
+        part: "Infill"
+      - geometry: "infill_louvred"
+        material: "leaf_material"
+        part: "Infill"
+      - geometry: "infill_perforated"
+        material: "leaf_material"
+        part: "Infill"
+      - geometry: "hinges"
+        material: "hardware_material"
+        part: "Hinges"
+      - geometry: "track"
+        material: "hardware_material"
+        part: "Track"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_leaves"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_leaves"
+        class: "projected"
+      - geometry: "plan_swing"
+        class: "annotation"
+        role: "swing"
+      - geometry: "plan_track"
+        class: "overhead"
+    note: "Leaf lines with the swing arcs (hinged) or the track and parked panels (sliding)."
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_leaves"
+        class: "projected"
+      - geometry: "plan_swing"
+        class: "annotation"
+        role: "swing"
+      - geometry: "plan_track"
+        class: "overhead"
+      - geometry: "plan_hinges"
+        class: "projected"
+      - geometry: "plan_wall_line"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    hinged: "on_face: back of the leaves at wall_gap from the wall face, hinges at the reveal side of each leaf"
+    folding: "on_face: back of the leaves at wall_gap from the wall face, first leaf hinged on the side"
+    sliding: "on_face: top track fixed to the wall above the opening, panels in lanes in front of each other"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the opening width on the wall face, at floor level; x along the wall, y away from the wall (outside), z up."
+handles:
+  - parameter: "width"
+    view:
+      - "elevation"
+      - "model"
+    at: "[width / 2, 0, sill_height + height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, sill_height + height]"
+    axis: "z"
+materials:
+  - "painted_timber"
+  - "steel"
+ifc:
+  class: "IfcShadingDevice"
+  predefinedType: "SHUTTER"
+  parameter_pset: "OPO_Parameters"
