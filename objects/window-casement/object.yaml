@@ -1,6 +1,6 @@
 id: "window-casement"
 name: "Casement / tilt-turn window"
-version: "0.10.0"
+version: "0.10.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-08"
@@ -1204,6 +1204,10 @@ rules:
       expr: "outline_mode != \"custom\" or outline != null"
       severity: "error"
       message: "Custom outline mode needs an outline."
+    outline_offsets:
+      expr: "outline_mode != \"custom\" or inner_outline != null"
+      severity: "error"
+      message: "This outline cannot be offset for the frame (a spline in the outline is not supported yet): use lines and arcs."
     arch_rise_fits:
       expr: "outline_mode != \"arch\" or (arch_rise <= ow / 2 + 0.000001 and arch_rise < oh)"
       severity: "error"
