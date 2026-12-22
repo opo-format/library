@@ -334,6 +334,28 @@ parameters:
     label: "Landing door frames"
     group: "Materials"
     options: "materials"
+values:
+  type_1_car_width: {value: 1.0, status: to_verify, note: "Least car width of an EN 81-70 type 1 lift as entered from the sheet. Check against EN 81-70."}
+  type_1_car_depth: {value: 1.25, status: to_verify, note: "Least car depth of an EN 81-70 type 1 lift as entered from the sheet. Check against EN 81-70."}
+  type_2_car_width: {value: 1.1, status: to_verify, note: "Least car width of an EN 81-70 type 2 lift as entered from the sheet. Check against EN 81-70."}
+  type_2_car_depth: {value: 1.4, status: to_verify, note: "Least car depth of an EN 81-70 type 2 lift as entered from the sheet. Check against EN 81-70."}
+  type_3_car_width: {value: 1.1, status: to_verify, note: "Least car width of an EN 81-70 type 3 lift as entered from the sheet. Check against EN 81-70."}
+  type_3_car_depth: {value: 2.1, status: to_verify, note: "Least car depth of an EN 81-70 type 3 lift as entered from the sheet. Check against EN 81-70."}
+  type_4_car_short: {value: 1.4, status: to_verify, note: "Least shorter side of the car of an EN 81-70 type 4 lift as entered from the sheet. Check against EN 81-70."}
+  type_4_car_long: {value: 1.6, status: to_verify, note: "Least longer side of the car of an EN 81-70 type 4 lift as entered from the sheet. Check against EN 81-70."}
+  type_5_car_short: {value: 1.4, status: to_verify, note: "Least shorter side of the car of an EN 81-70 type 5 lift as entered from the sheet. Check against EN 81-70."}
+  type_5_car_long: {value: 2.0, status: to_verify, note: "Least longer side of the car of an EN 81-70 type 5 lift as entered from the sheet. Check against EN 81-70."}
+  type_1_door_min: {value: 0.8, status: to_verify, note: "Least clear door width of an EN 81-70 type 1 lift as entered from the sheet. Check against EN 81-70."}
+  type_5_door_min: {value: 1.1, status: to_verify, note: "Least clear door width of an EN 81-70 type 5 lift as entered from the sheet. Check against EN 81-70."}
+  other_type_door_min: {value: 0.9, status: to_verify, note: "Least clear door width of an EN 81-70 type 2, 3 or 4 lift as entered from the sheet. Check against EN 81-70."}
+  headroom_margin: {value: 0.5, status: to_verify, note: "Extra height wanted over the car in the headroom check; illustrative limit, to verify against ISO 4190-1."}
+  car_floor_z: {value: 0.05, status: illustrative, note: "Height of the car floor above the pit floor level of the stop (floor thickness); illustrative size, no maker table entered."}
+  door_edge_margin: {value: 0.05, status: illustrative, note: "Least margin between the door and the car wall edge when the door is centred; illustrative size, no maker table entered."}
+  shaft_side_clearance: {value: 0.05, status: illustrative, note: "Least gap between the car and the shaft wall at each side; illustrative size, no maker table entered."}
+  shaft_back_clearance_min: {value: 0.05, status: illustrative, note: "Least gap between the back of the car and the shaft wall on a lift with one door; illustrative size, no maker table entered."}
+  frame_overlap: {value: 0.02, status: illustrative, note: "How far the landing door frame reaches past the door leaf on each face; illustrative size, no maker table entered."}
+  cut_overshoot: {value: 0.01, status: illustrative, note: "How far the cut in the shaft wall for a landing opening goes past the wall faces; illustrative size, no maker table entered."}
+  code_text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code text in the plan; illustrative drawing size."}
 rules:
   derived:
     door_cx: "if door_position = \"side\" then (car_width - door_width) / 2 - side_margin else 0"
@@ -355,8 +377,8 @@ rules:
     open_x0: "dx0 - frame_width"
     open_x1: "dx1 + frame_width"
     open_h: "door_height + frame_width"
-    min_door: "if car_type = \"custom\" then 0 else if car_type = \"type_1\" then 0.8 else if car_type = \"type_5\" then 1.1 else 0.9"
-    car_ok: "car_type = \"custom\" or (car_type = \"type_1\" and car_width >= 1.0 and car_depth >= 1.25) or (car_type = \"type_2\" and car_width >= 1.1 and car_depth >= 1.4) or (car_type = \"type_3\" and car_width >= 1.1 and car_depth >= 2.1) or (car_type = \"type_4\" and min(car_width, car_depth) >= 1.4 and max(car_width, car_depth) >= 1.6) or (car_type = \"type_5\" and min(car_width, car_depth) >= 1.4 and max(car_width, car_depth) >= 2.0)"
+    min_door: "if car_type = \"custom\" then 0 else if car_type = \"type_1\" then type_1_door_min else if car_type = \"type_5\" then type_5_door_min else other_type_door_min"
+    car_ok: "car_type = \"custom\" or (car_type = \"type_1\" and car_width >= type_1_car_width and car_depth >= type_1_car_depth) or (car_type = \"type_2\" and car_width >= type_2_car_width and car_depth >= type_2_car_depth) or (car_type = \"type_3\" and car_width >= type_3_car_width and car_depth >= type_3_car_depth) or (car_type = \"type_4\" and min(car_width, car_depth) >= type_4_car_short and max(car_width, car_depth) >= type_4_car_long) or (car_type = \"type_5\" and min(car_width, car_depth) >= type_5_car_short and max(car_width, car_depth) >= type_5_car_long)"
   checks:
     car_meets_type:
       expr: "car_ok"
@@ -367,7 +389,7 @@ rules:
       severity: "warning"
       message: "The door is narrower than the minimum of the chosen EN 81-70 type (minimums to_verify)."
     door_fits_car:
-      expr: "door_width + 2 * (if door_position = \"side\" then side_margin else 0.05) <= car_width"
+      expr: "door_width + 2 * (if door_position = \"side\" then side_margin else door_edge_margin) <= car_width"
       severity: "error"
       message: "The door does not fit in the car wall."
     door_lower_than_car:
@@ -375,11 +397,11 @@ rules:
       severity: "error"
       message: "The door is as high as the car."
     shaft_holds_car:
-      expr: "shaft_w >= car_width + 2 * 0.05 and shaft_y0 <= -(door_clear + panel_thickness) and shaft_y1 >= car_depth + (if through then door_clear + panel_thickness else 0.05)"
+      expr: "shaft_w >= car_width + 2 * shaft_side_clearance and shaft_y0 <= -(door_clear + panel_thickness) and shaft_y1 >= car_depth + (if through then door_clear + panel_thickness else shaft_back_clearance_min)"
       severity: "error"
       message: "The shaft is too small for the car and its doors."
     headroom_over_car:
-      expr: "headroom > car_height + 0.5"
+      expr: "headroom > car_height + headroom_margin"
       severity: "warning"
       message: "The headroom is small for the car (illustrative limit, to_verify against ISO 4190-1)."
     landing_opening_in_shaft:
@@ -404,7 +426,7 @@ recipe:
     op: "box"
     args:
       min: "[-car_width / 2 - car_wall, -car_wall, 0]"
-      max: "[car_width / 2 + car_wall, car_depth + car_wall, 0.05]"
+      max: "[car_width / 2 + car_wall, car_depth + car_wall, car_floor_z]"
   car_ceiling:
     op: "box"
     args:
@@ -413,30 +435,30 @@ recipe:
   car_left:
     op: "box"
     args:
-      min: "[-car_width / 2 - car_wall, 0, 0.05]"
+      min: "[-car_width / 2 - car_wall, 0, car_floor_z]"
       max: "[-car_width / 2, car_depth, car_height]"
   car_right:
     op: "box"
     args:
-      min: "[car_width / 2, 0, 0.05]"
+      min: "[car_width / 2, 0, car_floor_z]"
       max: "[car_width / 2 + car_wall, car_depth, car_height]"
   car_back:
     op: "box"
     when: "through = false"
     args:
-      min: "[-car_width / 2 - car_wall, car_depth, 0.05]"
+      min: "[-car_width / 2 - car_wall, car_depth, car_floor_z]"
       max: "[car_width / 2 + car_wall, car_depth + car_wall, car_height]"
   car_front_left:
     op: "box"
     when: "dx0 > -car_width / 2"
     args:
-      min: "[-car_width / 2, -car_wall, 0.05]"
+      min: "[-car_width / 2, -car_wall, car_floor_z]"
       max: "[dx0, 0, car_height]"
   car_front_right:
     op: "box"
     when: "dx1 < car_width / 2"
     args:
-      min: "[dx1, -car_wall, 0.05]"
+      min: "[dx1, -car_wall, car_floor_z]"
       max: "[car_width / 2, 0, car_height]"
   car_front_head:
     op: "box"
@@ -448,13 +470,13 @@ recipe:
     op: "box"
     when: "through and dx0 > -car_width / 2"
     args:
-      min: "[-car_width / 2, car_depth, 0.05]"
+      min: "[-car_width / 2, car_depth, car_floor_z]"
       max: "[dx0, car_depth + car_wall, car_height]"
   car_rear_right:
     op: "box"
     when: "through and dx1 < car_width / 2"
     args:
-      min: "[dx1, car_depth, 0.05]"
+      min: "[dx1, car_depth, car_floor_z]"
       max: "[car_width / 2, car_depth + car_wall, car_height]"
   car_rear_head:
     op: "box"
@@ -467,14 +489,14 @@ recipe:
     args:
       items: "if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]"
       as: "p"
-      do: "box([p[1], 0, 0.05], [p[2], panel_thickness, 0.05 + door_height])"
+      do: "box([p[1], 0, car_floor_z], [p[2], panel_thickness, car_floor_z + door_height])"
   car_door_panels_rear:
     op: "for_each"
     when: "through"
     args:
       items: "if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]"
       as: "p"
-      do: "box([p[1], car_depth - panel_thickness, 0.05], [p[2], car_depth, 0.05 + door_height])"
+      do: "box([p[1], car_depth - panel_thickness, car_floor_z], [p[2], car_depth, car_floor_z + door_height])"
   landing_doors:
     op: "for_each"
     args:
@@ -493,26 +515,26 @@ recipe:
     args:
       items: "for j in 1..stops return (j - 1) * level_height"
       as: "z"
-      do: "union(box([dx0 - frame_width, -door_clear - panel_thickness - 0.02, z], [dx0, -door_clear + 0.02, z + door_height + frame_width]), box([dx1, -door_clear - panel_thickness - 0.02, z], [dx1 + frame_width, -door_clear + 0.02, z + door_height + frame_width]), box([dx0, -door_clear - panel_thickness - 0.02, z + door_height], [dx1, -door_clear + 0.02, z + door_height + frame_width]))"
+      do: "union(box([dx0 - frame_width, -door_clear - panel_thickness - frame_overlap, z], [dx0, -door_clear + frame_overlap, z + door_height + frame_width]), box([dx1, -door_clear - panel_thickness - frame_overlap, z], [dx1 + frame_width, -door_clear + frame_overlap, z + door_height + frame_width]), box([dx0, -door_clear - panel_thickness - frame_overlap, z + door_height], [dx1, -door_clear + frame_overlap, z + door_height + frame_width]))"
   landing_frames_rear:
     op: "for_each"
     when: "through"
     args:
       items: "for j in 1..stops return (j - 1) * level_height"
       as: "z"
-      do: "union(box([dx0 - frame_width, car_depth + door_clear - 0.02, z], [dx0, car_depth + door_clear + panel_thickness + 0.02, z + door_height + frame_width]), box([dx1, car_depth + door_clear - 0.02, z], [dx1 + frame_width, car_depth + door_clear + panel_thickness + 0.02, z + door_height + frame_width]), box([dx0, car_depth + door_clear - 0.02, z + door_height], [dx1, car_depth + door_clear + panel_thickness + 0.02, z + door_height + frame_width]))"
+      do: "union(box([dx0 - frame_width, car_depth + door_clear - frame_overlap, z], [dx0, car_depth + door_clear + panel_thickness + frame_overlap, z + door_height + frame_width]), box([dx1, car_depth + door_clear - frame_overlap, z], [dx1 + frame_width, car_depth + door_clear + panel_thickness + frame_overlap, z + door_height + frame_width]), box([dx0, car_depth + door_clear - frame_overlap, z + door_height], [dx1, car_depth + door_clear + panel_thickness + frame_overlap, z + door_height + frame_width]))"
   shaft_wall_front:
     op: "difference"
     when: "shaft_walls = true"
     args:
       a: "box([sw_x0, shaft_y0 - wt, sw_z0], [sw_x1, shaft_y0, sw_z1])"
-      b: "for j in 1..stops return box([open_x0, shaft_y0 - wt - 0.01, (j - 1) * level_height], [open_x1, shaft_y0 + 0.01, (j - 1) * level_height + open_h])"
+      b: "for j in 1..stops return box([open_x0, shaft_y0 - wt - cut_overshoot, (j - 1) * level_height], [open_x1, shaft_y0 + cut_overshoot, (j - 1) * level_height + open_h])"
   shaft_wall_back:
     op: "difference"
     when: "shaft_walls = true"
     args:
       a: "box([sw_x0, shaft_y1, sw_z0], [sw_x1, shaft_y1 + wt, sw_z1])"
-      b: "if through then (for j in 1..stops return box([open_x0, shaft_y1 - 0.01, (j - 1) * level_height], [open_x1, shaft_y1 + wt + 0.01, (j - 1) * level_height + open_h])) else []"
+      b: "if through then (for j in 1..stops return box([open_x0, shaft_y1 - cut_overshoot, (j - 1) * level_height], [open_x1, shaft_y1 + wt + cut_overshoot, (j - 1) * level_height + open_h])) else []"
   shaft_wall_left:
     op: "box"
     when: "shaft_walls = true"
@@ -542,7 +564,7 @@ recipe:
     plane: "xy"
     args:
       a: "rectangle([sw_x0, shaft_y0 - wt], [sw_x1, shaft_y1 + wt])"
-      b: "[rectangle([-shaft_w / 2, shaft_y0], [shaft_w / 2, shaft_y1]), rectangle([open_x0, shaft_y0 - wt - 0.01], [open_x1, shaft_y0 + 0.01]), if through then rectangle([open_x0, shaft_y1 - 0.01], [open_x1, shaft_y1 + wt + 0.01]) else null]"
+      b: "[rectangle([-shaft_w / 2, shaft_y0], [shaft_w / 2, shaft_y1]), rectangle([open_x0, shaft_y0 - wt - cut_overshoot], [open_x1, shaft_y0 + cut_overshoot]), if through then rectangle([open_x0, shaft_y1 - cut_overshoot], [open_x1, shaft_y1 + wt + cut_overshoot]) else null]"
   plan_cross_1:
     op: "line"
     plane: "xy"
@@ -610,28 +632,28 @@ recipe:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[dx0 - frame_width, -door_clear - panel_thickness - 0.02]"
-      max: "[dx0, -door_clear + 0.02]"
+      min: "[dx0 - frame_width, -door_clear - panel_thickness - frame_overlap]"
+      max: "[dx0, -door_clear + frame_overlap]"
   plan_frame_right:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[dx1, -door_clear - panel_thickness - 0.02]"
-      max: "[dx1 + frame_width, -door_clear + 0.02]"
+      min: "[dx1, -door_clear - panel_thickness - frame_overlap]"
+      max: "[dx1 + frame_width, -door_clear + frame_overlap]"
   plan_frame_left_rear:
     op: "rectangle"
     plane: "xy"
     when: "through"
     args:
-      min: "[dx0 - frame_width, car_depth + door_clear - 0.02]"
-      max: "[dx0, car_depth + door_clear + panel_thickness + 0.02]"
+      min: "[dx0 - frame_width, car_depth + door_clear - frame_overlap]"
+      max: "[dx0, car_depth + door_clear + panel_thickness + frame_overlap]"
   plan_frame_right_rear:
     op: "rectangle"
     plane: "xy"
     when: "through"
     args:
-      min: "[dx1, car_depth + door_clear - 0.02]"
-      max: "[dx1 + frame_width, car_depth + door_clear + panel_thickness + 0.02]"
+      min: "[dx1, car_depth + door_clear - frame_overlap]"
+      max: "[dx1 + frame_width, car_depth + door_clear + panel_thickness + frame_overlap]"
   plan_clearance:
     op: "rectangle"
     plane: "xy"
@@ -653,7 +675,7 @@ recipe:
     args:
       at: "[0, car_depth / 2]"
       value: "symbol_code"
-      height: "0.0025"
+      height: "code_text_height"
 representations:
   model.low:
     context: "model"
