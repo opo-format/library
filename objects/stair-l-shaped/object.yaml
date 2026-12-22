@@ -166,6 +166,12 @@ parameters:
       stair: "Balustrade standing on the stair"
       wall: "Handrail on wall brackets"
     description: "On the stair: posts set into the steps along the nosing line, balusters, top rail as the handrail. On a wall: the handrail alone, on brackets to a wall along the stair edge."
+  floor_makes_last_riser:
+    type: "boolean"
+    default: false
+    label: "Upper floor makes the last riser"
+    group: "Geometry"
+    description: "On: the last step of the stair is one riser below the upper floor and the floor edge makes the last riser. Off: the stair has its own last riser up to the floor and a slab behind it, so its last step is level with the upper floor. Same name and meaning on every stair."
   handrail_height:
     type: "length"
     default: 0.9
@@ -426,7 +432,7 @@ rules:
       expr: "min(under_x0 + (z_land - waist_thickness) * going / riser, run1 + land_len)"
       note: "Where the underside of flight 1 meets the underside of the landing, so the two read as one slab."
     profile1_points: "if structure = \"waist\" then concatenate([[0, 0]], steps1, [[run1, z_land]], if has_landing then [[run1, z_land - waist_thickness], [x_m, z_land - waist_thickness]] else [[run1, z_land - riser - waist_v]], [[under_x0, under_z0]]) else concatenate([[0, 0]], steps1, [[run1, z_land], [run1, 0]])"
-    profile2_points: "if structure = \"waist\" then concatenate([[0, z2]], steps2, [[run2, total_rise], [run2 + going, total_rise], [run2 + going, total_rise - waist_v]], if ua >= 0 then [[ua, z2 - waist_thickness], [0, z2 - waist_thickness]] else [[0, z2 + riser - waist_v]]) else concatenate([[0, z2]], steps2, [[run2, total_rise], [run2 + going, total_rise], [run2 + going, 0], [0, 0]])"
+    profile2_points: "if structure = \"waist\" then concatenate([[0, z2]], steps2, if floor_makes_last_riser then [[run2, total_rise], [run2, total_rise - riser - waist_v]] else [[run2, total_rise], [run2 + going, total_rise], [run2 + going, total_rise - waist_v]], if ua >= 0 then [[ua, z2 - waist_thickness], [0, z2 - waist_thickness]] else [[0, z2 + riser - waist_v]]) else concatenate([[0, z2]], steps2, if floor_makes_last_riser then [[run2, total_rise], [run2, 0], [0, 0]] else [[run2, total_rise], [run2 + going, total_rise], [run2 + going, 0], [0, 0]])"
     mirror_y:
       expr: "turn = \"right\""
       note: "A right turn is the left turn mirrored across the axis of flight 1."
@@ -436,9 +442,9 @@ rules:
     u_cut2: "min(run2, max(0, (j_cut - k - 0.5) * going))"
     rail_y: "hw - 0.05"
     rail_outer:
-      expr: "concatenate(for j in 1..k - 1 return [(j - 1) * going, -rail_y, j * riser + handrail_height], [[run1, -rail_y, z_land + handrail_height], [run1 + width - 0.05, -rail_y, (z_land + z2) / 2 + handrail_height], [run1 + width - 0.05, hw, z2 + handrail_height]], for j in 1..n2 - 1 return [run1 + width - 0.05, hw + (j - 1) * going, z2 + j * riser + handrail_height], [[run1 + width - 0.05, hw + run2, total_rise + handrail_height]])"
+      expr: "concatenate(for j in 1..k - 1 return [(j - 1) * going, -rail_y, j * riser + handrail_height], [[run1, -rail_y, z_land + handrail_height], [run1 + width - 0.05, -rail_y, (z_land + z2) / 2 + handrail_height], [run1 + width - 0.05, hw - min(going, (hw + rail_y) / 2), z2 + handrail_height]], for j in 1..n2 - 1 return [run1 + width - 0.05, hw + (j - 1) * going, z2 + j * riser + handrail_height], [[run1 + width - 0.05, hw + run2, total_rise + handrail_height]])"
       note: "Outer handrail: flight 1, round the landing, flight 2."
-    rail_inner: "concatenate(for j in 1..k - 1 return [(j - 1) * going, rail_y, j * riser + handrail_height], [[run1, rail_y, z_land + handrail_height]], for j in 1..n2 - 1 return [run1 + 0.05, hw + (j - 1) * going, z2 + j * riser + handrail_height], [[run1 + 0.05, hw + run2, total_rise + handrail_height]])"
+    rail_inner: "concatenate(for j in 1..k - 1 return [(j - 1) * going, rail_y, j * riser + handrail_height], [[run1 - going / 2, rail_y, z_land + handrail_height], [run1 + 0.05, rail_y, z_land + riser + handrail_height]], for j in 1..n2 - 1 return [run1 + 0.05, hw + (j - 1) * going, z2 + j * riser + handrail_height], [[run1 + 0.05, hw + run2, total_rise + handrail_height]])"
     ground_outer_raw:
       expr: "concatenate(flatten(for kk in 1..k - 1 return [{p: [rail_outer[kk][1], rail_outer[kk][2], rail_outer[kk][3] - handrail_height]}, {p: [rail_outer[kk + 1][1], rail_outer[kk + 1][2], rail_outer[kk][3] - handrail_height]}]), if corner = \"winders\" then flatten(for j in 1..wn return (for sd in [(j - 1) * (2 * width - 0.1) / wn] return [{p: [run1 + (if sd <= width - 0.05 then sd else width - 0.05), if sd <= width - 0.05 then -rail_y else -rail_y + sd - (width - 0.05), z_land + (j - 1) * riser]}, {p: [run1 + (if sd + (2 * width - 0.1) / wn <= width - 0.05 then sd + (2 * width - 0.1) / wn else width - 0.05), if sd + (2 * width - 0.1) / wn <= width - 0.05 then -rail_y else -rail_y + sd + (2 * width - 0.1) / wn - (width - 0.05), z_land + (j - 1) * riser]}])) else concatenate([{p: [rail_outer[k][1], rail_outer[k][2], rail_outer[k][3] - handrail_height]}, {p: [rail_outer[k + 1][1], rail_outer[k + 1][2], rail_outer[k][3] - handrail_height]}], [{p: [rail_outer[k + 1][1], rail_outer[k + 1][2], rail_outer[k + 1][3] - handrail_height]}, {p: [rail_outer[k + 1 + 1][1], rail_outer[k + 1 + 1][2], rail_outer[k + 1][3] - handrail_height]}]), flatten(for kk in k + 2..count(rail_outer) - 1 return [{p: [rail_outer[kk][1], rail_outer[kk][2], rail_outer[kk][3] - handrail_height]}, {p: [rail_outer[kk + 1][1], rail_outer[kk + 1][2], rail_outer[kk][3] - handrail_height]}]), [{p: [rail_outer[count(rail_outer)][1], rail_outer[count(rail_outer)][2], rail_outer[count(rail_outer)][3] - handrail_height]}])"
       note: "The surface under the outer rail, as steps. Over winders, each winder gives one step at its height, along the share of the rail that stands on it."
@@ -710,7 +716,7 @@ recipe:
     op: "union"
     plane: "xy"
     args:
-      items: "[if cut_in_1 then if mirror_y then mirror(p1_above, \"y\") else p1_above else null, if cut_in_1 then if mirror_y then mirror(p_landing, \"y\") else p_landing else null, if mirror_y then mirror(p2_outline, \"y\") else p2_outline]"
+      items: "[if cut_in_1 then if mirror_y then mirror(p1_above, \"y\") else p1_above else null, if cut_in_1 then if mirror_y then mirror(p_landing, \"y\") else p_landing else null, if cut_in_1 and corner = \"winders\" then if mirror_y then mirror(p_winders, \"y\") else p_winders else null, if mirror_y then mirror(p2_outline, \"y\") else p2_outline]"
   plan_treads:
     op: "union"
     plane: "xy"

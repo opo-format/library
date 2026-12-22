@@ -158,6 +158,12 @@ parameters:
     limits:
       min: -180
       max: 180
+  mirror:
+    type: "boolean"
+    default: false
+    label: "Mirror the profile"
+    group: "Placement"
+    description: "Turns the profile over about its own centre line (left becomes right across the member), for an angle, a channel or an unsymmetric section that must sit on the other side. Justification and roll stay as set; the member's path does not move."
   start_extension:
     type: "length"
     default: 0.0
@@ -502,6 +508,59 @@ rules:
     plan_path:
       expr: "if path_is_list then (for p in axis_path return [p[1], p[2]]) else if path_is_level then {start: [axis_path.start[1], axis_path.start[2]], segments: for s in axis_path.segments return if s.line != null then {line: {to: [s.line.to[1], s.line.to[2]]}} else {arc: {through: [s.arc.through[1], s.arc.through[2]], to: [s.arc.to[1], s.arc.to[2]]}}} else (for p in divide(axis_path, 64) return [p[1], p[2]])"
       note: "The path in plan. A level path of lines and arcs keeps its arcs. A path that rises along an arc is drawn as 64 equal chords of its true length (an arc in a sloping plane is an ellipse in plan, and OPO has no ellipse): the derived plan at high detail is exact."
+    a_start:
+      expr: "[seg_start[1] / len_start, seg_start[2] / len_start, seg_start[3] / len_start]"
+      note: "Unit direction of the axis at the start."
+    flat_start: "sqrt(a_start[1] ** 2 + a_start[2] ** 2)"
+    u0_start:
+      expr: "if flat_start < 0.000001 then [0, if a_start[3] > 0 then -1 else 1, 0] else [-a_start[2] / flat_start, a_start[1] / flat_start, 0]"
+      note: "Across direction of the profile at the start, before roll: left of travel; on a vertical axis it is -y going up and +y going down."
+    v0_start:
+      expr: "[a_start[2] * u0_start[3] - a_start[3] * u0_start[2], a_start[3] * u0_start[1] - a_start[1] * u0_start[3], a_start[1] * u0_start[2] - a_start[2] * u0_start[1]]"
+      note: "Up direction of the profile at the start, before roll."
+    cutn_start:
+      expr: "(for k in 1..3 return (if start_cut_used = \"plane\" then [start_cut_nx, start_cut_ny, start_cut_nz] else if start_cut_used = \"vertical\" then [-1 * a_start[1], -1 * a_start[2], 0] else if start_cut_used = \"horizontal\" then [0, 0, if -1 * a_start[3] > 0 then 1 else -1] else [-1 * a_start[1], -1 * a_start[2], -1 * a_start[3]])[k] / sqrt((if start_cut_used = \"plane\" then [start_cut_nx, start_cut_ny, start_cut_nz] else if start_cut_used = \"vertical\" then [-1 * a_start[1], -1 * a_start[2], 0] else if start_cut_used = \"horizontal\" then [0, 0, if -1 * a_start[3] > 0 then 1 else -1] else [-1 * a_start[1], -1 * a_start[2], -1 * a_start[3]])[1] ** 2 + (if start_cut_used = \"plane\" then [start_cut_nx, start_cut_ny, start_cut_nz] else if start_cut_used = \"vertical\" then [-1 * a_start[1], -1 * a_start[2], 0] else if start_cut_used = \"horizontal\" then [0, 0, if -1 * a_start[3] > 0 then 1 else -1] else [-1 * a_start[1], -1 * a_start[2], -1 * a_start[3]])[2] ** 2 + (if start_cut_used = \"plane\" then [start_cut_nx, start_cut_ny, start_cut_nz] else if start_cut_used = \"vertical\" then [-1 * a_start[1], -1 * a_start[2], 0] else if start_cut_used = \"horizontal\" then [0, 0, if -1 * a_start[3] > 0 then 1 else -1] else [-1 * a_start[1], -1 * a_start[2], -1 * a_start[3]])[3] ** 2))"
+      note: "Unit normal of the start cut plane, pointing out of the member."
+    cn_d_start:
+      expr: "cutn_start[1] * -1 * a_start[1] + cutn_start[2] * -1 * a_start[2] + cutn_start[3] * -1 * a_start[3]"
+      note: "Cosine between the start cut normal and the outward axis direction (above 0.17 where the cut can be made)."
+    cn_u_start:
+      expr: "cos(roll) * (cutn_start[1] * u0_start[1] + cutn_start[2] * u0_start[2] + cutn_start[3] * u0_start[3]) + sin(roll) * (cutn_start[1] * v0_start[1] + cutn_start[2] * v0_start[2] + cutn_start[3] * v0_start[3])"
+      note: "Component of the start cut normal across the profile, after roll."
+    cn_v_start:
+      expr: "-sin(roll) * (cutn_start[1] * u0_start[1] + cutn_start[2] * u0_start[2] + cutn_start[3] * u0_start[3]) + cos(roll) * (cutn_start[1] * v0_start[1] + cutn_start[2] * v0_start[2] + cutn_start[3] * v0_start[3])"
+      note: "Component of the start cut normal up the profile, after roll."
+    cut_extra_start:
+      expr: "if profile_kind = \"circle\" or profile_kind = \"circ_hollow\" then (-(cu * cn_u_start + cv * cn_v_start) + width / 2 * sqrt(cn_u_start ** 2 + cn_v_start ** 2)) / cn_d_start else (-(cu * cn_u_start + cv * cn_v_start) + profile_width / 2 * abs(cn_u_start) + profile_height / 2 * abs(cn_v_start)) / cn_d_start"
+      note: "How far the longest side passes the start end of the axis, along the axis: 0 for a square cut."
+    a_end:
+      expr: "[seg_end[1] / len_end, seg_end[2] / len_end, seg_end[3] / len_end]"
+      note: "Unit direction of the axis at the end."
+    flat_end: "sqrt(a_end[1] ** 2 + a_end[2] ** 2)"
+    u0_end:
+      expr: "if flat_end < 0.000001 then [0, if a_end[3] > 0 then -1 else 1, 0] else [-a_end[2] / flat_end, a_end[1] / flat_end, 0]"
+      note: "Across direction of the profile at the end, before roll: left of travel; on a vertical axis it is -y going up and +y going down."
+    v0_end:
+      expr: "[a_end[2] * u0_end[3] - a_end[3] * u0_end[2], a_end[3] * u0_end[1] - a_end[1] * u0_end[3], a_end[1] * u0_end[2] - a_end[2] * u0_end[1]]"
+      note: "Up direction of the profile at the end, before roll."
+    cutn_end:
+      expr: "(for k in 1..3 return (if end_cut_used = \"plane\" then [end_cut_nx, end_cut_ny, end_cut_nz] else if end_cut_used = \"vertical\" then [1 * a_end[1], 1 * a_end[2], 0] else if end_cut_used = \"horizontal\" then [0, 0, if 1 * a_end[3] > 0 then 1 else -1] else [1 * a_end[1], 1 * a_end[2], 1 * a_end[3]])[k] / sqrt((if end_cut_used = \"plane\" then [end_cut_nx, end_cut_ny, end_cut_nz] else if end_cut_used = \"vertical\" then [1 * a_end[1], 1 * a_end[2], 0] else if end_cut_used = \"horizontal\" then [0, 0, if 1 * a_end[3] > 0 then 1 else -1] else [1 * a_end[1], 1 * a_end[2], 1 * a_end[3]])[1] ** 2 + (if end_cut_used = \"plane\" then [end_cut_nx, end_cut_ny, end_cut_nz] else if end_cut_used = \"vertical\" then [1 * a_end[1], 1 * a_end[2], 0] else if end_cut_used = \"horizontal\" then [0, 0, if 1 * a_end[3] > 0 then 1 else -1] else [1 * a_end[1], 1 * a_end[2], 1 * a_end[3]])[2] ** 2 + (if end_cut_used = \"plane\" then [end_cut_nx, end_cut_ny, end_cut_nz] else if end_cut_used = \"vertical\" then [1 * a_end[1], 1 * a_end[2], 0] else if end_cut_used = \"horizontal\" then [0, 0, if 1 * a_end[3] > 0 then 1 else -1] else [1 * a_end[1], 1 * a_end[2], 1 * a_end[3]])[3] ** 2))"
+      note: "Unit normal of the end cut plane, pointing out of the member."
+    cn_d_end:
+      expr: "cutn_end[1] * 1 * a_end[1] + cutn_end[2] * 1 * a_end[2] + cutn_end[3] * 1 * a_end[3]"
+      note: "Cosine between the end cut normal and the outward axis direction (above 0.17 where the cut can be made)."
+    cn_u_end:
+      expr: "cos(roll) * (cutn_end[1] * u0_end[1] + cutn_end[2] * u0_end[2] + cutn_end[3] * u0_end[3]) + sin(roll) * (cutn_end[1] * v0_end[1] + cutn_end[2] * v0_end[2] + cutn_end[3] * v0_end[3])"
+      note: "Component of the end cut normal across the profile, after roll."
+    cn_v_end:
+      expr: "-sin(roll) * (cutn_end[1] * u0_end[1] + cutn_end[2] * u0_end[2] + cutn_end[3] * u0_end[3]) + cos(roll) * (cutn_end[1] * v0_end[1] + cutn_end[2] * v0_end[2] + cutn_end[3] * v0_end[3])"
+      note: "Component of the end cut normal up the profile, after roll."
+    cut_extra_end:
+      expr: "if profile_kind = \"circle\" or profile_kind = \"circ_hollow\" then (-(cu * cn_u_end + cv * cn_v_end) + width / 2 * sqrt(cn_u_end ** 2 + cn_v_end ** 2)) / cn_d_end else (-(cu * cn_u_end + cv * cn_v_end) + profile_width / 2 * abs(cn_u_end) + profile_height / 2 * abs(cn_v_end)) / cn_d_end"
+      note: "How far the longest side passes the end end of the axis, along the axis: 0 for a square cut."
+    cut_length:
+      expr: "length + cut_extra_start + cut_extra_end"
+      note: "The longest side of the member after its end cuts (the length of the longest edge along the axis). Equals length for square cuts. Taken on the box around the profile (exact for rectangles, sections and circles; an upper bound for a drawn outline), along the axis path."
     area:
       expr: "if profile_kind = \"rectangle\" then width * depth else if profile_kind = \"i_section\" then 2 * width * flange_thickness + (depth - 2 * flange_thickness) * web_thickness else if profile_kind = \"circle\" then 3.141592653589793 * (width / 2) ** 2 else if profile_kind = \"rect_hollow\" then width * depth - (width - 2 * wall_thickness) * (depth - 2 * wall_thickness) else if profile_kind = \"circ_hollow\" then 3.141592653589793 * ((width / 2) ** 2 - (width / 2 - wall_thickness) ** 2) else if profile_kind = \"channel\" then 2 * width * flange_thickness + (depth - 2 * flange_thickness) * web_thickness else if profile_kind = \"drawn\" then area(outline) - sum(concatenate([0], for h in holes return area(h))) else (width + depth - wall_thickness) * wall_thickness"
       note: "Cross-section area (fillets ignored); for a drawn outline the area inside the true outline minus the holes."
@@ -543,12 +602,18 @@ rules:
       message: "Flanges or web do not fit in the profile."
   rulesets: {}
 recipe:
-  profile:
+  profile_base:
     op: "union"
     plane: "profile"
     args:
       items: "[if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else if profile_kind = \"drawn\" then move(difference(region(outline), for h in holes return region(h)), drawn_shift) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])])]"
     note: "Profile in its own plane: u across (left of travel), v up."
+  profile:
+    op: "union"
+    plane: "profile"
+    args:
+      items: "[if mirror then move(mirror(move(profile_base, [-cu, 0]), \"x\"), [cu, 0]) else profile_base]"
+    note: "The profile, turned over about its own centre line when mirror is on (justification and roll stay as set)."
   body:
     op: "sweep"
     args:

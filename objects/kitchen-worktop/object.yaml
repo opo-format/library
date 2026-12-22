@@ -197,6 +197,9 @@ parameters:
     label: "Worktop"
     group: "Materials"
     options: "materials"
+values:
+  max_front_overhang: {value: 0.03, status: to_verify, note: "Largest front overhang of the worktop; the sheet names 30 mm as the EN 1116 maximum (to_verify, no norm text entered)."}
+  leg_clear_extra: {value: 0.1, status: illustrative, note: "Length the leg of an L-shaped worktop must have beyond the front overhang (the check message says 10 cm); illustrative check limit."}
 rules:
   derived:
     half_len: "length / 2 + overhang_sides"
@@ -207,11 +210,11 @@ rules:
     cut_rects: "concatenate(if sink_cutout then [[sink_x - sink_width / 2, depth - (depth - sink_depth) / 2 - sink_depth, sink_x + sink_width / 2, depth - (depth - sink_depth) / 2]] else [], if hob_cutout then [[hob_x - hob_width / 2, depth - (depth - hob_depth) / 2 - hob_depth, hob_x + hob_width / 2, depth - (depth - hob_depth) / 2]] else [])"
   checks:
     overhang_limit:
-      expr: "overhang_front <= 0.03"
+      expr: "overhang_front <= max_front_overhang"
       severity: "warning"
       message: "The front overhang is more than 30 mm, the EN 1116 maximum named in the sheet (to_verify)."
     leg_clears_front:
-      expr: "shape != \"l\" or leg_length > overhang_front + 0.1"
+      expr: "shape != \"l\" or leg_length > overhang_front + leg_clear_extra"
       severity: "error"
       message: "The L leg is shorter than the front overhang plus 10 cm."
     cutouts_inside:

@@ -228,6 +228,14 @@ parameters:
     group: "Materials"
     options: "materials"
     description: "The library has no textile material yet; plastic stands in for it."
+values:
+  tube_top_gap: {value: 0.02, status: illustrative, note: "Gap between the top of the housing and the top of the roller tube; illustrative size, no maker table entered."}
+  bar_extra_height: {value: 0.02, status: illustrative, note: "Height the front bar has above the vertical thickness of the arm; illustrative size."}
+  min_fabric_width: {value: 0.2, status: illustrative, note: "Least width of fabric between the two arm lanes (check limit); illustrative, not from a norm."}
+  housing_wall_gap: {value: 0.03, status: illustrative, note: "Room the housing needs below the roller tube (check limit); illustrative size, no maker table entered."}
+  housing_top_gap: {value: 0.02, status: illustrative, note: "Room the housing needs above the roller tube (check limit); illustrative size, no maker table entered."}
+  hood_thickness: {value: 0.02, status: illustrative, note: "Thickness of the hood of a semi-cassette awning, drawn as a plate; illustrative size."}
+  wall_line_extension: {value: 0.1, status: illustrative, note: "How far the reference line of the wall face runs past the awning at each end (plan symbol only)."}
 rules:
   derived:
     is_dutch: "kind = \"dutch\""
@@ -248,7 +256,7 @@ rules:
     slope_len:
       expr: "if is_dutch then projection / cos(pitch) else if is_drop then drop_length * ext else projection * ext / cos(pitch)"
       note: "Length of the fabric along its slope."
-    tube_z: "top - 0.02 - tube_radius"
+    tube_z: "top - tube_top_gap - tube_radius"
     ys:
       expr: "if is_full then y0 + c else if has_tube then y0 + rail_thickness + 2 * tube_radius else y0 + rail_thickness"
       note: "Where the fabric leaves the roller or the rail, measured from the wall."
@@ -263,7 +271,7 @@ rules:
     av:
       expr: "arm_height / cos(eff)"
       note: "Vertical thickness of an arm. The arms hang from the top of the fabric."
-    bar_h: "av + 0.02"
+    bar_h: "av + bar_extra_height"
     fab_w: "width - 2 * arm_width"
     ym: "(ys + ye) / 2"
     zm: "(zs + ze) / 2"
@@ -284,11 +292,11 @@ rules:
       severity: "warning"
       message: "The headroom under the front bar and valance is below the minimum; raise the mounting height, reduce the projection or the pitch, or shorten the valance."
     fabric_has_width:
-      expr: "fab_w > 0.2"
+      expr: "fab_w > min_fabric_width"
       severity: "error"
       message: "The width leaves no room for the fabric between the two arm lanes."
     tube_fits_housing:
-      expr: "is_dutch or is_full or c >= 0.03 + 2 * tube_radius + 0.02"
+      expr: "is_dutch or is_full or c >= housing_wall_gap + 2 * tube_radius + housing_top_gap"
       severity: "error"
       message: "The housing is too small for the roller tube."
     housing_clear_of_floor:
@@ -307,7 +315,7 @@ recipe:
     op: "box"
     when: "is_semi"
     args:
-      min: "[-width / 2, y0 + rail_thickness, top - 0.02]"
+      min: "[-width / 2, y0 + rail_thickness, top - hood_thickness]"
       max: "[width / 2, y0 + c, top]"
   cassette_box:
     op: "box"
@@ -407,8 +415,8 @@ recipe:
     op: "line"
     plane: "xy"
     args:
-      start: "[-width / 2 - 0.1, y0]"
-      end: "[width / 2 + 0.1, y0]"
+      start: "[-width / 2 - wall_line_extension, y0]"
+      end: "[width / 2 + wall_line_extension, y0]"
     note: "The wall face the awning stands on, as a reference line."
 representations:
   model.low:

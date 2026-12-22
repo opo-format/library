@@ -207,6 +207,21 @@ parameters:
     label: "Connections"
     group: "Materials"
     options: "materials"
+values:
+  stub_drop: {value: 0.05, status: illustrative, note: "Height of the water stubs below the underside of the bowl body; illustrative size."}
+  stub_offset: {value: 0.1, status: illustrative, note: "Distance of the cold and hot water stubs from the centre line (0.2 m centres); illustrative size."}
+  stub_length: {value: 0.05, status: illustrative, note: "Length of a water stub through the wall; illustrative size."}
+  waste_length: {value: 0.08, status: illustrative, note: "Length of the waste pipe below the bowl body; illustrative size."}
+  pedestal_setback: {value: 0.03, status: illustrative, note: "Distance of the pedestal from the wall face; illustrative size."}
+  tap_radius: {value: 0.015, status: illustrative, note: "Radius of the tap body, in the model and in the plan symbol; illustrative size."}
+  spout_radius: {value: 0.012, status: illustrative, note: "Radius of the spout of the mixer; illustrative size."}
+  tap_rise: {value: 0.1, status: illustrative, note: "Height of the mixer tap above the rim, and length of its spout; illustrative size."}
+  handle_radius: {value: 0.014, status: illustrative, note: "Radius of a handle of a three-hole tap set; illustrative size."}
+  handle_rise: {value: 0.05, status: illustrative, note: "Height of a handle above the rim; illustrative size."}
+  overflow_top_drop: {value: 0.04, status: illustrative, note: "Distance of the top edge of the overflow slot below the rim; illustrative size."}
+  overflow_bottom_drop: {value: 0.06, status: illustrative, note: "Distance of the bottom edge of the overflow slot below the rim; illustrative size."}
+  overflow_half_width: {value: 0.02, status: illustrative, note: "Half the width of the overflow slot; illustrative size."}
+  overflow_depth: {value: 0.004, status: illustrative, note: "Depth of the overflow slot into the bowl wall; illustrative size."}
 rules:
   derived:
     is_round: "basin_type = \"vessel\""
@@ -219,9 +234,9 @@ rules:
     underside:
       expr: "if basin_type = \"pedestal\" then 0 else bowl_bottom"
       note: "Lowest point of the basin body, or of the pedestal, for the knee-space check."
-    water_z: "bowl_bottom - 0.05"
+    water_z: "bowl_bottom - stub_drop"
     connections:
-      expr: "[{from: [-0.1, 0, water_z], to: [-0.1, -0.05, water_z], d: water_size}, {from: [0.1, 0, water_z], to: [0.1, -0.05, water_z], d: water_size}, {from: [0, depth / 2, cavity_floor - 0.01], to: [0, depth / 2, bowl_bottom - 0.08], d: waste_size}]"
+      expr: "[{from: [-stub_offset, 0, water_z], to: [-stub_offset, -stub_length, water_z], d: water_size}, {from: [stub_offset, 0, water_z], to: [stub_offset, -stub_length, water_z], d: water_size}, {from: [0, depth / 2, bowl_bottom], to: [0, depth / 2, bowl_bottom - waste_length], d: waste_size}]"
       note: "Cold and hot water stubs through the wall at 0.2 m centres (illustrative), and the waste below the bowl."
   checks:
     bowl_in_body:
@@ -293,12 +308,20 @@ recipe:
     args:
       geometry: "vessel_turned"
       by: "[0, depth / 2, 0]"
+  drain_hole:
+    op: "cylinder"
+    when: "not(is_round)"
+    args:
+      start: "[0, depth / 2, bowl_bottom - 0.01]"
+      end: "[0, depth / 2, rim_height + 0.01]"
+      radius: "waste_size / 2"
+    note: "The drain hole in the basin floor; the waste pipe starts under it."
   basin_box:
     op: "difference"
     when: "not(is_round)"
     args:
       a: "[body_box]"
-      b: "[cavity_box]"
+      b: "[cavity_box, drain_hole]"
   basin:
     op: "union"
     args:
@@ -307,26 +330,26 @@ recipe:
     op: "box"
     when: "basin_type = \"pedestal\""
     args:
-      min: "[-pedestal_width / 2, 0.03, 0]"
-      max: "[pedestal_width / 2, 0.03 + pedestal_depth, bowl_bottom + 0.001]"
+      min: "[-pedestal_width / 2, pedestal_setback, 0]"
+      max: "[pedestal_width / 2, pedestal_setback + pedestal_depth, bowl_bottom]"
   mixer:
     op: "union"
     when: "has_taps"
     args:
-      items: "[cylinder([0, tap_y, rim_height], [0, tap_y, rim_height + 0.1], 0.015), cylinder([0, tap_y, rim_height + 0.1], [0, tap_y + 0.1, rim_height + 0.1], 0.012)]"
+      items: "[cylinder([0, tap_y, rim_height], [0, tap_y, rim_height + tap_rise], tap_radius), cylinder([0, tap_y, rim_height + tap_rise], [0, tap_y + tap_rise, rim_height + tap_rise], spout_radius)]"
   handles:
     op: "for_each"
     when: "has_taps and tap_holes = \"3\""
     args:
       items: "[-1, 1]"
       as: "k"
-      do: "cylinder([k * handle_spacing * 2, tap_y, rim_height], [k * handle_spacing * 2, tap_y, rim_height + 0.05], 0.014)"
+      do: "cylinder([k * handle_spacing * 2, tap_y, rim_height], [k * handle_spacing * 2, tap_y, rim_height + handle_rise], handle_radius)"
   overflow_slot:
     op: "box"
     when: "overflow and not(is_round)"
     args:
-      min: "[-0.02, depth - wall_thickness - 0.004, rim_height - 0.06]"
-      max: "[0.02, depth - wall_thickness, rim_height - 0.04]"
+      min: "[-overflow_half_width, depth - wall_thickness - overflow_depth, rim_height - overflow_bottom_drop]"
+      max: "[overflow_half_width, depth - wall_thickness, rim_height - overflow_top_drop]"
   stubs:
     op: "for_each"
     when: "basin_type != \"pedestal\""
@@ -369,7 +392,7 @@ recipe:
     when: "has_taps"
     args:
       center: "[0, tap_y]"
-      radius: "0.015"
+      radius: "tap_radius"
   plan_clearance:
     op: "rectangle"
     plane: "xy"
@@ -613,4 +636,9 @@ materials:
 ifc:
   class: "IfcSanitaryTerminal"
   predefinedType: "\"WASHHANDBASIN\""
+  quantities:
+    Qto_SanitaryTerminalBaseQuantities:
+      values: {}
+      from_geometry:
+        - GrossWeight
   parameter_pset: "OPO_Parameters"

@@ -201,6 +201,12 @@ parameters:
     label: "Connections and valves"
     group: "Materials"
     options: "materials"
+values:
+  plate_pitch: {value: 0.055, status: illustrative, note: "Distance between the front faces of two panel plates; typical size, no maker table entered."}
+  plate_thickness: {value: 0.015, status: illustrative, note: "Thickness of a panel plate as drawn; typical size, no maker table entered."}
+  tube_pitch: {value: 0.046, status: illustrative, note: "Distance between the axes of two tubes along the length; typical size, no maker table entered."}
+  tube_width: {value: 0.025, status: illustrative, note: "Outside width of a tube of a column radiator (the tube radius is half of it); typical size, no maker table entered."}
+  row_pitch: {value: 0.045, status: illustrative, note: "Distance between two rows of tubes; typical size, no maker table entered."}
 rules:
   derived:
     is_trench: "kind = \"trench\""
@@ -211,10 +217,11 @@ rules:
       expr: "if panel_type = \"10\" or panel_type = \"20\" then 0 else if panel_type = \"11\" or panel_type = \"21\" then 1 else if panel_type = \"22\" then 2 else 3"
       note: "Number of convector fin blocks of the market type, each behind a plate."
     plate_ks: "for k in 0..(plates - 1) return k"
+    link_ks: "if plates > 1 then for k in 0..(plates - 2) return k else []"
     fin_ks: "if fins = 0 then [] else for k in 0..(fins - 1) return k"
-    panel_depth: "(plates - 1) * 0.055 + (if fins >= plates then 0.055 else 0.015)"
-    tube_count: "max(2, floor(length / 0.046))"
-    column_depth: "(column_rows - 1) * 0.045 + 0.025"
+    panel_depth: "(plates - 1) * plate_pitch + (if fins >= plates then plate_pitch else plate_thickness)"
+    tube_count: "max(2, floor(length / tube_pitch))"
+    column_depth: "(column_rows - 1) * row_pitch + tube_width"
     rung_count: "max(2, round(height / 0.1))"
     depth:
       expr: "if kind = \"panel\" then panel_depth else if kind = \"column\" then column_depth else if kind = \"towel_rail\" then 0.03 else trench_width"
@@ -223,15 +230,20 @@ rules:
     top: "bottom + height"
     front: "wall_distance + depth"
     side_sign: "if connection_side = \"left\" then -1 else 1"
-    pipe_y: "wall_distance + depth / 2"
-    tube_xs: "for i in 0..(tube_count - 1) return -length / 2 + 0.0125 + i * (length - 0.025) / (tube_count - 1)"
-    tube_pts: "flatten(for x in tube_xs return for r in 0..(column_rows - 1) return [{x: x, y: wall_distance + 0.0125 + r * 0.045}])"
+    pipe_y:
+      expr: "if kind = \"panel\" then wall_distance + plate_thickness / 2 else wall_distance + depth / 2"
+      note: "Panel: the middle of the first plate, so the stubs and valves touch the body (the gaps between plates and fins are empty). Other kinds: the middle of the depth."
+    tube_xs: "for i in 0..(tube_count - 1) return -length / 2 + tube_width / 2 + i * (length - tube_width) / (tube_count - 1)"
+    tube_pts: "flatten(for x in tube_xs return for r in 0..(column_rows - 1) return [{x: x, y: wall_distance + tube_width / 2 + r * row_pitch}])"
     rung_zs: "for k in 0..(rung_count - 1) return bottom + 0.05 + k * (height - 0.1) / (rung_count - 1)"
     bracket_inset: "min(0.1, length / 4)"
-    bracket_list: "flatten(for x in [-length / 2 + bracket_inset, length / 2 - bracket_inset] return for z in [bottom + 0.05, top - 0.08] return [{x: x, z: z}])"
+    bracket_zs: "if kind = \"towel_rail\" then [rung_zs[1], rung_zs[count(rung_zs)]] else [bottom + 0.05, top - 0.08]"
+    bracket_list: "flatten(for x in [-length / 2 + bracket_inset, length / 2 - bracket_inset] return for z in bracket_zs return [{x: x, z: z}])"
+    conn_x1: "if kind = \"towel_rail\" then side_sign * (length / 2 - 0.015) else side_sign * (length / 2 - 0.04)"
+    conn_x2: "if kind = \"towel_rail\" then -side_sign * (length / 2 - 0.015) else side_sign * (length / 2 - 0.09)"
     connections:
-      expr: "if connection = \"side\" then [{from: [side_sign * length / 2, pipe_y, top - 0.05], to: [side_sign * (length / 2 + 0.05), pipe_y, top - 0.05], d: hw_size}, {from: [side_sign * length / 2, pipe_y, bottom + 0.05], to: [side_sign * (length / 2 + 0.05), pipe_y, bottom + 0.05], d: hw_size}] else [{from: [side_sign * (length / 2 - 0.04), pipe_y, bottom], to: [side_sign * (length / 2 - 0.04), pipe_y, bottom - 0.05], d: hw_size}, {from: [side_sign * (length / 2 - 0.09), pipe_y, bottom], to: [side_sign * (length / 2 - 0.09), pipe_y, bottom - 0.05], d: hw_size}]"
-      note: "Flow first, return second. Bottom: two stubs down from the body near one end, 0.05 m apart (illustrative). Side: one stub out of the end at the top, one at the bottom. The valve (flow) and the lockshield (return) sit at the stub ends."
+      expr: "if connection = \"side\" then [{from: [side_sign * length / 2, pipe_y, top - 0.05], to: [side_sign * (length / 2 + 0.05), pipe_y, top - 0.05], d: hw_size}, {from: [side_sign * length / 2, pipe_y, bottom + 0.05], to: [side_sign * (length / 2 + 0.05), pipe_y, bottom + 0.05], d: hw_size}] else [{from: [conn_x1, pipe_y, bottom], to: [conn_x1, pipe_y, bottom - 0.05], d: hw_size}, {from: [conn_x2, pipe_y, bottom], to: [conn_x2, pipe_y, bottom - 0.05], d: hw_size}]"
+      note: "Flow first, return second. Bottom: two stubs down from the body near one end, 0.05 m apart (illustrative); a towel rail has them under its two uprights. Side: one stub out of the end at the top, one at the bottom. The valve (flow) and the lockshield (return) sit at the stub ends."
     port_direction: "if connection = \"side\" then [side_sign, 0, 0] else [0, 0, -1]"
   checks:
     fits_under_sill:
@@ -267,14 +279,21 @@ recipe:
     args:
       items: "plate_ks"
       as: "k"
-      do: "box([-length / 2, wall_distance + k * 0.055, bottom], [length / 2, wall_distance + k * 0.055 + 0.015, top])"
+      do: "box([-length / 2, wall_distance + k * plate_pitch, bottom], [length / 2, wall_distance + k * plate_pitch + plate_thickness, top])"
   fins_body:
     op: "for_each"
     when: "kind = \"panel\" and fins > 0"
     args:
       items: "fin_ks"
       as: "k"
-      do: "box([-length / 2 + 0.01, wall_distance + k * 0.055 + 0.015, bottom + 0.03], [length / 2 - 0.01, wall_distance + (k + 1) * 0.055, top - 0.03])"
+      do: "box([-length / 2 + 0.01, wall_distance + k * plate_pitch + plate_thickness, bottom + 0.03], [length / 2 - 0.01, wall_distance + (k + 1) * plate_pitch, top - 0.03])"
+  plate_links:
+    op: "for_each"
+    when: "kind = \"panel\" and fins = 0 and plates > 1"
+    args:
+      items: "link_ks"
+      as: "k"
+      do: "union([box([-length / 2, wall_distance + k * plate_pitch + plate_thickness, bottom], [-length / 2 + 0.01, wall_distance + (k + 1) * plate_pitch, top]), box([length / 2 - 0.01, wall_distance + k * plate_pitch + plate_thickness, bottom], [length / 2, wall_distance + (k + 1) * plate_pitch, top])])"
   headers:
     op: "union"
     when: "kind = \"column\""
@@ -286,7 +305,7 @@ recipe:
     args:
       items: "tube_pts"
       as: "c"
-      do: "cylinder([c.x, c.y, bottom + 0.04], [c.x, c.y, top - 0.04], 0.0125)"
+      do: "cylinder([c.x, c.y, bottom + 0.04], [c.x, c.y, top - 0.04], tube_width / 2)"
   rail_sides:
     op: "union"
     when: "kind = \"towel_rail\""
@@ -321,15 +340,15 @@ recipe:
     op: "box"
     when: "is_trench"
     args:
-      min: "[-length / 2, wall_distance, -0.012]"
-      max: "[length / 2, front, 0]"
+      min: "[-length / 2 + 0.01, wall_distance + 0.01, -0.012]"
+      max: "[length / 2 - 0.01, front - 0.01, 0]"
   brackets:
     op: "for_each"
     when: "not(is_trench)"
     args:
       items: "bracket_list"
       as: "c"
-      do: "box([c.x - 0.015, 0, c.z], [c.x + 0.015, wall_distance, c.z + 0.03])"
+      do: "if kind = \"towel_rail\" then box([c.x - 0.015, 0, c.z - 0.015], [c.x + 0.015, wall_distance + 0.0025, c.z + 0.015]) else box([c.x - 0.015, 0, c.z], [c.x + 0.015, wall_distance, c.z + 0.03])"
   stubs:
     op: "for_each"
     args:
@@ -354,14 +373,14 @@ recipe:
     args:
       items: "plate_ks"
       as: "k"
-      do: "rectangle([-length / 2, wall_distance + k * 0.055], [length / 2, wall_distance + k * 0.055 + 0.015])"
+      do: "rectangle([-length / 2, wall_distance + k * plate_pitch], [length / 2, wall_distance + k * plate_pitch + plate_thickness])"
   plan_tubes:
     op: "for_each"
     when: "kind = \"column\""
     args:
       items: "tube_pts"
       as: "c"
-      do: "circle([c.x, c.y], 0.0125)"
+      do: "circle([c.x, c.y], tube_width / 2)"
   plan_clearance:
     op: "rectangle"
     plane: "xy"
@@ -407,6 +426,9 @@ representations:
       - geometry: "fins_body"
         material: "casing_material"
         part: "Fins"
+      - geometry: "plate_links"
+        material: "casing_material"
+        part: "Body"
       - geometry: "headers"
         material: "casing_material"
         part: "Body"
@@ -441,6 +463,9 @@ representations:
       - geometry: "fins_body"
         material: "casing_material"
         part: "Fins"
+      - geometry: "plate_links"
+        material: "casing_material"
+        part: "Body"
       - geometry: "headers"
         material: "casing_material"
         part: "Body"

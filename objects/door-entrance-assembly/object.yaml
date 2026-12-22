@@ -1,6 +1,6 @@
 id: "door-entrance-assembly"
 name: "Entrance door assembly (side lights, fanlight)"
-version: "0.4.0"
+version: "0.4.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-06"
@@ -398,7 +398,7 @@ parameters:
     options: "materials"
   panel_material:
     type: "material"
-    default: "glass"
+    default: "painted_timber"
     label: "Fixed panel material"
     group: "Materials"
     options: "materials"
@@ -535,6 +535,10 @@ rules:
       expr: "[bottom_gap + mm(250), bottom_gap + leaf_height - mm(250), bottom_gap + leaf_height / 2]"
       note: "Typical hinge positions (250 mm from leaf ends, third hinge centred). Not a norm value."
   checks:
+    frame_in_wall:
+      expr: "(cut_depth > 0 and cut_depth < host.thickness) or (seat_y + fdp / 2 <= host.face_front + 0.001 and seat_y - fdp / 2 >= -host.face_back - 0.001)"
+      severity: "warning"
+      message: "The frame is deeper than the wall (with its offset): it sticks out of the wall on one or both sides."
     frame_outline_area:
       expr: "not(frame_drawn) or (area(frame_outline_section) != null and area(frame_outline_section) - sum(concatenate([0], for h in frame_holes return area(h))) > 0)"
       severity: "error"
@@ -1436,6 +1440,7 @@ ifc:
     bsi::ifc::prop::LiningDepth: "fdp"
     bsi::ifc::prop::LiningThickness: "fw"
     bsi::ifc::prop::TransomThickness: "if fanlight then transom_width else null"
+    bsi::ifc::prop::TransomOffset: "if fanlight then door_z1 - z_floor else null"
     bsi::ifc::prop::ThresholdThickness: "if threshold then threshold_thickness else 0"
     bsi::ifc::prop::ThresholdDepth: "if threshold then fdp else null"
     bsi::ifc::prop::PanelDepth: "leaf_thickness"
@@ -1454,5 +1459,12 @@ ifc:
       - "PanelWidth"
       - "PanelOperation"
       - "PanelPosition"
+  quantities:
+    Qto_DoorBaseQuantities:
+      values:
+        Width: "frame_width"
+        Height: "frame_height"
+        Area: "(frame_width) * (frame_height)"
+        Perimeter: "2 * ((frame_width) + (frame_height))"
   parameter_pset: "OPO_Parameters"
   note: "The fixed panels are not written as IFC panels; all parameters are also written to OPO_Parameters."

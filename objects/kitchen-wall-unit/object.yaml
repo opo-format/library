@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "F-09"
-description: "Wall-hung kitchen unit above the worktop: a carcase hung at a mount height over the worktop, with a front layout preset (one door, two doors, lift-up flap or open shelves), slab or shaker fronts and bar, knob, recessed or no handles. Plan shows the outline dashed as an overhead class. All sizes, the mount height and the front layouts are illustrative design values, not norm or maker values; none is cited, so none is marked as from a source (to_verify)."
+description: "Wall-hung kitchen unit above the worktop: a carcase hung at a mount height over the worktop, with a front layout preset (one door, two doors, lift-up flap or open shelves), slab or shaker fronts and bar, knob, recessed (a finger-pull slot cut into the bottom edge of the front) or no handles. A lift-up flap is one front hinged at its top edge, with two hinges and the lift-up symbol (lines from the bottom corners to the top edge) in elevation. Plan shows the outline dashed as an overhead class. All sizes, the mount height and the front layouts are illustrative design values, not norm or maker values; none is cited, so none is marked as from a source (to_verify)."
 tags:
   - "kitchen"
   - "wall unit"
@@ -108,7 +108,7 @@ parameters:
     option_labels:
       bar: "Bar"
       knob: "Knob"
-      recessed: "Recessed"
+      recessed: "Recessed (finger pull)"
       none: "None"
   front_thickness:
     type: "length"
@@ -153,6 +153,18 @@ parameters:
     label: "Handles"
     group: "Materials"
     options: "materials"
+values:
+  handle_h: {value: 0.1, status: illustrative, note: "Length of a vertical bar handle on a door; illustrative size, no maker table entered."}
+  min_unit_height: {value: 0.25, status: illustrative, note: "Least height of the unit (the check message says 25 cm); illustrative check limit."}
+  min_mount_height: {value: 0.45, status: illustrative, note: "Least clear height of the unit above the worktop; the sheet names 450 mm as the EU minimum (to_verify, no norm entered)."}
+  shaker_inset: {value: 0.06, status: illustrative, note: "Distance of the raised panel of a shaker front from the edges of the front; illustrative size."}
+  shaker_relief: {value: 0.004, status: illustrative, note: "How far the raised panel of a shaker front stands proud of the front; illustrative size."}
+  bar_half_width: {value: 0.0075, status: illustrative, note: "Half the width of a bar handle; illustrative size."}
+  bar_standoff: {value: 0.03, status: illustrative, note: "How far a bar handle stands out from the front; illustrative size."}
+  handle_rise: {value: 0.05, status: illustrative, note: "Height of the bottom of a handle above the bottom of the front; illustrative size."}
+  knob_half_size: {value: 0.015, status: illustrative, note: "Half the side of a knob handle; illustrative size."}
+  knob_standoff: {value: 0.025, status: illustrative, note: "How far a knob handle stands out from the front; illustrative size."}
+  knob_top: {value: 0.08, status: illustrative, note: "Height of the top of a knob handle above the bottom of the front (the knob is 0.03 m high); illustrative size."}
 rules:
   derived:
     z0: "worktop_height + mount_height"
@@ -160,14 +172,13 @@ rules:
     front_w: "width / cols"
     front_boxes: "for i in 1..cols return [-width / 2 + (i - 1) * front_w + front_gap / 2, -width / 2 + i * front_w - front_gap / 2, z0 + front_gap / 2, z0 + height - front_gap / 2]"
     shelf_z: "for k in 1..shelf_count return z0 + k * height / (shelf_count + 1)"
-    handle_h: "0.1"
   checks:
     unit_has_height:
-      expr: "height > 0.25"
+      expr: "height > min_unit_height"
       severity: "error"
       message: "The unit is lower than 25 cm."
     clear_above_worktop:
-      expr: "mount_height >= 0.45"
+      expr: "mount_height >= min_mount_height"
       severity: "warning"
       message: "The unit hangs less than 450 mm above the worktop (the sheet names 450 mm as the EU minimum, to_verify)."
 recipe:
@@ -195,34 +206,62 @@ recipe:
       items: "shelf_z"
       as: "z"
       do: "box([-width / 2 + carcase_thickness, carcase_thickness, z - carcase_thickness / 2], [width / 2 - carcase_thickness, depth - carcase_thickness, z + carcase_thickness / 2])"
-  fronts_all:
+  fronts_plain:
     op: "for_each"
     when: "fronts != \"open\""
     args:
       items: "front_boxes"
       as: "b"
       do: "box([b[1], -front_thickness, b[3]], [b[2], 0, b[4]])"
+  pull_recesses:
+    op: "for_each"
+    when: "handle = \"recessed\" and fronts != \"open\""
+    args:
+      items: "front_boxes"
+      as: "b"
+      do: "box([(b[1] + b[2]) / 2 - 0.06, -front_thickness - 0.001, b[3] - 0.001], [(b[1] + b[2]) / 2 + 0.06, -front_thickness + 0.012, b[3] + 0.03])"
+    note: "A finger pull: a slot cut into the front face along the bottom edge of each front, 120 mm wide, 30 mm high and 12 mm deep (illustrative, to_verify). It does not go through the front."
+  fronts_all:
+    op: "difference"
+    when: "fronts != \"open\""
+    args:
+      a: "fronts_plain"
+      b: "if handle = \"recessed\" then pull_recesses else null"
+  flap_hinges:
+    op: "for_each"
+    when: "fronts = \"flap\""
+    args:
+      items: "[-width / 4, width / 4]"
+      as: "x"
+      do: "box([x - 0.02, -front_thickness - 0.006, z0 + height - 0.04], [x + 0.02, -front_thickness, z0 + height - 0.01])"
+    note: "Two hinges on the top edge of the flap, which swings up about that edge (illustrative, to_verify)."
+  lift_symbol:
+    op: "polyline"
+    plane: "xz"
+    args:
+      points: "[[-width / 2 + front_gap / 2, z0 + front_gap / 2], [0, z0 + height - front_gap / 2], [width / 2 - front_gap / 2, z0 + front_gap / 2]]"
+    note: "Lift-up symbol: two lines from the bottom corners to the hinge at the top, like the opening triangle of a top-hung window."
   shaker_panels:
     op: "for_each"
     when: "front_style = \"shaker\" and fronts != \"open\""
     args:
       items: "front_boxes"
       as: "b"
-      do: "box([b[1] + 0.06, -front_thickness - 0.004, b[3] + 0.06], [b[2] - 0.06, -front_thickness, b[4] - 0.06])"
+      do: "box([b[1] + shaker_inset, -front_thickness - shaker_relief, b[3] + shaker_inset], [b[2] - shaker_inset, -front_thickness, b[4] - shaker_inset])"
   handles_bar:
     op: "for_each"
     when: "handle = \"bar\" and fronts != \"open\""
     args:
       items: "front_boxes"
       as: "b"
-      do: "box([(b[1] + b[2]) / 2 - 0.0075, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0) - 0.03, b[3] + 0.05], [(b[1] + b[2]) / 2 + 0.0075, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0), b[3] + 0.05 + handle_h])"
+      do: "box([(b[1] + b[2]) / 2 - bar_half_width, -front_thickness - (if front_style = \"shaker\" then shaker_relief else 0) - bar_standoff, b[3] + handle_rise], [(b[1] + b[2]) / 2 + bar_half_width, -front_thickness - (if front_style = \"shaker\" then shaker_relief else 0), b[3] + handle_rise + handle_h])"
   handles_knob:
     op: "for_each"
     when: "handle = \"knob\" and fronts != \"open\""
     args:
       items: "front_boxes"
       as: "b"
-      do: "box([(b[1] + b[2]) / 2 - 0.015, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0) - 0.025, b[3] + 0.05], [(b[1] + b[2]) / 2 + 0.015, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0), b[3] + 0.08])"
+      do: "box([(b[1] + b[2]) / 2 - knob_half_size, -front_thickness - (if front_style = \"shaker\" then shaker_relief else 0) - knob_standoff, b[3] + handle_rise], [(b[1] + b[2]) / 2 + knob_half_size, -front_thickness - (if front_style = \"shaker\" then shaker_relief else 0), b[3] + knob_top])"
   plan_outline:
     op: "rectangle"
     plane: "xy"
@@ -272,6 +311,9 @@ representations:
       - geometry: "fronts_all"
         material: "front_material"
         part: "Fronts"
+      - geometry: "flap_hinges"
+        material: "handle_material"
+        part: "Hinges"
       - geometry: "handles_bar"
         material: "handle_material"
         part: "Handles"
@@ -300,6 +342,9 @@ representations:
       - geometry: "shaker_panels"
         material: "front_material"
         part: "Shaker panels"
+      - geometry: "flap_hinges"
+        material: "handle_material"
+        part: "Hinges"
       - geometry: "handles_bar"
         material: "handle_material"
         part: "Handles"
@@ -347,6 +392,51 @@ representations:
         class: "overhead"
       - geometry: "plan_front_line"
         class: "projected"
+  elevation.low:
+    context: "elevation"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.low"
+      method: "project"
+  elevation.medium:
+    context: "elevation"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.medium"
+      method: "project"
+    overlay:
+      - geometry: "lift_symbol"
+        class: "annotation"
+        role: "swing"
+  elevation.high:
+    context: "elevation"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.high"
+      method: "project"
+    overlay:
+      - geometry: "lift_symbol"
+        class: "annotation"
+        role: "swing"
 materials:
   - "timber"
   - "painted_timber"

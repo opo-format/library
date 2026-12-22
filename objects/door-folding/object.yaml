@@ -1,6 +1,6 @@
 id: "door-folding"
 name: "Folding door"
-version: "0.1.1"
+version: "0.2.1"
 status: "draft"
 priority: "P3"
 catalogue_id: "O-05"
@@ -98,6 +98,18 @@ parameters:
     limits:
       min: 0.0
       max: 0.03
+  track_profile_kind:
+    type: "choice"
+    default: "box"
+    label: "Profile of the track"
+    group: "Track"
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (track height, panel thickness plus 20 mm)"
+      drawn: "Drawn outline"
+    description: "A drawn section (lines and arcs, with holes) swept along the track. The track height and depth are then the size of the box around the outline."
   track_height:
     type: "length"
     default: 0.06
@@ -127,9 +139,34 @@ parameters:
     label: "Panel material"
     group: "Materials"
     options: "materials"
-slots: {}
+slots:
+  track_section_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.03, -0.03], [0.03, -0.03], [0.03, 0.03], [-0.03, 0.03]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Section of the track (drawn), in metres: lines and arcs, or a circle. u is the depth (through the wall) and v the height; the size is the box around the true outline, centred on the track."
+  track_section_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "track_section_outline"
+    description: "Holes of the drawn track section: closed outlines inside it, lines and arcs."
 rules:
   derived:
+    track_drawn: "track_profile_kind = \"drawn\""
+    track_box:
+      expr: "bounds(track_section_outline)"
+      note: "The box around the true section (proposal 0016)."
+    th:
+      expr: "if track_drawn then track_box.size[2] else track_height"
+      note: "Height of the track: the drawn section's v extent, or the track height."
+    track_shift:
+      expr: "[-track_box.centre[1], -track_box.centre[2]]"
+      note: "Moves the drawn section so that the centre of its box is on the centre line of the track."
     opening_width: "nominal_width"
     opening_height: "nominal_height"
     panel_w:
@@ -252,19 +289,35 @@ recipe:
   void:
     op: "union"
     args:
-      items: "[void_opening, box([-opening_width / 2, -t - mm(10), opening_height - mm(1)], [opening_width / 2, t + mm(10), opening_height + track_height])]"
+      items: "[void_opening, box([-opening_width / 2, -t - mm(10), opening_height - mm(1)], [opening_width / 2, t + mm(10), opening_height + th])]"
     note: "The hole is the same for every fold angle. It includes the pocket the head track sits in, so the track and the wall never share space."
   track:
     op: "box"
+    when: "not(track_drawn)"
     args:
       min: "[-opening_width / 2, -t - mm(10), opening_height]"
-      max: "[opening_width / 2, t + mm(10), opening_height + track_height]"
+      max: "[opening_width / 2, t + mm(10), opening_height + th]"
+  track_section:
+    op: "union"
+    plane: "profile"
+    when: "track_drawn"
+    args:
+      items: "[move(difference(region(track_section_outline), for h in track_section_holes return region(h)), track_shift)]"
+    note: "The drawn section of the track in its own plane."
+  track_swept:
+    op: "sweep"
+    when: "track_drawn"
+    args:
+      profile: "track_section"
+      path: "[[-opening_width / 2, 0, opening_height + th / 2], [opening_width / 2, 0, opening_height + th / 2]]"
+      roll: "0"
+    note: "The track as one sweep of the section along its length."
   track_outline:
     op: "rectangle"
     plane: "xz"
     args:
       min: "[-opening_width / 2, opening_height]"
-      max: "[opening_width / 2, opening_height + track_height]"
+      max: "[opening_width / 2, opening_height + th]"
   track_line_plan:
     op: "line"
     plane: "xy"
@@ -709,6 +762,10 @@ representations:
         material: "frame_material"
         part: "Track"
         category: "frame"
+      - geometry: "track_swept"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
   model.medium:
     context: "model"
     lod: "medium"
@@ -753,6 +810,10 @@ representations:
         part: "Panel"
         category: "leaf"
       - geometry: "track"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+      - geometry: "track_swept"
         material: "frame_material"
         part: "Track"
         category: "frame"
@@ -802,6 +863,10 @@ representations:
         material: "frame_material"
         part: "Track"
         category: "frame"
+      - geometry: "track_swept"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
   plan.low:
     context: "plan"
     lod: "low"
@@ -838,6 +903,14 @@ representations:
         category: "leaf"
       - geometry: "p7_plan"
         class: "cut"
+        category: "leaf"
+      - geometry: "fold_sym_left"
+        class: "annotation"
+        role: "swing"
+        category: "leaf"
+      - geometry: "fold_sym_right"
+        class: "annotation"
+        role: "swing"
         category: "leaf"
   plan.medium:
     context: "plan"
@@ -1125,5 +1198,12 @@ ifc:
       - "PanelWidth"
       - "PanelOperation"
       - "PanelPosition"
+  quantities:
+    Qto_DoorBaseQuantities:
+      values:
+        Width: "opening_width"
+        Height: "opening_height"
+        Area: "(opening_width) * (opening_height)"
+        Perimeter: "2 * ((opening_width) + (opening_height))"
   parameter_pset: "OPO_Parameters"
   note: "All parameters are also written to OPO_Parameters."

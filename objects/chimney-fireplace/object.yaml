@@ -242,6 +242,10 @@ parameters:
     group: "Materials"
     options: "materials"
     visible: "fireplace = \"inset\""
+values:
+  min_flue_above_opening: {value: 0.3, status: illustrative, note: "Least flue length between the top of the fireplace opening and the roof (the check message says 0.3 m); illustrative limit, not from EN 1443 or EN 13229, to verify."}
+  inset_shell_thickness: {value: 0.01, status: illustrative, note: "Thickness of the shell lining the inset opening (back strip and the two side strips); illustrative size, no maker table entered."}
+  code_text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code text in the plan; illustrative drawing size."}
 rules:
   derived:
     is_round: "flue_shape = \"round\""
@@ -282,7 +286,7 @@ rules:
       severity: "error"
       message: "The opening is narrower than the flue above it."
     opening_below_cap:
-      expr: "not(has_fp) or cav_top + 0.3 <= rise"
+      expr: "not(has_fp) or cav_top + min_flue_above_opening <= rise"
       severity: "error"
       message: "The fireplace opening leaves less than 0.3 m of flue below the roof."
     cap_above_casing:
@@ -396,7 +400,7 @@ recipe:
     op: "union"
     when: "open_inset"
     args:
-      items: "[box([-opening_width / 2, casing_thickness, ht], [opening_width / 2, casing_thickness + 0.01, cav_top]), box([-opening_width / 2, casing_thickness + 0.01, ht], [-opening_width / 2 + 0.01, outer_d, cav_top]), box([opening_width / 2 - 0.01, casing_thickness + 0.01, ht], [opening_width / 2, outer_d, cav_top])]"
+      items: "[box([-opening_width / 2, casing_thickness, ht], [opening_width / 2, casing_thickness + inset_shell_thickness, cav_top]), box([-opening_width / 2, casing_thickness + inset_shell_thickness, ht], [-opening_width / 2 + inset_shell_thickness, outer_d, cav_top]), box([opening_width / 2 - inset_shell_thickness, casing_thickness + inset_shell_thickness, ht], [opening_width / 2, outer_d, cav_top])]"
   void:
     op: "box"
     args:
@@ -463,7 +467,7 @@ recipe:
     args:
       at: "[0, outer_d / 2]"
       value: "symbol_code"
-      height: "0.0025"
+      height: "code_text_height"
 representations:
   model.low:
     context: "model"
@@ -684,4 +688,10 @@ materials:
 ifc:
   class: "IfcChimney"
   predefinedType: "USERDEFINED"
+  objectType: "\"FIREPLACE\""
+  quantities:
+    Qto_ChimneyBaseQuantities:
+      values: {}
+      from_geometry:
+        - Length
   parameter_pset: "OPO_Parameters"
