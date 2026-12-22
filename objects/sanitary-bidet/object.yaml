@@ -1,13 +1,323 @@
 id: "sanitary-bidet"
 name: "Bidet"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "F-02"
-ifc:
-  class: "IfcSanitaryTerminal"
-  predefinedType: "BIDET"
+description: "Floor-standing or wall-hung bidet with a mixer tap on the rear deck; plan shows the bowl, tap and a clearance zone, and pairs with the WC (same projection and width by default). All sizes are illustrative design values, not maker or norm values; each is to_verify against EN 35 (connecting dimensions of wall-hung bidets), EN 14528 (bidets, functional requirements) and maker data before the object is stable."
+tags:
+  - "sanitary"
+  - "bidet"
+template: "IfcSanitaryTerminal"
 sheet:
   scope: "Floor-standing or wall-hung bidet, tap hole, clearance zone; matches F-01 sizes for pairing."
   ifc: "IfcSanitaryTerminal · BIDET"
   parameters: "`mounting` · `projection` (default as F-01) · `width` · `rim_height`."
   sizes: "EU: pairs with WC series (projection 0.52–0.56 m) · US: rare; same as EU."
+parameters:
+  mounting:
+    type: "choice"
+    default: "floor"
+    label: "Mounting"
+    group: "Type"
+    options:
+      - "floor"
+      - "wall_hung"
+    option_labels:
+      floor: "Floor-standing"
+      wall_hung: "Wall-hung"
+  projection:
+    type: "length"
+    default: 0.52
+    label: "Projection (wall to front of bowl)"
+    group: "Size"
+    limits:
+      min: 0.4
+      max: 0.8
+    description: "Illustrative default, same as the WC (sanitary-wc) so the two pair. to_verify against maker data."
+  width:
+    type: "length"
+    default: 0.36
+    label: "Bowl width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.5
+    description: "Illustrative default, same as the WC pan width. to_verify."
+  rim_height:
+    type: "length"
+    default: 0.4
+    label: "Rim height above floor"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.55
+    description: "Top of the rim above the floor. Illustrative default, to_verify against maker data."
+  rim_thickness:
+    type: "length"
+    default: 0.04
+    label: "Rim thickness"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.1
+  pan_bottom:
+    type: "length"
+    default: 0.25
+    label: "Underside of a wall-hung bowl"
+    group: "Size"
+    visible: "mounting = \"wall_hung\""
+    limits:
+      min: 0.05
+      max: 0.4
+    description: "Illustrative default, to_verify."
+  deck_depth:
+    type: "length"
+    default: 0.1
+    label: "Rear deck depth (tap hole zone)"
+    group: "Tap"
+    limits:
+      min: 0.05
+      max: 0.25
+    description: "Illustrative default, to_verify."
+  tap_height:
+    type: "length"
+    default: 0.1
+    label: "Tap height above the rim"
+    group: "Tap"
+    limits:
+      min: 0.03
+      max: 0.25
+    description: "Illustrative default, to_verify."
+  tap_radius:
+    type: "length"
+    default: 0.015
+    label: "Tap radius"
+    group: "Tap"
+    limits:
+      min: 0.01
+      max: 0.04
+  clearance_front:
+    type: "length"
+    default: 0.6
+    label: "Clearance in front of the bowl"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 2
+    description: "Illustrative default, to_verify against ISO 21542 and the accessibility rule-set."
+  clearance_side:
+    type: "length"
+    default: 0.2
+    label: "Clearance at each side"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 1
+    description: "Illustrative default, to_verify."
+  symbol_code:
+    type: "text"
+    default: "BD"
+    label: "Plan symbol code"
+    group: "Drawing"
+  bowl_material:
+    type: "material"
+    default: "vitreous_china"
+    label: "Bowl"
+    group: "Materials"
+    options: "materials"
+  tap_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Tap (stand-in for chrome)"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    bowl_low: "if mounting = \"floor\" then 0 else pan_bottom"
+    tap_y: "deck_depth / 2"
+  checks:
+    bowl_under_rim:
+      expr: "bowl_low < rim_height - rim_thickness"
+      severity: "error"
+      message: "The bowl underside is above the rim."
+    deck_fits:
+      expr: "projection > deck_depth + 0.2"
+      severity: "error"
+      message: "The projection is too short for the rear deck and the basin."
+recipe:
+  bowl:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, bowl_low]"
+      max: "[width / 2, projection, rim_height - rim_thickness]"
+  rim:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, rim_height - rim_thickness]"
+      max: "[width / 2, projection, rim_height]"
+  tap:
+    op: "cylinder"
+    args:
+      start: "[0, tap_y, rim_height]"
+      end: "[0, tap_y, rim_height + tap_height]"
+      radius: "tap_radius"
+  plan_bowl:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, 0]"
+      max: "[width / 2, projection]"
+  plan_basin:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2 + 0.04, deck_depth]"
+      max: "[width / 2 - 0.04, projection - 0.04]"
+  plan_tap:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[0, tap_y]"
+      radius: "tap_radius"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2 - clearance_side, projection]"
+      max: "[width / 2 + clearance_side, projection + clearance_front]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, projection / 2]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "bowl"
+        material: "bowl_material"
+        part: "Bowl"
+      - geometry: "rim"
+        material: "bowl_material"
+        part: "Rim"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "bowl"
+        material: "bowl_material"
+        part: "Bowl"
+      - geometry: "rim"
+        material: "bowl_material"
+        part: "Rim"
+      - geometry: "tap"
+        material: "tap_material"
+        part: "Tap"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "bowl"
+        material: "bowl_material"
+        part: "Bowl"
+      - geometry: "rim"
+        material: "bowl_material"
+        part: "Rim"
+      - geometry: "tap"
+        material: "tap_material"
+        part: "Tap"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_bowl"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_bowl"
+        class: "projected"
+      - geometry: "plan_basin"
+        class: "projected"
+      - geometry: "plan_tap"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_bowl"
+        class: "projected"
+      - geometry: "plan_basin"
+        class: "projected"
+      - geometry: "plan_tap"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+host:
+  is_host: false
+  mounting:
+    floor: "on_floor: back of the bowl at the wall face"
+    wall_hung: "on_face: back of the bowl on the wall face, underside at pan_bottom"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the back edge at the wall face, floor level; y points away from the wall."
+  clearance: "plan_clearance (annotation zone, used for clash checks; not exported as geometry)"
+materials:
+  - "vitreous_china"
+  - "stainless_steel"
+ifc:
+  class: "IfcSanitaryTerminal"
+  predefinedType: "BIDET"
+  parameter_pset: "OPO_Parameters"
