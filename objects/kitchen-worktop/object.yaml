@@ -1,11 +1,15 @@
 id: "kitchen-worktop"
 name: "Worktop"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "F-11"
-ifc:
-  class: "IfcSystemFurnitureElement"
-  predefinedType: "WORKSURFACE"
+description: "Kitchen worktop: a straight run or an L-shaped corner worktop, with a front overhang, optional upstand along the wall, and optional rectangular cut-outs for a sink and a hob. The run is centred on x with the carcase front line at y = 0 and the wall at y = depth, the same frame as the kitchen base unit. Plan shows the outline and the cut-outs, projected because the worktop is normally below the cut plane. All sizes, the front overhang and the edge-to-cut-out margin are illustrative design values, not norm or maker values; none is cited (to_verify). The edge profile is recorded as data; the edge rounding is not modelled in the geometry yet."
+tags:
+  - "kitchen"
+  - "worktop"
+  - "furniture"
+template: "IfcSystemFurnitureElement"
 sheet:
   scope: "Worktop along a run or an outline (L, U, island, peninsula); edge profile, front overhang, upstand/splashback, cut-outs from sinks (F-07) and hobs (F-13)."
   ifc: "IfcSystemFurnitureElement · WORKSURFACE"
@@ -13,3 +17,368 @@ sheet:
   parameters: "`thickness` (0.02–0.04 m EU / 1½\" US) · `overhang_front` (≤ 30 mm EN 1116) · `overhang_sides` · `edge` square | eased | bullnose · `upstand` (height) · `material` slot."
   rules: "Overhang ≤ EN 1116 maximum · cut-outs keep minimum material at edges (warning)."
   lod: "Plan: outline + cut-outs (cut class when above cut plane… normally below → projected) · elevation: edge line."
+parameters:
+  length:
+    type: "length"
+    default: 2.4
+    label: "Length of the run"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 6
+    description: "Length along the wall between the cabinet ends, without side overhang. Illustrative default, to_verify."
+  depth:
+    type: "length"
+    default: 0.56
+    label: "Depth behind the front line"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.9
+    description: "From the carcase front line to the wall. Matches the base unit depth. Illustrative default, to_verify."
+  thickness:
+    type: "length"
+    default: 0.04
+    label: "Thickness"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.1
+    description: "The sheet gives 0.02 to 0.04 m (EU); the 0.04 m default is illustrative, to_verify."
+  worktop_height:
+    type: "length"
+    default: 0.9
+    label: "Top above the floor"
+    group: "Size"
+    limits:
+      min: 0.8
+      max: 1.0
+    description: "Top face above the floor. Illustrative default, to_verify against EN 1116."
+  overhang_front:
+    type: "length"
+    default: 0.02
+    label: "Front overhang"
+    group: "Size"
+    limits:
+      min: 0
+      max: 0.3
+    description: "Projection beyond the carcase front line. Illustrative default; the sheet names an EN 1116 maximum of 30 mm that is not checked here (to_verify)."
+  overhang_sides:
+    type: "length"
+    default: 0
+    label: "Side overhang"
+    group: "Size"
+    limits:
+      min: 0
+      max: 0.3
+    description: "Projection past each end of the run. Illustrative default, to_verify."
+  shape:
+    type: "choice"
+    default: "straight"
+    label: "Shape"
+    group: "Shape"
+    options:
+      - "straight"
+      - "l"
+    option_labels:
+      straight: "Straight"
+      l: "L-shaped (leg at the right end)"
+  leg_length:
+    type: "length"
+    default: 1.6
+    label: "L leg length"
+    group: "Shape"
+    limits:
+      min: 0.3
+      max: 4
+    description: "Length of the return leg from the wall, measured from the wall line out into the room along -y. Used for the L shape only. Illustrative default, to_verify."
+  edge:
+    type: "choice"
+    default: "square"
+    label: "Edge"
+    group: "Shape"
+    options:
+      - "square"
+      - "eased"
+      - "bullnose"
+    option_labels:
+      square: "Square"
+      eased: "Eased"
+      bullnose: "Bullnose"
+    description: "Recorded as data. The rounding is not modelled in the geometry yet."
+  upstand_height:
+    type: "length"
+    default: 0
+    label: "Upstand height"
+    group: "Upstand"
+    limits:
+      min: 0
+      max: 0.3
+    description: "Height of the upstand above the top along the wall. 0 for none. Illustrative default, to_verify."
+  upstand_thickness:
+    type: "length"
+    default: 0.015
+    label: "Upstand thickness"
+    group: "Upstand"
+    limits:
+      min: 0.005
+      max: 0.05
+    description: "Illustrative default, to_verify."
+  sink_cutout:
+    type: "boolean"
+    default: false
+    label: "Sink cut-out"
+    group: "Cut-outs"
+  sink_x:
+    type: "length"
+    default: -0.4
+    label: "Sink centre along the run"
+    group: "Cut-outs"
+    limits:
+      min: -3
+      max: 3
+    description: "From the middle of the run. Illustrative default, to_verify."
+  sink_width:
+    type: "length"
+    default: 0.78
+    label: "Sink cut-out width"
+    group: "Cut-outs"
+    limits:
+      min: 0.2
+      max: 1.5
+    description: "Illustrative default; use the sink maker's template (F-07), to_verify."
+  sink_depth:
+    type: "length"
+    default: 0.43
+    label: "Sink cut-out depth"
+    group: "Cut-outs"
+    limits:
+      min: 0.2
+      max: 0.6
+    description: "Illustrative default, to_verify."
+  hob_cutout:
+    type: "boolean"
+    default: false
+    label: "Hob cut-out"
+    group: "Cut-outs"
+  hob_x:
+    type: "length"
+    default: 0.7
+    label: "Hob centre along the run"
+    group: "Cut-outs"
+    limits:
+      min: -3
+      max: 3
+    description: "From the middle of the run. Illustrative default, to_verify."
+  hob_width:
+    type: "length"
+    default: 0.56
+    label: "Hob cut-out width"
+    group: "Cut-outs"
+    limits:
+      min: 0.2
+      max: 1.0
+    description: "Illustrative default; use the hob maker's template (F-13), to_verify."
+  hob_depth:
+    type: "length"
+    default: 0.49
+    label: "Hob cut-out depth"
+    group: "Cut-outs"
+    limits:
+      min: 0.2
+      max: 0.6
+    description: "Illustrative default, to_verify."
+  cutout_margin:
+    type: "length"
+    default: 0.05
+    label: "Minimum material at edges"
+    group: "Cut-outs"
+    limits:
+      min: 0
+      max: 0.2
+    description: "Smallest distance from a cut-out to a worktop edge before a warning. Illustrative default, to_verify."
+  worktop_material:
+    type: "material"
+    default: "timber"
+    label: "Worktop"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    half_len: "length / 2 + overhang_sides"
+    y_front: "-overhang_front"
+    z_top: "worktop_height"
+    z_bottom: "worktop_height - thickness"
+    outline_pts: "if shape = \"l\" then [[-half_len, y_front], [half_len - depth, y_front], [half_len - depth, -leg_length], [half_len, -leg_length], [half_len, depth], [-half_len, depth]] else [[-half_len, y_front], [half_len, y_front], [half_len, depth], [-half_len, depth]]"
+    cut_rects: "concatenate(if sink_cutout then [[sink_x - sink_width / 2, depth - (depth - sink_depth) / 2 - sink_depth, sink_x + sink_width / 2, depth - (depth - sink_depth) / 2]] else [], if hob_cutout then [[hob_x - hob_width / 2, depth - (depth - hob_depth) / 2 - hob_depth, hob_x + hob_width / 2, depth - (depth - hob_depth) / 2]] else [])"
+  checks:
+    overhang_limit:
+      expr: "overhang_front <= 0.03"
+      severity: "warning"
+      message: "The front overhang is more than 30 mm, the EN 1116 maximum named in the sheet (to_verify)."
+    leg_clears_front:
+      expr: "shape != \"l\" or leg_length > overhang_front + 0.1"
+      severity: "error"
+      message: "The L leg is shorter than the front overhang plus 10 cm."
+    cutouts_inside:
+      expr: "(sink_cutout = false or (sink_x - sink_width / 2 >= -half_len + cutout_margin and sink_x + sink_width / 2 <= half_len - cutout_margin and sink_depth <= depth + overhang_front - 2 * cutout_margin)) and (hob_cutout = false or (hob_x - hob_width / 2 >= -half_len + cutout_margin and hob_x + hob_width / 2 <= half_len - cutout_margin and hob_depth <= depth + overhang_front - 2 * cutout_margin))"
+      severity: "warning"
+      message: "A cut-out leaves less than the minimum material at an edge of the worktop."
+    cutouts_apart:
+      expr: "sink_cutout = false or hob_cutout = false or abs(sink_x - hob_x) >= (sink_width + hob_width) / 2 + cutout_margin"
+      severity: "warning"
+      message: "The sink and the hob cut-outs are closer than the minimum material."
+recipe:
+  top_outline:
+    op: "polygon"
+    plane: "xy"
+    args:
+      points: "outline_pts"
+  top_slab:
+    op: "extrude"
+    args:
+      profile: "top_outline"
+      from: "z_bottom"
+      to: "z_top"
+  cut_solids:
+    op: "for_each"
+    args:
+      items: "cut_rects"
+      as: "c"
+      do: "box([c[1], c[2], z_bottom - 0.01], [c[3], c[4], z_top + 0.01])"
+  top_body:
+    op: "difference"
+    args:
+      a: "top_slab"
+      b: "cut_solids"
+  upstand_back:
+    op: "box"
+    when: "upstand_height > 0"
+    args:
+      min: "[-half_len, depth - upstand_thickness, z_top]"
+      max: "[half_len, depth, z_top + upstand_height]"
+  upstand_side:
+    op: "box"
+    when: "upstand_height > 0 and shape = \"l\""
+    args:
+      min: "[half_len - upstand_thickness, -leg_length, z_top]"
+      max: "[half_len, depth - upstand_thickness, z_top + upstand_height]"
+  plan_outline:
+    op: "polygon"
+    plane: "xy"
+    args:
+      points: "outline_pts"
+  plan_cutouts:
+    op: "for_each"
+    args:
+      items: "cut_rects"
+      as: "c"
+      do: "rectangle([c[1], c[2]], [c[3], c[4]])"
+  plan_front_edge:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[-half_len, y_front]"
+      end: "[half_len - (if shape = \"l\" then depth else 0), y_front]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "top_body"
+        material: "worktop_material"
+        part: "Top"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "top_body"
+        material: "worktop_material"
+        part: "Top"
+      - geometry: "upstand_back"
+        material: "worktop_material"
+        part: "Upstand"
+      - geometry: "upstand_side"
+        material: "worktop_material"
+        part: "Side upstand"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "top_body"
+        material: "worktop_material"
+        part: "Top"
+      - geometry: "upstand_back"
+        material: "worktop_material"
+        part: "Upstand"
+      - geometry: "upstand_side"
+        material: "worktop_material"
+        part: "Side upstand"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_cutouts"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_cutouts"
+        class: "projected"
+      - geometry: "plan_front_edge"
+        class: "projected"
+materials:
+  - "timber"
+ifc:
+  class: "IfcSystemFurnitureElement"
+  predefinedType: "\"WORKSURFACE\""
+  parameter_pset: "OPO_Parameters"
