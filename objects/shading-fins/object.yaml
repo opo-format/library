@@ -271,6 +271,13 @@ recipe:
       items: "if is_vertical then fin_sections else [fin_sections[1]]"
       as: "s"
       do: "if is_vertical then union([polygon(for q in s[1] return [q[1], q[2]]), polygon(for q in s[count(s)] return [q[1], q[2]])]) else rectangle([-run_length / 2, fixing_gap], [run_length / 2, fixing_gap + max_depth])"
+  plan_brackets:
+    op: "for_each"
+    args:
+      items: "positions"
+      as: "p"
+      do: "union(for b in bracket_at return (if is_vertical then rectangle([p - thickness / 2, 0], [p + thickness / 2, fixing_gap]) else rectangle([b - bracket_size / 2, 0], [b + bracket_size / 2, fixing_gap])))"
+    note: "Footprint of the fixing brackets between the wall face and the fins, as in the 3D."
   plan_wall_line:
     op: "line"
     plane: "xy"
@@ -340,6 +347,8 @@ representations:
     items:
       - geometry: "plan_fins"
         class: "projected"
+      - geometry: "plan_brackets"
+        class: "projected"
   plan.medium:
     context: "plan"
     lod: "medium"
@@ -353,6 +362,8 @@ representations:
     items:
       - geometry: "plan_fins"
         class: "projected"
+      - geometry: "plan_brackets"
+        class: "projected"
     note: "The footprint of each fin at its bottom and top (vertical), or of the run (horizontal)."
   plan.high:
     context: "plan"
@@ -365,6 +376,8 @@ representations:
       targetView: "PLAN_VIEW"
     items:
       - geometry: "plan_fins"
+        class: "projected"
+      - geometry: "plan_brackets"
         class: "projected"
       - geometry: "plan_wall_line"
         class: "annotation"
