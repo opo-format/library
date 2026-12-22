@@ -1,13 +1,432 @@
 id: "sanitary-urinal"
 name: "Urinal"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "F-03"
-ifc:
-  class: "IfcSanitaryTerminal"
-  predefinedType: "URINAL"
+description: "Wall-hung urinal bowl with an optional privacy screen beside it, a flush valve or sensor box above the bowl, a water supply and a waste outlet. The plan shows the bowl, the screen, and a clearance zone in front. The rim height defaults to an adult height; an accessible low rim is a parameter value. All sizes are illustrative design values, not maker or norm values; each is to_verify against EN 80 and maker data before the object is stable."
+tags:
+  - "sanitary"
+  - "urinal"
+  - "wc"
+template: "IfcSanitaryTerminal"
 sheet:
   scope: "Wall-hung urinal (bowl), optional privacy screen, flush valve / sensor box."
   ifc: "IfcSanitaryTerminal · URINAL"
   based_on: "— · EN 80 (wall-hung urinals, connecting dimensions) · `accessibility` (ADA rim ≤ 17\")."
   parameters: "`rim_height` (default 0.6 m adult, 0.43 m / 17\" accessible) · `projection` · `screen` (bool, depth)."
+parameters:
+  rim_height:
+    type: "length"
+    default: 0.6
+    label: "Rim height above the floor"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.8
+    description: "Front lip of the bowl. Illustrative default, to_verify (adult about 0.6 m; accessible low rim about 0.43 m / 17 in)."
+  width:
+    type: "length"
+    default: 0.35
+    label: "Bowl width"
+    group: "Size"
+    limits:
+      min: 0.25
+      max: 0.6
+    description: "Illustrative default, to_verify."
+  projection:
+    type: "length"
+    default: 0.35
+    label: "Projection (wall to front of bowl)"
+    group: "Size"
+    limits:
+      min: 0.25
+      max: 0.6
+    description: "Illustrative default, to_verify against EN 80 and maker data."
+  bowl_height:
+    type: "length"
+    default: 0.65
+    label: "Bowl height"
+    group: "Size"
+    limits:
+      min: 0.4
+      max: 0.9
+    description: "Overall height of the bowl body. Illustrative default, to_verify."
+  lip_drop:
+    type: "length"
+    default: 0.15
+    label: "Bowl body below the rim lip"
+    group: "Size"
+    limits:
+      min: 0.05
+      max: 0.3
+    description: "Illustrative default, to_verify."
+  wall_thickness:
+    type: "length"
+    default: 0.025
+    label: "Bowl wall thickness"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.06
+    description: "Illustrative default, to_verify."
+  screen:
+    type: "boolean"
+    default: false
+    label: "Privacy screen"
+    group: "Screen"
+    description: "A screen on the right side (positive x) of the bowl."
+  screen_depth:
+    type: "length"
+    default: 0.4
+    label: "Screen depth from the wall"
+    group: "Screen"
+    visible: "screen"
+    limits:
+      min: 0.2
+      max: 0.8
+    description: "Illustrative default, to_verify."
+  screen_height:
+    type: "length"
+    default: 1.2
+    label: "Screen top above the floor"
+    group: "Screen"
+    visible: "screen"
+    limits:
+      min: 0.8
+      max: 2
+    description: "Illustrative default, to_verify."
+  screen_bottom:
+    type: "length"
+    default: 0.4
+    label: "Screen underside above the floor"
+    group: "Screen"
+    visible: "screen"
+    limits:
+      min: 0
+      max: 0.8
+    description: "Illustrative default, to_verify."
+  screen_thickness:
+    type: "length"
+    default: 0.02
+    label: "Screen thickness"
+    group: "Screen"
+    visible: "screen"
+    limits:
+      min: 0.01
+      max: 0.06
+  valve_height:
+    type: "length"
+    default: 0.25
+    label: "Flush valve or sensor box height"
+    group: "Flush"
+    limits:
+      min: 0.1
+      max: 0.4
+    description: "Box above the bowl, in the wall face. Illustrative default, to_verify."
+  valve_width:
+    type: "length"
+    default: 0.15
+    label: "Flush valve or sensor box width"
+    group: "Flush"
+    limits:
+      min: 0.08
+      max: 0.3
+    description: "Illustrative default, to_verify."
+  valve_gap:
+    type: "length"
+    default: 0.1
+    label: "Gap between the bowl top and the valve box"
+    group: "Flush"
+    limits:
+      min: 0
+      max: 0.4
+    description: "Illustrative default, to_verify."
+  clearance_front:
+    type: "length"
+    default: 0.6
+    label: "Clearance in front of the bowl"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 2
+    description: "Illustrative default, to_verify against ISO 21542 and the accessibility rule-set."
+  clearance_side:
+    type: "length"
+    default: 0.2
+    label: "Clearance at each side"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 1
+    description: "Illustrative default, to_verify."
+  symbol_code:
+    type: "text"
+    default: "UR"
+    label: "Plan symbol code"
+    group: "Drawing"
+  bowl_material:
+    type: "material"
+    default: "vitreous_china"
+    label: "Bowl"
+    group: "Materials"
+    options: "materials"
+  screen_material:
+    type: "material"
+    default: "plastic"
+    label: "Screen"
+    group: "Materials"
+    options: "materials"
+  valve_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Flush valve (stand-in for chrome)"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    body_bottom: "rim_height - lip_drop"
+    body_top: "body_bottom + bowl_height"
+    valve_bottom: "body_top + valve_gap"
+  checks:
+    lip_in_body:
+      expr: "lip_drop < bowl_height"
+      severity: "error"
+      message: "The rim lip is above the bowl body."
+    bowl_fits:
+      expr: "2 * wall_thickness < width and wall_thickness < projection"
+      severity: "error"
+      message: "The walls leave no room for a bowl."
+    above_floor:
+      expr: "body_bottom > 0"
+      severity: "error"
+      message: "The bowl body reaches below the floor; raise the rim or lower the drop."
+    screen_clears_bowl:
+      expr: "not(screen) or screen_depth > projection"
+      severity: "warning"
+      message: "The screen is not deeper than the bowl, so it gives little privacy."
+    screen_above_bottom:
+      expr: "not(screen) or screen_height > screen_bottom + 0.2"
+      severity: "error"
+      message: "The screen is too short."
+    fits_storey:
+      expr: "valve_bottom + valve_height < level.height"
+      severity: "warning"
+      message: "The flush valve box is above the storey height."
+    accessible_rim:
+      expr: "rules.accessibility = null or rules.accessibility.urinal_rim_max = null or rim_height <= rules.accessibility.urinal_rim_max"
+      severity: "warning"
+      message: "The rim is above the maximum of the active accessibility rule set."
+  rulesets:
+    accessibility:
+      default: null
+      note: "No accessibility requirement by default. Layers activate one. The field below is read when a rule set gives it; none of the shared rule sets has it yet (to_verify: the ADA rim of 17 in and ISO 21542 values are not entered)."
+      fields:
+        urinal_rim_max: "length"
+recipe:
+  body_box:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, body_bottom]"
+      max: "[width / 2, projection, body_top]"
+  cavity_box:
+    op: "box"
+    args:
+      min: "[-width / 2 + wall_thickness, wall_thickness, body_bottom + wall_thickness]"
+      max: "[width / 2 - wall_thickness, projection + 0.01, body_top - 0.2]"
+  bowl:
+    op: "difference"
+    args:
+      a: "[body_box]"
+      b: "[cavity_box]"
+  screen_panel:
+    op: "box"
+    when: "screen"
+    args:
+      min: "[width / 2 + 0.05, 0, screen_bottom]"
+      max: "[width / 2 + 0.05 + screen_thickness, screen_depth, screen_height]"
+  valve_box:
+    op: "box"
+    args:
+      min: "[-valve_width / 2, -0.01, valve_bottom]"
+      max: "[valve_width / 2, 0.04, valve_bottom + valve_height]"
+  supply:
+    op: "cylinder"
+    args:
+      start: "[0, 0.02, valve_bottom]"
+      end: "[0, 0.02, body_top - 0.05]"
+      radius: "0.011"
+  waste:
+    op: "cylinder"
+    args:
+      start: "[0, 0.04, body_bottom]"
+      end: "[0, 0.04, body_bottom - 0.08]"
+      radius: "0.02"
+  plan_bowl:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, 0]"
+      max: "[width / 2, projection]"
+  plan_cavity:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2 + wall_thickness, wall_thickness]"
+      max: "[width / 2 - wall_thickness, projection]"
+  plan_screen:
+    op: "rectangle"
+    plane: "xy"
+    when: "screen"
+    args:
+      min: "[width / 2 + 0.05, 0]"
+      max: "[width / 2 + 0.05 + screen_thickness, screen_depth]"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2 - clearance_side, projection]"
+      max: "[width / 2 + clearance_side, projection + clearance_front]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, projection / 2]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body_box"
+        material: "bowl_material"
+        part: "Bowl"
+      - geometry: "screen_panel"
+        material: "screen_material"
+        part: "Screen"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "bowl"
+        material: "bowl_material"
+        part: "Bowl"
+      - geometry: "screen_panel"
+        material: "screen_material"
+        part: "Screen"
+      - geometry: "valve_box"
+        material: "valve_material"
+        part: "Flush valve"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "bowl"
+        material: "bowl_material"
+        part: "Bowl"
+      - geometry: "screen_panel"
+        material: "screen_material"
+        part: "Screen"
+      - geometry: "valve_box"
+        material: "valve_material"
+        part: "Flush valve"
+      - geometry: "supply"
+        material: "valve_material"
+        part: "Supply"
+      - geometry: "waste"
+        material: "bowl_material"
+        part: "Waste"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_bowl"
+        class: "projected"
+      - geometry: "plan_screen"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_bowl"
+        class: "projected"
+      - geometry: "plan_cavity"
+        class: "projected"
+      - geometry: "plan_screen"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_bowl"
+        class: "projected"
+      - geometry: "plan_cavity"
+        class: "projected"
+      - geometry: "plan_screen"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+host:
+  is_host: false
+  mounting:
+    wall_hung: "on_face: back of the bowl on the wall face, rim at rim_height"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the back edge at the wall face, floor level; y points away from the wall."
+  clearance: "plan_clearance (annotation zone, used for clash checks; not exported as geometry)"
+materials:
+  - "vitreous_china"
+  - "plastic"
+  - "stainless_steel"
+ifc:
+  class: "IfcSanitaryTerminal"
+  predefinedType: "URINAL"
+  parameter_pset: "OPO_Parameters"
