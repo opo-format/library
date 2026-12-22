@@ -1,11 +1,17 @@
 id: "covering-cladding"
 name: "Cladding"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "K-06"
-ifc:
-  class: "IfcCovering"
-  predefinedType: "CLADDING"
+description: "Rainscreen or panel cladding on a wall face: panels, boards or tiles laid out on a grid across a run of the wall, stacked or in running bond, with open or closed joints, on a subframe of battens (or rails behind vertical boards) that fills the ventilated cavity exactly: the battens touch the wall face and the back of the panels and nothing else. Panels at the edges of the run are cut to fit. One optional rectangular opening stands in for a window or door in the host wall: the panels are cut round it and returns of panel material line its reveal, so the clear outline of the opening is the outline of the host's cut. The run size and the opening are parameters until the object can read its host wall and the openings cut in it (to_verify). Sizes, joint widths, thicknesses and spacings are illustrative design values, not maker or norm values; none is cited. Fibre cement and stone are not yet materials of the library, so the panel material is limited to the materials that exist."
+tags:
+  - "cladding"
+  - "rainscreen"
+  - "facade"
+  - "panel"
+  - "covering"
+template: "IfcCovering"
 sheet:
   scope: "Rainscreen or panel cladding on a wall or façade surface: panel layout on a grid (same grid input as curtain walls), open or closed joints, panel thickness, cavity and subframe depth (simple layers), returns at openings, corners. Panels of metal, fibre cement, stone, ceramic, timber boards (board widths and orientation)."
   not_in_scope:
@@ -17,3 +23,550 @@ sheet:
   rules: "Cut panels at edges ≥ min width (warning) · openings in the host wall cut the cladding and add returns (derived)."
   sizes: "Panel presets from public maker ranges *(to collect)*."
   lod: "Elevation: panel joints (medium) · plan/section: panel, cavity, subframe layers (medium), returns (high)."
+parameters:
+  kind:
+    type: "choice"
+    default: "panels"
+    label: "Kind"
+    group: "Type"
+    options:
+      - "panels"
+      - "boards"
+      - "tiles"
+    option_labels:
+      panels: "Panels (module U × V)"
+      boards: "Boards (board width, one direction)"
+      tiles: "Tiles (small module U × V)"
+  orientation:
+    type: "choice"
+    default: "horizontal"
+    label: "Board direction"
+    group: "Type"
+    visible: "kind = \"boards\""
+    options:
+      - "horizontal"
+      - "vertical"
+    option_labels:
+      horizontal: "Horizontal boards (run the length of the wall, stacked up it)"
+      vertical: "Vertical boards (run the height, side by side)"
+    description: "Boards run the full length (horizontal) or full height (vertical) of the run; the subframe crosses them."
+  run_length:
+    type: "length"
+    default: 6.0
+    label: "Run length"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 100
+    description: "Length of the wall face that is clad. Stands in for the host wall until the object can read one. Illustrative default, to_verify."
+  run_height:
+    type: "length"
+    default: 3.0
+    label: "Run height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 50
+    description: "Height of the clad zone. Stands in for the host wall until the object can read one. Illustrative default, to_verify."
+  base_height:
+    type: "length"
+    default: 0
+    label: "Bottom above host base"
+    group: "Placement"
+    limits:
+      min: -5
+      max: 100
+  module_u:
+    type: "length"
+    default: 1.2
+    label: "Panel or tile width (U)"
+    group: "Layout"
+    visible: "kind != \"boards\""
+    limits:
+      min: 0.05
+      max: 4
+    description: "Size of one panel along the wall. Illustrative default, to_verify against a maker range."
+  module_v:
+    type: "length"
+    default: 0.6
+    label: "Panel or tile height (V)"
+    group: "Layout"
+    visible: "kind != \"boards\""
+    limits:
+      min: 0.05
+      max: 4
+    description: "Size of one panel up the wall. Illustrative default, to_verify against a maker range."
+  board_width:
+    type: "length"
+    default: 0.14
+    label: "Board width"
+    group: "Layout"
+    visible: "kind = \"boards\""
+    limits:
+      min: 0.05
+      max: 0.5
+    description: "Visible width of one board across its length. Illustrative default, to_verify."
+  joint:
+    type: "choice"
+    default: "open"
+    label: "Joint"
+    group: "Layout"
+    options:
+      - "open"
+      - "closed"
+    option_labels:
+      open: "Open joint (gap of the joint width)"
+      closed: "Closed joint (panels touch)"
+  joint_width:
+    type: "length"
+    default: 0.01
+    label: "Joint width"
+    group: "Layout"
+    visible: "joint = \"open\""
+    limits:
+      min: 0.002
+      max: 0.05
+    description: "Gap between panels with an open joint. Illustrative default, to_verify."
+  bond:
+    type: "choice"
+    default: "stack"
+    label: "Bond"
+    group: "Layout"
+    visible: "kind != \"boards\""
+    options:
+      - "stack"
+      - "running"
+    option_labels:
+      stack: "Stack bond (joints line up)"
+      running: "Running bond (every second row offset by half a panel)"
+  min_cut_width:
+    type: "length"
+    default: 0.1
+    label: "Smallest cut panel"
+    group: "Layout"
+    limits:
+      min: 0.01
+      max: 1
+    description: "A cut panel at an edge of the run, or at the opening, narrower than this gives a warning. Illustrative default, to_verify."
+  panel_thickness:
+    type: "length"
+    default: 0.008
+    label: "Panel thickness"
+    group: "Construction"
+    limits:
+      min: 0.002
+      max: 0.08
+    description: "Illustrative default, to_verify against a maker range."
+  cavity:
+    type: "length"
+    default: 0.04
+    label: "Cavity and subframe depth"
+    group: "Construction"
+    limits:
+      min: 0.01
+      max: 0.4
+    description: "Distance from the wall face to the back of the panels. The subframe fills it, so this is also the depth of the battens. The sheet lists cavity and subframe depth separately; here they are one value (to_verify). Illustrative default."
+  batten_width:
+    type: "length"
+    default: 0.05
+    label: "Batten width"
+    group: "Construction"
+    limits:
+      min: 0.02
+      max: 0.15
+    description: "Across the batten. Illustrative default, to_verify."
+  batten_spacing:
+    type: "length"
+    default: 0.6
+    label: "Largest batten spacing"
+    group: "Construction"
+    limits:
+      min: 0.2
+      max: 1.5
+    description: "Battens (horizontal rails behind vertical boards) are spread evenly from one edge of the run to the other, no further apart than this. Illustrative default, to_verify."
+  opening:
+    type: "boolean"
+    default: false
+    label: "Opening in the wall"
+    group: "Opening"
+    description: "Cut the cladding round one rectangular opening of the host wall (a window or a door)."
+  opening_width:
+    type: "length"
+    default: 1.2
+    label: "Opening width"
+    group: "Opening"
+    visible: "opening"
+    limits:
+      min: 0.1
+      max: 20
+    description: "Clear width of the opening in the host wall. The cladding is cut to this outline, plus the returns."
+  opening_height:
+    type: "length"
+    default: 1.2
+    label: "Opening height"
+    group: "Opening"
+    visible: "opening"
+    limits:
+      min: 0.1
+      max: 20
+  opening_sill:
+    type: "length"
+    default: 0.9
+    label: "Opening sill above host base"
+    group: "Opening"
+    visible: "opening"
+    limits:
+      min: -5
+      max: 50
+    description: "Bottom of the opening, measured like the sill height of a window."
+  opening_offset:
+    type: "length"
+    default: 0
+    label: "Opening centre along the run"
+    group: "Opening"
+    visible: "opening"
+    limits:
+      min: -50
+      max: 50
+    description: "Centre of the opening from the middle of the run."
+  return_at_openings:
+    type: "boolean"
+    default: true
+    label: "Returns at the opening"
+    group: "Opening"
+    visible: "opening"
+    description: "Line the reveal with panel material: a return of the panel thickness on all four sides, from the wall face to the face of the cladding. Without returns the panels stop at the opening outline."
+  panel_material:
+    type: "material"
+    default: "aluminium"
+    label: "Panels and returns"
+    group: "Materials"
+    options: "materials"
+    description: "Fibre cement and stone are not yet library materials (to_verify)."
+  frame_material:
+    type: "material"
+    default: "timber"
+    label: "Subframe"
+    group: "Materials"
+    options: "materials"
+  is_external:
+    type: "boolean"
+    default: true
+    label: "External"
+    group: "Data"
+rules:
+  derived:
+    is_boards: "kind = \"boards\""
+    boards_horizontal: "is_boards and orientation = \"horizontal\""
+    has_op: "opening"
+    gap:
+      expr: "if joint = \"open\" then joint_width else 0"
+      note: "Space between panels. A closed joint is no space: panels touch."
+    cell_w: "if is_boards then (if boards_horizontal then run_length else board_width) else module_u"
+    cell_h: "if is_boards then (if boards_horizontal then board_width else run_height) else module_v"
+    pitch_u: "cell_w + gap"
+    pitch_v: "cell_h + gap"
+    n_rows: "ceiling(run_height / pitch_v - 0.000001)"
+    n_cols: "ceiling(run_length / pitch_u - 0.000001) + 1"
+    row_off:
+      expr: "for r in 1..n_rows return if bond = \"running\" and not(is_boards) and modulo(r, 2) = 0 then pitch_u / 2 else 0"
+      note: "Shift of each row along the run: every second row in running bond."
+    rt:
+      expr: "if has_op and return_at_openings then panel_thickness else 0"
+      note: "Thickness of the returns, zero without them."
+    ox0: "opening_offset - opening_width / 2"
+    ox1: "opening_offset + opening_width / 2"
+    oz0: "opening_sill"
+    oz1: "opening_sill + opening_height"
+    ex0:
+      expr: "ox0 - rt"
+      note: "The cut in the cladding: the outline of the opening grown by the returns. Without returns it is the outline of the opening itself."
+    ex1: "ox1 + rt"
+    ez0: "oz0 - rt"
+    ez1: "oz1 + rt"
+    top_z: "base_height + run_height"
+    face_y: "cavity + panel_thickness"
+    cells:
+      expr: "flatten(for r in 1..n_rows return for j in 0..n_cols return if min(run_length / 2, -run_length / 2 - row_off[r] + j * pitch_u + cell_w) - max(-run_length / 2, -run_length / 2 - row_off[r] + j * pitch_u) > 0.000001 then [{k: 1, x0: max(-run_length / 2, -run_length / 2 - row_off[r] + j * pitch_u), x1: min(run_length / 2, -run_length / 2 - row_off[r] + j * pitch_u + cell_w), z0: base_height + (r - 1) * pitch_v, z1: min(top_z, base_height + (r - 1) * pitch_v + cell_h)}] else [])"
+      note: "Every panel of the grid cut to the run, before the opening: k = 1."
+    n_rail: "if is_boards and orientation = \"vertical\" then max(2, ceiling((run_height - batten_width) / batten_spacing - 0.000001) + 1) else 0"
+    joint_lines:
+      expr: "if is_boards then [] else flatten(for j in 1..n_cols return if -run_length / 2 + j * pitch_u - gap / 2 > -run_length / 2 + 1.5 * batten_width and -run_length / 2 + j * pitch_u - gap / 2 < run_length / 2 - 1.5 * batten_width then [-run_length / 2 + j * pitch_u - gap / 2] else [])"
+      note: "The vertical joints of the first row. A batten stands behind each, centred on it and wider than the joint, so the panels on both sides of the joint rest on the same batten and the whole cladding is one connected piece."
+    bat_lines: "concatenate([-run_length / 2 + batten_width / 2], joint_lines, [run_length / 2 - batten_width / 2])"
+    bat_m: "for i in 1..(count(bat_lines) - 1) return max(1, ceiling((bat_lines[i + 1] - bat_lines[i]) / batten_spacing - 0.000001))"
+    bat_x:
+      expr: "concatenate(flatten(for i in 1..(count(bat_lines) - 1) return for q in 0..(bat_m[i] - 1) return bat_lines[i] + (bat_lines[i + 1] - bat_lines[i]) * q / bat_m[i]), [bat_lines[count(bat_lines)]])"
+      note: "Centres of the vertical battens: at the two ends of the run, behind the joints, and evenly between them no further apart than the batten spacing."
+    frame_rects:
+      expr: "if n_rail > 0 then (for q in 0..(n_rail - 1) return {k: 2, x0: -run_length / 2, x1: run_length / 2, z0: base_height + q * (run_height - batten_width) / (n_rail - 1), z1: base_height + q * (run_height - batten_width) / (n_rail - 1) + batten_width}) else (for bx in bat_x return {k: 2, x0: bx - batten_width / 2, x1: bx + batten_width / 2, z0: base_height, z1: top_z})"
+      note: "The subframe in elevation (k = 2): vertical battens from the bottom to the top of the run, or horizontal rails behind vertical boards."
+    clip_in: "concatenate(cells, frame_rects)"
+    clipped:
+      expr: "for c in clip_in return {k: c.k, x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, a: min(c.z1, max(c.z0, ez0)), b: max(c.z0, min(c.z1, ez1)), m0: max(c.z0, ez0), m1: min(c.z1, ez1), l: min(c.x1, max(c.x0, ex0)), rr: max(c.x0, min(c.x1, ex1))}"
+      note: "Each rectangle with the cut of the opening worked out: a = where the part below the cut ends, b = where the part above it starts, l and rr = the left and right ends of the part beside it."
+    pieces:
+      expr: "flatten(for c in clipped return if not(has_op) then [{k: c.k, x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1}] else concatenate(if c.a - c.z0 > 0.000001 then [{k: c.k, x0: c.x0, x1: c.x1, z0: c.z0, z1: c.a}] else [], if c.z1 - c.b > 0.000001 then [{k: c.k, x0: c.x0, x1: c.x1, z0: c.b, z1: c.z1}] else [], if c.l - c.x0 > 0.000001 and c.m1 - c.m0 > 0.000001 then [{k: c.k, x0: c.x0, x1: c.l, z0: c.m0, z1: c.m1}] else [], if c.x1 - c.rr > 0.000001 and c.m1 - c.m0 > 0.000001 then [{k: c.k, x0: c.rr, x1: c.x1, z0: c.m0, z1: c.m1}] else []))"
+      note: "Rectangles left after the cut: bottom, top, left and right of the opening. They touch each other and the cut, they never overlap."
+    panel_pieces: "flatten(for p in pieces return if p.k = 1 then [p] else [])"
+    frame_pieces: "flatten(for p in pieces return if p.k = 2 then [p] else [])"
+    return_boxes:
+      expr: "if has_op and return_at_openings then [{x0: ex0, x1: ex1, z0: ez0, z1: oz0}, {x0: ex0, x1: ex1, z0: oz1, z1: ez1}, {x0: ex0, x1: ox0, z0: oz0, z1: oz1}, {x0: ox1, x1: ex1, z0: oz0, z1: oz1}] else []"
+      note: "The four returns round the opening, as rectangles in elevation: sill, head and the two jambs. They tile the band between the opening and the cut and run from the wall face to the face of the cladding."
+    cut_in_opening: "has_op and view.cut_height >= oz0 and view.cut_height <= oz1"
+    plan_segs: "if cut_in_opening then [[-run_length / 2, ex0], [ex1, run_length / 2]] else [[-run_length / 2, run_length / 2]]"
+    plan_frame: "flatten(for p in frame_pieces return if p.z0 <= view.cut_height and p.z1 >= view.cut_height then [p] else [])"
+    n_panels: "count(panel_pieces)"
+    min_piece:
+      expr: "min(for p in panel_pieces return min(p.x1 - p.x0, p.z1 - p.z0))"
+      note: "The smallest panel, in either direction."
+    gross_area: "run_length * run_height"
+    net_area: "run_length * run_height - (if has_op then opening_width * opening_height else 0)"
+  checks:
+    joint_less_than_panel:
+      expr: "gap < cell_w and gap < cell_h"
+      severity: "error"
+      message: "The joint is wider than the panel."
+    opening_in_run:
+      expr: "not(has_op) or (ex0 >= -run_length / 2 and ex1 <= run_length / 2 and ez0 >= base_height and ez1 <= top_z)"
+      severity: "error"
+      message: "The opening, with its returns, is not inside the clad run."
+    cut_panels_wide_enough:
+      expr: "min_piece >= min_cut_width"
+      severity: "warning"
+      message: "A cut panel is narrower than the smallest cut panel; move the grid or the opening, or change the panel size."
+    battens_fit:
+      expr: "batten_width < run_length and batten_width < run_height"
+      severity: "error"
+      message: "The battens are wider than the run."
+    fits_storey:
+      expr: "base_height + run_height <= level.height"
+      severity: "warning"
+      message: "The cladding reaches above the storey height."
+  rulesets: {}
+recipe:
+  panels:
+    op: "for_each"
+    args:
+      items: "panel_pieces"
+      as: "p"
+      do: "box([p.x0, cavity, p.z0], [p.x1, face_y, p.z1])"
+    note: "One solid per panel, board or tile, cut to the run and to the opening. The back of every panel is the plane y = cavity."
+  frame:
+    op: "for_each"
+    args:
+      items: "frame_pieces"
+      as: "p"
+      do: "box([p.x0, 0, p.z0], [p.x1, cavity, p.z1])"
+    note: "The subframe fills the cavity: from the wall face (y = 0) to the back of the panels (y = cavity), and stops at the cut of the opening."
+  returns:
+    op: "for_each"
+    args:
+      items: "return_boxes"
+      as: "p"
+      do: "box([p.x0, 0, p.z0], [p.x1, face_y, p.z1])"
+    note: "From the wall face to the face of the cladding; the inner face of each return is the outline of the opening."
+  plan_cladding:
+    op: "for_each"
+    args:
+      items: "plan_segs"
+      as: "s"
+      do: "rectangle([s[1], cavity], [s[2], face_y])"
+  plan_cavity:
+    op: "for_each"
+    args:
+      items: "plan_segs"
+      as: "s"
+      do: "rectangle([s[1], 0], [s[2], cavity])"
+  plan_returns:
+    op: "for_each"
+    when: "cut_in_opening and return_at_openings"
+    args:
+      items: "[[ex0, ox0], [ox1, ex1]]"
+      as: "s"
+      do: "rectangle([s[1], 0], [s[2], face_y])"
+  plan_battens:
+    op: "for_each"
+    args:
+      items: "plan_frame"
+      as: "p"
+      do: "rectangle([p.x0, 0], [p.x1, cavity])"
+  plan_wall_line:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[-run_length / 2, 0]"
+      end: "[run_length / 2, 0]"
+    note: "The wall face the cladding stands on, as a reference line."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panels"
+        material: "panel_material"
+        part: "Panels"
+      - geometry: "frame"
+        material: "frame_material"
+        part: "Subframe"
+      - geometry: "returns"
+        material: "panel_material"
+        part: "Returns"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panels"
+        material: "panel_material"
+        part: "Panels"
+      - geometry: "frame"
+        material: "frame_material"
+        part: "Subframe"
+      - geometry: "returns"
+        material: "panel_material"
+        part: "Returns"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panels"
+        material: "panel_material"
+        part: "Panels"
+      - geometry: "frame"
+        material: "frame_material"
+        part: "Subframe"
+      - geometry: "returns"
+        material: "panel_material"
+        part: "Returns"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_cladding"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_cladding"
+        class: "cut"
+      - geometry: "plan_cavity"
+        class: "cut"
+      - geometry: "plan_returns"
+        class: "cut"
+    note: "The panel layer and the cavity layer, stopped at the opening when the plan cuts through it, with the returns."
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_cladding"
+        class: "cut"
+      - geometry: "plan_cavity"
+        class: "cut"
+      - geometry: "plan_returns"
+        class: "cut"
+      - geometry: "plan_battens"
+        class: "cut"
+      - geometry: "plan_wall_line"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    on_face: "the subframe stands on the wall face (y = 0); the panels stand on the subframe, cavity away from the wall; the returns run from the wall face to the face of the cladding"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the run on the wall face, at the host base; x along the wall, y away from the wall (outside), z up."
+  openings:
+    note: "The opening of the cladding is a parameter until the object can read the openings cut in its host wall. Its outline must equal the outline of that opening exactly; the returns then line the reveal from the wall face outwards (to_verify)."
+handles:
+  - parameter: "run_length"
+    view:
+      - "elevation"
+      - "model"
+    at: "[run_length / 2, 0, base_height + run_height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "run_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, base_height + run_height]"
+    axis: "z"
+materials:
+  - "aluminium"
+  - "sheet_metal"
+  - "ceramic_tile"
+  - "timber"
+  - "painted_timber"
+  - "render"
+  - "steel"
+ifc:
+  class: "IfcCovering"
+  predefinedType: "CLADDING"
+  parameter_pset: "OPO_Parameters"
+  properties:
+    Pset_CoveringCommon.IsExternal: "is_external"
+  quantities:
+    Qto_CoveringBaseQuantities:
+      values:
+        Width: "face_y"
+        GrossArea: "gross_area"
+        NetArea: "net_area"
