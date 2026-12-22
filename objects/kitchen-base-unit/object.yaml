@@ -222,14 +222,14 @@ recipe:
     args:
       items: "front_boxes"
       as: "b"
-      do: "box([(b[1] + b[2]) / 2 - 0.0075, -front_thickness - 0.03, if cols = 2 then (b[3] + b[4]) / 2 - handle_h / 2 else b[4] - 0.05 - 0.015], [(b[1] + b[2]) / 2 + 0.0075, -front_thickness, if cols = 2 then (b[3] + b[4]) / 2 + handle_h / 2 else b[4] - 0.05])"
+      do: "box([(b[1] + b[2]) / 2 - 0.0075, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0) - 0.03, if cols = 2 then (b[3] + b[4]) / 2 - handle_h / 2 else b[4] - 0.05 - 0.015], [(b[1] + b[2]) / 2 + 0.0075, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0), if cols = 2 then (b[3] + b[4]) / 2 + handle_h / 2 else b[4] - 0.05])"
   handles_knob:
     op: "for_each"
     when: "handle = \"knob\""
     args:
       items: "front_boxes"
       as: "b"
-      do: "box([(b[1] + b[2]) / 2 - 0.015, -front_thickness - 0.025, (b[3] + b[4]) / 2 - 0.015], [(b[1] + b[2]) / 2 + 0.015, -front_thickness, (b[3] + b[4]) / 2 + 0.015])"
+      do: "box([(b[1] + b[2]) / 2 - 0.015, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0) - 0.025, (b[3] + b[4]) / 2 - 0.015], [(b[1] + b[2]) / 2 + 0.015, -front_thickness - (if front_style = \"shaker\" then 0.004 else 0), (b[3] + b[4]) / 2 + 0.015])"
   plan_outline:
     op: "rectangle"
     plane: "xy"

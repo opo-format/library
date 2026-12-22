@@ -1,18 +1,603 @@
 id: "shading-screen"
 name: "External screen"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "S-07"
+description: "Fabric screen rolling down in front of a window or curtain wall bay, on the outside face of the wall: a cassette above the opening, optional guides on each side (zip guides, thin cables or none) and a fabric panel with a bottom bar that runs down from the cassette. The fabric stops where the guides meet it, so cassette, guides, fabric and bar touch exactly and do not overlap. The fabric can reach below the sill (drop_below_sill) to cover the element under the window. The screen sits on the host face and does not cut the host, so the host agreement has no void. The lowered parameter (0 up, 1 fully down) sets how far the fabric is drawn in 3D, plan and elevation. Fabric openness is data for the solar and light transmittance, not a geometric value. Every size and default is an illustrative design value, not a maker or norm value; wind class and openness are data only."
+tags:
+  - "shading"
+  - "screen"
+  - "zip-screen"
+  - "roller-blind"
+template: "IfcShadingDevice"
+references:
+  - ref: "ifc-4.3-add2-ifcshadingdevice"
+    role: "IFC parameters"
+    used: "Class, the USERDEFINED predefined type with the SCREEN object type, and Pset_ShadingDeviceCommon."
+  - ref: "en-13561"
+    role: "product standard"
+    used: "Named as the product standard of external blinds only; the standard is not read for values here, wind class and openness are data."
+sheet:
+  scope: "Fabric screen rolling down in front of a window or curtain wall bay: cassette, zip or cable guides, bottom bar. Fabric openness as data (affects visible and solar transmittance in `Pset_ShadingDeviceCommon`)."
+  not_in_scope:
+    - "drive mechanics and the axle inside the cassette"
+    - "zip guide channel profile (guides are solid bars; the fabric stops at the guide face)"
+    - "cable anchors and tensioners"
+    - "cassette recessed into the lintel (cassette is always on the wall face)"
+  ifc: "IfcShadingDevice · USERDEFINED (`ObjectType` SCREEN)"
+  based_on: "— · EN 13561 (external blinds) · EN 12216."
+  inputs: "Host window, door or curtain wall bay."
+  parameters: "`cassette_height` and `cassette_depth` · `guide` zip | cable | none · `lowered` (0–1) · `drop_below_sill` · `openness` (data, %) · `wind_class` (data)."
+  rules: "Shared rules + cassette large enough for the wound fabric (check) + fabric thinner than the guide is deep (check)."
+  sizes: "Maker ranges *(to collect)*."
+  open_questions:
+    - "Cassette and guide sizes, bottom bar size and fabric thickness are illustrative, to_verify against maker data sheets."
+    - "Wound-fabric diameter formula is a geometric approximation, to_verify."
+    - "Wind class values and the EN 13561 class limits: to_verify."
+    - "Openness range and its link to transmittance: data only, to_verify against the fabric maker."
+  lod: "As S-03 without slats: low box and fabric panel · medium adds guides · high adds bottom bar."
+parameters:
+  width:
+    type: "length"
+    default: 1.2
+    label: "Opening width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 6
+    description: "Width of the opening the fabric covers, between the guides. Illustrative default, to_verify against maker ranges."
+  height:
+    type: "length"
+    default: 1.4
+    label: "Opening height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 4
+    description: "Height of the opening the fabric covers, from the sill to the cassette. Illustrative default, to_verify against maker ranges."
+  sill_height:
+    type: "length"
+    default: 0.9
+    label: "Bottom above host base"
+    group: "Placement"
+    limits:
+      min: -5
+      max: 50
+  drop_below_sill:
+    type: "length"
+    default: 0.0
+    label: "Fabric reach below the sill"
+    group: "Placement"
+    limits:
+      min: 0
+      max: 2
+    description: "How far the guides and the fully lowered fabric run below the sill, to cover the element under the window (apron, panel). 0 stops at the sill."
+  host_kind:
+    type: "choice"
+    default: "wall"
+    label: "Host"
+    group: "Placement"
+    options:
+      - "wall"
+    description: "The screen sits on the outside face of a wall opening."
+  cassette_height:
+    type: "length"
+    default: 0.1
+    label: "Cassette height"
+    group: "Cassette"
+    limits:
+      min: 0.05
+      max: 0.3
+    description: "Illustrative default, to_verify against maker data sheets."
+  cassette_depth:
+    type: "length"
+    default: 0.1
+    label: "Cassette depth"
+    group: "Cassette"
+    limits:
+      min: 0.05
+      max: 0.3
+    description: "Illustrative default, to_verify against maker data sheets."
+  axle_diameter:
+    type: "length"
+    default: 0.05
+    label: "Axle (winding tube) diameter"
+    group: "Cassette"
+    limits:
+      min: 0.03
+      max: 0.15
+    description: "Illustrative default, to_verify against maker data sheets."
+  guide:
+    type: "choice"
+    default: "zip"
+    label: "Guides"
+    group: "Guides"
+    options:
+      - "zip"
+      - "cable"
+      - "none"
+    option_labels:
+      zip: "Zip guides: a bar on each side that holds the fabric edge"
+      cable: "Cables: a thin steel cable on each side"
+      none: "No guides: fabric hangs free"
+  guide_width:
+    type: "length"
+    default: 0.03
+    label: "Zip guide width"
+    group: "Guides"
+    visible: "guide = \"zip\""
+    limits:
+      min: 0.02
+      max: 0.1
+    description: "Illustrative default, to_verify against maker data sheets."
+  guide_depth:
+    type: "length"
+    default: 0.03
+    label: "Zip guide depth"
+    group: "Guides"
+    visible: "guide = \"zip\""
+    limits:
+      min: 0.02
+      max: 0.1
+    description: "Illustrative default, to_verify against maker data sheets."
+  cable_diameter:
+    type: "length"
+    default: 0.004
+    label: "Cable diameter"
+    group: "Guides"
+    visible: "guide = \"cable\""
+    limits:
+      min: 0.002
+      max: 0.01
+    description: "Drawn as a square bar of this size. Illustrative default, to_verify against maker data sheets."
+  fabric_thickness:
+    type: "length"
+    default: 0.001
+    label: "Fabric thickness"
+    group: "Fabric"
+    limits:
+      min: 0.0005
+      max: 0.004
+    description: "Illustrative default, to_verify against maker data sheets."
+  bar_height:
+    type: "length"
+    default: 0.04
+    label: "Bottom bar height"
+    group: "Fabric"
+    limits:
+      min: 0.02
+      max: 0.1
+    description: "Illustrative default, to_verify against maker data sheets."
+  bar_depth:
+    type: "length"
+    default: 0.03
+    label: "Bottom bar depth"
+    group: "Fabric"
+    limits:
+      min: 0.015
+      max: 0.1
+    description: "Illustrative default, to_verify against maker data sheets."
+  lowered:
+    type: "number"
+    default: 1.0
+    label: "Lowered (0 up, 1 fully down)"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 1.0
+      step:
+        metric: 0.25
+        imperial: 0.25
+  openness:
+    type: "number"
+    default: 0.0
+    label: "Fabric openness (%)"
+    group: "Data"
+    limits:
+      min: 0
+      max: 100
+    description: "Data only, not drawn. Share of open area of the fabric. 0 here means unset: to_verify against the fabric maker's data sheet."
+  wind_class:
+    type: "text"
+    default: "unset"
+    label: "Wind resistance class"
+    group: "Data"
+    description: "Data only, not checked. The classes and their values are not entered here: to_verify against EN 13561 and the maker's data sheet."
+  box_material:
+    type: "material"
+    default: "aluminium"
+    label: "Cassette, guides and bottom bar"
+    group: "Materials"
+    options: "materials"
+  fabric_material:
+    type: "material"
+    default: "plastic"
+    label: "Fabric"
+    group: "Materials"
+    options: "materials"
+    description: "Coated fabric shown as plastic. Illustrative."
+  Pset_ShadingDeviceCommon:
+    type: "property_set"
+    default: {}
+    label: "Pset_ShadingDeviceCommon"
+    group: "IFC data"
+    properties:
+      - name: "Reference"
+        measure: "IfcIdentifier"
+      - name: "Status"
+        measure: "IfcLabel"
+        enum:
+          - "DEMOLISH"
+          - "EXISTING"
+          - "NEW"
+          - "TEMPORARY"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "ShadingDeviceType"
+        measure: "IfcLabel"
+        enum:
+          - "FIXED"
+          - "MOVABLE"
+          - "OVERHANG"
+          - "SIDEFIN"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "MechanicalOperated"
+        measure: "IfcBoolean"
+      - name: "SolarTransmittance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "SolarReflectance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "VisibleLightTransmittance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "VisibleLightReflectance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "ThermalTransmittance"
+        measure: "IfcThermalTransmittanceMeasure"
+      - name: "IsExternal"
+        measure: "IfcBoolean"
+      - name: "Roughness"
+        measure: "IfcLabel"
+      - name: "SurfaceColour"
+        measure: "IfcLabel"
+    optional: false
+rules:
+  derived:
+    top: "sill_height + height"
+    bottom_z: "sill_height - drop_below_sill"
+    is_zip: "guide = \"zip\""
+    has_guides: "guide != \"none\""
+    profile_points: "[[-width / 2, sill_height], [width / 2, sill_height], [width / 2, top], [-width / 2, top]]"
+    gw: "if is_zip then guide_width else if has_guides then cable_diameter else 0"
+    gd: "if is_zip then guide_depth else if has_guides then cable_diameter else bar_depth"
+    bar_eff: "min(bar_depth, gd)"
+    bx_half: "width / 2 + gw"
+    by0: "host.y_max"
+    by1: "host.y_max + cassette_depth"
+    bz0: "top"
+    bz1: "top + cassette_height"
+    cx: "width / 2"
+    cy: "host.y_max + gd / 2"
+    cz1:
+      expr: "bz0"
+      note: "The fabric hangs from the bottom of the cassette."
+    clear_top:
+      expr: "bz0 - bottom_z"
+      note: "Height between the lowest point the fabric reaches and the bottom of the cassette."
+    fabric_length: "lowered * clear_top"
+    cz0: "cz1 - fabric_length"
+    has_bar: "fabric_length > 0.001"
+    bar_h: "min(bar_height, fabric_length)"
+    fabric_floor:
+      expr: "cz0 + bar_h"
+      note: "The fabric ends where the bottom bar begins."
+    has_fabric: "cz1 - fabric_floor > 0.001"
+    coil_diameter:
+      expr: "sqrt(axle_diameter * axle_diameter + 4 * clear_top * fabric_thickness / 3.141592653589793)"
+      note: "Outer diameter of the fully wound fabric: its cross-section (length times thickness) fills the ring round the axle. Illustrative, to_verify against maker tables."
+    box_total_height: "height + drop_below_sill + cassette_height"
+    area: "width * height"
+    above_cut:
+      expr: "sill_height > view.cut_height"
+      note: "Opening starts above the plan cut."
+  checks:
+    guides_fit:
+      expr: "2 * gw < width"
+      severity: "error"
+      message: "The guides are wider than the opening."
+    cassette_holds_fabric:
+      expr: "coil_diameter <= cassette_height and coil_diameter <= cassette_depth"
+      severity: "error"
+      message: "The cassette is too small for the wound fabric."
+    guide_in_cassette:
+      expr: "gd <= cassette_depth"
+      severity: "error"
+      message: "The guides are deeper than the cassette."
+    fabric_thin:
+      expr: "fabric_thickness < gd"
+      severity: "error"
+      message: "The fabric is thicker than the guide is deep."
+    bar_covers_fabric:
+      expr: "bar_depth >= gd / 2 + fabric_thickness / 2"
+      severity: "error"
+      message: "The bottom bar is too shallow to hold the fabric in line with the guides."
+    clear_height:
+      expr: "clear_top > 0.1"
+      severity: "error"
+      message: "The opening is too low for the screen."
+    below_host_base:
+      expr: "bottom_z >= host.bottom"
+      severity: "warning"
+      message: "The fabric reaches below the host base."
+    cassette_inside_host:
+      expr: "bz1 <= host.top"
+      severity: "warning"
+      message: "The cassette reaches above the top of the host: check the room above the opening."
+  rulesets: {}
+recipe:
+  profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "profile_points"
+  box:
+    op: "box"
+    args:
+      min: "[-bx_half, by0, bz0]"
+      max: "[bx_half, by1, bz1]"
+    note: "The cassette with the wound fabric inside."
+  guide_left:
+    op: "box"
+    when: "has_guides"
+    args:
+      min: "[-cx - gw, by0, bottom_z]"
+      max: "[-cx, by0 + gd, bz0]"
+  guide_right:
+    op: "box"
+    when: "has_guides"
+    args:
+      min: "[cx, by0, bottom_z]"
+      max: "[cx + gw, by0 + gd, bz0]"
+  guides:
+    op: "union"
+    when: "has_guides"
+    args:
+      items: "[guide_left, guide_right]"
+    note: "Solid bars: the zip channel is not modelled; the fabric stops at the guide face."
+  fabric:
+    op: "box"
+    when: "has_fabric"
+    args:
+      min: "[-cx, cy - fabric_thickness / 2, fabric_floor]"
+      max: "[cx, cy + fabric_thickness / 2, cz1]"
+    note: "The lowered fabric as one panel."
+  bottom_bar:
+    op: "box"
+    when: "has_bar"
+    args:
+      min: "[-cx, by0, cz0]"
+      max: "[cx, by0 + bar_eff, cz0 + bar_h]"
+    note: "Bottom bar. Its back is on the host face, like the guides; the fabric ends where the bar begins."
+  plan_box:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-bx_half, by0]"
+      max: "[bx_half, by1]"
+  plan_guides:
+    op: "union"
+    plane: "xy"
+    when: "has_guides"
+    args:
+      items: "[rectangle([-cx - gw, by0], [-cx, by0 + gd]), rectangle([cx, by0], [cx + gw, by0 + gd])]"
+  plan_fabric:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_fabric"
+    args:
+      min: "[-cx, cy - fabric_thickness / 2]"
+      max: "[cx, cy + fabric_thickness / 2]"
+  elev_outline:
+    op: "boundary_curves"
+    plane: "xz"
+    args:
+      region: "profile"
+  elev_box:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-bx_half, bz0]"
+      max: "[bx_half, bz1]"
+  elev_guides:
+    op: "union"
+    plane: "xz"
+    when: "has_guides"
+    args:
+      items: "[rectangle([-cx - gw, bottom_z], [-cx, bz0]), rectangle([cx, bottom_z], [cx + gw, bz0])]"
+  elev_fabric:
+    op: "rectangle"
+    plane: "xz"
+    when: "has_fabric"
+    args:
+      min: "[-cx, fabric_floor]"
+      max: "[cx, cz1]"
+  elev_bar:
+    op: "rectangle"
+    plane: "xz"
+    when: "has_bar"
+    args:
+      min: "[-cx, cz0]"
+      max: "[cx, cz0 + bar_h]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "box"
+        material: "box_material"
+        part: "Cassette"
+      - geometry: "fabric"
+        material: "fabric_material"
+        part: "Fabric"
+    note: "Cassette and fabric as a panel."
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "box"
+        material: "box_material"
+        part: "Cassette"
+      - geometry: "guides"
+        material: "box_material"
+        part: "Guides"
+      - geometry: "fabric"
+        material: "fabric_material"
+        part: "Fabric"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "box"
+        material: "box_material"
+        part: "Cassette"
+      - geometry: "guides"
+        material: "box_material"
+        part: "Guides"
+      - geometry: "fabric"
+        material: "fabric_material"
+        part: "Fabric"
+      - geometry: "bottom_bar"
+        material: "box_material"
+        part: "Bottom bar"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+      - geometry: "plan_guides"
+        class: "projected"
+      - geometry: "plan_fabric"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+      - geometry: "plan_guides"
+        class: "projected"
+      - geometry: "plan_fabric"
+        class: "projected"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "elev_outline"
+        class: "projected"
+      - geometry: "elev_box"
+        class: "projected"
+      - geometry: "elev_guides"
+        class: "projected"
+      - geometry: "elev_fabric"
+        class: "projected"
+      - geometry: "elev_bar"
+        class: "projected"
+host:
+  hosts:
+    - "IfcWall"
+  inputs:
+    thickness:
+      type: "length"
+      default: 0.2
+    y_min:
+      type: "length"
+      default: -0.1
+    y_max:
+      type: "length"
+      default: 0.1
+    bottom:
+      type: "length"
+      default: 0.0
+    top:
+      type: "length"
+      default: 3.0
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the width on the host axis at the host base; the screen sits on the outside face (+y). It cuts nothing in the host: the opening is cut by the window or door."
+handles:
+  - parameter: "width"
+    view:
+      - "elevation"
+      - "model"
+    at: "[width / 2, 0, sill_height + height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, sill_height + height]"
+    axis: "z"
+materials:
+  - "aluminium"
+  - "plastic"
 ifc:
   class: "IfcShadingDevice"
   predefinedType: "USERDEFINED"
   objectType: "SCREEN"
-sheet:
-  scope: "Fabric screen rolling down in front of a window or curtain wall bay: cassette, zip or cable guides, bottom bar. Fabric openness as data (affects visible and solar transmittance in `Pset_ShadingDeviceCommon`)."
-  ifc: "IfcShadingDevice · USERDEFINED (`ObjectType` SCREEN)"
-  based_on: "— · EN 13561 (vertical roller blinds) · EN 12216."
-  inputs: "Host window, door or curtain wall bay."
-  parameters: "`cassette` size · `guide` zip | cable | none · `lowered` (0–1) · `openness` (data, %) · `wind_class` (data)."
-  rules: "Shared rules."
-  sizes: "Maker ranges *(to collect)*."
-  lod: "As S-03 without slats."
+  property_sets: "all parameters of type property_set, with the values set by `value` formulas"
+  properties: {}
+  quantities: {}
+  parameter_pset: "OPO_Parameters"

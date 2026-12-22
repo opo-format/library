@@ -18,7 +18,7 @@ references:
 sheet:
   scope: "Stair along a drawn curve of lines and arcs: treads of equal depth along the walkline, sides at a fixed distance left and right as true curves, risers from the rise. Handrails, a smooth soffit, balanced winders and landings are not modelled yet (use stair-walkline for landings and winders, stair-spiral for a stair around a column)."
   not_in_scope:
-    - "handrails that follow the curve (later)"
+    - "handrails that follow the curve (option)"
     - "a smooth sloping underside (the underside of the blocks is stepped)"
     - "landings and winders (stair-walkline)"
   ifc: "IfcStair · CURVED_RUN_STAIR"
@@ -82,6 +82,41 @@ parameters:
     limits:
       min: 0.0
       max: 20
+  handrail_left:
+    type: "boolean"
+    default: false
+    label: "Handrail on the left"
+    group: "Railings"
+  handrail_right:
+    type: "boolean"
+    default: false
+    label: "Handrail on the right"
+    group: "Railings"
+  handrail_height:
+    type: "length"
+    default: 0.9
+    label: "Handrail height"
+    group: "Railings"
+    limits:
+      min: 0.7
+      max: 1.2
+    description: "Height of the axis of the handrail above the front edges of the treads."
+  handrail_radius:
+    type: "length"
+    default: 0.02
+    label: "Handrail radius"
+    group: "Railings"
+    limits:
+      min: 0.01
+      max: 0.05
+  handrail_inset:
+    type: "length"
+    default: 0.05
+    label: "Handrail inset from the side"
+    group: "Railings"
+    limits:
+      min: 0.0
+      max: 0.3
   min_inner_going:
     type: "length"
     default: 0.1
@@ -342,6 +377,51 @@ rules:
       expr: "going * min(inner_ratio)"
       note: "Smallest going on the inner side."
     outer_going: "going * max(outer_ratio)"
+    wl_n:
+      expr: "count(walkline.segments)"
+      note: "Pieces of the walkline."
+    wl_end:
+      expr: "for k in 1..wl_n return if walkline.segments[k].line != null then walkline.segments[k].line.to else walkline.segments[k].arc.to"
+      note: "End of each piece."
+    wl_p0:
+      expr: "for k in 1..wl_n return if k = 1 then walkline.start else wl_end[k - 1]"
+      note: "Start of each piece."
+    wl_centre:
+      expr: "for k in 1..wl_n return if walkline.segments[k].arc = null then null else [(((wl_p0[k][1] ** 2 + wl_p0[k][2] ** 2) * (walkline.segments[k].arc.through[2] - wl_end[k][2]) + (walkline.segments[k].arc.through[1] ** 2 + walkline.segments[k].arc.through[2] ** 2) * (wl_end[k][2] - wl_p0[k][2]) + (wl_end[k][1] ** 2 + wl_end[k][2] ** 2) * (wl_p0[k][2] - walkline.segments[k].arc.through[2])) / (2 * (wl_p0[k][1] * (walkline.segments[k].arc.through[2] - wl_end[k][2]) + walkline.segments[k].arc.through[1] * (wl_end[k][2] - wl_p0[k][2]) + wl_end[k][1] * (wl_p0[k][2] - walkline.segments[k].arc.through[2])))), (((wl_p0[k][1] ** 2 + wl_p0[k][2] ** 2) * (wl_end[k][1] - walkline.segments[k].arc.through[1]) + (walkline.segments[k].arc.through[1] ** 2 + walkline.segments[k].arc.through[2] ** 2) * (wl_p0[k][1] - wl_end[k][1]) + (wl_end[k][1] ** 2 + wl_end[k][2] ** 2) * (walkline.segments[k].arc.through[1] - wl_p0[k][1])) / (2 * (wl_p0[k][1] * (walkline.segments[k].arc.through[2] - wl_end[k][2]) + walkline.segments[k].arc.through[1] * (wl_end[k][2] - wl_p0[k][2]) + wl_end[k][1] * (wl_p0[k][2] - walkline.segments[k].arc.through[2]))))]"
+      note: "Centre of each arc piece."
+    wl_dir:
+      expr: "for k in 1..wl_n return if walkline.segments[k].arc = null then 0 else (if (walkline.segments[k].arc.through[1] - wl_p0[k][1]) * (wl_end[k][2] - walkline.segments[k].arc.through[2]) - (walkline.segments[k].arc.through[2] - wl_p0[k][2]) * (wl_end[k][1] - walkline.segments[k].arc.through[1]) > 0 then 1 else -1)"
+      note: "1 for an arc turning left (counter-clockwise), -1 for one turning right, 0 for a line."
+    wl_a0:
+      expr: "for k in 1..wl_n return if wl_dir[k] = 0 then 0 else atan2(wl_p0[k][2] - wl_centre[k][2], wl_p0[k][1] - wl_centre[k][1])"
+      note: "Start angle of each arc piece, in degrees."
+    wl_sweep:
+      expr: "for k in 1..wl_n return if wl_dir[k] = 0 then 0 else wl_dir[k] * (((wl_dir[k] * (atan2(walkline.segments[k].arc.through[2] - wl_centre[k][2], walkline.segments[k].arc.through[1] - wl_centre[k][1]) - wl_a0[k])) - 360 * floor((wl_dir[k] * (atan2(walkline.segments[k].arc.through[2] - wl_centre[k][2], walkline.segments[k].arc.through[1] - wl_centre[k][1]) - wl_a0[k])) / 360)) + ((wl_dir[k] * (atan2(wl_end[k][2] - wl_centre[k][2], wl_end[k][1] - wl_centre[k][1]) - atan2(walkline.segments[k].arc.through[2] - wl_centre[k][2], walkline.segments[k].arc.through[1] - wl_centre[k][1]))) - 360 * floor((wl_dir[k] * (atan2(wl_end[k][2] - wl_centre[k][2], wl_end[k][1] - wl_centre[k][1]) - atan2(walkline.segments[k].arc.through[2] - wl_centre[k][2], walkline.segments[k].arc.through[1] - wl_centre[k][1]))) / 360)))"
+      note: "Angle of each arc piece, in degrees, positive counter-clockwise."
+    wl_radius:
+      expr: "for k in 1..wl_n return if wl_dir[k] = 0 then 0 else sqrt((wl_p0[k][1] - wl_centre[k][1]) ** 2 + (wl_p0[k][2] - wl_centre[k][2]) ** 2)"
+      note: "Radius of each arc piece."
+    wl_len:
+      expr: "for k in 1..wl_n return if wl_dir[k] = 0 then sqrt((wl_end[k][1] - wl_p0[k][1]) ** 2 + (wl_end[k][2] - wl_p0[k][2]) ** 2) else wl_radius[k] * abs(wl_sweep[k]) * 3.141592653589793 / 180"
+      note: "Length of each piece."
+    wl_s0:
+      expr: "for k in 1..wl_n return sum(for j in 1..k return if j < k then wl_len[j] else 0)"
+      note: "Length along the walkline where each piece starts."
+    rail_z:
+      expr: "for k in 1..wl_n return [riser * (1 + (wl_s0[k] - first_tread_offset) / going) + handrail_height, riser * (1 + (wl_s0[k] + wl_len[k] - first_tread_offset) / going) + handrail_height]"
+      note: "Height of the handrail at the start and the end of each piece: it climbs one riser per going along the walkline, handrail_height above the front edges of the treads."
+    rail_left_lines:
+      expr: "flatten(for k in 1..wl_n return if wl_dir[k] != 0 or not(handrail_left) then [] else [{path: [[wl_p0[k][1] - (wl_end[k][2] - wl_p0[k][2]) / wl_len[k] * (left_width - handrail_inset), wl_p0[k][2] + (wl_end[k][1] - wl_p0[k][1]) / wl_len[k] * (left_width - handrail_inset), rail_z[k][1]], [wl_end[k][1] - (wl_end[k][2] - wl_p0[k][2]) / wl_len[k] * (left_width - handrail_inset), wl_end[k][2] + (wl_end[k][1] - wl_p0[k][1]) / wl_len[k] * (left_width - handrail_inset), rail_z[k][2]]]}])"
+      note: "The straight pieces of the left handrail, as 3D paths."
+    rail_left_arcs:
+      expr: "flatten(for k in 1..wl_n return if wl_dir[k] = 0 or not(handrail_left) then [] else [{cx: wl_centre[k][1], cy: wl_centre[k][2], r: wl_radius[k] - wl_dir[k] * (left_width - handrail_inset), z: rail_z[k][1], a0: wl_a0[k], sweep: wl_sweep[k], rise: rail_z[k][2] - rail_z[k][1]}])"
+      note: "The curved pieces of the left handrail: a helix about the centre of the arc."
+    rail_right_lines:
+      expr: "flatten(for k in 1..wl_n return if wl_dir[k] != 0 or not(handrail_right) then [] else [{path: [[wl_p0[k][1] - (wl_end[k][2] - wl_p0[k][2]) / wl_len[k] * (-(right_width - handrail_inset)), wl_p0[k][2] + (wl_end[k][1] - wl_p0[k][1]) / wl_len[k] * (-(right_width - handrail_inset)), rail_z[k][1]], [wl_end[k][1] - (wl_end[k][2] - wl_p0[k][2]) / wl_len[k] * (-(right_width - handrail_inset)), wl_end[k][2] + (wl_end[k][1] - wl_p0[k][1]) / wl_len[k] * (-(right_width - handrail_inset)), rail_z[k][2]]]}])"
+      note: "The straight pieces of the right handrail, as 3D paths."
+    rail_right_arcs:
+      expr: "flatten(for k in 1..wl_n return if wl_dir[k] = 0 or not(handrail_right) then [] else [{cx: wl_centre[k][1], cy: wl_centre[k][2], r: wl_radius[k] - wl_dir[k] * (-(right_width - handrail_inset)), z: rail_z[k][1], a0: wl_a0[k], sweep: wl_sweep[k], rise: rail_z[k][2] - rail_z[k][1]}])"
+      note: "The curved pieces of the right handrail: a helix about the centre of the arc."
     block_bottom: "for n in 1..treads return max(0, n * riser - riser - waist_thickness)"
   checks:
     min_risers:
@@ -389,6 +469,29 @@ recipe:
       as: "n"
       do: "extrude(band(sub_curve(walkline, first_tread_offset + (n - 1) * going, first_tread_offset + n * going), left_width, -right_width), if structure = \"blocks\" then block_bottom[n] else n * riser - tread_thickness, n * riser)"
     note: "One exact extrusion per tread: the band between the left and the right side of that piece of the walkline, with true arcs."
+  rails_lines:
+    op: "for_each"
+    plane: "profile"
+    args:
+      items: "concatenate(rail_left_lines, rail_right_lines)"
+      as: "q"
+      do: "sweep(circle([0, 0], handrail_radius), q.path, 0, \"vertical\", \"vertical\")"
+    note: "The straight pieces of the handrails: a round bar along each."
+  rails_arcs:
+    op: "for_each"
+    plane: "xz"
+    args:
+      items: "concatenate(rail_left_arcs, rail_right_arcs)"
+      as: "q"
+      do: "rotate(move(revolve(circle([q.r, q.z], handrail_radius), [0, 0, 0], [0, 0, 1], q.sweep, 48, q.rise), [q.cx, q.cy, 0]), [q.cx, q.cy, 0], q.a0)"
+    note: "The curved pieces of the handrails: a round bar along a true helix about the centre of each arc."
+  rail_posts:
+    op: "for_each"
+    args:
+      items: "for k in 1..treads return k"
+      as: "k"
+      do: "concatenate(if handrail_left then [cylinder([tread_pts[k].b[1] - (tread_pts[k].c[2] - tread_pts[k].a[2]) / sqrt((tread_pts[k].c[1] - tread_pts[k].a[1]) ** 2 + (tread_pts[k].c[2] - tread_pts[k].a[2]) ** 2) * (left_width - handrail_inset), tread_pts[k].b[2] + (tread_pts[k].c[1] - tread_pts[k].a[1]) / sqrt((tread_pts[k].c[1] - tread_pts[k].a[1]) ** 2 + (tread_pts[k].c[2] - tread_pts[k].a[2]) ** 2) * (left_width - handrail_inset), k * riser], [tread_pts[k].b[1] - (tread_pts[k].c[2] - tread_pts[k].a[2]) / sqrt((tread_pts[k].c[1] - tread_pts[k].a[1]) ** 2 + (tread_pts[k].c[2] - tread_pts[k].a[2]) ** 2) * (left_width - handrail_inset), tread_pts[k].b[2] + (tread_pts[k].c[1] - tread_pts[k].a[1]) / sqrt((tread_pts[k].c[1] - tread_pts[k].a[1]) ** 2 + (tread_pts[k].c[2] - tread_pts[k].a[2]) ** 2) * (left_width - handrail_inset), (k + 0.5) * riser + handrail_height - handrail_radius], handrail_radius * 0.75)] else [], if handrail_right then [cylinder([tread_pts[k].b[1] - (tread_pts[k].c[2] - tread_pts[k].a[2]) / sqrt((tread_pts[k].c[1] - tread_pts[k].a[1]) ** 2 + (tread_pts[k].c[2] - tread_pts[k].a[2]) ** 2) * (-(right_width - handrail_inset)), tread_pts[k].b[2] + (tread_pts[k].c[1] - tread_pts[k].a[1]) / sqrt((tread_pts[k].c[1] - tread_pts[k].a[1]) ** 2 + (tread_pts[k].c[2] - tread_pts[k].a[2]) ** 2) * (-(right_width - handrail_inset)), k * riser], [tread_pts[k].b[1] - (tread_pts[k].c[2] - tread_pts[k].a[2]) / sqrt((tread_pts[k].c[1] - tread_pts[k].a[1]) ** 2 + (tread_pts[k].c[2] - tread_pts[k].a[2]) ** 2) * (-(right_width - handrail_inset)), tread_pts[k].b[2] + (tread_pts[k].c[1] - tread_pts[k].a[1]) / sqrt((tread_pts[k].c[1] - tread_pts[k].a[1]) ** 2 + (tread_pts[k].c[2] - tread_pts[k].a[2]) ** 2) * (-(right_width - handrail_inset)), (k + 0.5) * riser + handrail_height - handrail_radius], handrail_radius * 0.75)] else [])"
+    note: "A round post on each tread, from the tread to the underside of the handrail."
   tread_plans:
     op: "for_each"
     plane: "xy"
@@ -415,6 +518,12 @@ representations:
     items:
       - geometry: "treads_body"
         material: "tread_material"
+      - geometry: "rails_lines"
+        material: "tread_material"
+      - geometry: "rails_arcs"
+        material: "tread_material"
+      - geometry: "rail_posts"
+        material: "tread_material"
   model.medium:
     context: "model"
     lod: "medium"
@@ -429,6 +538,15 @@ representations:
       - geometry: "treads_body"
         material: "tread_material"
         part: "Treads"
+      - geometry: "rails_lines"
+        material: "tread_material"
+        part: "Handrail"
+      - geometry: "rails_arcs"
+        material: "tread_material"
+        part: "Handrail"
+      - geometry: "rail_posts"
+        material: "tread_material"
+        part: "Handrail"
   model.high:
     context: "model"
     lod: "high"
@@ -442,6 +560,15 @@ representations:
       - geometry: "treads_body"
         material: "tread_material"
         part: "Treads"
+      - geometry: "rails_lines"
+        material: "tread_material"
+        part: "Handrail"
+      - geometry: "rails_arcs"
+        material: "tread_material"
+        part: "Handrail"
+      - geometry: "rail_posts"
+        material: "tread_material"
+        part: "Handrail"
   plan.low:
     context: "plan"
     lod: "low"

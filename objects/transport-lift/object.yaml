@@ -330,9 +330,10 @@ rules:
     dx1: "door_cx + door_width / 2"
     through: "entrances = \"front_rear\""
     shaft_w: "if shaft_mode = \"derived\" then car_width + 2 * shaft_clear_side else shaft_width_in"
-    shaft_y0: "-(door_gap + panel_thickness + shaft_clear_front)"
-    shaft_back: "if through then shaft_clear_front + door_gap + panel_thickness else shaft_clear_back"
-    shaft_d: "if shaft_mode = \"derived\" then car_depth + (door_gap + panel_thickness + shaft_clear_front) + shaft_back else shaft_depth_in"
+    door_clear: "door_gap + car_wall"
+    shaft_y0: "-(door_clear + panel_thickness + shaft_clear_front)"
+    shaft_back: "if through then shaft_clear_front + door_clear + panel_thickness else shaft_clear_back"
+    shaft_d: "if shaft_mode = \"derived\" then car_depth + (door_clear + panel_thickness + shaft_clear_front) + shaft_back else shaft_depth_in"
     shaft_y1: "shaft_y0 + shaft_d"
     top_level_z: "(stops - 1) * level_height"
     min_door: "if car_type = \"custom\" then 0 else if car_type = \"type_1\" then 0.8 else if car_type = \"type_5\" then 1.1 else 0.9"
@@ -355,7 +356,7 @@ rules:
       severity: "error"
       message: "The door is as high as the car."
     shaft_holds_car:
-      expr: "shaft_w >= car_width + 2 * 0.05 and shaft_y0 <= -(door_gap + panel_thickness) and shaft_y1 >= car_depth + (if through then door_gap + panel_thickness else 0.05)"
+      expr: "shaft_w >= car_width + 2 * 0.05 and shaft_y0 <= -(door_clear + panel_thickness) and shaft_y1 >= car_depth + (if through then door_clear + panel_thickness else 0.05)"
       severity: "error"
       message: "The shaft is too small for the car and its doors."
     headroom_over_car:
@@ -452,27 +453,27 @@ recipe:
     args:
       items: "for j in 1..stops return (j - 1) * level_height"
       as: "z"
-      do: "union(for p in (if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]) return box([p[1], -door_gap - panel_thickness, z], [p[2], -door_gap, z + door_height]))"
+      do: "union(for p in (if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]) return box([p[1], -door_clear - panel_thickness, z], [p[2], -door_clear, z + door_height]))"
   landing_doors_rear:
     op: "for_each"
     when: "through"
     args:
       items: "for j in 1..stops return (j - 1) * level_height"
       as: "z"
-      do: "union(for p in (if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]) return box([p[1], car_depth + door_gap, z], [p[2], car_depth + door_gap + panel_thickness, z + door_height]))"
+      do: "union(for p in (if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]) return box([p[1], car_depth + door_clear, z], [p[2], car_depth + door_clear + panel_thickness, z + door_height]))"
   landing_frames:
     op: "for_each"
     args:
       items: "for j in 1..stops return (j - 1) * level_height"
       as: "z"
-      do: "union(box([dx0 - frame_width, -door_gap - panel_thickness - 0.02, z], [dx0, -door_gap + 0.02, z + door_height + frame_width]), box([dx1, -door_gap - panel_thickness - 0.02, z], [dx1 + frame_width, -door_gap + 0.02, z + door_height + frame_width]), box([dx0, -door_gap - panel_thickness - 0.02, z + door_height], [dx1, -door_gap + 0.02, z + door_height + frame_width]))"
+      do: "union(box([dx0 - frame_width, -door_clear - panel_thickness - 0.02, z], [dx0, -door_clear + 0.02, z + door_height + frame_width]), box([dx1, -door_clear - panel_thickness - 0.02, z], [dx1 + frame_width, -door_clear + 0.02, z + door_height + frame_width]), box([dx0, -door_clear - panel_thickness - 0.02, z + door_height], [dx1, -door_clear + 0.02, z + door_height + frame_width]))"
   landing_frames_rear:
     op: "for_each"
     when: "through"
     args:
       items: "for j in 1..stops return (j - 1) * level_height"
       as: "z"
-      do: "union(box([dx0 - frame_width, car_depth + door_gap - 0.02, z], [dx0, car_depth + door_gap + panel_thickness + 0.02, z + door_height + frame_width]), box([dx1, car_depth + door_gap - 0.02, z], [dx1 + frame_width, car_depth + door_gap + panel_thickness + 0.02, z + door_height + frame_width]), box([dx0, car_depth + door_gap - 0.02, z + door_height], [dx1, car_depth + door_gap + panel_thickness + 0.02, z + door_height + frame_width]))"
+      do: "union(box([dx0 - frame_width, car_depth + door_clear - 0.02, z], [dx0, car_depth + door_clear + panel_thickness + 0.02, z + door_height + frame_width]), box([dx1, car_depth + door_clear - 0.02, z], [dx1 + frame_width, car_depth + door_clear + panel_thickness + 0.02, z + door_height + frame_width]), box([dx0, car_depth + door_clear - 0.02, z + door_height], [dx1, car_depth + door_clear + panel_thickness + 0.02, z + door_height + frame_width]))"
   shaft_space:
     op: "box"
     args:
@@ -539,40 +540,40 @@ recipe:
     args:
       items: "if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]"
       as: "p"
-      do: "rectangle([p[1], -door_gap - panel_thickness], [p[2], -door_gap])"
+      do: "rectangle([p[1], -door_clear - panel_thickness], [p[2], -door_clear])"
   plan_landing_doors_rear:
     op: "for_each"
     when: "through"
     args:
       items: "if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]"
       as: "p"
-      do: "rectangle([p[1], car_depth + door_gap], [p[2], car_depth + door_gap + panel_thickness])"
+      do: "rectangle([p[1], car_depth + door_clear], [p[2], car_depth + door_clear + panel_thickness])"
   plan_frame_left:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[dx0 - frame_width, -door_gap - panel_thickness - 0.02]"
-      max: "[dx0, -door_gap + 0.02]"
+      min: "[dx0 - frame_width, -door_clear - panel_thickness - 0.02]"
+      max: "[dx0, -door_clear + 0.02]"
   plan_frame_right:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[dx1, -door_gap - panel_thickness - 0.02]"
-      max: "[dx1 + frame_width, -door_gap + 0.02]"
+      min: "[dx1, -door_clear - panel_thickness - 0.02]"
+      max: "[dx1 + frame_width, -door_clear + 0.02]"
   plan_frame_left_rear:
     op: "rectangle"
     plane: "xy"
     when: "through"
     args:
-      min: "[dx0 - frame_width, car_depth + door_gap - 0.02]"
-      max: "[dx0, car_depth + door_gap + panel_thickness + 0.02]"
+      min: "[dx0 - frame_width, car_depth + door_clear - 0.02]"
+      max: "[dx0, car_depth + door_clear + panel_thickness + 0.02]"
   plan_frame_right_rear:
     op: "rectangle"
     plane: "xy"
     when: "through"
     args:
-      min: "[dx1, car_depth + door_gap - 0.02]"
-      max: "[dx1 + frame_width, car_depth + door_gap + panel_thickness + 0.02]"
+      min: "[dx1, car_depth + door_clear - 0.02]"
+      max: "[dx1 + frame_width, car_depth + door_clear + panel_thickness + 0.02]"
   plan_clearance:
     op: "rectangle"
     plane: "xy"

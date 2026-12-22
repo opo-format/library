@@ -1,11 +1,17 @@
 id: "shading-awning"
 name: "Awning"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "S-06"
-ifc:
-  class: "IfcShadingDevice"
-  predefinedType: "AWNING"
+description: "Awning on the outside face of a wall, above a window, a door or a terrace: a folding-arm awning (roller tube with an optional hood or full cassette, a fabric sloping down to a front bar on straight jointed arms), a drop-arm awning (the same set hanging steeply in front of the opening) or a fixed Dutch awning (a rail on the wall, a fixed sloping canopy and a front bar). The width, the projection, the pitch, the extension (0 retracted, 1 fully out) and the mounting height are parameters; the valance hangs below the front bar and the headroom under it is checked. The fabric sits between the two arm lanes, the arms start on wall brackets and end on the front bar, so every part touches its neighbour exactly and none runs through another. All sizes are illustrative design values, not maker or norm values; none is cited, and EN 13561 and EN 12216 are named only as the product standards."
+tags:
+  - "shading"
+  - "awning"
+  - "folding-arm"
+  - "drop-arm"
+  - "dutch"
+template: "IfcShadingDevice"
 sheet:
   scope: "Folding-arm awning (cassette or open), drop-arm awning and fixed (Dutch) awning over windows, doors or terraces: cassette or roller tube, fabric, front bar, arms at the set projection and pitch."
   not_in_scope:
@@ -18,3 +24,612 @@ sheet:
   rules: "Shared rules + headroom under the front bar ≥ min (default 2.0 m / 6'8\", project value; warning)."
   sizes: "Maker width × projection ranges *(to collect)*."
   lod: "Plan: projection outline (dashed when retracted state is shown) · elevation: cassette and front bar."
+parameters:
+  kind:
+    type: "choice"
+    default: "folding_arm"
+    label: "Kind"
+    group: "Type"
+    options:
+      - "folding_arm"
+      - "drop_arm"
+      - "dutch"
+    option_labels:
+      folding_arm: "Folding-arm awning (roller, jointed arms)"
+      drop_arm: "Drop-arm awning (hangs steeply in front of the opening)"
+      dutch: "Fixed (Dutch) awning"
+  cassette:
+    type: "choice"
+    default: "semi"
+    label: "Cassette"
+    group: "Type"
+    visible: "kind != \"dutch\""
+    options:
+      - "none"
+      - "semi"
+      - "full"
+    option_labels:
+      none: "Open (roller tube on a wall rail)"
+      semi: "Semi-cassette (hood over the tube)"
+      full: "Full cassette (closed box)"
+  width:
+    type: "length"
+    default: 3.0
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.5
+      max: 12
+    description: "Overall width including the two arm lanes. The width of the opening or the terrace it covers plus the overhang is a project choice. Illustrative default, to_verify."
+  projection:
+    type: "length"
+    default: 2.5
+    label: "Projection"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 6
+    description: "Horizontal reach from the wall face to the front bar when fully out. Default 2.5 m from the sheet; a project value, not a norm, to_verify."
+  pitch:
+    type: "angle"
+    default: 15
+    label: "Pitch"
+    group: "Size"
+    visible: "kind != \"drop_arm\""
+    limits:
+      min: 0
+      max: 60
+    description: "Fall of the fabric from the horizontal, measured out from the wall. Default 15° from the sheet; a project value, not a norm, to_verify."
+  extended:
+    type: "number"
+    default: 1
+    label: "Extended (0 retracted, 1 fully out)"
+    group: "Operation"
+    visible: "kind != \"dutch\""
+    limits:
+      min: 0
+      max: 1
+  drop_angle:
+    type: "angle"
+    default: 70
+    label: "Drop angle"
+    group: "Size"
+    visible: "kind = \"drop_arm\""
+    limits:
+      min: 30
+      max: 85
+    description: "Angle of the fabric from the horizontal for a drop-arm awning. Illustrative default, to_verify."
+  drop_length:
+    type: "length"
+    default: 1.5
+    label: "Drop length"
+    group: "Size"
+    visible: "kind = \"drop_arm\""
+    limits:
+      min: 0.3
+      max: 4
+    description: "Length of the fabric along its slope when fully out. Illustrative default, to_verify."
+  mount_height:
+    type: "length"
+    default: 3.2
+    label: "Top of the housing above host base"
+    group: "Placement"
+    limits:
+      min: 1
+      max: 12
+    description: "Height of the top of the wall rail, hood or cassette above the host base. Illustrative default, chosen so the default awning clears 2.0 m of headroom; to_verify."
+  valance:
+    type: "length"
+    default: 0.2
+    label: "Valance height"
+    group: "Size"
+    limits:
+      min: 0
+      max: 0.6
+    description: "Height of the valance hanging from the front bar. Illustrative default, to_verify."
+  headroom_min:
+    type: "length"
+    default: 2.0
+    label: "Minimum headroom under the front bar"
+    group: "Rules"
+    limits:
+      min: 0
+      max: 4
+    description: "Project value from the sheet (2.0 m / 6'8\"), not a norm; to_verify."
+  wind_class:
+    type: "choice"
+    default: "not_given"
+    label: "Wind resistance class (data)"
+    group: "Data"
+    options:
+      - "not_given"
+      - "class_0"
+      - "class_1"
+      - "class_2"
+      - "class_3"
+    option_labels:
+      not_given: "Not given"
+      class_0: "Class 0"
+      class_1: "Class 1"
+      class_2: "Class 2"
+      class_3: "Class 3"
+    description: "Data only, from the maker (EN 13561 classes); it changes no geometry. The class names are to_verify."
+  housing_size:
+    type: "length"
+    default: 0.14
+    label: "Housing depth and height"
+    group: "Size"
+    visible: "kind != \"dutch\""
+    limits:
+      min: 0.1
+      max: 0.3
+    description: "Depth and height of the hood or cassette, and height of the wall rail. Illustrative default, to_verify."
+  rail_thickness:
+    type: "length"
+    default: 0.03
+    label: "Wall rail thickness"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.08
+    description: "Illustrative default, to_verify."
+  tube_radius:
+    type: "length"
+    default: 0.045
+    label: "Roller tube radius"
+    group: "Size"
+    visible: "kind != \"dutch\" and cassette != \"full\""
+    limits:
+      min: 0.02
+      max: 0.08
+    description: "Illustrative default, to_verify. The hood plate is 0.02 m thick and the housing depth must hold the tube."
+  arm_width:
+    type: "length"
+    default: 0.04
+    label: "Arm lane width"
+    group: "Size"
+    limits:
+      min: 0.02
+      max: 0.15
+    description: "Width of each side arm, across the awning. The fabric runs between the two arm lanes. Illustrative default, to_verify."
+  arm_height:
+    type: "length"
+    default: 0.04
+    label: "Arm thickness"
+    group: "Size"
+    limits:
+      min: 0.02
+      max: 0.15
+    description: "Thickness of each arm, square to its slope. Illustrative default, to_verify."
+  fabric_thickness:
+    type: "length"
+    default: 0.003
+    label: "Fabric thickness"
+    group: "Size"
+    limits:
+      min: 0.001
+      max: 0.01
+    description: "Illustrative default, to_verify."
+  bar_depth:
+    type: "length"
+    default: 0.06
+    label: "Front bar depth"
+    group: "Size"
+    limits:
+      min: 0.03
+      max: 0.15
+    description: "Illustrative default, to_verify."
+  frame_material:
+    type: "material"
+    default: "aluminium"
+    label: "Housing, arms and bar"
+    group: "Materials"
+    options: "materials"
+  fabric_material:
+    type: "material"
+    default: "plastic"
+    label: "Fabric and valance"
+    group: "Materials"
+    options: "materials"
+    description: "The library has no textile material yet; plastic stands in for it (to_verify)."
+rules:
+  derived:
+    is_dutch: "kind = \"dutch\""
+    is_drop: "kind = \"drop_arm\""
+    has_tube: "not(is_dutch)"
+    cas: "if is_dutch then \"none\" else cassette"
+    is_full: "cas = \"full\""
+    is_semi: "cas = \"semi\""
+    y0:
+      expr: "host.y_max"
+      note: "The outer face of the host wall; the awning stands out from it."
+    top: "mount_height"
+    c: "housing_size"
+    eff:
+      expr: "if is_drop then drop_angle else pitch"
+      note: "The fall of the fabric from the horizontal, in degrees."
+    ext: "if is_dutch then 1 else extended"
+    slope_len:
+      expr: "if is_dutch then projection / cos(pitch) else if is_drop then drop_length * ext else projection * ext / cos(pitch)"
+      note: "Length of the fabric along its slope."
+    tube_z: "top - 0.02 - tube_radius"
+    ys:
+      expr: "if is_full then y0 + c else if has_tube then y0 + rail_thickness + 2 * tube_radius else y0 + rail_thickness"
+      note: "Where the fabric leaves the roller or the rail, measured from the wall."
+    zs:
+      expr: "if is_full then top - c else if has_tube then tube_z else top"
+      note: "Height of the top of the fabric where it leaves the roller or the rail."
+    pe: "slope_len * cos(eff)"
+    dz: "slope_len * sin(eff)"
+    ye: "ys + pe"
+    ze: "zs - dz"
+    tv: "fabric_thickness / cos(eff)"
+    av:
+      expr: "arm_height / cos(eff)"
+      note: "Vertical thickness of an arm. The arms hang from the top of the fabric."
+    bar_h: "av + 0.02"
+    fab_w: "width - 2 * arm_width"
+    ym: "(ys + ye) / 2"
+    zm: "(zs + ze) / 2"
+    bar_y0: "ye"
+    bar_y1: "ye + bar_depth"
+    valance_y: "ye + bar_depth / 2"
+    headroom:
+      expr: "ze - bar_h - valance"
+      note: "Clear height under the valance, from the host base."
+    reach:
+      expr: "ye + bar_depth - y0"
+      note: "How far the front bar stands out from the wall face."
+    depth: "reach"
+    area: "width * reach"
+  checks:
+    headroom_ok:
+      expr: "headroom >= headroom_min"
+      severity: "warning"
+      message: "The headroom under the front bar and valance is below the minimum; raise the mounting height, reduce the projection or the pitch, or shorten the valance."
+    fabric_has_width:
+      expr: "fab_w > 0.2"
+      severity: "error"
+      message: "The width leaves no room for the fabric between the two arm lanes."
+    tube_fits_housing:
+      expr: "is_dutch or is_full or c >= 0.03 + 2 * tube_radius + 0.02"
+      severity: "error"
+      message: "The housing is too small for the roller tube."
+    housing_clear_of_floor:
+      expr: "zs - av >= 0"
+      severity: "error"
+      message: "The awning is mounted below the host base."
+  rulesets: {}
+recipe:
+  rail:
+    op: "box"
+    when: "not(is_full)"
+    args:
+      min: "[-width / 2, y0, top - c]"
+      max: "[width / 2, y0 + rail_thickness, top]"
+  hood:
+    op: "box"
+    when: "is_semi"
+    args:
+      min: "[-width / 2, y0 + rail_thickness, top - 0.02]"
+      max: "[width / 2, y0 + c, top]"
+  cassette_box:
+    op: "box"
+    when: "is_full"
+    args:
+      min: "[-width / 2, y0, top - c]"
+      max: "[width / 2, y0 + c, top]"
+  tube:
+    op: "cylinder"
+    when: "has_tube and not(is_full)"
+    args:
+      start: "[-fab_w / 2, y0 + rail_thickness + tube_radius, tube_z]"
+      end: "[fab_w / 2, y0 + rail_thickness + tube_radius, tube_z]"
+      radius: "tube_radius"
+  fabric_profile:
+    op: "polygon"
+    plane: "yz"
+    when: "slope_len > 0.001"
+    args:
+      points: "[[ys, zs], [ye, ze], [ye, ze - tv], [ys, zs - tv]]"
+  fabric:
+    op: "extrude"
+    plane: "yz"
+    when: "slope_len > 0.001"
+    args:
+      profile: "fabric_profile"
+      from: "-fab_w / 2"
+      to: "fab_w / 2"
+  bracket_profile:
+    op: "polygon"
+    plane: "yz"
+    when: "not(is_dutch)"
+    args:
+      points: "[[if is_full then y0 else y0 + rail_thickness, zs - av], [ys, zs - av], [ys, zs], [if is_full then y0 else y0 + rail_thickness, zs]]"
+  brackets:
+    op: "union"
+    when: "not(is_dutch)"
+    args:
+      items: "[extrude(bracket_profile, fab_w / 2, width / 2), extrude(bracket_profile, -width / 2, -fab_w / 2)]"
+  arm_lower_profile:
+    op: "polygon"
+    plane: "yz"
+    when: "slope_len > 0.001"
+    args:
+      points: "[[ys, zs], [ym, zm], [ym, zm - av], [ys, zs - av]]"
+  arm_upper_profile:
+    op: "polygon"
+    plane: "yz"
+    when: "slope_len > 0.001"
+    args:
+      points: "[[ym, zm], [ye, ze], [ye, ze - av], [ym, zm - av]]"
+  arms_lower:
+    op: "union"
+    when: "slope_len > 0.001"
+    args:
+      items: "[extrude(arm_lower_profile, fab_w / 2, width / 2), extrude(arm_lower_profile, -width / 2, -fab_w / 2)]"
+  arms_upper:
+    op: "union"
+    when: "slope_len > 0.001"
+    args:
+      items: "[extrude(arm_upper_profile, fab_w / 2, width / 2), extrude(arm_upper_profile, -width / 2, -fab_w / 2)]"
+  front_bar:
+    op: "box"
+    args:
+      min: "[-width / 2, bar_y0, ze - bar_h]"
+      max: "[width / 2, bar_y1, ze]"
+  valance_body:
+    op: "box"
+    when: "valance > 0.001"
+    args:
+      min: "[-width / 2, valance_y - fabric_thickness / 2, ze - bar_h - valance]"
+      max: "[width / 2, valance_y + fabric_thickness / 2, ze - bar_h]"
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, y0]"
+      max: "[width / 2, bar_y1]"
+  plan_bar:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, bar_y0]"
+      max: "[width / 2, bar_y1]"
+  plan_arms:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[line([fab_w / 2, ys], [fab_w / 2, ye]), line([-fab_w / 2, ys], [-fab_w / 2, ye])]"
+  plan_housing:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, y0]"
+      max: "[width / 2, ys]"
+  plan_wall_line:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[-width / 2 - 0.1, y0]"
+      end: "[width / 2 + 0.1, y0]"
+    note: "The wall face the awning stands on, as a reference line."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "rail"
+        material: "frame_material"
+        part: "Housing"
+      - geometry: "hood"
+        material: "frame_material"
+        part: "Hood"
+      - geometry: "cassette_box"
+        material: "frame_material"
+        part: "Housing"
+      - geometry: "tube"
+        material: "frame_material"
+        part: "Roller tube"
+      - geometry: "brackets"
+        material: "frame_material"
+        part: "Brackets"
+      - geometry: "fabric"
+        material: "fabric_material"
+        part: "Fabric"
+      - geometry: "arms_lower"
+        material: "frame_material"
+        part: "Arms lower"
+      - geometry: "arms_upper"
+        material: "frame_material"
+        part: "Arms upper"
+      - geometry: "front_bar"
+        material: "frame_material"
+        part: "Front bar"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "rail"
+        material: "frame_material"
+        part: "Housing"
+      - geometry: "hood"
+        material: "frame_material"
+        part: "Hood"
+      - geometry: "cassette_box"
+        material: "frame_material"
+        part: "Housing"
+      - geometry: "tube"
+        material: "frame_material"
+        part: "Roller tube"
+      - geometry: "brackets"
+        material: "frame_material"
+        part: "Brackets"
+      - geometry: "fabric"
+        material: "fabric_material"
+        part: "Fabric"
+      - geometry: "arms_lower"
+        material: "frame_material"
+        part: "Arms lower"
+      - geometry: "arms_upper"
+        material: "frame_material"
+        part: "Arms upper"
+      - geometry: "front_bar"
+        material: "frame_material"
+        part: "Front bar"
+      - geometry: "valance_body"
+        material: "fabric_material"
+        part: "Valance"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "rail"
+        material: "frame_material"
+        part: "Housing"
+      - geometry: "hood"
+        material: "frame_material"
+        part: "Hood"
+      - geometry: "cassette_box"
+        material: "frame_material"
+        part: "Housing"
+      - geometry: "tube"
+        material: "frame_material"
+        part: "Roller tube"
+      - geometry: "brackets"
+        material: "frame_material"
+        part: "Brackets"
+      - geometry: "fabric"
+        material: "fabric_material"
+        part: "Fabric"
+      - geometry: "arms_lower"
+        material: "frame_material"
+        part: "Arms lower"
+      - geometry: "arms_upper"
+        material: "frame_material"
+        part: "Arms upper"
+      - geometry: "front_bar"
+        material: "frame_material"
+        part: "Front bar"
+      - geometry: "valance_body"
+        material: "fabric_material"
+        part: "Valance"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "overhead"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "overhead"
+      - geometry: "plan_bar"
+        class: "overhead"
+      - geometry: "plan_arms"
+        class: "overhead"
+    note: "The projection outline, drawn as overhead (dashed) because the awning is above the plan cut; the front bar and the arm lines show the extended state."
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "overhead"
+      - geometry: "plan_bar"
+        class: "overhead"
+      - geometry: "plan_arms"
+        class: "overhead"
+      - geometry: "plan_housing"
+        class: "overhead"
+      - geometry: "plan_wall_line"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    folding_arm: "on_face: wall rail or cassette fixed to the outer wall face, arms on brackets at the rail"
+    drop_arm: "on_face: as folding-arm, the fabric hangs steeply in front of the opening"
+    dutch: "on_face: wall rail on the outer wall face, fixed canopy on struts"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the awning width on the wall face, at the host base; x along the wall, y away from the wall (outside), z up."
+handles:
+  - parameter: "width"
+    view:
+      - "plan"
+      - "model"
+    at: "[width / 2, host.y_max, top]"
+    axis: "x"
+    symmetric: true
+  - parameter: "projection"
+    view:
+      - "plan"
+      - "model"
+    at: "[0, bar_y1, ze]"
+    axis: "y"
+materials:
+  - "aluminium"
+  - "plastic"
+ifc:
+  class: "IfcShadingDevice"
+  predefinedType: "AWNING"
+  parameter_pset: "OPO_Parameters"

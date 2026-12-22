@@ -1,12 +1,457 @@
 id: "covering-raised-floor"
 name: "Raised access floor"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "K-05"
+description: "Raised access floor over a slab, inside a closed boundary: a square panel grid cut to the boundary, a finished floor height measured from the slab top, a void below the panels and, at high detail, an adjustable pedestal (base plate, stem and head plate) at every grid node. The panels, the pedestals and the cut-outs for floor boxes (holes) are all clipped to the same region, so parts touch exactly where they meet: the head plates lie flush under the panels, the base plates on the slab, and nothing reaches past the boundary or into a hole. Sizes (panel 0.6 m, thickness, finished height, pedestal parts) are illustrative design values, not maker or norm values; EN 12825 classes and loads are to verify. Ramps or steps to adjacent floors are separate objects. Perimeter panels are cut to the boundary and have no stringers drawn."
+tags:
+  - "raised floor"
+  - "access floor"
+  - "covering"
+  - "pedestal"
+template: "IfcCovering"
+references:
+  - ref: "ifc-4.3-add2-ifccovering"
+    role: "IFC parameters"
+    used: "Class, predefined type FLOORING, Pset_CoveringCommon property names."
+  - ref: "en-12825-raised-access-floors"
+    role: "rules"
+    used: "Named as the governing norm for raised access floors; no value from it is entered (all sizes are illustrative, status to_verify)."
+parameters:
+  panel_x:
+    type: "length"
+    default: 0.6
+    label: "Panel size along x"
+    group: "Panels"
+    limits:
+      min: 0.3
+      max: 1.2
+    description: "Illustrative default (600 mm module; US 2 ft is 0.6096 m). Market panel sizes are to verify."
+  panel_y:
+    type: "length"
+    default: 0.6
+    label: "Panel size along y"
+    group: "Panels"
+    limits:
+      min: 0.3
+      max: 1.2
+  panel_thickness:
+    type: "length"
+    default: 0.03
+    label: "Panel thickness"
+    group: "Panels"
+    limits:
+      min: 0.02
+      max: 0.06
+    description: "Illustrative default, not a maker or norm value."
+  finished_height:
+    type: "length"
+    default: 0.15
+    label: "Finished floor height above the slab"
+    group: "Panels"
+    limits:
+      min: 0.05
+      max: 1.2
+    description: "Top of the panels above the top of the slab (sheet default 0.15 m)."
+  min_void:
+    type: "length"
+    default: 0.05
+    label: "Minimum void under the panels"
+    group: "Panels"
+    limits:
+      min: 0.0
+      max: 0.5
+    description: "Illustrative limit for the finished height warning, not a norm value."
+  grid_origin_x:
+    type: "length"
+    default: 0.0
+    label: "Grid origin x"
+    group: "Grid"
+    description: "A grid node lies at (grid_origin_x, grid_origin_y); panels are cut where the grid crosses the boundary."
+  grid_origin_y:
+    type: "length"
+    default: 0.0
+    label: "Grid origin y"
+    group: "Grid"
+  pedestals:
+    type: "boolean"
+    default: true
+    label: "Pedestals"
+    group: "Pedestals"
+    description: "Draw a pedestal at every grid node (high detail)."
+  base_size:
+    type: "length"
+    default: 0.1
+    label: "Pedestal base plate (square side)"
+    group: "Pedestals"
+    visible: "pedestals"
+    limits:
+      min: 0.05
+      max: 0.2
+    description: "Illustrative default."
+  base_thickness:
+    type: "length"
+    default: 0.004
+    label: "Pedestal base plate thickness"
+    group: "Pedestals"
+    visible: "pedestals"
+    limits:
+      min: 0.002
+      max: 0.02
+  stem_radius:
+    type: "length"
+    default: 0.01
+    label: "Pedestal stem radius"
+    group: "Pedestals"
+    visible: "pedestals"
+    limits:
+      min: 0.005
+      max: 0.04
+  head_size:
+    type: "length"
+    default: 0.08
+    label: "Pedestal head plate (square side)"
+    group: "Pedestals"
+    visible: "pedestals"
+    limits:
+      min: 0.04
+      max: 0.2
+    description: "Lies flush under the panels."
+  head_thickness:
+    type: "length"
+    default: 0.004
+    label: "Pedestal head plate thickness"
+    group: "Pedestals"
+    visible: "pedestals"
+    limits:
+      min: 0.002
+      max: 0.02
+  elevation_offset:
+    type: "length"
+    default: 0.0
+    label: "Offset from storey"
+    group: "Construction"
+    description: "Height of the top of the slab (where the pedestals stand) above the storey elevation."
+    limits:
+      min: -20
+      max: 20
+  panel_material:
+    type: "material"
+    default: "timber"
+    label: "Panel material"
+    group: "Materials"
+    options: "materials"
+    description: "Illustrative: a timber-based core. Steel, calcium sulphate and finishes are to verify."
+  pedestal_material:
+    type: "material"
+    default: "steel"
+    label: "Pedestal material"
+    group: "Materials"
+    options: "materials"
+  is_external:
+    type: "boolean"
+    default: false
+    label: "External"
+    group: "Data"
+  Pset_CoveringCommon:
+    type: "property_set"
+    default: {}
+    label: "Pset_CoveringCommon"
+    group: "IFC data"
+    properties:
+      - name: "Reference"
+        measure: "IfcIdentifier"
+      - name: "Status"
+        measure: "IfcLabel"
+        enum:
+          - "DEMOLISH"
+          - "EXISTING"
+          - "NEW"
+          - "TEMPORARY"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "FireRating"
+        measure: "IfcLabel"
+      - name: "AcousticRating"
+        measure: "IfcLabel"
+      - name: "IsExternal"
+        measure: "IfcBoolean"
+      - name: "ThermalTransmittance"
+        measure: "IfcThermalTransmittanceMeasure"
+    optional: false
+slots:
+  boundary:
+    type: "curve_loop"
+    plane: "xy"
+    default: [[0.0, 0.0], [6.0, 0.0], [6.0, 4.0], [0.0, 4.0]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+  holes:
+    type: "curve_loop_list"
+    plane: "xy"
+    default: []
+    rules:
+      inside: "boundary"
+    description: "Cut-outs, for example floor boxes: cut through the panels; no pedestal stands inside them."
+rules:
+  derived:
+    z0: "elevation_offset"
+    top_z: "z0 + finished_height"
+    panel_bottom_z: "top_z - panel_thickness"
+    void_height: "finished_height - panel_thickness"
+    stem_bottom_z: "z0 + base_thickness"
+    stem_top_z: "panel_bottom_z - head_thickness"
+    head_bottom_z: "stem_top_z"
+    bb: "bounds(boundary)"
+    gx0: "grid_origin_x + floor((bb.min[1] - grid_origin_x) / panel_x) * panel_x"
+    gy0: "grid_origin_y + floor((bb.min[2] - grid_origin_y) / panel_y) * panel_y"
+    nx: "ceiling((bb.max[1] - gx0) / panel_x)"
+    ny: "ceiling((bb.max[2] - gy0) / panel_y)"
+    all_cells: "for k in 1..nx * ny return [gx0 + modulo(k - 1, nx) * panel_x, gy0 + floor((k - 1) / nx) * panel_y]"
+    cell_sq: "for c in all_cells return [c, [c[1] + panel_x, c[2]], [c[1] + panel_x, c[2] + panel_y], [c[1], c[2] + panel_y]]"
+    cells_kept:
+      expr: "flatten(for k in 1..count(all_cells) return if overlap_area(boundary, cell_sq[k]) - sum(append(for h in holes return overlap_area(h, cell_sq[k]), 0)) > 0.000001 then [k] else [])"
+      note: "Lower-left corner of every grid cell that has some of the region (boundary less holes) in it; a cell outside the region gives no panel."
+    cells: "for k in cells_kept return all_cells[k]"
+    all_nodes: "for k in 1..(nx + 1) * (ny + 1) return [gx0 + modulo(k - 1, nx + 1) * panel_x, gy0 + floor((k - 1) / (nx + 1)) * panel_y]"
+    node_sq: "for n in all_nodes return [[n[1] - stem_radius, n[2] - stem_radius], [n[1] + stem_radius, n[2] - stem_radius], [n[1] + stem_radius, n[2] + stem_radius], [n[1] - stem_radius, n[2] + stem_radius]]"
+    nodes_kept:
+      expr: "flatten(for k in 1..count(all_nodes) return if overlap_area(boundary, node_sq[k]) - sum(append(for h in holes return overlap_area(h, node_sq[k]), 0)) > 0.000001 then [k] else [])"
+      note: "Grid nodes where some of the stem lies in the region (boundary less holes)."
+    nodes: "for k in nodes_kept return all_nodes[k]"
+    gross_area: "area(boundary)"
+    holes_area: "sum(append(for h in holes return area(h), 0))"
+    net_area: "gross_area - holes_area"
+    perimeter: "perimeter(boundary)"
+    total_thickness: "finished_height"
+  checks:
+    boundary_area:
+      expr: "area(boundary) > 0"
+      severity: "error"
+      message: "The boundary needs an area above zero."
+    pedestal_fit:
+      expr: "not(pedestals) or stem_top_z > stem_bottom_z"
+      severity: "error"
+      message: "The base plate, stem and head plate do not fit under the panels: raise the finished height or make the plates thinner."
+    min_void_height:
+      expr: "void_height >= min_void"
+      severity: "warning"
+      message: "Finished height is less than panel thickness plus the minimum void."
+  rulesets: {}
+recipe:
+  region:
+    op: "difference"
+    plane: "xy"
+    args:
+      a: "region(boundary)"
+      b: "region(holes)"
+  outside:
+    op: "difference"
+    plane: "xy"
+    args:
+      a: "rectangle([bb.min[1] - 1, bb.min[2] - 1], [bb.max[1] + 1, bb.max[2] + 1])"
+      b: "region"
+    note: "Everything round the region inside a frame larger than the grid: every part is clipped with it, so panels and pedestals never reach past the boundary or into a hole."
+  panels:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "cells"
+      as: "c"
+      do: "extrude(difference(rectangle(c, [c[1] + panel_x, c[2] + panel_y]), outside), panel_bottom_z, top_z)"
+  base_plates:
+    op: "for_each"
+    plane: "xy"
+    when: "pedestals"
+    args:
+      items: "nodes"
+      as: "n"
+      do: "extrude(difference(rectangle([n[1] - base_size / 2, n[2] - base_size / 2], [n[1] + base_size / 2, n[2] + base_size / 2]), outside), z0, stem_bottom_z)"
+  stems:
+    op: "for_each"
+    plane: "xy"
+    when: "pedestals"
+    args:
+      items: "nodes"
+      as: "n"
+      do: "extrude(difference(circle(n, stem_radius), outside), stem_bottom_z, stem_top_z)"
+  head_plates:
+    op: "for_each"
+    plane: "xy"
+    when: "pedestals"
+    args:
+      items: "nodes"
+      as: "n"
+      do: "extrude(difference(rectangle([n[1] - head_size / 2, n[2] - head_size / 2], [n[1] + head_size / 2, n[2] + head_size / 2]), outside), head_bottom_z, panel_bottom_z)"
+  edges:
+    op: "boundary_curves"
+    plane: "xy"
+    args:
+      region: "region"
+  grid_lines:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "cells"
+      as: "c"
+      do: "boundary_curves(difference(rectangle(c, [c[1] + panel_x, c[2] + panel_y]), outside))"
+  pedestal_marks:
+    op: "for_each"
+    plane: "xy"
+    when: "pedestals"
+    args:
+      items: "nodes"
+      as: "n"
+      do: "boundary_curves(difference(circle(n, stem_radius), outside))"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panels"
+        material: "panel_material"
+        part: "Panels"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panels"
+        material: "panel_material"
+        part: "Panels"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panels"
+        material: "panel_material"
+        part: "Panels"
+      - geometry: "base_plates"
+        material: "pedestal_material"
+        part: "Base plates"
+      - geometry: "stems"
+        material: "pedestal_material"
+        part: "Stems"
+      - geometry: "head_plates"
+        material: "pedestal_material"
+        part: "Head plates"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "edges"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "edges"
+        class: "projected"
+      - geometry: "grid_lines"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "edges"
+        class: "projected"
+      - geometry: "grid_lines"
+        class: "projected"
+      - geometry: "pedestal_marks"
+        class: "projected"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+    note: "Panels, void and (high) pedestals cut."
+host:
+  is_host: true
+  accepts:
+    - "IfcOpeningElement"
+    - "IfcVoidingFeature"
+  provides:
+    thickness: "finished_height"
+    top: "top_z"
+    bottom: "z0"
+  level: "Placed on a storey; z = 0 is the storey elevation, the top of the slab lies at the offset."
+handles:
+  - slot: "boundary"
+    kind: "points"
+    view:
+      - "plan"
+  - slot: "holes"
+    kind: "points"
+    view:
+      - "plan"
+materials:
+  - "timber"
+  - "steel"
+  - "ceramic_tile"
+  - "stainless_steel"
+  - "plastic"
 ifc:
   class: "IfcCovering"
   predefinedType: "FLOORING"
+  properties:
+    Pset_CoveringCommon.IsExternal: "is_external"
+  quantities:
+    Qto_CoveringBaseQuantities:
+      values:
+        Width: "finished_height"
+        GrossArea: "gross_area"
+        NetArea: "net_area"
 sheet:
+  open_questions:
+    - "Panel size (0.6 m; US 2 ft), panel thickness (0.03 m), finished height (0.15 m) and minimum void (0.05 m) are illustrative, to_verify against EN 12825 and maker data sheets."
+    - "Pedestal base plate (0.1 m), base and head plate thickness (0.004 m), stem radius (0.01 m) and head plate (0.08 m) are illustrative, to_verify against maker data sheets."
+    - "Panel and pedestal materials (timber core, steel) are illustrative, to_verify; EN 12825 load and fire classes are not entered."
+    - "Pedestals stand at grid nodes only; stringers, perimeter supports, ramps and steps to adjacent floors are not drawn."
   scope: "Raised floor over a slab in a room or drawn boundary: panel grid, finished floor height, pedestals (high LOD), perimeter, ramps or steps to adjacent floors (nested C-06 or stair), cut-outs for floor boxes."
   ifc: "IfcCovering · FLOORING"
   based_on: "— · EN 12825 (raised access floors) · market panel sizes."

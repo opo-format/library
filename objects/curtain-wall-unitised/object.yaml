@@ -1,13 +1,1055 @@
 id: "curtain-wall-unitised"
 name: "Unitised curtain wall"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "O-17"
-ifc:
-  class: "IfcCurtainWall"
-  predefinedType: "USERDEFINED"
+description: "Factory-built curtain wall units, one floor high and one module wide, on a drawn baseline: split (male and female) mullions at the vertical joints between units, a stack joint (split transom) at every floor, and a spandrel and a vision zone inside each unit. Members and panels are the swappable component objects of the stick curtain wall. Unit width and height, stack joint height and the split mullion profile are illustrative design values, to_verify against a maker system; the male and female halves are drawn as one member with a sealed groove in its front face. The wall is not a host: openings are left in the glazing with holes, and the unit grid is always aligned with the floor levels."
+tags:
+  - "curtain wall"
+  - "facade"
+  - "grid"
+  - "unitised system"
+template: "IfcCurtainWall"
+references:
+  - ref: "ifc-4.3-add2-ifccurtainwall"
+    role: "IFC parameters"
+    used: "Class, USERDEFINED predefined type with the UNITISED object type, aggregation of members and panels."
 sheet:
   scope: "Factory-built units, typically one floor high and one module wide, hung from slab-edge brackets: split (male/female) mullions, stack joint at each floor (with the horizontal split transom), integrated spandrel and vision areas inside each unit, interlocking joints visible in plan/section at high LOD. The usual system for high-rise. Same joint options on the glass (captured, SSG)."
   ifc: "IfcCurtainWall · USERDEFINED (UNITISED) · each unit an `IfcElementAssembly` *(to decide)*"
   parameters: "`module_width` · `unit_height` (= floor-to-floor, from levels) · `stack_joint_height` (above slab) · `split_mullion` (profile pair) · unit types per cell (vision / spandrel split heights) · joint types as O-16."
   rules: "Units align with slab levels (error if a level falls inside a unit without a stack joint) · module width × height within transport/handling limits *(data)*."
+parameters:
+  columns_mode:
+    type: "choice"
+    default: "module"
+    label: "Columns"
+    group: "Grid"
+    options:
+      - "module"
+      - "count"
+      - "size"
+    option_labels:
+      module: "On a module (best division of each run)"
+      count: "A fixed number in each run (1 is a single cell)"
+      size: "Cells of a fixed width, the rest in a cell at one end"
+    description: "How each straight run of the baseline is divided between the mullions."
+  module:
+    type: "length"
+    default:
+      value: 1.5
+      status: "illustrative"
+      note: "Typical unit module of 1.2 to 1.8 m; to_verify against a maker system."
+    label: "Unit width (module)"
+    group: "Grid"
+    visible: "columns_mode = \"module\""
+    limits:
+      min: 0.6
+      max: 4.0
+    description: "Target unit width; the units are scaled to fit each straight run (best division). The vertical joint between two units is a split mullion."
+  columns_count:
+    type: "integer"
+    default: 3
+    label: "Columns in each run"
+    group: "Grid"
+    visible: "columns_mode = \"count\""
+    limits:
+      min: 1
+      max: 40
+    description: "Equal columns in every straight run of the baseline; 1 gives a single cell between the corner posts or wall ends."
+  column_size:
+    type: "length"
+    default: 1.5
+    label: "Column width"
+    group: "Grid"
+    visible: "columns_mode = \"size\""
+    limits:
+      min: 0.3
+      max: 6.0
+    description: "Width of each full column; what is left over of a run is a narrower column at the end the columns do not start from (both ends when from the middle)."
+  columns_anchor:
+    type: "choice"
+    default: "start"
+    label: "Columns start from"
+    group: "Grid"
+    visible: "columns_mode = \"size\""
+    options:
+      - "start"
+      - "center"
+      - "end"
+    option_labels:
+      start: "The start of each run"
+      center: "The middle of each run"
+      end: "The end of each run"
+  rows_mode:
+    type: "choice"
+    default: "storeys"
+    label: "Rows"
+    group: "Grid"
+    options:
+      - "storeys"
+      - "count"
+      - "size"
+      - "sections"
+    option_labels:
+      storeys: "A spandrel and a vision zone in every storey"
+      count: "A fixed number over the whole height (1 is a single cell)"
+      size: "Cells of a fixed height, the rest in a cell at one end"
+      sections: "A lower part and an upper part, each with a spandrel and a vision zone of its own height"
+    description: "How the height is divided between the transoms."
+  rows_count:
+    type: "integer"
+    default: 3
+    label: "Rows"
+    group: "Grid"
+    visible: "rows_mode = \"count\""
+    limits:
+      min: 1
+      max: 40
+    description: "Equal rows over the whole height of the wall."
+  row_size:
+    type: "length"
+    default: 1.2
+    label: "Row height"
+    group: "Grid"
+    visible: "rows_mode = \"size\""
+    limits:
+      min: 0.3
+      max: 6.0
+    description: "Height of each full row; what is left over is a lower row at the end the rows do not start from (both ends when from the middle)."
+  rows_anchor:
+    type: "choice"
+    default: "start"
+    label: "Rows start from"
+    group: "Grid"
+    visible: "rows_mode = \"size\""
+    options:
+      - "start"
+      - "center"
+      - "end"
+    option_labels:
+      start: "The bottom"
+      center: "The middle"
+      end: "The top"
+  lower_height:
+    type: "length"
+    default: 3.3
+    label: "Height of the lower part"
+    group: "Grid"
+    visible: "rows_mode = \"sections\""
+    limits:
+      min: 0.6
+      max: 12.0
+    description: "The wall from its base up to this height is the lower part; the rest is the upper part (proposal 0031, `layout` with sections). A part may be lower than the storey height minimum."
+  lower_spandrel:
+    type: "length"
+    default: 0.9
+    label: "Spandrel height of the lower part"
+    group: "Grid"
+    visible: "rows_mode = \"sections\""
+    limits:
+      min: 0.0
+      max: 2.0
+    description: "Opaque zone at the bottom of the lower part; 0 for full-height vision."
+  upper_spandrel:
+    type: "length"
+    default: 0.9
+    label: "Spandrel height of the upper part"
+    group: "Grid"
+    visible: "rows_mode = \"sections\""
+    limits:
+      min: 0.0
+      max: 2.0
+    description: "Opaque zone at the bottom of the upper part; 0 for full-height vision."
+  storey_height:
+    type: "length"
+    default:
+      value: 3.3
+      status: "illustrative"
+      note: "Floor to floor height; the unit is one floor high. To be taken from the levels of the project."
+    label: "Unit height (floor to floor)"
+    group: "Grid"
+    limits:
+      min: 2.4
+      max: 6.0
+    description: "A unit is one floor high: the stack joint repeats at every floor level above the base."
+  spandrel_height:
+    type: "length"
+    default: 0.9
+    label: "Spandrel zone height"
+    group: "Grid"
+    visible: "rows_mode = \"storeys\""
+    limits:
+      min: 0.0
+      max: 2.0
+    description: "Opaque zone at each floor, from the slab level up; 0 for full-height vision."
+  mullion_profile_kind:
+    type: "choice"
+    default: "drawn"
+    label: "Mullion profile"
+    group: "Profiles"
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (face width and depth)"
+      drawn: "Drawn outline"
+    description: "The default is the split mullion: one outline for the male and female halves of the vertical joint, with the sealed joint as a groove in the front face. A drawn outline (slot mullion_outline, lines and arcs, with holes mullion_holes) is the profile of the mullions, of the bars inside a cell and of the jambs when the edge frame has no profile of its own. The size of these members is the box around the true outline; the face width and depth are then not used. As in curtain-wall-mullion, the plan cut of an upright member is the box around the outline."
+  mullion_width:
+    type: "length"
+    default: 0.08
+    label: "Mullion face width"
+    group: "Profiles"
+    visible: "mullion_profile_kind != \"drawn\""
+    limits:
+      min: 0.02
+      max: 0.2
+  mullion_depth:
+    type: "length"
+    default: 0.2
+    label: "Mullion depth"
+    group: "Profiles"
+    visible: "mullion_profile_kind != \"drawn\""
+    limits:
+      min: 0.03
+      max: 0.6
+  transom_profile_kind:
+    type: "choice"
+    default: "box"
+    label: "Transom profile"
+    group: "Profiles"
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (face width and depth)"
+      drawn: "Drawn outline"
+    description: "A drawn outline (slot transom_outline, lines and arcs, with holes transom_holes) is the profile of the transoms, and of the head and sill when the edge frame has no profile of its own. The size of these members is the box around the true outline; the face width and depth are then not used."
+  transom_width:
+    type: "length"
+    default: 0.05
+    label: "Transom face width"
+    group: "Profiles"
+    visible: "transom_profile_kind != \"drawn\""
+    limits:
+      min: 0.02
+      max: 0.2
+  transom_depth:
+    type: "length"
+    default: 0.12
+    label: "Transom depth"
+    group: "Profiles"
+    visible: "transom_profile_kind != \"drawn\""
+    limits:
+      min: 0.03
+      max: 0.6
+  stack_joint_height:
+    type: "length"
+    default:
+      value: 0.12
+      status: "to_verify"
+      note: "Height of the split transom at each stack joint (both unit halves together); illustrative, replace by a maker value."
+    label: "Stack joint height"
+    group: "Profiles"
+    limits:
+      min: 0.04
+      max: 0.4
+    description: "Face height of the stack joint, the horizontal split transom at each floor level where one unit is hung on the one below. It has the transom depth."
+  max_unit_width:
+    type: "length"
+    default:
+      value: 2.0
+      status: "to_verify"
+      note: "Transport and handling limit of a unit; no norm value, replace by the maker or project limit."
+    label: "Largest unit width"
+    group: "Grid"
+    limits:
+      min: 0.6
+      max: 4.0
+    description: "A unit wider than this is reported (transport and handling limit)."
+  max_unit_height:
+    type: "length"
+    default:
+      value: 4.5
+      status: "to_verify"
+      note: "Transport and handling limit of a unit; no norm value, replace by the maker or project limit."
+    label: "Largest unit height"
+    group: "Grid"
+    limits:
+      min: 2.4
+      max: 6.0
+    description: "A unit higher than this is reported (transport and handling limit)."
+  has_mullions:
+    type: "boolean"
+    default: true
+    label: "Mullions"
+    group: "Members"
+    description: "Off leaves the vertical members between the cells out. The cells then meet at their edges (no gap and no member)."
+  has_transoms:
+    type: "boolean"
+    default: true
+    label: "Transoms"
+    group: "Members"
+    description: "Off leaves the horizontal members between the cells out."
+  has_edge_frame:
+    type: "boolean"
+    default: true
+    label: "Frame round the edge"
+    group: "Members"
+    description: "Off leaves the jambs, the head and the sill out. Corner posts stay."
+  edge_profile:
+    type: "boolean"
+    default: false
+    label: "Own profile for the edge frame"
+    group: "Members"
+    visible: "has_edge_frame"
+    description: "On gives the jambs, the head and the sill their own width and depth. Off: the jambs have the mullion profile, the head and the sill the transom profile."
+  edge_profile_kind:
+    type: "choice"
+    default: "box"
+    label: "Edge frame profile"
+    group: "Profiles"
+    visible: "has_edge_frame and edge_profile"
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (face width and depth)"
+      drawn: "Drawn outline"
+    description: "With its own profile, the edge frame (jambs, head and sill) is a box or a drawn outline (slot edge_outline, lines and arcs, with holes edge_holes). The size of the members is the box around the true outline; the face width and depth are then not used."
+  edge_width:
+    type: "length"
+    default: 0.06
+    label: "Edge frame face width"
+    group: "Members"
+    visible: "has_edge_frame and edge_profile and edge_profile_kind != \"drawn\""
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Illustrative working default, not a maker or norm value."
+  edge_depth:
+    type: "length"
+    default: 0.15
+    label: "Edge frame depth"
+    group: "Members"
+    visible: "has_edge_frame and edge_profile and edge_profile_kind != \"drawn\""
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Illustrative working default, not a maker or norm value."
+  frame_material:
+    type: "material"
+    default: "aluminium"
+    label: "Frame material"
+    group: "Materials"
+    options: "materials"
+  glass_material:
+    type: "material"
+    default: "glass"
+    label: "Glass"
+    group: "Materials"
+    options: "materials"
+  back_material:
+    type: "material"
+    default: "mineral_wool"
+    label: "Back panel of the spandrels"
+    group: "Materials"
+    options: "materials"
+  mullion_turn:
+    type: "angle"
+    default: 0.0
+    label: "Mullion turn"
+    group: "Profiles"
+    limits:
+      min: -180.0
+      max: 180.0
+    description: "Turns the mullions and the jambs around their axis, about the centre of their box. 90 degrees makes a 50 x 150 mm mullion 150 mm wide along the wall and 50 mm deep. Glass and transoms stop at the turned box; only multiples of 90 degrees fit them without gaps."
+  transom_turn:
+    type: "angle"
+    default: 0.0
+    label: "Transom turn"
+    group: "Profiles"
+    limits:
+      min: -180.0
+      max: 180.0
+    description: "Turns the transoms, the head and the sill around their axis, about the centre of their box."
+  has_supports:
+    type: "boolean"
+    default: false
+    label: "Supports behind the panels"
+    group: "Supports"
+    description: "Upright members behind the glazing at their own spacing, not on the grid lines (proposal 0030). They run from the base to the top of each straight run."
+  support_spacing:
+    type: "length"
+    default: 1.2
+    label: "Support spacing (at most)"
+    group: "Supports"
+    visible: "has_supports"
+    limits:
+      min: 0.3
+      max: 4.0
+    description: "The most the supports may be apart; each straight run is divided into the fewest equal bays that fit. Illustrative design value."
+  support_ends:
+    type: "boolean"
+    default: false
+    label: "Supports at the ends of each run"
+    group: "Supports"
+    visible: "has_supports"
+    description: "Off leaves the ends of each run to the jambs and corner posts."
+  support_offset:
+    type: "length"
+    default: 0.0
+    label: "Support gap behind the frame"
+    group: "Supports"
+    visible: "has_supports"
+    limits:
+      min: 0.0
+      max: 1.0
+    description: "The gap between the back of the frame (mullions, transoms, corner posts, and the fire stop strip when there is one) and the front face of a support. 0 puts the support against it. Before version 0.9.0 this was measured from the drawn line, which let a deep frame and a support overlap. Illustrative design value."
+  support_width:
+    type: "length"
+    default: 0.05
+    label: "Support face width"
+    group: "Supports"
+    visible: "has_supports"
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Illustrative design value."
+  support_depth:
+    type: "length"
+    default: 0.15
+    label: "Support depth"
+    group: "Supports"
+    visible: "has_supports"
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Illustrative design value."
+  support_turn:
+    type: "angle"
+    default: 0.0
+    label: "Support turn"
+    group: "Supports"
+    visible: "has_supports"
+    limits:
+      min: -180.0
+      max: 180.0
+    description: "Turns the profile of each support about its axis (90 degrees puts the deep side along the wall)."
+  joint_vertical:
+    type: "choice"
+    default: "captured"
+    group: "Joints"
+    options:
+      - "captured"
+      - "butt_joint"
+      - "ssg"
+    option_labels:
+      captured: "Captured (pressure plate and cap)"
+      butt_joint: "Butt joint (silicone, no cap)"
+      ssg: "Structural silicone glazing (flush)"
+    label: "Vertical joints"
+  joint_horizontal:
+    type: "choice"
+    default: "captured"
+    group: "Joints"
+    options:
+      - "captured"
+      - "butt_joint"
+      - "ssg"
+    option_labels:
+      captured: "Captured (pressure plate and cap)"
+      butt_joint: "Butt joint (silicone, no cap)"
+      ssg: "Structural silicone glazing (flush)"
+    label: "Horizontal joints"
+  cap_depth:
+    type: "length"
+    default: 0.02
+    label: "Cap depth"
+    group: "Joints"
+    limits:
+      min: 0.005
+      max: 0.1
+  glass_thickness:
+    type: "length"
+    default: 0.032
+    label: "Glass unit thickness"
+    group: "Glazing"
+    limits:
+      min: 0.0
+      max: 0.08
+    description: "0 gives each panel as one flat face with no thickness and no volume (proposal 0033), at the middle of the glass unit it would have; the frame then uses `glass_pocket`."
+  glass_pocket:
+    type: "length"
+    default: 0.006
+    label: "Glass pocket of the frame"
+    group: "Glazing"
+    visible: "glass_thickness = 0"
+    limits:
+      min: 0.006
+      max: 0.08
+    description: "The thickness of glass the frame is made for when the panels have none (glass unit thickness 0); the old minimum of the glass unit thickness. It is not used when the glass unit has a thickness."
+  glass_offset:
+    type: "length"
+    default: 0.0
+    label: "Gap from the glass to the frame face"
+    group: "Glazing"
+    limits:
+      min: 0.0
+      max: 0.05
+    description: "Gasket space between the back of the glass and the frame members."
+  glass_plane:
+    type: "choice"
+    default: "centre"
+    label: "The drawn line is the glass"
+    group: "Glazing"
+    options:
+      - "outer"
+      - "centre"
+      - "inner"
+    option_labels:
+      outer: "Outer face"
+      centre: "Centre"
+      inner: "Inner face"
+    description: "Where the baseline sits on the glass and spandrel panels; frames follow the glass."
+  panel_place:
+    type: "choice"
+    default: "front"
+    label: "Panel in the frame"
+    group: "Glazing"
+    options:
+      - "front"
+      - "inside"
+      - "centre"
+      - "outside"
+    option_labels:
+      front: "In front of the frame (glass plane as drawn)"
+      inside: "In the frame, flush with its inner face"
+      centre: "In the frame, in the middle of its depth"
+      outside: "In the frame, flush with its outer face"
+    description: "Where the glass and spandrel panels sit in the depth of the frame (measured on the mullions). The frame does not move: it stays where the glass plane puts it. With a panel in the frame the cap sits on the front face of the frame. A 100 mm deep frame with a 24 mm panel in the centre has 38 mm of frame in front of the panel and 38 mm behind it."
+  panel_distance:
+    type: "length"
+    default: 0.0
+    label: "Panel distance"
+    group: "Glazing"
+    limits:
+      min: -0.3
+      max: 0.3
+    description: "Moves the panels from the place above, forward (+, to the outside) or back (-). The frame does not move."
+  glass_plane_offset:
+    type: "length"
+    default: 0.0
+    label: "Glass offset from the drawn line"
+    group: "Glazing"
+    limits:
+      min: -0.3
+      max: 0.3
+    description: "Moves the glass, spandrels and frames forward (+, to the outside) or back (-)."
+  fire_stops:
+    type: "boolean"
+    default: true
+    label: "Fire stops at the slab edges"
+    group: "Slab edge"
+    description: "A strip of mineral wool closing the gap between the frame and each slab edge above the base."
+  slab_edge_gap:
+    type: "length"
+    default: 0.05
+    label: "Gap from the frame back to the slab edge"
+    group: "Slab edge"
+    visible: "fire_stops"
+    limits:
+      min: 0.0
+      max: 0.5
+  fire_stop_depth:
+    type: "length"
+    default: 0.15
+    label: "Fire stop depth (vertical)"
+    group: "Slab edge"
+    visible: "fire_stops"
+    limits:
+      min: 0.05
+      max: 0.5
+  join:
+    type: "choice"
+    default: "u_continuous"
+    label: "Continuous members"
+    group: "Grid"
+    options:
+      - "u_continuous"
+      - "v_continuous"
+    option_labels:
+      u_continuous: "Mullions run through (stick system)"
+      v_continuous: "Transoms run through"
+  frame_classes:
+    type: "component"
+    interface: "frame"
+    default: null
+    label: "Frame members"
+    group: "Components"
+    allowed:
+      ifc_class: "IfcMember"
+    classes:
+      mullion: "opo-format.org/library/objects/curtain-wall-mullion"
+      transom: "opo-format.org/library/objects/curtain-wall-mullion"
+      stack: "opo-format.org/library/objects/curtain-wall-mullion"
+      jamb: "opo-format.org/library/objects/curtain-wall-mullion"
+      head: "opo-format.org/library/objects/curtain-wall-mullion"
+      sill: "opo-format.org/library/objects/curtain-wall-mullion"
+      corner: "opo-format.org/library/objects/curtain-wall-mullion"
+      corner_inside: "opo-format.org/library/objects/curtain-wall-mullion"
+      bar: "opo-format.org/library/objects/curtain-wall-mullion"
+      boundary: "opo-format.org/library/objects/curtain-wall-mullion"
+      support: "opo-format.org/library/objects/curtain-wall-mullion"
+      default: "opo-format.org/library/objects/curtain-wall-mullion"
+    description: "One object per edge condition: mullion (the split mullion between two units), transom (inside a unit), stack (the stack joint at a floor level), bar (inside a cell with a grid of its own), jamb (wall ends), head (top), sill (bottom) corner (outside, where the baseline turns left) and corner_inside (where it turns right)."
+  panel_classes:
+    type: "component"
+    interface: "panel"
+    default: null
+    label: "Panels"
+    group: "Components"
+    classes:
+      vision: "opo-format.org/library/objects/curtain-wall-panel"
+      spandrel: "opo-format.org/library/objects/curtain-wall-panel"
+      default: "opo-format.org/library/objects/curtain-wall-panel"
+slots:
+  mullion_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.1, -0.04], [0.1, -0.04], [0.1, -0.003], [0.07, -0.003], [0.07, 0.003], [0.1, 0.003], [0.1, 0.04], [-0.1, 0.04]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Closed outline of a drawn mullion profile (mullion_profile_kind drawn), in metres: lines and arcs, or a circle. u is the depth of the member (towards the front of the wall) and v its width along the wall. Passed to the mullion, bar and jamb members; the centre of its box is at the centre of the member's axis."
+  mullion_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "mullion_outline"
+    description: "Holes of a drawn mullion profile: closed outlines inside the outline, lines and arcs."
+  transom_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.06, -0.025], [0.06, -0.025], [0.06, 0.025], [-0.06, 0.025]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Closed outline of a drawn transom profile (transom_profile_kind drawn), in metres: lines and arcs, or a circle. u is the depth of the member (towards the front of the wall) and v its width (up the wall for a level member). Passed to the transoms, and to the head and sill when the edge frame has no profile of its own; the centre of its box is at the centre of the member's axis."
+  transom_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "transom_outline"
+    description: "Holes of a drawn transom profile: closed outlines inside the outline, lines and arcs."
+  edge_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.075, -0.03], [0.075, -0.03], [0.075, 0.03], [-0.075, 0.03]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Closed outline of a drawn edge frame profile (edge_profile_kind drawn), in metres: lines and arcs, or a circle. u is the depth of the member (towards the front of the wall) and v its width. One outline for the jambs, the head and the sill; the centre of its box is at the centre of the member's axis."
+  edge_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "edge_outline"
+    description: "Holes of a drawn edge frame profile: closed outlines inside the outline, lines and arcs."
+  surface:
+    type: "surface"
+    default:
+      baseline: [[0.0, 0.0], [6.0, 0.0], [6.0, 3.0]]
+      base: 0.0
+      top: 6.6
+    description: "Either a baseline in plan (the glass plane, front to the right) with base and top heights, and an optional lean in degrees (one straight segment: positive leans towards the front), or a flat convex face of three or more corners, counter-clockwise from the front (a gable, a sloping or leaning front)."
+  overrides:
+    type: "overrides"
+    default: []
+    description: "Edits of this placed wall: remove a transom or mullion to merge cells, change a class, put another object in a cell or on a segment. A grid of its own in one cell (glazing bars): `{cell: \"c1.1\", grid: {u: {pattern: [{size: 2}], distribution: \"count\"}, v: {pattern: [1.5], distribution: \"positions\"}}}` (proposal 0031); its inner members have the class `bar` and the frame members' object. A support edit `{support: \"s0.1\", component: null}` removes one support (proposal 0030). A cell edit `{cell: \"c1.1\", component: null}` (proposal 0028) or a cell with the class `empty` gets no panel (an opening in the glazing, frame members stay)."
+  holes:
+    type: "holes"
+    default: []
+    description: "Openings of this placed wall, of any size and place (proposal 0029): a list of `{id, outline}` with the outline a closed shape of points `[u, v]` in metres, u along the baseline from its start (developed round corners), v up from the base. A door opening of 0.9 x 2.1 m at 1.37 m from the start is `[{outline: [[1.37, 0], [2.27, 0], [2.27, 2.1], [1.37, 2.1]]}]`. The panels it crosses are cut to its edge, the members inside it are left out and the members it crosses are shortened with square ends. A hole stays where it is when the module changes. The opening has no door in it: place a door object at the hole. On a wall that is a polygon (a gable, a sloping or leaning front) the outline is in the frame of the face (proposal 0032): u horizontal in the plane of the face and v up the slope, in metres from the lower left corner of the face's bounding box (on a leaning face v is the distance up the slope, not the height). The part of a hole outside the polygon is cut off; a hole with nothing left inside it is not used. A hole wholly inside one cell leaves that cell's panel whole for now (the panel object takes one outline, no voids). Empty by default: the wall is the same as without the slot."
+rules:
+  derived:
+    is_face:
+      expr: "surface.face != null"
+      note: "The surface is a flat polygon (a gable, a sloping or leaning front), not a baseline with heights."
+    lean:
+      expr: "if surface.lean = null then 0 else surface.lean"
+      note: "Degrees the baseline surface leans about its base line (positive towards the front)."
+    base: "if is_face then min(for p in surface.face return p[3]) else surface.base"
+    top: "if is_face then max(for p in surface.face return p[3]) else surface.top"
+    face_next: "if is_face then (for k in 1..count(surface.face) return if k = count(surface.face) then 1 else k + 1) else []"
+    face_normal:
+      expr: "if is_face then [sum(for k in 1..count(surface.face) return (surface.face[k][2] - surface.face[face_next[k]][2]) * (surface.face[k][3] + surface.face[face_next[k]][3])), sum(for k in 1..count(surface.face) return (surface.face[k][3] - surface.face[face_next[k]][3]) * (surface.face[k][1] + surface.face[face_next[k]][1])), sum(for k in 1..count(surface.face) return (surface.face[k][1] - surface.face[face_next[k]][1]) * (surface.face[k][2] + surface.face[face_next[k]][2]))] else []"
+      note: "Normal of the face from its corners (counter-clockwise from the front); only its direction matters here."
+    face_across:
+      expr: "if is_face = false then [] else if sqrt(face_normal[1] * face_normal[1] + face_normal[2] * face_normal[2]) < 0.000001 * sqrt(face_normal[1] * face_normal[1] + face_normal[2] * face_normal[2] + face_normal[3] * face_normal[3]) then (for k in 1..3 return (surface.face[2][k] - surface.face[1][k]) / sqrt((surface.face[2][1] - surface.face[1][1]) * (surface.face[2][1] - surface.face[1][1]) + (surface.face[2][2] - surface.face[1][2]) * (surface.face[2][2] - surface.face[1][2]) + (surface.face[2][3] - surface.face[1][3]) * (surface.face[2][3] - surface.face[1][3]))) else [-face_normal[2] / sqrt(face_normal[1] * face_normal[1] + face_normal[2] * face_normal[2]), face_normal[1] / sqrt(face_normal[1] * face_normal[1] + face_normal[2] * face_normal[2]), 0]"
+      note: "The grid's u direction on the face: horizontal in the plane of the face (along the first edge of a horizontal face)."
+    face_width:
+      expr: "if is_face then max(for p in surface.face return p[1] * face_across[1] + p[2] * face_across[2] + p[3] * face_across[3]) - min(for p in surface.face return p[1] * face_across[1] + p[2] * face_across[2] + p[3] * face_across[3]) else 0"
+      note: "Extent of the face along u: the length of the one straight run of a face."
+    height: "top - base"
+    drawn_m: "mullion_profile_kind = \"drawn\""
+    m_box:
+      expr: "bounds(mullion_outline)"
+      note: "The box around the true drawn mullion outline (arcs count by their curve)."
+    mw:
+      expr: "if drawn_m then m_box.size[2] else mullion_width"
+      note: "Face width of the mullion profile: the width of the box around a drawn outline, else the face width."
+    md:
+      expr: "if drawn_m then m_box.size[1] else mullion_depth"
+      note: "Depth of the mullion profile: the depth of the box around a drawn outline, else the depth."
+    m_kind: "if drawn_m then \"drawn\" else \"box\""
+    drawn_t: "transom_profile_kind = \"drawn\""
+    t_box:
+      expr: "bounds(transom_outline)"
+      note: "The box around the true drawn transom outline (arcs count by their curve)."
+    tw:
+      expr: "if drawn_t then t_box.size[2] else transom_width"
+      note: "Face width of the transom profile: the width of the box around a drawn outline, else the face width."
+    td:
+      expr: "if drawn_t then t_box.size[1] else transom_depth"
+      note: "Depth of the transom profile: the depth of the box around a drawn outline, else the depth."
+    t_kind: "if drawn_t then \"drawn\" else \"box\""
+    drawn_e: "edge_profile and edge_profile_kind = \"drawn\""
+    e_box:
+      expr: "bounds(edge_outline)"
+      note: "The box around the true drawn edge frame outline (arcs count by their curve)."
+    ew:
+      expr: "if drawn_e then e_box.size[2] else edge_width"
+      note: "Face width of the edge frame profile: the width of the box around a drawn outline, else the face width."
+    ed:
+      expr: "if drawn_e then e_box.size[1] else edge_depth"
+      note: "Depth of the edge frame profile: the depth of the box around a drawn outline, else the depth."
+    head_kind: "if edge_profile then (if drawn_e then \"drawn\" else \"box\") else (if drawn_t then \"drawn\" else \"box\")"
+    jamb_kind: "if edge_profile then (if drawn_e then \"drawn\" else \"box\") else (if drawn_m then \"drawn\" else \"box\")"
+    mullion_w: "if has_mullions then mw else 0"
+    transom_w: "if has_transoms then tw else 0"
+    sw:
+      expr: "stack_joint_height"
+      note: "Face height of the stack joint."
+    sd:
+      expr: "td"
+      note: "Depth of the stack joint: the transom depth, so the transoms and the stack joints are in line."
+    edge_w_v: "if has_edge_frame then (if edge_profile then ew else mw) else 0"
+    edge_w_h: "if has_edge_frame then (if edge_profile then ew else tw) else 0"
+    edge_d_v: "if edge_profile then ed else md"
+    edge_d_h: "if edge_profile then ed else td"
+    glass_t:
+      expr: "if glass_thickness > 0 then glass_thickness else glass_pocket"
+      note: "The thickness of glass the frame is made for: the glass unit, or the pocket when the panels are faces with no thickness (proposal 0033). The frame and the place of the panels do not depend on a panel's own thickness."
+    glass_shift:
+      expr: "(if glass_plane = \"outer\" then -glass_t / 2 else if glass_plane = \"inner\" then glass_t / 2 else 0) + glass_plane_offset"
+      note: "Centre of the glass in front of the baseline (+ is the outside)."
+    mullion_box_depth:
+      expr: "mw * abs(sin(mullion_turn)) + md * abs(cos(mullion_turn))"
+      note: "Depth of the box of the turned mullion profile."
+    transom_box_depth:
+      expr: "tw * abs(sin(transom_turn)) + td * abs(cos(transom_turn))"
+      note: "Depth of the box of the turned transom profile."
+    frame_centre:
+      expr: "glass_shift - glass_offset - glass_t / 2 - md / 2"
+      note: "Centre of the depth of the mullions in front of the drawn line: the frame stays here whatever the place of the panel."
+    panel_shift:
+      expr: "(if panel_place = \"outside\" then frame_centre + mullion_box_depth / 2 - glass_t / 2 else if panel_place = \"centre\" then frame_centre else if panel_place = \"inside\" then frame_centre - mullion_box_depth / 2 + glass_t / 2 else glass_shift) + panel_distance"
+      note: "Centre of the glass in front of the baseline (+ is the outside). Where the place is in front of the frame it is the glass shift."
+    frame_rear:
+      expr: "max(glass_offset + glass_t / 2 + md / 2 + mullion_box_depth / 2, glass_offset + glass_t / 2 + td / 2 + transom_box_depth / 2, glass_offset + glass_t / 2 + md, glass_offset + glass_t / 2 + edge_d_v, glass_offset + glass_t / 2 + edge_d_h) - glass_shift"
+      note: "How far the back of the frame (corner posts included, which are not turned) is behind the baseline."
+    corner_turns:
+      expr: "if is_face or count(surface.baseline) < 3 then [] else for k in 2..count(surface.baseline) - 1 return {x: surface.baseline[k][1], y: surface.baseline[k][2], left: (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) > 0, turn: atan2((surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]), (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))}"
+      note: "Each baseline corner, whether the baseline turns left there (an outside corner, the front being to the right) and by how many degrees (positive to the left)."
+    outside_turn:
+      expr: "if count(flatten(for t in corner_turns return if t.left then [t.turn] else [])) = 0 then 90 else max(flatten(for t in corner_turns return if t.left then [t.turn] else []))"
+      note: "The sharpest turn to the outside; every outside corner post of the wall reaches as far along its faces as this one needs, so no post runs into a transom or a pane."
+    inside_turn:
+      expr: "if count(flatten(for t in corner_turns return if t.left then [] else [-t.turn])) = 0 then 90 else max(flatten(for t in corner_turns return if t.left then [] else [-t.turn]))"
+      note: "The sharpest turn to the inside (to the right), in degrees."
+    post_leg:
+      expr: "md + glass_offset + glass_t / 2"
+      note: "How far an outside corner post of the default frame member reaches at a corner that turns by 90 degrees or less."
+    reach_outside:
+      expr: "post_leg * max(1, tan(outside_turn / 2)) + max(0, -glass_shift, -panel_shift) * tan(outside_turn / 2)"
+      note: "Clear length an outside corner takes from each run (default frame members; other members report their own)."
+    reach_inside:
+      expr: "mw + max(0, glass_shift, panel_shift) * tan(inside_turn / 2)"
+      note: "Clear length an inside corner takes from each run (default frame members)."
+    run_lengths:
+      expr: "if is_face then [face_width] else for k in 1..count(surface.baseline) - 1 return sqrt((surface.baseline[k + 1][1] - surface.baseline[k][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k + 1][2] - surface.baseline[k][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))"
+      note: "Length of each straight run of the baseline."
+    run_room:
+      expr: "for k in 1..count(run_lengths) return run_lengths[k] - (if k = 1 then edge_w_v / 2 else if corner_turns[k - 1].left then reach_outside else reach_inside) - (if k = count(run_lengths) then edge_w_v / 2 else if corner_turns[k].left then reach_outside else reach_inside)"
+      note: "Length left in each straight run of the baseline once the members at its two ends have taken their share."
+    min_column:
+      expr: "mullion_w + 0.01"
+      note: "The narrowest column that still has glass between its mullions."
+    min_row:
+      expr: "transom_w + 0.01"
+      note: "The lowest row that still has glass between its transoms."
+    column_leftovers:
+      expr: "if columns_mode != \"size\" then [] else flatten(for len in run_lengths return if columns_anchor = \"center\" then [modulo(len / 2 - column_size / 2 + 0.0001, column_size) - 0.0001, modulo(len / 2 + column_size / 2 + 0.0001, column_size) - 0.0001] else [modulo(len + 0.0001, column_size) - 0.0001])"
+      note: "Width of the partial column at each end of each run (about 0 where the columns fit exactly)."
+    row_leftovers:
+      expr: "if rows_mode != \"size\" then [] else if rows_anchor = \"center\" then [modulo(height / 2 - row_size / 2 + 0.0001, row_size) - 0.0001, modulo(height / 2 + row_size / 2 + 0.0001, row_size) - 0.0001] else [modulo(height + 0.0001, row_size) - 0.0001]"
+      note: "Height of the partial row at each end of the wall (about 0 where the rows fit exactly)."
+    floors:
+      expr: "if rows_mode = \"sections\" then [0, lower_height] else for k in 1..max(1, ceiling(height / storey_height - 0.001)) return (k - 1) * storey_height"
+      note: "Floor levels above the base inside the wall. With the rows in sections the lower part is the first storey and the upper part starts at the next floor."
+    levels_within:
+      expr: "for f in floors return if f > 0 then f else null"
+      note: "Break points of the vertical layout."
+    top_storey:
+      expr: "height - max(floors)"
+      note: "Height of the top storey, which can be lower than the others."
+    lower_pattern:
+      expr: "if lower_spandrel > 0 then [{size: lower_spandrel, cls: \"spandrel\"}, {size: lower_height - lower_spandrel, cls: \"vision\"}] else [{size: lower_height, cls: \"vision\"}]"
+      note: "Rows of the lower part when the rows are in sections: a spandrel and a vision zone."
+    upper_pattern:
+      expr: "if upper_spandrel > 0 then [{size: upper_spandrel, cls: \"spandrel\"}, {size: height - lower_height - upper_spandrel, cls: \"vision\"}] else [{size: height - lower_height, cls: \"vision\"}]"
+      note: "Rows of the upper part when the rows are in sections."
+    v_pattern:
+      expr: "if spandrel_height > 0 then [{size: spandrel_height, cls: \"spandrel\"}, {size: storey_height - spandrel_height, flexible: true, cls: \"vision\"}] else [{size: storey_height, flexible: true, cls: \"vision\"}]"
+      note: "Per storey: a spandrel zone, then vision."
+  checks:
+    levels_in_units:
+      expr: "has_transoms or height <= storey_height + 0.001"
+      severity: "warning"
+      message: "A floor level falls inside a unit: the stack joints are the transoms, so turn the transoms on, or make the wall no higher than one storey."
+    unit_width_limit:
+      expr: "module <= max_unit_width + 0.001 or columns_mode != \"module\""
+      severity: "warning"
+      message: "A unit is wider than the transport and handling limit (illustrative, to_verify)."
+    unit_height_limit:
+      expr: "storey_height <= max_unit_height + 0.001"
+      severity: "warning"
+      message: "A unit is higher than the transport and handling limit (illustrative, to_verify)."
+    sections_fit:
+      expr: "rows_mode != \"sections\" or (lower_height > lower_spandrel + transom_w + 0.01 and height - lower_height > upper_spandrel + transom_w + 0.01)"
+      severity: "error"
+      message: "The wall is too low for the two parts: the lower part must be higher than its spandrel zone plus the transom width, and the upper part (the wall height less the lower part) higher than its spandrel zone plus the transom width."
+    spandrel_fits:
+      expr: "rows_mode != \"storeys\" or spandrel_height < storey_height - 0.3"
+      severity: "error"
+      message: "The spandrel zone leaves no vision zone."
+    top_storey_fits:
+      expr: "rows_mode != \"storeys\" or top_storey > spandrel_height + transom_w + 0.01"
+      severity: "error"
+      message: "The top storey is too low for the spandrel zone: it must be higher than the spandrel zone plus the transom width, or the glass is gone. Lower the spandrel zone or make the wall higher."
+    lean_fits:
+      expr: "is_face or lean = 0 or (count(surface.baseline) = 2 and abs(lean) < 80)"
+      severity: "error"
+      message: "A lean needs a baseline of one straight segment and an angle under 80 degrees. Build a leaning corner from one face per wall."
+    runs_long_enough:
+      expr: "min(run_room) > 0.001"
+      severity: "error"
+      message: "A straight run of the baseline is too short for the members at its ends (a corner post takes its depth and more on each side, a wall end half a mullion width). Lengthen the run or remove the corner."
+    columns_wide_enough:
+      expr: "(columns_mode != \"count\" or min(run_room) / columns_count > min_column) and (columns_mode != \"size\" or (column_size > min_column and count(flatten(for r in column_leftovers return if r > 0.002 and r < min_column then [r] else [])) = 0))"
+      severity: "error"
+      message: "A column is too narrow for its mullions. Use fewer columns, a wider column, or a width that leaves the end column wider than a mullion (or nothing)."
+    rows_high_enough:
+      expr: "(rows_mode != \"count\" or height / rows_count > min_row) and (rows_mode != \"size\" or (row_size > min_row and count(flatten(for r in row_leftovers return if r > 0.002 and r < min_row then [r] else [])) = 0))"
+      severity: "error"
+      message: "A row is too low for its transoms. Use fewer rows, a higher row, or a height that leaves the end row higher than a transom (or nothing)."
+    profile_turns_fit:
+      expr: "abs(modulo(mullion_turn, 90) - 45) >= 45 - 0.001 and abs(modulo(transom_turn, 90) - 45) >= 45 - 0.001"
+      severity: "warning"
+      message: "A mullion or transom turned by an angle that is not a multiple of 90 degrees meets the glass and the other members at the box of its profile, so gaps are left at its corners."
+    corner_turn_limit:
+      expr: "outside_turn <= 150"
+      severity: "error"
+      message: "An outside corner turns by more than 150 degrees; the corner post would reach too far along the faces."
+recipe:
+  corner_out_width:
+    op: "reported"
+    args:
+      object: "component_for(frame_classes, \"corner\")"
+      name: "\"face_width\""
+      values: "{profile_width: mw, profile_depth: md, glass_offset: glass_offset, glass_thickness: glass_t, glass_shift: glass_shift, panel_shift: panel_shift, shape: \"corner_outside\", corner_turn: outside_turn}"
+    note: "Face width of the outside corner member: what an outside corner takes from each run, twice over."
+  corner_in_width:
+    op: "reported"
+    args:
+      object: "component_for(frame_classes, \"corner_inside\")"
+      name: "\"face_width\""
+      values: "{profile_width: mw, glass_shift: glass_shift, panel_shift: panel_shift, shape: \"corner_inside\", corner_turn: inside_turn}"
+    note: "Face width of the inside corner member."
+  spandrel_rear:
+    op: "reported"
+    args:
+      object: "component_for(panel_classes, \"spandrel\")"
+      name: "\"rear\""
+      values: "{kind: \"spandrel\", glass_thickness: glass_thickness}"
+    note: "How far a spandrel panel reaches behind its glass, so the fire stops stay clear of it."
+  g:
+    op: "grid"
+    args:
+      surface: "surface"
+      u: "if columns_mode = \"count\" then {pattern: [{size: columns_count}], distribution: \"count\"} else if columns_mode = \"size\" then {pattern: [{size: column_size}], distribution: \"fixed\", origin: columns_anchor, infill: \"partial\"} else {pattern: [{size: module, flexible: true}], distribution: \"best_division\"}"
+      v: "if rows_mode = \"sections\" then {sections: [{length: lower_height, pattern: lower_pattern, distribution: \"fixed\"}, {length: height - lower_height, pattern: upper_pattern, distribution: \"fixed\"}]} else if rows_mode = \"count\" then {pattern: [{size: rows_count, cls: \"vision\"}], distribution: \"count\"} else if rows_mode = \"size\" then {pattern: [{size: row_size, cls: \"vision\"}], distribution: \"fixed\", origin: rows_anchor, infill: \"partial\"} else {pattern: v_pattern, distribution: \"best_division\", within: flatten(for f in levels_within return if f = null then [] else [f])}"
+      join: "join"
+      overrides: "overrides"
+      holes: "holes"
+      supports: "if has_supports then [{direction: \"upright\", layout: {pattern: [{size: support_spacing}], distribution: \"max_spacing\"}, ends: support_ends, offset_across: max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + support_offset, turn: support_turn}] else []"
+      classes:
+        segment: "if segment.line_cls = \"corner\" then (if flatten(for t in corner_turns return if abs(t.x - segment.start[1]) + abs(t.y - segment.start[2]) < 0.001 then [t.left] else [])[1] = false then \"corner_inside\" else \"corner\") else if segment.line_cls = \"border\" then (if segment.direction = \"v\" then \"jamb\" else if segment.start[3] < surface.base + 0.001 then \"sill\" else \"head\") else if segment.direction = \"v\" then \"mullion\" else if count(flatten(for f in levels_within return if f != null and abs(segment.start[3] - surface.base - f) < 0.001 then [1] else [])) > 0 then \"stack\" else \"transom\""
+      widths: "{mullion: if has_mullions then reported(component_for(frame_classes, \"mullion\"), \"face_width\", {profile_width: mw, profile_depth: md, profile_turn: mullion_turn, profile_kind: m_kind}, {outline: mullion_outline, holes: mullion_holes}) else 0, jamb: if has_edge_frame then reported(component_for(frame_classes, \"jamb\"), \"face_width\", {profile_width: edge_w_v, profile_depth: edge_d_v, profile_turn: mullion_turn, profile_kind: jamb_kind}, {outline: (if edge_profile then edge_outline else mullion_outline), holes: (if edge_profile then edge_holes else mullion_holes)}) else 0, head: if has_edge_frame then reported(component_for(frame_classes, \"head\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn, profile_kind: head_kind}, {outline: (if edge_profile then edge_outline else transom_outline), holes: (if edge_profile then edge_holes else transom_holes)}) else 0, sill: if has_edge_frame then reported(component_for(frame_classes, \"sill\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn, profile_kind: head_kind}, {outline: (if edge_profile then edge_outline else transom_outline), holes: (if edge_profile then edge_holes else transom_holes)}) else 0, bar: reported(component_for(frame_classes, \"bar\"), \"face_width\", {profile_width: mw, profile_depth: md, profile_turn: mullion_turn, profile_kind: m_kind}, {outline: mullion_outline, holes: mullion_holes}), corner: corner_out_width, corner_inside: corner_in_width, stack: if has_transoms then reported(component_for(frame_classes, \"stack\"), \"face_width\", {profile_width: sw, profile_depth: sd, profile_turn: transom_turn, profile_kind: \"box\"}, {outline: transom_outline, holes: transom_holes}) else 0, transom: if has_transoms then reported(component_for(frame_classes, \"transom\"), \"face_width\", {profile_width: tw, profile_depth: td, profile_turn: transom_turn, profile_kind: t_kind}, {outline: transom_outline, holes: transom_holes}) else 0}"
+    note: "Units one floor high on the module: split mullions between units, a stack joint at every floor, a spandrel and a vision zone in each unit."
+  frames:
+    op: "for_each"
+    args:
+      items: "for s in runs(g) return if (s.cls = \"mullion\" and not(has_mullions)) or ((s.cls = \"transom\" or s.cls = \"stack\") and not(has_transoms)) or ((s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") and not(has_edge_frame)) then null else s"
+      as: "s"
+      do: "if s = null then null else instance(if s.component != null then s.component else component_for(frame_classes, s.cls), if s.values != null then s.values else {profile_width: if s.cls = \"jamb\" then edge_w_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_w_h else if s.direction = \"v\" then mw else if s.cls = \"stack\" then sw else tw, profile_depth: if s.cls = \"jamb\" then edge_d_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_d_h else if s.direction = \"v\" then md else if s.cls = \"stack\" then sd else td, profile_kind: (if s.cls = \"stack\" then \"box\" else if s.cls = \"jamb\" then jamb_kind else if s.cls = \"head\" or s.cls = \"sill\" then head_kind else if s.direction = \"v\" then m_kind else t_kind), material: frame_material, joint: if s.direction = \"v\" then joint_vertical else joint_horizontal, cap_depth: cap_depth, glass_thickness: glass_t, glass_offset: glass_offset, shape: if s.cls = \"corner\" then \"corner_outside\" else if s.cls = \"corner_inside\" then \"corner_inside\" else \"straight\", glass_shift: glass_shift, corner_turn: outside_turn, profile_turn: if s.direction = \"v\" then mullion_turn else transom_turn, cap_on_frame: panel_place != \"front\"}, {outline: (if edge_profile and (s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") then edge_outline else if s.cls = \"head\" or s.cls = \"sill\" or (s.cls != \"jamb\" and s.direction != \"v\") then transom_outline else mullion_outline), holes: (if edge_profile and (s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") then edge_holes else if s.cls = \"head\" or s.cls = \"sill\" or (s.cls != \"jamb\" and s.direction != \"v\") then transom_holes else mullion_holes), path: s.path, normal: s.normal, trim_start: s.trim_start + (if join = \"v_continuous\" and s.direction = \"u\" then sum(append(flatten(for t in corner_turns return if abs(t.x - s.start[1]) + abs(t.y - s.start[2]) < 0.001 then [(if t.left then corner_out_width else corner_in_width) / 2] else []), 0)) else 0), trim_end: s.trim_end + (if join = \"v_continuous\" and s.direction = \"u\" then sum(append(flatten(for t in corner_turns return if abs(t.x - s.end[1]) + abs(t.y - s.end[2]) < 0.001 then [(if t.left then corner_out_width else corner_in_width) / 2] else []), 0)) else 0), left_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[1] then [c] else [])[1] else null), right_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[2] then [c] else [])[1] else null)})"
+  supports:
+    op: "for_each"
+    args:
+      items: "support_runs(g)"
+      as: "s"
+      do: "instance(if s.component != null then s.component else component_for(frame_classes, s.cls), if s.values != null then s.values else {profile_width: support_width, profile_depth: support_depth, material: frame_material, joint: \"butt_joint\", glass_thickness: 0, glass_offset: 0, glass_shift: 0, shape: \"straight\", profile_turn: s.turn, cap_on_frame: false}, {path: s.path, normal: s.normal, trim_start: s.trim_start, trim_end: s.trim_end, left_cell: null, right_cell: null})"
+    note: "Supports behind the panels (proposal 0030): the front face of each is on its path, at the distance behind the drawn line given by the rule. They are not joined to the frame. Where a hole cuts a support it is placed in its runs only (proposal 0030 §5), like the frame members."
+  panels:
+    op: "for_each"
+    args:
+      items: "pieces(g)"
+      as: "c"
+      do: "if c.empty = true or c.subdivided = true or c.cls = \"empty\" then null else instance(if c.component != null then c.component else component_for(panel_classes, c.cls), if c.values != null then c.values else {kind: if c.cls = \"spandrel\" then \"spandrel\" else \"vision\", glass_thickness: glass_thickness, glass_shift: panel_shift, glass_material: glass_material, back_material: back_material}, {outline: c.panel_outline, voids: c.voids, normal: c.normal, insets: c.insets})"
+  fire_stops_3d:
+    op: "for_each"
+    plane: "xy"
+    when: "fire_stops and slab_edge_gap > 0 and is_face = false"
+    args:
+      items: "flatten(for f in levels_within return if f = null then [] else [f])"
+      as: "f"
+      do: "extrude(band(for p in surface.baseline return [p[1], p[2]], max(frame_rear, spandrel_rear - panel_shift) + slab_edge_gap, max(frame_rear, spandrel_rear - panel_shift)), base + f, base + f + fire_stop_depth)"
+    note: "Behind the frame at each floor above the base, in the spandrel zone (hidden behind the spandrel panels), mitred at the corners."
+  plan_frames:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "for s in runs(g) return if s.direction = \"v\" and s.start[3] < base + 0.001 and not((s.cls = \"mullion\" and not(has_mullions)) or ((s.cls = \"transom\" or s.cls = \"stack\") and not(has_transoms)) or ((s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") and not(has_edge_frame))) then s else null"
+      as: "s"
+      do: "if s = null then null else instance(component_for(frame_classes, s.cls), {profile_width: if s.cls = \"jamb\" then edge_w_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_w_h else if s.direction = \"v\" then mw else if s.cls = \"stack\" then sw else tw, profile_depth: if s.cls = \"jamb\" then edge_d_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_d_h else if s.direction = \"v\" then md else if s.cls = \"stack\" then sd else td, profile_kind: (if s.cls = \"stack\" then \"box\" else if s.cls = \"jamb\" then jamb_kind else if s.cls = \"head\" or s.cls = \"sill\" then head_kind else if s.direction = \"v\" then m_kind else t_kind), material: frame_material, joint: if s.direction = \"v\" then joint_vertical else joint_horizontal, cap_depth: cap_depth, glass_thickness: glass_t, glass_offset: glass_offset, shape: if s.cls = \"corner\" then \"corner_outside\" else if s.cls = \"corner_inside\" then \"corner_inside\" else \"straight\", glass_shift: glass_shift, corner_turn: outside_turn, profile_turn: if s.direction = \"v\" then mullion_turn else transom_turn, cap_on_frame: panel_place != \"front\"}, {outline: (if edge_profile and (s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") then edge_outline else if s.cls = \"head\" or s.cls = \"sill\" or (s.cls != \"jamb\" and s.direction != \"v\") then transom_outline else mullion_outline), holes: (if edge_profile and (s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") then edge_holes else if s.cls = \"head\" or s.cls = \"sill\" or (s.cls != \"jamb\" and s.direction != \"v\") then transom_holes else mullion_holes), path: s.path, normal: s.normal, trim_start: 0, trim_end: 0, left_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[1] then [c] else [])[1] else null), right_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[2] then [c] else [])[1] else null)}, \"plan.medium\")"
+  plan_glass:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "flatten(for c in g.cells return if c.row = 0 and c.parent = null and c.empty = false and c.cls != \"empty\" then (for p in c.pieces return if abs(p.panel_outline[1][3] - p.panel_outline[2][3]) < 0.001 then [p] else []) else [])"
+      as: "c"
+      do: "if c = null or c.empty = true or c.cls = \"empty\" then null else line([c.panel_outline[1][1], c.panel_outline[1][2]], [c.panel_outline[2][1], c.panel_outline[2][2]])"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "frames"
+        material: "frame_material"
+        part: "Frame members"
+      - geometry: "panels"
+        material: "glass_material"
+        part: "Panels"
+      - geometry: "supports"
+        material: "frame_material"
+        part: "Supports"
+      - geometry: "fire_stops_3d"
+        material: "\"mineral_wool\""
+        part: "Fire stops"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "frames"
+        material: "frame_material"
+        part: "Frame members"
+      - geometry: "panels"
+        material: "glass_material"
+        part: "Panels"
+      - geometry: "supports"
+        material: "frame_material"
+        part: "Supports"
+      - geometry: "fire_stops_3d"
+        material: "\"mineral_wool\""
+        part: "Fire stops"
+  model.high:
+    context: "model"
+    lod: "high"
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "frames"
+        material: "frame_material"
+        part: "Frame members"
+      - geometry: "panels"
+        material: "glass_material"
+        part: "Panels"
+      - geometry: "supports"
+        material: "frame_material"
+        part: "Supports"
+      - geometry: "fire_stops_3d"
+        material: "\"mineral_wool\""
+        part: "Fire stops"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "cut"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "cut_or_project"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "cut_or_project"
+host:
+  is_host: false
+  level: "Base and top heights of the surface input."
+  nested:
+    objects:
+      - "opo-format.org/library/objects/curtain-wall-mullion"
+      - "opo-format.org/library/objects/curtain-wall-panel"
+    note: "Default components; others can be chosen or set per member."
+materials:
+  - "aluminium"
+  - "glass"
+  - "mineral_wool"
+ifc:
+  class: "IfcCurtainWall"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "\"UNITISED\""
+  parameter_pset: "OPO_Parameters"
+  decomposition: "IfcCurtainWall (UNITISED) aggregating one IfcMember per run of a grid segment (the whole segment where no hole cuts it), one IfcMember per run of a support (the same), and one IfcPlate per piece of a cell (the whole cell where no hole cuts it) (IfcRelAggregates)."

@@ -1,21 +1,769 @@
 id: "shading-louvres"
 name: "Louvres / brise-soleil"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "S-01"
-ifc:
-  class: "IfcShadingDevice"
-  predefinedType: "USERDEFINED"
-  objectType: "LOUVRE"
+description: "Fixed horizontal or vertical louvre blades in front of a window or a façade bay, held at a distance from the wall face by outriggers (brackets). The array is exactly as wide and as high as the opening it covers, and starts at the sill height, so nothing is built below the sill and the window sill board stays free. Blades are flat, aerofoil (lens) or rectangular tube, evenly spaced (by spacing or by count), tilted by a fixed angle. The frame is none (blades on their own brackets), end plates or a full perimeter. The louvre cuts nothing in its host: it sits on the outside face. The cut-off angle (profile angle at which the blades block direct sun) is derived for information. All sizes are illustrative design values, not maker or norm values."
+tags:
+  - "shading"
+  - "louvre"
+  - "brise-soleil"
+  - "facade"
+template: "IfcShadingDevice"
+references:
+  - ref: "ifc-4.3-add2-ifcshadingdevice"
+    role: "IFC parameters"
+    used: "Class, predefined type USERDEFINED with ObjectType LOUVRE, Pset_ShadingDeviceCommon."
 sheet:
   scope: "Fixed or adjustable horizontal or vertical blades on a frame or on brackets in front of a façade, window or curtain wall: blade arrays over one or many bays, end frames, support brackets or outriggers."
   not_in_scope:
     - "solar calculation (the app uses the geometry)"
     - "structural design of outriggers"
+    - "custom blade profile from a 2D input (flat, aerofoil and tube only for now)"
+    - "adjustable blades (the angle is fixed) and blade end caps"
+    - "arrays over several bays (one opening or bay per object)"
   ifc: "IfcShadingDevice · USERDEFINED (`ObjectType` LOUVRE)"
   based_on: "— · EN 13561 lists brise-soleil (wind resistance of non-retractable products is outside its scope) · IFC as above."
   inputs: "Host (window, curtain wall bay range, or façade surface) or a drawn rectangle on a face."
-  parameters: "`direction` horizontal | vertical · `blade_profile` flat | aerofoil | rectangular tube | custom (2D profile input) · `blade_depth` (default 0.2 m / 8\") · `blade_thickness` · `spacing` (default 0.3 m / 12\") or `count` · `blade_angle` (fixed, or range if adjustable) · `projection` (distance from face) · `frame` none | perimeter | end plates · `bracket_spacing`."
-  rules: "Shared rules + blade span between supports ≤ maker maximum *(data)* · cut-off angle derived (shows the sun angle at which blades block direct sun: derived value, no check)."
+  parameters: "`direction` horizontal | vertical · `blade_profile` flat | aerofoil | rectangular tube · `blade_depth` (default 0.2 m / 8\") · `blade_thickness` · `spacing` (default 0.3 m / 12\") or `count` · `blade_angle` (fixed) · `projection` (distance from face) · `frame` none | perimeter | end plates · `bracket_spacing`."
+  rules: "Shared rules + blade span between supports ≤ maker maximum *(data, to_verify)* · cut-off angle derived (shows the sun angle at which blades block direct sun: derived value, no check)."
   sizes: "None (host-driven). Blade presets from public maker ranges *(to collect)*."
-  lod: "As shared; high adds blade end caps and pivot pins."
+  open_questions:
+    - "Maximum blade span between supports: the default (3 m) is illustrative, to_verify against maker data."
+    - "Wind load and the outrigger size for the projection: not checked (structural design is out of scope)."
+    - "Cut-off angle: a geometric approximation from blade depth, tilt and pitch."
+  lod: "Low: one envelope box and the brackets · medium: frame, individual blades, brackets · high: adds pivot pins at the blade ends."
+parameters:
+  width:
+    type: "length"
+    default: 1.2
+    label: "Opening width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 20
+    description: "Width of the opening or bay the louvre covers. The louvre is exactly this wide. Illustrative default."
+  height:
+    type: "length"
+    default: 1.4
+    label: "Opening height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 20
+    description: "Height of the opening or bay the louvre covers. The louvre is exactly this high. Illustrative default."
+  sill_height:
+    type: "length"
+    default: 0.9
+    label: "Bottom above host base"
+    group: "Placement"
+    limits:
+      min: -5
+      max: 50
+    description: "Bottom of the louvre: the top of the window sill board. Nothing is built below this height."
+  host_kind:
+    type: "choice"
+    default: "wall"
+    label: "Host"
+    group: "Placement"
+    options:
+      - "wall"
+    description: "A louvre stands on the outside face of a wall."
+  direction:
+    type: "choice"
+    default: "horizontal"
+    label: "Blade direction"
+    group: "Blades"
+    options:
+      - "horizontal"
+      - "vertical"
+    option_labels:
+      horizontal: "Horizontal blades"
+      vertical: "Vertical blades"
+  blade_profile:
+    type: "choice"
+    default: "flat"
+    label: "Blade profile"
+    group: "Blades"
+    options:
+      - "flat"
+      - "aerofoil"
+      - "tube"
+    option_labels:
+      flat: "Flat plate"
+      aerofoil: "Aerofoil (lens)"
+      tube: "Rectangular tube"
+  blade_depth:
+    type: "length"
+    default: 0.2
+    label: "Blade depth (chord)"
+    group: "Blades"
+    limits:
+      min: 0.05
+      max: 0.6
+    description: "Across the blade, away from the wall. Illustrative default (0.2 m), to_verify against maker ranges."
+  blade_thickness:
+    type: "length"
+    default: 0.02
+    label: "Blade thickness"
+    group: "Blades"
+    limits:
+      min: 0.005
+      max: 0.15
+    description: "Illustrative default, to_verify against maker ranges."
+  blade_wall:
+    type: "length"
+    default: 0.003
+    label: "Tube wall thickness"
+    group: "Blades"
+    visible: "blade_profile = \"tube\""
+    limits:
+      min: 0.001
+      max: 0.03
+    description: "Illustrative default, to_verify against maker ranges."
+  layout:
+    type: "choice"
+    default: "spacing"
+    label: "Blade layout"
+    group: "Blades"
+    options:
+      - "spacing"
+      - "count"
+    option_labels:
+      spacing: "By spacing"
+      count: "By count"
+  spacing:
+    type: "length"
+    default: 0.3
+    label: "Spacing"
+    group: "Blades"
+    visible: "layout = \"spacing\""
+    limits:
+      min: 0.05
+      max: 1.5
+    description: "Wanted centre-to-centre distance. The blades are spread evenly over the opening, so the real pitch (a derived value) is this or slightly more. Illustrative default (0.3 m), to_verify."
+  count:
+    type: "integer"
+    default: 4
+    label: "Number of blades"
+    group: "Blades"
+    visible: "layout = \"count\""
+    limits:
+      min: 1
+      max: 100
+  blade_angle:
+    type: "angle"
+    default: 0
+    label: "Blade angle"
+    group: "Blades"
+    limits:
+      min: -80
+      max: 80
+    description: "Fixed tilt in degrees. Positive: the outer edge of the blade is lower (horizontal blades) or turned towards +x (vertical blades)."
+  projection:
+    type: "length"
+    default: 0.15
+    label: "Projection (gap to the wall)"
+    group: "Frame"
+    limits:
+      min: 0.02
+      max: 2
+    description: "Distance from the wall face to the back of the louvre. The brackets cross this gap. Illustrative default."
+  frame:
+    type: "choice"
+    default: "end_plates"
+    label: "Frame"
+    group: "Frame"
+    options:
+      - "none"
+      - "end_plates"
+      - "perimeter"
+    option_labels:
+      none: "None (each blade end on its own bracket)"
+      end_plates: "End plates"
+      perimeter: "Perimeter frame"
+  frame_width:
+    type: "length"
+    default: 0.04
+    label: "Frame member width"
+    group: "Frame"
+    visible: "frame != \"none\""
+    limits:
+      min: 0.01
+      max: 0.2
+    description: "Seen in elevation, inside the opening outline. Illustrative default."
+  bracket_size:
+    type: "length"
+    default: 0.04
+    label: "Bracket section"
+    group: "Frame"
+    limits:
+      min: 0.01
+      max: 0.2
+    description: "Square section of each outrigger. Illustrative default; the structural design is out of scope."
+  bracket_spacing:
+    type: "length"
+    default: 1.0
+    label: "Maximum bracket spacing"
+    group: "Frame"
+    visible: "frame != \"none\""
+    limits:
+      min: 0.3
+      max: 3
+    description: "Brackets at both ends of each end member and evenly between, no further apart than this. Illustrative default. With no frame there is a bracket at each blade end."
+  max_span:
+    type: "length"
+    default: 3.0
+    label: "Maximum blade span between supports"
+    group: "Rules"
+    limits:
+      min: 0.5
+      max: 10
+    description: "Data from the maker (to_verify): the 3 m default is illustrative only."
+  pivot_pins:
+    type: "boolean"
+    default: true
+    label: "Pivot pins (high detail)"
+    group: "Frame"
+    visible: "frame != \"none\" and blade_profile != \"tube\""
+    description: "At high detail each blade end is held by a short round pin."
+  pin_length:
+    type: "length"
+    default: 0.01
+    label: "Pin length"
+    group: "Frame"
+    visible: "frame != \"none\" and blade_profile != \"tube\""
+    limits:
+      min: 0.003
+      max: 0.05
+  blade_material:
+    type: "material"
+    default: "aluminium"
+    label: "Blades"
+    group: "Materials"
+    options: "materials"
+  frame_material:
+    type: "material"
+    default: "aluminium"
+    label: "Frame and brackets"
+    group: "Materials"
+    options: "materials"
+  Pset_ShadingDeviceCommon:
+    type: "property_set"
+    default: {}
+    label: "Pset_ShadingDeviceCommon"
+    group: "IFC data"
+    properties:
+      - name: "Reference"
+        measure: "IfcIdentifier"
+      - name: "Status"
+        measure: "IfcLabel"
+        enum:
+          - "DEMOLISH"
+          - "EXISTING"
+          - "NEW"
+          - "TEMPORARY"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "ShadingDeviceType"
+        measure: "IfcLabel"
+        enum:
+          - "FIXED"
+          - "MOVABLE"
+          - "OVERHANG"
+          - "SIDEFIN"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "MechanicalOperated"
+        measure: "IfcBoolean"
+      - name: "SolarTransmittance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "SolarReflectance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "VisibleLightTransmittance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "VisibleLightReflectance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "ThermalTransmittance"
+        measure: "IfcThermalTransmittanceMeasure"
+      - name: "IsExternal"
+        measure: "IfcBoolean"
+      - name: "Roughness"
+        measure: "IfcLabel"
+      - name: "SurfaceColour"
+        measure: "IfcLabel"
+    optional: false
+rules:
+  derived:
+    top: "sill_height + height"
+    w2: "width / 2"
+    horiz: "direction = \"horizontal\""
+    has_ends: "frame != \"none\""
+    has_sides: "frame = \"perimeter\""
+    y0:
+      expr: "host.y_max + projection"
+      note: "Back of the louvre: the brackets run from the wall face to here."
+    y1: "y0 + blade_depth"
+    yc: "y0 + blade_depth / 2"
+    ca: "cos(blade_angle)"
+    sa: "sin(blade_angle)"
+    ez:
+      expr: "(blade_depth * abs(sa) + blade_thickness * abs(ca)) / 2"
+      note: "Half the height (horizontal blades) or width (vertical blades) of a tilted blade section, as the box round it."
+    al_lo:
+      expr: "if horiz then -w2 + (if has_ends then frame_width else 0) else sill_height + (if has_ends then frame_width else 0)"
+      note: "Start of the blades along their length: the inner face of the end frame member, or the opening edge."
+    al_hi: "if horiz then w2 - (if has_ends then frame_width else 0) else top - (if has_ends then frame_width else 0)"
+    st_lo:
+      expr: "if horiz then sill_height + (if has_sides then frame_width else 0) else -w2 + (if has_sides then frame_width else 0)"
+      note: "Start of the zone the blades are stacked in."
+    st_hi: "if horiz then top - (if has_sides then frame_width else 0) else w2 - (if has_sides then frame_width else 0)"
+    stack_len: "st_hi - st_lo"
+    blade_len: "al_hi - al_lo"
+    n_blades: "if layout = \"count\" then count else max(1, floor(stack_len / spacing + 0.000001))"
+    pitch:
+      expr: "stack_len / n_blades"
+      note: "Real centre-to-centre distance of the blades."
+    st_c:
+      expr: "for k in 1..n_blades return st_lo + pitch * (k - 0.5)"
+      note: "Blade centres across the stack zone."
+    sec_local:
+      expr: "if blade_profile = \"aerofoil\" then (for k in 0..15 return [blade_depth / 2 * cos(k * 22.5), blade_thickness / 2 * sin(k * 22.5)]) else [[-blade_depth / 2, -blade_thickness / 2], [blade_depth / 2, -blade_thickness / 2], [blade_depth / 2, blade_thickness / 2], [-blade_depth / 2, blade_thickness / 2]]"
+      note: "Blade section: chord across, thickness up."
+    sec_inner: "[[-blade_depth / 2 + blade_wall, -blade_thickness / 2 + blade_wall], [blade_depth / 2 - blade_wall, -blade_thickness / 2 + blade_wall], [blade_depth / 2 - blade_wall, blade_thickness / 2 - blade_wall], [-blade_depth / 2 + blade_wall, blade_thickness / 2 - blade_wall]]"
+    blade_secs:
+      expr: "for c in st_c return for q in sec_local return if horiz then [yc + q[1] * ca + q[2] * sa, c - q[1] * sa + q[2] * ca] else [c + q[1] * sa - q[2] * ca, yc + q[1] * ca + q[2] * sa]"
+      note: "The section of each blade, tilted and placed: [y, z] for horizontal blades, [x, y] for vertical ones."
+    inner_secs: "for c in st_c return for q in sec_inner return if horiz then [yc + q[1] * ca + q[2] * sa, c - q[1] * sa + q[2] * ca] else [c + q[1] * sa - q[2] * ca, yc + q[1] * ca + q[2] * sa]"
+    blade_idx: "for k in 1..n_blades return k"
+    pins_on: "has_ends and pivot_pins and blade_profile != \"tube\""
+    pin_cut: "if pins_on then pin_length else 0"
+    pin_r: "blade_thickness * 0.4"
+    frame_ends:
+      expr: "if horiz then [{x0: -w2, x1: -w2 + frame_width, z0: sill_height, z1: top}, {x0: w2 - frame_width, x1: w2, z0: sill_height, z1: top}] else [{x0: -w2, x1: w2, z0: sill_height, z1: sill_height + frame_width}, {x0: -w2, x1: w2, z0: top - frame_width, z1: top}]"
+      note: "The end members: plates at the blade ends."
+    frame_sides:
+      expr: "if horiz then [{x0: -w2 + frame_width, x1: w2 - frame_width, z0: sill_height, z1: sill_height + frame_width}, {x0: -w2 + frame_width, x1: w2 - frame_width, z0: top - frame_width, z1: top}] else [{x0: -w2, x1: -w2 + frame_width, z0: sill_height + frame_width, z1: top - frame_width}, {x0: w2 - frame_width, x1: w2, z0: sill_height + frame_width, z1: top - frame_width}]"
+      note: "The members along the blades' stack: they close the perimeter between the end members."
+    frame_items: "if not(has_ends) then [] else if has_sides then concatenate(frame_ends, frame_sides) else frame_ends"
+    arm_len: "if horiz then height else width"
+    arm_n: "max(2, ceiling((arm_len - bracket_size) / bracket_spacing - 0.000001) + 1)"
+    arm_c: "for k in 0..arm_n - 1 return (if horiz then sill_height else -w2) + bracket_size / 2 + k * (arm_len - bracket_size) / (arm_n - 1)"
+    arm_items:
+      expr: "if not(has_ends) then [] else flatten(for sd in [-1, 1] return for c in arm_c return if horiz then {x0: if sd < 0 then -w2 else w2 - frame_width, x1: if sd < 0 then -w2 + frame_width else w2, z0: c - bracket_size / 2, z1: c + bracket_size / 2} else {x0: c - bracket_size / 2, x1: c + bracket_size / 2, z0: if sd < 0 then sill_height else top - frame_width, z1: if sd < 0 then sill_height + frame_width else top})"
+      note: "Brackets on the end members, from the wall face to the back of the frame."
+    arm_h:
+      expr: "min(bracket_size, pitch / 2)"
+      note: "Section of a bracket with no frame: one bracket at each blade end, never as high as the blade pitch."
+    arm_cut_items:
+      expr: "if has_ends then [] else flatten(for k in 1..n_blades return for sd in [-1, 1] return {k: k, c: st_c[k], a0: if sd < 0 then al_lo else al_hi - bracket_size, a1: if sd < 0 then al_lo + bracket_size else al_hi})"
+      note: "No frame: a bracket at each end of each blade, cut to the blade's own section."
+    cut_off_angle:
+      expr: "atan2(pitch - blade_depth * sa, blade_depth * ca)"
+      note: "Derived, no check: the profile angle above the horizontal (for vertical blades: the angle from the façade normal in plan) at which the blades block direct sun. A geometric approximation from blade depth, tilt and pitch."
+    rail_t:
+      expr: "bracket_size / 2"
+      note: "With no frame: thickness of the mounting rails that the brackets are fixed to, on the wall face."
+    mount_items:
+      expr: "if has_ends then [] else if horiz then [{x0: -w2, x1: -w2 + bracket_size, z0: sill_height, z1: top}, {x0: w2 - bracket_size, x1: w2, z0: sill_height, z1: top}] else [{x0: -w2, x1: w2, z0: sill_height, z1: sill_height + bracket_size}, {x0: -w2, x1: w2, z0: top - bracket_size, z1: top}]"
+      note: "With no frame: two mounting rails on the wall face, at the blade ends, that all the brackets touch."
+    area: "width * height"
+    above_cut:
+      expr: "sill_height > view.cut_height"
+      note: "Louvre starts above the plan cut."
+  checks:
+    blades_clear:
+      expr: "2 * ez < pitch"
+      severity: "error"
+      message: "The blades overlap each other: the spacing is too small for the blade depth and angle."
+    blades_exist:
+      expr: "stack_len > 2 * ez"
+      severity: "error"
+      message: "The frame leaves no room for the blades."
+    frame_fits:
+      expr: "2 * frame_width < width and 2 * frame_width < height"
+      severity: "error"
+      message: "The frame members are wider than the opening allows."
+    tube_wall:
+      expr: "blade_profile != \"tube\" or 2 * blade_wall < blade_thickness"
+      severity: "error"
+      message: "The tube wall is too thick for the blade."
+    brackets_fit:
+      expr: "arm_len >= 2 * bracket_size"
+      severity: "error"
+      message: "The opening is too small for two brackets."
+    pin_fits:
+      expr: "not(pins_on) or 2 * pin_cut < blade_len"
+      severity: "error"
+      message: "The pins are longer than the blades."
+    span_ok:
+      expr: "if has_ends then blade_len <= max_span else true"
+      severity: "warning"
+      message: "The blades span further between supports than the maker maximum."
+  rulesets: {}
+recipe:
+  profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "[[-w2, sill_height], [w2, sill_height], [w2, top], [-w2, top]]"
+    note: "The outline of the opening: the louvre fills it exactly."
+  envelope:
+    op: "box"
+    args:
+      min: "[-w2, y0, sill_height]"
+      max: "[w2, y1, top]"
+    note: "Low detail: one box the size of the opening and as deep as the blades."
+  frame_parts:
+    op: "for_each"
+    when: "has_ends"
+    args:
+      items: "frame_items"
+      as: "m"
+      do: "box([m.x0, y0, m.z0], [m.x1, y1, m.z1])"
+  arms:
+    op: "for_each"
+    when: "has_ends"
+    args:
+      items: "arm_items"
+      as: "m"
+      do: "box([m.x0, host.y_max, m.z0], [m.x1, y0, m.z1])"
+    note: "Brackets from the wall face to the back of the frame."
+  blades_h:
+    op: "for_each"
+    plane: "yz"
+    when: "horiz"
+    args:
+      items: "blade_idx"
+      as: "k"
+      do: "extrude(if blade_profile = \"tube\" then difference(polygon(blade_secs[k]), polygon(inner_secs[k])) else polygon(blade_secs[k]), al_lo, al_hi)"
+  blades_v:
+    op: "for_each"
+    plane: "xy"
+    when: "not(horiz)"
+    args:
+      items: "blade_idx"
+      as: "k"
+      do: "extrude(if blade_profile = \"tube\" then difference(polygon(blade_secs[k]), polygon(inner_secs[k])) else polygon(blade_secs[k]), al_lo, al_hi)"
+  blades_pinned_h:
+    op: "for_each"
+    plane: "yz"
+    when: "horiz"
+    args:
+      items: "blade_idx"
+      as: "k"
+      do: "extrude(if blade_profile = \"tube\" then difference(polygon(blade_secs[k]), polygon(inner_secs[k])) else polygon(blade_secs[k]), al_lo + pin_cut, al_hi - pin_cut)"
+  blades_pinned_v:
+    op: "for_each"
+    plane: "xy"
+    when: "not(horiz)"
+    args:
+      items: "blade_idx"
+      as: "k"
+      do: "extrude(if blade_profile = \"tube\" then difference(polygon(blade_secs[k]), polygon(inner_secs[k])) else polygon(blade_secs[k]), al_lo + pin_cut, al_hi - pin_cut)"
+    note: "High detail: blades shortened by the pin length at each end, the pins fill the gap."
+  pins:
+    op: "for_each"
+    when: "pins_on"
+    args:
+      items: "flatten(for k in blade_idx return for sd in [-1, 1] return {k: k, c: st_c[k], sd: sd})"
+      as: "q"
+      do: "if horiz then cylinder([if q.sd < 0 then al_lo else al_hi, yc, q.c], [if q.sd < 0 then al_lo + pin_cut else al_hi - pin_cut, yc, q.c], pin_r) else cylinder([q.c, yc, if q.sd < 0 then al_lo else al_hi], [q.c, yc, if q.sd < 0 then al_lo + pin_cut else al_hi - pin_cut], pin_r)"
+    note: "A short round pin from the end member into each blade end."
+  mount_rails:
+    op: "for_each"
+    when: "not(has_ends)"
+    args:
+      items: "mount_items"
+      as: "m"
+      do: "box([m.x0, host.y_max, m.z0], [m.x1, host.y_max + rail_t, m.z1])"
+  arms_cut_h:
+    op: "for_each"
+    plane: "yz"
+    when: "not(has_ends) and horiz"
+    args:
+      items: "arm_cut_items"
+      as: "q"
+      do: "extrude(difference(rectangle([host.y_max + rail_t, q.c - arm_h / 2], [yc, q.c + arm_h / 2]), if blade_profile = \"tube\" then difference(polygon(blade_secs[q.k]), polygon(inner_secs[q.k])) else polygon(blade_secs[q.k])), q.a0, q.a1)"
+  arms_cut_v:
+    op: "for_each"
+    plane: "xy"
+    when: "not(has_ends) and not(horiz)"
+    args:
+      items: "arm_cut_items"
+      as: "q"
+      do: "extrude(difference(rectangle([q.c - arm_h / 2, host.y_max + rail_t], [q.c + arm_h / 2, yc]), if blade_profile = \"tube\" then difference(polygon(blade_secs[q.k]), polygon(inner_secs[q.k])) else polygon(blade_secs[q.k])), q.a0, q.a1)"
+    note: "No frame: a bracket at each blade end, from the wall face to the blade centre, cut away where the blade is (so the two touch exactly)."
+  plan_env:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-w2, y0]"
+      max: "[w2, y1]"
+  plan_arms:
+    op: "for_each"
+    plane: "xy"
+    when: "has_ends"
+    args:
+      items: "arm_items"
+      as: "m"
+      do: "rectangle([m.x0, host.y_max], [m.x1, y0])"
+  plan_rails:
+    op: "for_each"
+    plane: "xy"
+    when: "not(has_ends)"
+    args:
+      items: "mount_items"
+      as: "m"
+      do: "rectangle([m.x0, host.y_max], [m.x1, host.y_max + rail_t])"
+  plan_arms_cut:
+    op: "for_each"
+    plane: "xy"
+    when: "not(has_ends)"
+    args:
+      items: "arm_cut_items"
+      as: "q"
+      do: "if horiz then rectangle([q.a0, host.y_max + rail_t], [q.a1, yc]) else rectangle([q.c - arm_h / 2, host.y_max + rail_t], [q.c + arm_h / 2, yc])"
+  plan_blades:
+    op: "for_each"
+    plane: "xy"
+    when: "not(horiz)"
+    args:
+      items: "blade_idx"
+      as: "k"
+      do: "polygon(blade_secs[k])"
+    note: "Vertical blades show their sections in plan."
+  elev_outline:
+    op: "boundary_curves"
+    plane: "xz"
+    args:
+      region: "profile"
+  elev_frame:
+    op: "for_each"
+    plane: "xz"
+    when: "has_ends"
+    args:
+      items: "frame_items"
+      as: "m"
+      do: "rectangle([m.x0, m.z0], [m.x1, m.z1])"
+  elev_rails:
+    op: "for_each"
+    plane: "xz"
+    when: "not(has_ends)"
+    args:
+      items: "mount_items"
+      as: "m"
+      do: "rectangle([m.x0, m.z0], [m.x1, m.z1])"
+  elev_blades:
+    op: "for_each"
+    plane: "xz"
+    args:
+      items: "st_c"
+      as: "c"
+      do: "if horiz then line([al_lo, c], [al_hi, c]) else line([c, al_lo], [c, al_hi])"
+    note: "One line along the middle of each blade."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "envelope"
+        material: "blade_material"
+        part: "Blades"
+      - geometry: "arms"
+        material: "frame_material"
+        part: "Brackets"
+    note: "One envelope box and the brackets (with no frame, only the envelope)."
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "frame_parts"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "blades_h"
+        material: "blade_material"
+        part: "Blades"
+      - geometry: "blades_v"
+        material: "blade_material"
+        part: "Blades"
+      - geometry: "arms"
+        material: "frame_material"
+        part: "Brackets"
+      - geometry: "arms_cut_h"
+        material: "frame_material"
+        part: "Brackets"
+      - geometry: "arms_cut_v"
+        material: "frame_material"
+        part: "Brackets"
+      - geometry: "mount_rails"
+        material: "frame_material"
+        part: "Mounting rails"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "frame_parts"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "blades_pinned_h"
+        material: "blade_material"
+        part: "Blades"
+      - geometry: "blades_pinned_v"
+        material: "blade_material"
+        part: "Blades"
+      - geometry: "pins"
+        material: "frame_material"
+        part: "Pivot pins"
+      - geometry: "arms"
+        material: "frame_material"
+        part: "Brackets"
+      - geometry: "arms_cut_h"
+        material: "frame_material"
+        part: "Brackets"
+      - geometry: "arms_cut_v"
+        material: "frame_material"
+        part: "Brackets"
+      - geometry: "mount_rails"
+        material: "frame_material"
+        part: "Mounting rails"
+    note: "Blades are shortened by the pin length at each end; the round pins fill the gap to the end member."
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_env"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_env"
+        class: "projected"
+      - geometry: "plan_arms"
+        class: "projected"
+      - geometry: "plan_rails"
+        class: "projected"
+      - geometry: "plan_arms_cut"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_env"
+        class: "projected"
+      - geometry: "plan_arms"
+        class: "projected"
+      - geometry: "plan_rails"
+        class: "projected"
+      - geometry: "plan_arms_cut"
+        class: "projected"
+      - geometry: "plan_blades"
+        class: "projected"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "elev_outline"
+        class: "projected"
+      - geometry: "elev_frame"
+        class: "projected"
+      - geometry: "elev_rails"
+        class: "projected"
+      - geometry: "elev_blades"
+        class: "annotation"
+host:
+  hosts:
+    - "IfcWall"
+  inputs:
+    thickness:
+      type: "length"
+      default: 0.2
+    y_min:
+      type: "length"
+      default: -0.1
+    y_max:
+      type: "length"
+      default: 0.1
+    bottom:
+      type: "length"
+      default: 0.0
+    top:
+      type: "length"
+      default: 3.0
+  void: null
+  note: "The louvre cuts nothing: it stands on the outside face (+y) of its host, in front of the opening. Its outline in elevation is exactly the opening outline (width by height, from the sill height), so it lines up with the window's outer outline and starts at the top of the sill board; nothing is built below the sill."
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the width on the host axis at the host base; the louvre sits on the outside face (+y)."
+handles:
+  - parameter: "width"
+    view:
+      - "elevation"
+      - "model"
+    at: "[width / 2, y1, sill_height + height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, y1, sill_height + height]"
+    axis: "z"
+materials:
+  - "aluminium"
+  - "steel"
+  - "timber"
+ifc:
+  class: "IfcShadingDevice"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "\"LOUVRE\""
+  property_sets: "all parameters of type property_set, with the values set by `value` formulas"
+  properties: {}
+  quantities: {}
+  parameter_pset: "OPO_Parameters"
