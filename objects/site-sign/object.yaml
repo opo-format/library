@@ -1,10 +1,15 @@
 id: "site-sign"
 name: "Sign"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "G-03"
-ifc:
-  class: "IfcSign"
+description: "Sign panel in four mounting modes: on a wall, hanging from the ceiling on two rods, projecting from a wall on an arm, or on a post. The panel is a thin box; the text and a sign code (for a safety sign its ISO 7010 code, e.g. E001) are stored as data only and the pictogram is not drawn, so the application supplies its own graphic. Every support touches the panel exactly where they meet and nothing runs through the panel. A sign does not cut its host. All sizes, the mounting height and the headroom are illustrative design values, not norm or maker values; none is cited, and the signage height range of ISO 21542 is to_verify."
+tags:
+  - "site"
+  - "sign"
+  - "signage"
+template: "IfcSign"
 sheet:
   scope: "Wall, ceiling-hung or post-mounted sign panel: size, mounting height, text and a sign code as data. Safety signs reference their ISO 7010 code (e.g. E001) as data; the pictogram itself is not shipped in the library, so the app supplies its own graphic."
   ifc: "IfcSign · PICTORAL / MARKER"
@@ -14,3 +19,422 @@ sheet:
   rules: "Hanging signs: headroom below ≥ project value (warning)."
   sizes: "—"
   lod: "Plan: line (wall) or outline · elevation: panel with text."
+parameters:
+  mount:
+    type: "choice"
+    default: "wall"
+    label: "Mounting"
+    group: "Placement"
+    options:
+      - "wall"
+      - "hanging"
+      - "projecting"
+      - "post"
+    option_labels:
+      wall: "On a wall"
+      hanging: "Hanging from the ceiling"
+      projecting: "Projecting from a wall"
+      post: "On a post"
+    description: "Wall: the back of the panel on the wall face. Hanging: two rods from the storey height down to the top of the panel. Projecting: the panel stands at right angles to the wall on an arm. Post: the panel on the front of a post that stands on the floor."
+  kind:
+    type: "choice"
+    default: "PICTORAL"
+    label: "Sign kind (IFC type)"
+    group: "Type"
+    options:
+      - "MARKER"
+      - "PICTORAL"
+      - "NOTDEFINED"
+    option_labels:
+      MARKER: "Marker"
+      PICTORAL: "Pictorial"
+      NOTDEFINED: "Not defined"
+    description: "The IFC predefined type of the sign."
+  width:
+    type: "length"
+    default: 0.6
+    label: "Panel width"
+    group: "Size"
+    limits:
+      min: 0.05
+      max: 3
+    description: "Illustrative default, to_verify."
+  height:
+    type: "length"
+    default: 0.4
+    label: "Panel height"
+    group: "Size"
+    limits:
+      min: 0.05
+      max: 3
+    description: "Illustrative default, to_verify."
+  panel_thickness:
+    type: "length"
+    default: 0.02
+    label: "Panel thickness"
+    group: "Size"
+    limits:
+      min: 0.002
+      max: 0.1
+    description: "Illustrative default, to_verify."
+  mount_height:
+    type: "length"
+    default: 1.5
+    label: "Panel underside above floor"
+    group: "Placement"
+    limits:
+      min: 0
+      max: 5
+    description: "Illustrative default, to_verify. Measured to the underside of the panel. ISO 21542 gives signage heights; the values are to_verify and not entered."
+  arm_length:
+    type: "length"
+    default: 0.1
+    label: "Arm length (wall to panel)"
+    group: "Support"
+    visible: "mount = \"projecting\""
+    limits:
+      min: 0.02
+      max: 1
+    description: "Illustrative default, to_verify. Clear distance from the wall face to the near face of the panel."
+  support_size:
+    type: "length"
+    default: 0.03
+    label: "Rod, arm or post size"
+    group: "Support"
+    visible: "mount != \"wall\""
+    limits:
+      min: 0.01
+      max: 0.3
+    description: "Illustrative default, to_verify. Diameter of a rod, side of a square arm or post."
+  headroom_min:
+    type: "length"
+    default: 2
+    label: "Minimum headroom below the sign"
+    group: "Clearance"
+    visible: "mount = \"hanging\" or mount = \"projecting\""
+    limits:
+      min: 0
+      max: 4
+    description: "Project value; 2.0 m is an illustrative default, to_verify."
+  text:
+    type: "text"
+    default: ""
+    label: "Text on the sign"
+    group: "Content"
+    description: "Data only: the lettering is not drawn."
+  code:
+    type: "text"
+    default: ""
+    label: "Sign code"
+    group: "Content"
+    description: "Data only. For a safety sign the ISO 7010 code, for example E001; the pictogram is not shipped in the library. No code is entered by default and which codes apply is to_verify."
+  symbol_code:
+    type: "text"
+    default: "SGN"
+    label: "Plan symbol code"
+    group: "Drawing"
+  clearance_front:
+    type: "length"
+    default: 0
+    label: "Clearance in front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 3
+    description: "Project value; none by default."
+  clearance_side:
+    type: "length"
+    default: 0
+    label: "Clearance at the sides"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 1
+    description: "Project value; none by default."
+  panel_material:
+    type: "material"
+    default: "aluminium"
+    label: "Panel"
+    group: "Materials"
+    options: "materials"
+  support_material:
+    type: "material"
+    default: "steel"
+    label: "Rods, arm and post"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    is_wall: "mount = \"wall\""
+    is_hanging: "mount = \"hanging\""
+    is_projecting: "mount = \"projecting\""
+    is_post: "mount = \"post\""
+    top: "mount_height + height"
+    half_post: "support_size / 2"
+    panel_min:
+      expr: "if is_wall then [-width / 2, 0, mount_height] else (if is_hanging then [-width / 2, -panel_thickness / 2, mount_height] else (if is_projecting then [-panel_thickness / 2, arm_length, mount_height] else [-width / 2, half_post, mount_height]))"
+      note: "Wall: back on the wall face. Hanging: centred on the insertion point. Projecting: near face at arm_length, panel across the wall direction. Post: back face on the front face of the post."
+    panel_max:
+      expr: "if is_wall then [width / 2, panel_thickness, top] else (if is_hanging then [width / 2, panel_thickness / 2, top] else (if is_projecting then [panel_thickness / 2, arm_length + width, top] else [width / 2, half_post + panel_thickness, top]))"
+    rod_length: "level.height - top"
+    rod_x: "width / 2 - 2 * support_size"
+    arm_z: "mount_height + height / 2"
+    plan_min:
+      expr: "if is_wall then [-width / 2, 0] else (if is_hanging then [-width / 2, -panel_thickness / 2] else (if is_projecting then [-panel_thickness / 2, arm_length] else [-width / 2, half_post]))"
+    plan_max:
+      expr: "if is_wall then [width / 2, panel_thickness] else (if is_hanging then [width / 2, panel_thickness / 2] else (if is_projecting then [panel_thickness / 2, arm_length + width] else [width / 2, half_post + panel_thickness]))"
+    front_y: "plan_max[1]"
+  checks:
+    fits_storey:
+      expr: "top <= level.height"
+      severity: "warning"
+      message: "The sign reaches above the storey height."
+    rods_reach_ceiling:
+      expr: "not(is_hanging) or rod_length > 0"
+      severity: "error"
+      message: "A hanging sign must end below the storey height; lower the panel."
+    rods_fit_panel:
+      expr: "not(is_hanging) or rod_x > support_size"
+      severity: "error"
+      message: "The panel is too narrow for two rods of this size."
+    headroom:
+      expr: "not(is_hanging or is_projecting) or mount_height >= headroom_min"
+      severity: "warning"
+      message: "The headroom below the sign is less than the project value."
+    post_narrower_than_panel:
+      expr: "not(is_post) or support_size < width"
+      severity: "error"
+      message: "The post is as wide as the panel."
+    sign_height_range:
+      expr: "rules.accessibility = null or rules.accessibility.sign_min = null or (mount_height + height / 2 >= rules.accessibility.sign_min and mount_height + height / 2 <= rules.accessibility.sign_max)"
+      severity: "warning"
+      message: "The sign is outside the signage height range of the active accessibility rule set."
+  rulesets:
+    accessibility:
+      default: null
+      note: "No requirement by default. A layer may set sign_min and sign_max (height of the panel centre); the ISO 21542 signage values are to_verify and not entered here."
+recipe:
+  panel:
+    op: "box"
+    args:
+      min: "panel_min"
+      max: "panel_max"
+  rod_left:
+    op: "cylinder"
+    when: "is_hanging and rod_length > 0"
+    args:
+      start: "[-rod_x, 0, top]"
+      end: "[-rod_x, 0, level.height]"
+      radius: "support_size / 2"
+  rod_right:
+    op: "cylinder"
+    when: "is_hanging and rod_length > 0"
+    args:
+      start: "[rod_x, 0, top]"
+      end: "[rod_x, 0, level.height]"
+      radius: "support_size / 2"
+  arm:
+    op: "box"
+    when: "is_projecting"
+    args:
+      min: "[-half_post, 0, arm_z - half_post]"
+      max: "[half_post, arm_length, arm_z + half_post]"
+  post:
+    op: "box"
+    when: "is_post"
+    args:
+      min: "[-half_post, -half_post, 0]"
+      max: "[half_post, half_post, top]"
+  support:
+    op: "union"
+    when: "not(is_wall)"
+    args:
+      items: "[rod_left, rod_right, arm, post]"
+  plan_body:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "plan_min"
+      max: "plan_max"
+  plan_arm:
+    op: "rectangle"
+    plane: "xy"
+    when: "is_projecting"
+    args:
+      min: "[-half_post, 0]"
+      max: "[half_post, arm_length]"
+  plan_post:
+    op: "rectangle"
+    plane: "xy"
+    when: "is_post"
+    args:
+      min: "[-half_post, -half_post]"
+      max: "[half_post, half_post]"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    when: "clearance_front > 0 or clearance_side > 0"
+    args:
+      min: "[plan_min[0] - clearance_side, front_y]"
+      max: "[plan_max[0] + clearance_side, front_y + clearance_front]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, (plan_min[1] + plan_max[1]) / 2]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panel"
+        material: "panel_material"
+        part: "Panel"
+      - geometry: "support"
+        material: "support_material"
+        part: "Support"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panel"
+        material: "panel_material"
+        part: "Panel"
+      - geometry: "support"
+        material: "support_material"
+        part: "Support"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "panel"
+        material: "panel_material"
+        part: "Panel"
+      - geometry: "support"
+        material: "support_material"
+        part: "Support"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_arm"
+        class: "projected"
+      - geometry: "plan_post"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_arm"
+        class: "projected"
+      - geometry: "plan_post"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    wall: "on_face: back of the panel on the host wall face; panel underside at mount_height"
+    hanging: "free: two rods from the storey height to the top of the panel"
+    projecting: "on_face: the arm starts on the host wall face"
+    post: "free: the post stands on the floor"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the panel (wall, hanging) or of the arm root or post, on the floor level; y points away from the wall."
+  clearance: "plan_clearance (annotation zone, used for clash checks; not exported as geometry). A sign cuts nothing in its host."
+handles:
+  - parameter: "mount_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, mount_height]"
+    axis: "z"
+ports: []
+materials:
+  - "aluminium"
+  - "steel"
+ifc:
+  class: "IfcSign"
+  predefinedType: "kind"
+  parameter_pset: "OPO_Parameters"

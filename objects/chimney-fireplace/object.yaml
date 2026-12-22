@@ -1,11 +1,15 @@
 id: "chimney-fireplace"
 name: "Chimney / fireplace"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "K-08"
-ifc:
-  class: "IfcChimney"
-  predefinedType: "USERDEFINED"
+description: "Chimney stack with an optional fireplace. A masonry casing with a flue liner (round or rectangular) stands from the base level through the floors and the roof, finished with a cap above the roof. A fireplace (open, or an inset steel firebox) is cut into the front of the casing at the bottom with a hearth in front of it. The void for the floors and the roof is exactly the outer outline of the casing. All sizes, thicknesses and limits are illustrative design values, not norm or maker values; none is cited, and EN 1443 and EN 13229 are named only as the scope of the topic."
+tags:
+  - "chimney"
+  - "fireplace"
+  - "flue"
+  - "hearth"
 sheet:
   scope: "Masonry or system chimney stack through floors and roof (flue outline, casing, stack above roof, cap) and an optional fireplace or stove opening with hearth. Floor and roof openings derived."
   not_in_scope:
@@ -18,3 +22,677 @@ sheet:
   rules: "Stack height above the roof ≥ project value (warning; national rules not in OPO) · hearth projection ≥ project value (warning)."
   sizes: "—"
   lod: "Plan: flue and casing cut · section: stack through floors, fireplace opening."
+parameters:
+  flue_shape:
+    type: "choice"
+    default: "round"
+    label: "Flue shape"
+    group: "Flue"
+    options:
+      - "round"
+      - "rectangular"
+  flue_diameter:
+    type: "length"
+    default: 0.2
+    label: "Flue diameter (outside of the liner)"
+    group: "Flue"
+    visible: "flue_shape = \"round\""
+    limits:
+      min: 0.1
+      max: 0.6
+    description: "Illustrative default, to_verify. Not a norm or maker value."
+  flue_width:
+    type: "length"
+    default: 0.2
+    label: "Flue width (outside of the liner)"
+    group: "Flue"
+    visible: "flue_shape = \"rectangular\""
+    limits:
+      min: 0.1
+      max: 0.6
+    description: "Illustrative default, to_verify."
+  flue_depth:
+    type: "length"
+    default: 0.2
+    label: "Flue depth (outside of the liner)"
+    group: "Flue"
+    visible: "flue_shape = \"rectangular\""
+    limits:
+      min: 0.1
+      max: 0.6
+    description: "Illustrative default, to_verify."
+  liner_thickness:
+    type: "length"
+    default: 0.02
+    label: "Liner wall thickness"
+    group: "Flue"
+    limits:
+      min: 0.002
+      max: 0.05
+    description: "Illustrative default, to_verify."
+  casing_thickness:
+    type: "length"
+    default: 0.1
+    label: "Casing thickness around the flue"
+    group: "Casing"
+    limits:
+      min: 0.05
+      max: 0.5
+    description: "Illustrative default, to_verify. The masonry between the liner and the outside face."
+  rise:
+    type: "length"
+    default: 5.6
+    label: "Base to the top of the roof"
+    group: "Stack"
+    limits:
+      min: 1
+      max: 30
+    description: "Height of the stack from the base level to the roof surface where it passes. The floors and the roof between are cut by the void. Stands in for the levels and the roof until the object can read them."
+  height_above_roof:
+    type: "length"
+    default: 0.9
+    label: "Height above the roof"
+    group: "Stack"
+    limits:
+      min: 0
+      max: 5
+    description: "Illustrative default, to_verify. From the roof surface to the top of the cap."
+  min_height_above_roof:
+    type: "length"
+    default: 0.6
+    label: "Smallest height above the roof"
+    group: "Stack"
+    limits:
+      min: 0
+      max: 5
+    description: "Project value for the check. Illustrative default, to_verify: national rules are not in OPO."
+  cap_thickness:
+    type: "length"
+    default: 0.08
+    label: "Cap thickness"
+    group: "Stack"
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Illustrative default, to_verify."
+  cap_overhang:
+    type: "length"
+    default: 0.05
+    label: "Cap overhang"
+    group: "Stack"
+    limits:
+      min: 0
+      max: 0.3
+    description: "Illustrative default, to_verify."
+  fireplace:
+    type: "choice"
+    default: "none"
+    label: "Fireplace"
+    group: "Fireplace"
+    options:
+      - "none"
+      - "open"
+      - "inset"
+    option_labels:
+      none: "None (stack only)"
+      open: "Open fire"
+      inset: "Inset appliance (steel firebox walls)"
+  opening_width:
+    type: "length"
+    default: 0.7
+    label: "Opening width"
+    group: "Fireplace"
+    visible: "fireplace != \"none\""
+    limits:
+      min: 0.3
+      max: 2
+    description: "Illustrative default, to_verify."
+  opening_height:
+    type: "length"
+    default: 0.6
+    label: "Opening height above the hearth"
+    group: "Fireplace"
+    visible: "fireplace != \"none\""
+    limits:
+      min: 0.3
+      max: 1.5
+    description: "Illustrative default, to_verify."
+  firebox_depth:
+    type: "length"
+    default: 0.35
+    label: "Firebox depth"
+    group: "Fireplace"
+    visible: "fireplace != \"none\""
+    limits:
+      min: 0.2
+      max: 1
+    description: "Illustrative default, to_verify. Raised to hold the flue and its front wall when smaller."
+  hearth_thickness:
+    type: "length"
+    default: 0.05
+    label: "Hearth thickness"
+    group: "Fireplace"
+    visible: "fireplace != \"none\""
+    limits:
+      min: 0.01
+      max: 0.3
+    description: "Illustrative default, to_verify."
+  hearth_depth:
+    type: "length"
+    default: 0.45
+    label: "Hearth projection in front of the casing"
+    group: "Fireplace"
+    visible: "fireplace != \"none\""
+    limits:
+      min: 0
+      max: 2
+    description: "Illustrative default, to_verify."
+  hearth_side:
+    type: "length"
+    default: 0.15
+    label: "Hearth beyond the opening, each side"
+    group: "Fireplace"
+    visible: "fireplace != \"none\""
+    limits:
+      min: 0
+      max: 1
+    description: "Illustrative default, to_verify."
+  min_hearth_projection:
+    type: "length"
+    default: 0.4
+    label: "Smallest hearth projection"
+    group: "Fireplace"
+    visible: "fireplace != \"none\""
+    limits:
+      min: 0
+      max: 2
+    description: "Project value for the check. Illustrative default, to_verify: national rules are not in OPO."
+  combustible_clearance:
+    type: "length"
+    default: 0.2
+    label: "Warning zone around the casing"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 1
+    description: "Drawn as a zone in the plan. Project value; illustrative default, to_verify. No distances to combustibles are calculated."
+  symbol_code:
+    type: "text"
+    default: "CH"
+    label: "Plan symbol code"
+    group: "Drawing"
+  casing_material:
+    type: "material"
+    default: "brick_masonry"
+    label: "Casing"
+    group: "Materials"
+    options: "materials"
+  liner_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Flue liner"
+    group: "Materials"
+    options: "materials"
+  cap_material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Cap"
+    group: "Materials"
+    options: "materials"
+  hearth_material:
+    type: "material"
+    default: "ceramic_tile"
+    label: "Hearth"
+    group: "Materials"
+    options: "materials"
+    visible: "fireplace != \"none\""
+  inset_material:
+    type: "material"
+    default: "steel"
+    label: "Inset firebox"
+    group: "Materials"
+    options: "materials"
+    visible: "fireplace = \"inset\""
+rules:
+  derived:
+    is_round: "flue_shape = \"round\""
+    has_fp: "fireplace != \"none\""
+    fw: "if is_round then flue_diameter else flue_width"
+    fd: "if is_round then flue_diameter else flue_depth"
+    bore_w: "fw - 2 * liner_thickness"
+    bore_d: "fd - 2 * liner_thickness"
+    fb_depth:
+      expr: "if has_fp then max(firebox_depth, fd + casing_thickness) else fd + casing_thickness"
+      note: "Front to back of the zone in front of the back wall of the casing. Holds the flue and, when there is a fireplace, a front wall of at least the casing thickness above the opening."
+    outer_w:
+      expr: "max(fw + 2 * casing_thickness, if has_fp then opening_width + 2 * casing_thickness else 0)"
+      note: "Outer width of the casing. The cut in the floors and the roof is this outline."
+    outer_d: "casing_thickness + fb_depth"
+    flue_cy: "casing_thickness + fd / 2"
+    ht: "if has_fp then hearth_thickness else 0"
+    cav_top: "ht + opening_height"
+    z_l0: "if has_fp then cav_top else 0"
+    stack_top: "rise + height_above_roof"
+    body_top: "stack_top - cap_thickness"
+    hearth_w: "opening_width + 2 * hearth_side"
+    hearth_front: "outer_d + hearth_depth"
+    cap_w: "outer_w + 2 * cap_overhang"
+    cap_d: "outer_d + 2 * cap_overhang"
+    open_inset: "fireplace = \"inset\""
+  checks:
+    height_above_roof_min:
+      expr: "height_above_roof >= min_height_above_roof"
+      severity: "warning"
+      message: "The stack is lower above the roof than the project value."
+    hearth_projection_min:
+      expr: "not(has_fp) or hearth_depth >= min_hearth_projection"
+      severity: "warning"
+      message: "The hearth projects less than the project value in front of the casing."
+    flue_fits_opening:
+      expr: "not(has_fp) or opening_width >= fw"
+      severity: "error"
+      message: "The opening is narrower than the flue above it."
+    opening_below_cap:
+      expr: "not(has_fp) or cav_top + 0.3 <= rise"
+      severity: "error"
+      message: "The fireplace opening leaves less than 0.3 m of flue below the roof."
+    cap_above_casing:
+      expr: "body_top > z_l0"
+      severity: "error"
+      message: "The stack is too low for its cap and the opening."
+    liner_wall_fits:
+      expr: "bore_w > 0 and bore_d > 0"
+      severity: "error"
+      message: "The liner wall is too thick for the flue size."
+    fits_storey:
+      expr: "rise >= level.height"
+      severity: "warning"
+      message: "The stack does not reach above the first storey."
+  rulesets: {}
+recipe:
+  outer_box:
+    op: "box"
+    args:
+      min: "[-outer_w / 2, 0, z_l0]"
+      max: "[outer_w / 2, outer_d, body_top]"
+  low_box:
+    op: "box"
+    when: "has_fp"
+    args:
+      min: "[-outer_w / 2, 0, 0]"
+      max: "[outer_w / 2, outer_d, cav_top]"
+  shaft_round:
+    op: "cylinder"
+    when: "is_round"
+    args:
+      start: "[0, flue_cy, z_l0]"
+      end: "[0, flue_cy, body_top]"
+      radius: "fw / 2"
+  shaft_rect:
+    op: "box"
+    when: "not(is_round)"
+    args:
+      min: "[-fw / 2, casing_thickness, z_l0]"
+      max: "[fw / 2, casing_thickness + fd, body_top]"
+  cavity:
+    op: "box"
+    when: "has_fp"
+    args:
+      min: "[-opening_width / 2, casing_thickness, 0]"
+      max: "[opening_width / 2, outer_d, cav_top]"
+  casing_upper:
+    op: "difference"
+    args:
+      a: "[outer_box]"
+      b: "if is_round then [shaft_round] else [shaft_rect]"
+  casing_lower:
+    op: "difference"
+    when: "has_fp"
+    args:
+      a: "[low_box]"
+      b: "[cavity]"
+  ring_outer:
+    op: "circle"
+    plane: "xy"
+    when: "is_round"
+    args:
+      center: "[0, flue_cy]"
+      radius: "fw / 2"
+  ring_inner:
+    op: "circle"
+    plane: "xy"
+    when: "is_round"
+    args:
+      center: "[0, flue_cy]"
+      radius: "bore_w / 2"
+  ring:
+    op: "difference"
+    plane: "xy"
+    when: "is_round"
+    args:
+      a: "[ring_outer]"
+      b: "[ring_inner]"
+  liner_round:
+    op: "extrude"
+    plane: "xy"
+    when: "is_round"
+    args:
+      profile: "ring"
+      from: "z_l0"
+      to: "stack_top"
+  liner_rect:
+    op: "difference"
+    when: "not(is_round)"
+    args:
+      a: "[box([-fw / 2, casing_thickness, z_l0], [fw / 2, casing_thickness + fd, stack_top])]"
+      b: "[box([-bore_w / 2, casing_thickness + liner_thickness, z_l0], [bore_w / 2, casing_thickness + liner_thickness + bore_d, stack_top])]"
+  cap_round:
+    op: "difference"
+    when: "is_round"
+    args:
+      a: "[box([-cap_w / 2, -cap_overhang, body_top], [cap_w / 2, outer_d + cap_overhang, stack_top])]"
+      b: "[cylinder([0, flue_cy, body_top], [0, flue_cy, stack_top], fw / 2)]"
+  cap_rect:
+    op: "difference"
+    when: "not(is_round)"
+    args:
+      a: "[box([-cap_w / 2, -cap_overhang, body_top], [cap_w / 2, outer_d + cap_overhang, stack_top])]"
+      b: "[box([-fw / 2, casing_thickness, body_top], [fw / 2, casing_thickness + fd, stack_top])]"
+  hearth:
+    op: "union"
+    when: "has_fp"
+    args:
+      items: "[box([-opening_width / 2, casing_thickness, 0], [opening_width / 2, outer_d, ht]), box([-hearth_w / 2, outer_d, 0], [hearth_w / 2, hearth_front, ht])]"
+  inset_shell:
+    op: "union"
+    when: "open_inset"
+    args:
+      items: "[box([-opening_width / 2, casing_thickness, ht], [opening_width / 2, casing_thickness + 0.01, cav_top]), box([-opening_width / 2, casing_thickness + 0.01, ht], [-opening_width / 2 + 0.01, outer_d, cav_top]), box([opening_width / 2 - 0.01, casing_thickness + 0.01, ht], [opening_width / 2, outer_d, cav_top])]"
+  void:
+    op: "box"
+    args:
+      min: "[-outer_w / 2, 0, 0]"
+      max: "[outer_w / 2, outer_d, rise]"
+  plan_casing:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-outer_w / 2, 0]"
+      max: "[outer_w / 2, outer_d]"
+  plan_flue_round:
+    op: "circle"
+    plane: "xy"
+    when: "is_round"
+    args:
+      center: "[0, flue_cy]"
+      radius: "fw / 2"
+  plan_flue_rect:
+    op: "rectangle"
+    plane: "xy"
+    when: "not(is_round)"
+    args:
+      min: "[-fw / 2, casing_thickness]"
+      max: "[fw / 2, casing_thickness + fd]"
+  plan_bore_round:
+    op: "circle"
+    plane: "xy"
+    when: "is_round"
+    args:
+      center: "[0, flue_cy]"
+      radius: "bore_w / 2"
+  plan_bore_rect:
+    op: "rectangle"
+    plane: "xy"
+    when: "not(is_round)"
+    args:
+      min: "[-bore_w / 2, casing_thickness + liner_thickness]"
+      max: "[bore_w / 2, casing_thickness + liner_thickness + bore_d]"
+  plan_hearth:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_fp"
+    args:
+      min: "[-hearth_w / 2, outer_d]"
+      max: "[hearth_w / 2, hearth_front]"
+  plan_opening:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_fp"
+    args:
+      min: "[-opening_width / 2, casing_thickness]"
+      max: "[opening_width / 2, outer_d]"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-outer_w / 2 - combustible_clearance, -combustible_clearance]"
+      max: "[outer_w / 2 + combustible_clearance, (if has_fp then hearth_front else outer_d) + combustible_clearance]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, outer_d / 2]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "casing_lower"
+        material: "casing_material"
+        part: "Casing"
+      - geometry: "casing_upper"
+        material: "casing_material"
+        part: "Casing"
+      - geometry: "cap_round"
+        material: "cap_material"
+        part: "Cap"
+      - geometry: "cap_rect"
+        material: "cap_material"
+        part: "Cap"
+      - geometry: "void"
+        role: "void"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "casing_lower"
+        material: "casing_material"
+        part: "Casing"
+      - geometry: "casing_upper"
+        material: "casing_material"
+        part: "Casing"
+      - geometry: "cap_round"
+        material: "cap_material"
+        part: "Cap"
+      - geometry: "cap_rect"
+        material: "cap_material"
+        part: "Cap"
+      - geometry: "liner_round"
+        material: "liner_material"
+        part: "Flue liner"
+      - geometry: "liner_rect"
+        material: "liner_material"
+        part: "Flue liner"
+      - geometry: "hearth"
+        material: "hearth_material"
+        part: "Hearth"
+      - geometry: "inset_shell"
+        material: "inset_material"
+        part: "Firebox"
+      - geometry: "void"
+        role: "void"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "casing_lower"
+        material: "casing_material"
+        part: "Casing"
+      - geometry: "casing_upper"
+        material: "casing_material"
+        part: "Casing"
+      - geometry: "cap_round"
+        material: "cap_material"
+        part: "Cap"
+      - geometry: "cap_rect"
+        material: "cap_material"
+        part: "Cap"
+      - geometry: "liner_round"
+        material: "liner_material"
+        part: "Flue liner"
+      - geometry: "liner_rect"
+        material: "liner_material"
+        part: "Flue liner"
+      - geometry: "hearth"
+        material: "hearth_material"
+        part: "Hearth"
+      - geometry: "inset_shell"
+        material: "inset_material"
+        part: "Firebox"
+      - geometry: "void"
+        role: "void"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_casing"
+        class: "cut"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_casing"
+        class: "cut"
+      - geometry: "plan_flue_round"
+        class: "projected"
+      - geometry: "plan_flue_rect"
+        class: "projected"
+      - geometry: "plan_hearth"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_casing"
+        class: "cut"
+      - geometry: "plan_flue_round"
+        class: "cut"
+      - geometry: "plan_flue_rect"
+        class: "cut"
+      - geometry: "plan_bore_round"
+        class: "cut"
+      - geometry: "plan_bore_rect"
+        class: "cut"
+      - geometry: "plan_opening"
+        class: "projected"
+      - geometry: "plan_hearth"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  hosts:
+    - "IfcSlab"
+    - "IfcRoof"
+    - "IfcCovering"
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to each floor and the roof it passes)"
+    note: "The void is the outer outline of the casing from the base to the roof surface, so the cut in the floors and the roof meets the casing exactly with no gap."
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the casing width at its back face, on the base level; y points to the front (the fireplace side)."
+  clearance: "plan_clearance (warning zone, annotation; not exported as geometry)"
+handles:
+  - parameter: "height_above_roof"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, outer_d / 2, stack_top]"
+    axis: "z"
+  - parameter: "opening_width"
+    view:
+      - "plan"
+      - "model"
+    at: "[opening_width / 2, outer_d, ht + opening_height / 2]"
+    axis: "x"
+    symmetric: true
+materials:
+  - "brick_masonry"
+  - "stainless_steel"
+  - "reinforced_concrete"
+  - "ceramic_tile"
+  - "steel"
+ifc:
+  class: "IfcChimney"
+  predefinedType: "USERDEFINED"
+  parameter_pset: "OPO_Parameters"

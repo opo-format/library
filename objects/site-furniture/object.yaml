@@ -1,11 +1,19 @@
 id: "site-furniture"
 name: "Site furniture (bench, bike rack, bollard, bin)"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P3"
 catalogue_id: "G-02"
-ifc:
-  class: "IfcFurniture"
-  predefinedType: "USERDEFINED"
+description: "Outdoor site furniture in five kinds: bench (seat on two end supports, optional backrest and armrests), bicycle rack (a row of inverted-U stands at a set spacing), bollard (a row of round posts), litter bin (body with lid) and planter box (open tray with walls). Plan shows the footprint of each unit. Sizes, spacings and clearances are illustrative design values, not maker or norm values; none is cited. Length, width and height at 0 use the typical value of the kind."
+tags:
+  - "site"
+  - "furniture"
+  - "bench"
+  - "bike rack"
+  - "bollard"
+  - "bin"
+  - "planter"
+template: "IfcFurniture"
 sheet:
   scope: "Bench, bicycle rack (stands with spacing), bollard, litter bin, planter box. Simple solids with the parameters that matter for layout."
   ifc: "IfcFurniture · USERDEFINED (`ObjectType` BENCH / BIKE_RACK / BOLLARD / BIN / PLANTER)"
@@ -15,3 +23,517 @@ sheet:
   rules: "Bike stand spacing and clear aisle ≥ project values (warning)."
   sizes: "Typical sizes per kind."
   lod: "Plan outline (low/medium) · 3D body (medium/high)."
+  not_in_scope:
+    - "maker catalogue sizes (to_verify: no source entered)"
+    - "ground fixing and foundations"
+    - "accessibility and clear-aisle checks against other objects"
+parameters:
+  kind:
+    type: "choice"
+    default: "bench"
+    label: "Kind"
+    group: "Type"
+    options:
+      - "bench"
+      - "bike_rack"
+      - "bollard"
+      - "bin"
+      - "planter"
+    option_labels:
+      bench: "Bench"
+      bike_rack: "Bicycle rack"
+      bollard: "Bollard"
+      bin: "Litter bin"
+      planter: "Planter box"
+  length:
+    type: "length"
+    default: 0
+    label: "Length"
+    group: "Size"
+    visible: "kind = \"bench\" or kind = \"bin\" or kind = \"planter\""
+    limits:
+      min: 0
+      max: 6
+    description: "0 uses the typical value of the kind (illustrative, to_verify): bench 1.8 m, bin 0.5 m, planter 1.2 m."
+  width:
+    type: "length"
+    default: 0
+    label: "Width (bollard: diameter)"
+    group: "Size"
+    limits:
+      min: 0
+      max: 3
+    description: "0 uses the typical value of the kind (illustrative, to_verify): bench 0.5 m, rack 0.5 m (hoop width), bollard 0.15 m, bin 0.5 m, planter 0.6 m."
+  height:
+    type: "length"
+    default: 0
+    label: "Height (bench: seat height)"
+    group: "Size"
+    limits:
+      min: 0
+      max: 2
+    description: "0 uses the typical value of the kind (illustrative, to_verify): bench seat 0.45 m, rack 0.85 m, bollard 0.9 m, bin 0.9 m, planter 0.6 m."
+  count:
+    type: "integer"
+    default: 1
+    label: "Number of units in the row"
+    group: "Row"
+    visible: "kind = \"bike_rack\" or kind = \"bollard\""
+    limits:
+      min: 1
+      max: 50
+    description: "Stands or bollards along the local x axis, centred on the insertion point."
+  spacing:
+    type: "length"
+    default: 1.0
+    label: "Spacing, centre to centre"
+    group: "Row"
+    visible: "kind = \"bike_rack\" or kind = \"bollard\""
+    limits:
+      min: 0.1
+      max: 5
+    description: "Bike stand spacing default 1.0 m, from the sheet; illustrative, to_verify."
+  min_spacing:
+    type: "length"
+    default: 0.7
+    label: "Smallest allowed stand spacing"
+    group: "Row"
+    visible: "kind = \"bike_rack\""
+    limits:
+      min: 0
+      max: 5
+    description: "Project value for the spacing check. 0.7 m is an illustrative default, to_verify."
+  clear_aisle:
+    type: "length"
+    default: 1.5
+    label: "Clear aisle beside the stands"
+    group: "Row"
+    visible: "kind = \"bike_rack\""
+    limits:
+      min: 0
+      max: 5
+    description: "Data for the layout; project value. 1.5 m is an illustrative default, to_verify."
+  backrest:
+    type: "boolean"
+    default: true
+    label: "Backrest"
+    group: "Bench"
+    visible: "kind = \"bench\""
+  back_height:
+    type: "length"
+    default: 0.4
+    label: "Backrest height above the seat"
+    group: "Bench"
+    visible: "kind = \"bench\" and backrest"
+    limits:
+      min: 0.1
+      max: 1.0
+    description: "Illustrative default, to_verify."
+  armrests:
+    type: "boolean"
+    default: false
+    label: "Armrests"
+    group: "Bench"
+    visible: "kind = \"bench\""
+  arm_height:
+    type: "length"
+    default: 0.2
+    label: "Armrest height above the seat"
+    group: "Bench"
+    visible: "kind = \"bench\" and armrests"
+    limits:
+      min: 0.05
+      max: 0.5
+  seat_thickness:
+    type: "length"
+    default: 0.04
+    label: "Seat thickness"
+    group: "Bench"
+    visible: "kind = \"bench\""
+    limits:
+      min: 0.01
+      max: 0.15
+  member:
+    type: "length"
+    default: 0.04
+    label: "Member size"
+    group: "Detail"
+    visible: "kind = \"bench\" or kind = \"bike_rack\" or kind = \"planter\""
+    limits:
+      min: 0.02
+      max: 0.15
+    description: "Backrest and armrest thickness, bike stand tube side, planter wall thickness (planter walls use at least 0.04 m). Illustrative."
+  frame_material:
+    type: "material"
+    default: "steel"
+    label: "Frame / body"
+    group: "Materials"
+    options: "materials"
+  surface_material:
+    type: "material"
+    default: "timber"
+    label: "Seat, back, arms and lid"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    is_row:
+      expr: "kind = \"bike_rack\" or kind = \"bollard\""
+    n: "if is_row then count else 1"
+    len: "if length > 0 then length else if kind = \"bench\" then 1.8 else if kind = \"planter\" then 1.2 else 0.5"
+    wid: "if width > 0 then width else if kind = \"bench\" then 0.5 else if kind = \"bike_rack\" then 0.5 else if kind = \"bollard\" then 0.15 else if kind = \"bin\" then 0.5 else 0.6"
+    hgt: "if height > 0 then height else if kind = \"bench\" then 0.45 else if kind = \"bike_rack\" then 0.85 else if kind = \"bollard\" then 0.9 else if kind = \"bin\" then 0.9 else 0.6"
+    t: "member"
+    wall_t: "max(member, 0.04)"
+    unit_x: "if kind = \"bike_rack\" then t else if kind = \"bollard\" then wid else len"
+    unit_y: "if kind = \"bollard\" then wid else wid"
+    xs: "for i in 0..(n - 1) return (i - (n - 1) / 2) * spacing"
+    back_t: "member"
+    has_back: "kind = \"bench\" and backrest"
+    arm_y1: "if has_back then wid / 2 - back_t else wid / 2"
+  checks:
+    stand_spacing:
+      expr: "kind != \"bike_rack\" or count = 1 or spacing >= min_spacing"
+      severity: "warning"
+      message: "The bike stand spacing is below the project minimum."
+    row_units_apart:
+      expr: "n = 1 or spacing > unit_x"
+      severity: "error"
+      message: "The units in the row overlap: the spacing is not larger than one unit."
+    bench_supports_fit:
+      expr: "kind != \"bench\" or (seat_thickness < hgt and len > 0.4 and wid > 0.2)"
+      severity: "error"
+      message: "The bench seat is too thick or too small for its supports."
+    rack_member_fits:
+      expr: "kind != \"bike_rack\" or (2 * t < wid and t < hgt)"
+      severity: "error"
+      message: "The bike stand tubes do not fit in the hoop."
+    planter_walls_fit:
+      expr: "kind != \"planter\" or (2 * wall_t < min(len, wid) and wall_t < hgt)"
+      severity: "error"
+      message: "The planter walls do not fit in its size."
+recipe:
+  bench_seat:
+    op: "box"
+    when: "kind = \"bench\""
+    args:
+      min: "[-len / 2, -wid / 2, hgt - seat_thickness]"
+      max: "[len / 2, wid / 2, hgt]"
+  bench_supports:
+    op: "for_each"
+    when: "kind = \"bench\""
+    args:
+      items: "[-1, 1]"
+      as: "s"
+      do: "box([s * (len / 2 - 0.1) - 0.03, -wid / 2 + 0.05, 0], [s * (len / 2 - 0.1) + 0.03, wid / 2 - 0.05, hgt - seat_thickness])"
+  bench_back:
+    op: "box"
+    when: "has_back"
+    args:
+      min: "[-len / 2, wid / 2 - back_t, hgt]"
+      max: "[len / 2, wid / 2, hgt + back_height]"
+  bench_arms:
+    op: "for_each"
+    when: "kind = \"bench\" and armrests"
+    args:
+      items: "[-1, 1]"
+      as: "s"
+      do: "box([if s < 0 then -len / 2 else len / 2 - t, -wid / 2, hgt], [if s < 0 then -len / 2 + t else len / 2, arm_y1, hgt + arm_height])"
+  rack_posts_left:
+    op: "for_each"
+    when: "kind = \"bike_rack\""
+    args:
+      items: "xs"
+      as: "x"
+      do: "box([x - t / 2, -wid / 2, 0], [x + t / 2, -wid / 2 + t, hgt - t])"
+  rack_posts_right:
+    op: "for_each"
+    when: "kind = \"bike_rack\""
+    args:
+      items: "xs"
+      as: "x"
+      do: "box([x - t / 2, wid / 2 - t, 0], [x + t / 2, wid / 2, hgt - t])"
+  rack_tops:
+    op: "for_each"
+    when: "kind = \"bike_rack\""
+    args:
+      items: "xs"
+      as: "x"
+      do: "box([x - t / 2, -wid / 2, hgt - t], [x + t / 2, wid / 2, hgt])"
+  bollards:
+    op: "for_each"
+    when: "kind = \"bollard\""
+    args:
+      items: "xs"
+      as: "x"
+      do: "cylinder([x, 0, 0], [x, 0, hgt], wid / 2)"
+  bin_body:
+    op: "box"
+    when: "kind = \"bin\""
+    args:
+      min: "[-len / 2 + 0.02, -wid / 2 + 0.02, 0]"
+      max: "[len / 2 - 0.02, wid / 2 - 0.02, hgt - 0.05]"
+  bin_lid:
+    op: "box"
+    when: "kind = \"bin\""
+    args:
+      min: "[-len / 2, -wid / 2, hgt - 0.05]"
+      max: "[len / 2, wid / 2, hgt]"
+  planter_base:
+    op: "box"
+    when: "kind = \"planter\""
+    args:
+      min: "[-len / 2, -wid / 2, 0]"
+      max: "[len / 2, wid / 2, wall_t]"
+  planter_long_walls:
+    op: "for_each"
+    when: "kind = \"planter\""
+    args:
+      items: "[-1, 1]"
+      as: "s"
+      do: "box([-len / 2, if s < 0 then -wid / 2 else wid / 2 - wall_t, wall_t], [len / 2, if s < 0 then -wid / 2 + wall_t else wid / 2, hgt])"
+  planter_short_walls:
+    op: "for_each"
+    when: "kind = \"planter\""
+    args:
+      items: "[-1, 1]"
+      as: "s"
+      do: "box([if s < 0 then -len / 2 else len / 2 - wall_t, -wid / 2 + wall_t, wall_t], [if s < 0 then -len / 2 + wall_t else len / 2, wid / 2 - wall_t, hgt])"
+  plan_box:
+    op: "rectangle"
+    plane: "xy"
+    when: "kind = \"bench\" or kind = \"bin\" or kind = \"planter\""
+    args:
+      min: "[-len / 2, -wid / 2]"
+      max: "[len / 2, wid / 2]"
+  plan_stands:
+    op: "for_each"
+    when: "kind = \"bike_rack\""
+    args:
+      items: "xs"
+      as: "x"
+      do: "rectangle([x - t / 2, -wid / 2], [x + t / 2, wid / 2])"
+  plan_bollards:
+    op: "for_each"
+    when: "kind = \"bollard\""
+    args:
+      items: "xs"
+      as: "x"
+      do: "circle([x, 0], wid / 2)"
+  plan_back:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_back"
+    args:
+      min: "[-len / 2, wid / 2 - back_t]"
+      max: "[len / 2, wid / 2]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "bench_seat"
+        material: "surface_material"
+        part: "Seat"
+      - geometry: "bench_supports"
+        material: "frame_material"
+        part: "Supports"
+      - geometry: "bench_back"
+        material: "surface_material"
+        part: "Back"
+      - geometry: "bench_arms"
+        material: "surface_material"
+        part: "Armrests"
+      - geometry: "rack_posts_left"
+        material: "frame_material"
+        part: "Stand posts left"
+      - geometry: "rack_posts_right"
+        material: "frame_material"
+        part: "Stand posts right"
+      - geometry: "rack_tops"
+        material: "frame_material"
+        part: "Stand tops"
+      - geometry: "bollards"
+        material: "frame_material"
+        part: "Bollards"
+      - geometry: "bin_body"
+        material: "frame_material"
+        part: "Body"
+      - geometry: "bin_lid"
+        material: "surface_material"
+        part: "Lid"
+      - geometry: "planter_base"
+        material: "frame_material"
+        part: "Base"
+      - geometry: "planter_long_walls"
+        material: "frame_material"
+        part: "Long walls"
+      - geometry: "planter_short_walls"
+        material: "frame_material"
+        part: "Short walls"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "bench_seat"
+        material: "surface_material"
+        part: "Seat"
+      - geometry: "bench_supports"
+        material: "frame_material"
+        part: "Supports"
+      - geometry: "bench_back"
+        material: "surface_material"
+        part: "Back"
+      - geometry: "bench_arms"
+        material: "surface_material"
+        part: "Armrests"
+      - geometry: "rack_posts_left"
+        material: "frame_material"
+        part: "Stand posts left"
+      - geometry: "rack_posts_right"
+        material: "frame_material"
+        part: "Stand posts right"
+      - geometry: "rack_tops"
+        material: "frame_material"
+        part: "Stand tops"
+      - geometry: "bollards"
+        material: "frame_material"
+        part: "Bollards"
+      - geometry: "bin_body"
+        material: "frame_material"
+        part: "Body"
+      - geometry: "bin_lid"
+        material: "surface_material"
+        part: "Lid"
+      - geometry: "planter_base"
+        material: "frame_material"
+        part: "Base"
+      - geometry: "planter_long_walls"
+        material: "frame_material"
+        part: "Long walls"
+      - geometry: "planter_short_walls"
+        material: "frame_material"
+        part: "Short walls"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "bench_seat"
+        material: "surface_material"
+        part: "Seat"
+      - geometry: "bench_supports"
+        material: "frame_material"
+        part: "Supports"
+      - geometry: "bench_back"
+        material: "surface_material"
+        part: "Back"
+      - geometry: "bench_arms"
+        material: "surface_material"
+        part: "Armrests"
+      - geometry: "rack_posts_left"
+        material: "frame_material"
+        part: "Stand posts left"
+      - geometry: "rack_posts_right"
+        material: "frame_material"
+        part: "Stand posts right"
+      - geometry: "rack_tops"
+        material: "frame_material"
+        part: "Stand tops"
+      - geometry: "bollards"
+        material: "frame_material"
+        part: "Bollards"
+      - geometry: "bin_body"
+        material: "frame_material"
+        part: "Body"
+      - geometry: "bin_lid"
+        material: "surface_material"
+        part: "Lid"
+      - geometry: "planter_base"
+        material: "frame_material"
+        part: "Base"
+      - geometry: "planter_long_walls"
+        material: "frame_material"
+        part: "Long walls"
+      - geometry: "planter_short_walls"
+        material: "frame_material"
+        part: "Short walls"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+      - geometry: "plan_stands"
+        class: "projected"
+      - geometry: "plan_bollards"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+      - geometry: "plan_stands"
+        class: "projected"
+      - geometry: "plan_bollards"
+        class: "projected"
+      - geometry: "plan_back"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+      - geometry: "plan_stands"
+        class: "projected"
+      - geometry: "plan_bollards"
+        class: "projected"
+      - geometry: "plan_back"
+        class: "projected"
+materials:
+  - "steel"
+  - "timber"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "if kind = \"bench\" then \"BENCH\" else if kind = \"bike_rack\" then \"BIKE_RACK\" else if kind = \"bollard\" then \"BOLLARD\" else if kind = \"bin\" then \"BIN\" else \"PLANTER\""
+  parameter_pset: "OPO_Parameters"
