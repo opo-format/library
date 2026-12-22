@@ -600,9 +600,15 @@ rules:
     ckind:
       expr: "for c in cidx return if cstraight[c] or csharp[c] then \"landing\" else if c <= 4 and [corner_1, corner_2, corner_3, corner_4][c] != \"same\" then [corner_1, corner_2, corner_3, corner_4][c] else (if corners = \"landings\" then \"landing\" else \"winders\")"
       note: "Landing or winders at each corner; a point in a straight line is always a landing."
+    cxb:
+      expr: "for c in cidx return if ckind[c] = \"winders\" then ce[c] * (1 + 2 * balance_steps / winders) else ce[c]"
+      note: "How far each flight would stop short of its corner point if the winders were balanced."
+    bal_ok:
+      expr: "if nc < 1 then true else sl[1] - cxb[1] > 0.000001 and sl[nseg] - cxb[nc] > 0.000001 and (nc < 2 or min(for c in 1..nc - 1 return sl[c + 1] - cxb[c] - cxb[c + 1]) > 0.000001)"
+      note: "True where the balanced steps of every corner fit on the straight pieces: the stops of two corners next to each other must leave some flight between them."
     bal:
-      expr: "balancing = \"linear\""
-      note: "Balanced winders are on."
+      expr: "balancing = \"linear\" and bal_ok"
+      note: "Balanced winders are on: asked for, and with room on the straight pieces. Without room the winders stay unbalanced, and the check `winder_balance_fit` says so."
     nwd:
       expr: "winders + (if bal then 2 * balance_steps else 0)"
       note: "Steps in each run of winders: the winders plus, when balanced, the steps before and after the corner that turn with them."
@@ -833,6 +839,9 @@ rules:
     winder_soffit_secs:
       expr: "for c in cidx return if bal and ckind[c] = \"winders\" then b_soffit[c] else winder_slabs[c]"
       note: "Sections of the soffit under each run of winders."
+    flights_ok:
+      expr: "min(for i in 1..nseg return if i > 1 and clink[i - 1] then (if fl[i] >= -0.000001 then 1 else 0) else (if fl[i] > 0 then 1 else 0)) = 1 and min(for i in 1..nseg return if i > 1 and clink[i - 1] then 1 else nf[i]) >= 1"
+      note: "True where every flight has room and a tread (the checks `flights_fit` and `flight_treads`). Where it is false the stair does not fit its walkline, and the soffit under the winders is left out instead of failing."
     winder_parts:
       expr: "flatten(for w in winder_steps return if bal and b_vi[w.c][w.j] then [{a: w.a, b: b_mid[w.c][w.j], top: w.b[1][3], split: true}, {a: b_mid[w.c][w.j], b: w.b, top: w.b[1][3], split: true}] else [{a: w.a, b: w.b, top: w.b[1][3], split: false}])"
       note: "Each winder step as one or, when the inner corner falls inside it, two parts."
@@ -892,6 +901,10 @@ rules:
     top_line: "[[end_pt[1] + (left_width * sn[nseg][1]), end_pt[2] + (left_width * sn[nseg][2])], [end_pt[1] + (-right_width * sn[nseg][1]), end_pt[2] + (-right_width * sn[nseg][2])]]"
     walk_points: "concatenate([walkline[1]], for i in 2..count(walkline) return walkline[i])"
   checks:
+    winder_balance_fit:
+      expr: "balancing != \"linear\" or bal_ok"
+      severity: "warning"
+      message: "The balanced steps do not fit on the straight pieces between the corners (or at the ends); the winders are drawn unbalanced. Use fewer balanced steps, fewer winders, a narrower stair or longer pieces."
     min_risers:
       expr: "risers >= 2"
       severity: "error"
@@ -1018,7 +1031,7 @@ recipe:
     args:
       items: "winder_soffit_secs"
       as: "w"
-      do: "if w = null then null else loft(w)"
+      do: "if w = null or not(flights_ok) then null else loft(w)"
     note: "A smooth slab under each run of winders, continuing the flight slabs on either side (proposal 0003)."
   flights:
     op: "for_each"
