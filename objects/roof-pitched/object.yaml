@@ -1,9 +1,9 @@
 id: "roof-pitched"
 name: "Pitched roof (shed, gable, hip, a slope for each edge)"
-version: "0.6.0"
+version: "0.7.0"
 status: "draft"
 priority: "P1"
-description: "Pitched roof over a closed boundary of straight edges: shed (one slope, on any boundary), gable (two slopes, ridge along the longer or a chosen side, rectangle), hip (on any boundary, optionally cut off flat at a height) or a slope for each edge (an angle for each edge in a list, 90° for a gable edge, optionally cut off flat). One slope angle, or the height of the ridge. Layers are measured square to the slope. The layers end at the eaves with a plumb cut (default) or a cut square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Holes are cut straight down through every layer (exact solid difference, proposal 0017) where all slopes are alike. Slopes of hip and per-edge roofs come from roof_planes (proposal 0034). Not done: a level edge cut, curved edges, holes on a roof with different slopes or a flat top, roofs that cut each other."
+description: "Pitched roof over a closed boundary of straight edges: shed (one slope, on any boundary), gable (two slopes, ridge along the longer or a chosen side, rectangle), hip (on any boundary, optionally cut off flat at a height) or a slope for each edge (an angle for each edge in a list, 90° for a gable edge, optionally cut off flat). One slope angle, or the height of the ridge. Layers are measured square to the slope. The layers end at the eaves with a plumb cut (default) or a cut square to the slope. The boundary is the outline of the eaves, seen from above, and lies on the top, core top, centre or bottom of the roof. Holes are given in plan and cut straight down through every layer (exact solid difference, proposal 0017); the area and volume taken out are counted slope by slope (overlap_area, proposal 0040), so a hole may lie across ridges, hips and a flat top. Slopes of hip and per-edge roofs come from roof_planes (proposal 0034). Not done: a level edge cut, curved edges, roofs that cut each other."
 tags:
 - "roof"
 - "pitched"
@@ -19,7 +19,6 @@ sheet:
   scope: "Shed (any boundary), gable (rectangle), hip (any boundary, flat cut-off) and a slope for each edge (any boundary, gable edges, flat cut-off), with layers, reference face, ridge and hip lines in plan and the area of each slope."
   not_in_scope:
   - "a gable edge that ends at an inward corner, and two edges in line with different slopes (roof_planes gives no roof there, proposal 0034)"
-  - "holes on a roof whose slopes differ or that has a flat top (refused by a check)"
   - "curved edges"
   - "a level edge cut; the square cut is made at eaves edges only (not at a gable edge, ridge or hip) and only trims the roof, never lengthens it; at a ridge or hip between slopes of different angle the layers meet with a small step, because each slope keeps its own thickness"
   - "roofs that cut each other"
@@ -311,9 +310,15 @@ rules:
     ridge_rise: "if form = \"shed\" then 0 else if general then max(append(for q in pieces return max(q.hz), 0)) else rise"
     top_z: "elevation_offset + (if reference = \"top\" then 0 else if reference = \"core_top\" then layer_start[core_index] else if reference = \"centre\" then total_thickness / 2 else total_thickness) / cos_pitch"
     bottom_z: "top_z - total_thickness / cos_pitch"
-    mixed_slopes: "general and (cut_height > 0 or count(index_of(for a in edge_slope_list return a != edge_slope_list[1], true)) > 0)"
+    hole_over:
+      expr: "for q in pieces return sum(append(for h in holes return overlap_area(q.pts, h), 0))"
+      note: "For every slope, the plan area of the holes that lies over it (overlap_area, proposal 0040)."
+    net_slope_areas:
+      expr: "for i in 1..count(pieces) return (plan_areas[i] - hole_over[i]) / pieces[i].cs"
+      note: "Area of each slope less its holes, measured on the slope."
+    net_slopes_area: "sum(net_slope_areas)"
     slopes_volume: "sum(for i in 1..count(pieces) return plan_areas[i] * total_thickness / pieces[i].cs)"
-    roof_volume: "slopes_volume - holes_area * total_thickness / cos_pitch - cut_volume"
+    roof_volume: "slopes_volume - sum(for i in 1..count(pieces) return hole_over[i] * total_thickness / pieces[i].cs) - cut_volume"
     cut_low: "min(append(for q in pieces return q.z0 - total_thickness / q.cs, top_z - total_thickness / cos_pitch)) - 1"
     cut_high: "max(append(for q in pieces return q.z0 + max(q.hz), top_z)) + 1"
   checks:
@@ -345,10 +350,6 @@ rules:
       expr: "form != \"by_edge\" or slope_mode = \"angle\""
       severity: "error"
       message: "A roof with a slope for each edge is given by angles: set 'Slope given by' to Angle."
-    holes_one_slope:
-      expr: "not(mixed_slopes) or count(holes) = 0"
-      severity: "error"
-      message: "Holes are not done yet on a roof whose slopes differ or that has a flat top: the area and volume taken out would be wrong."
   rulesets: {}
 recipe:
   region:
@@ -516,7 +517,7 @@ ifc:
     Qto_RoofBaseQuantities:
       values:
         GrossArea: "slopes_area"
-        NetArea: "slopes_area - holes_area / cos_pitch"
+        NetArea: "net_slopes_area"
       from_geometry:
       - "ProjectedArea"
   material_layer_set:
