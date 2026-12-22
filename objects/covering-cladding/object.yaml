@@ -283,6 +283,8 @@ parameters:
     default: true
     label: "External"
     group: "Data"
+values:
+  batten_end_factor: {value: 1.5, status: illustrative, note: "A batten line at a panel joint is kept only when it is at least this many batten widths from each end of the run; illustrative design choice, not from a norm or a maker."}
 rules:
   derived:
     is_boards: "kind = \"boards\""
@@ -321,7 +323,7 @@ rules:
       note: "Every panel of the grid cut to the run, before the opening: k = 1."
     n_rail: "if is_boards and orientation = \"vertical\" then max(2, ceiling((run_height - batten_width) / batten_spacing - 0.000001) + 1) else 0"
     joint_lines:
-      expr: "if is_boards then [] else flatten(for j in 1..n_cols return if -run_length / 2 + j * pitch_u - gap / 2 > -run_length / 2 + 1.5 * batten_width and -run_length / 2 + j * pitch_u - gap / 2 < run_length / 2 - 1.5 * batten_width then [-run_length / 2 + j * pitch_u - gap / 2] else [])"
+      expr: "if is_boards then [] else flatten(for j in 1..n_cols return if -run_length / 2 + j * pitch_u - gap / 2 > -run_length / 2 + batten_end_factor * batten_width and -run_length / 2 + j * pitch_u - gap / 2 < run_length / 2 - batten_end_factor * batten_width then [-run_length / 2 + j * pitch_u - gap / 2] else [])"
       note: "The vertical joints of the first row. A batten stands behind each, centred on it and wider than the joint, so the panels on both sides of the joint rest on the same batten and the whole cladding is one connected piece."
     bat_lines: "concatenate([-run_length / 2 + batten_width / 2], joint_lines, [run_length / 2 - batten_width / 2])"
     bat_m: "for i in 1..(count(bat_lines) - 1) return max(1, ceiling((bat_lines[i + 1] - bat_lines[i]) / batten_spacing - 0.000001))"

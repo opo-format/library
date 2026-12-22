@@ -174,16 +174,38 @@ parameters:
     label: "Seat, back, arms and lid"
     group: "Materials"
     options: "materials"
+values:
+  typical_length_bench: {value: 1.8, status: to_verify, note: "Typical length of a bench, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  typical_length_planter: {value: 1.2, status: to_verify, note: "Typical length of a planter, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  typical_length_other: {value: 0.5, status: to_verify, note: "Typical length of a bike stand, bollard or bin, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  typical_width_bench: {value: 0.5, status: to_verify, note: "Typical width (depth) of a bench, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  typical_width_bike_rack: {value: 0.5, status: to_verify, note: "Typical hoop width of a bike stand, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  typical_width_bollard: {value: 0.15, status: to_verify, note: "Typical diameter of a bollard, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  typical_width_bin: {value: 0.5, status: to_verify, note: "Typical width of a bin, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  typical_width_planter: {value: 0.6, status: to_verify, note: "Typical width of a planter, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  typical_height_bench: {value: 0.45, status: to_verify, note: "Typical seat height of a bench, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  typical_height_bike_rack: {value: 0.85, status: to_verify, note: "Typical height of a bike stand, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  typical_height_bollard: {value: 0.9, status: to_verify, note: "Typical height of a bollard, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  typical_height_bin: {value: 0.9, status: to_verify, note: "Typical height of a bin, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  typical_height_planter: {value: 0.6, status: to_verify, note: "Typical height of a planter, used when the size is left at 0; no maker table or norm is entered. Check against a maker catalogue or the project."}
+  planter_wall_min: {value: 0.04, status: illustrative, note: "Thinnest planter wall (the member size is used when it is larger); illustrative size, no maker table entered."}
+  bench_min_length: {value: 0.4, status: illustrative, note: "Shortest bench the check accepts as able to hold its supports; illustrative size, no maker table entered."}
+  bench_min_width: {value: 0.2, status: illustrative, note: "Narrowest bench the check accepts as able to hold its supports; illustrative size, no maker table entered."}
+  bench_leg_end_inset: {value: 0.1, status: illustrative, note: "Distance from the bench end to the centre of a support; illustrative size, no maker table entered."}
+  bench_leg_half_width: {value: 0.03, status: illustrative, note: "Half the width of a bench support; illustrative size, no maker table entered."}
+  bench_leg_side_inset: {value: 0.05, status: illustrative, note: "Distance from the bench side to the edge of a support; illustrative size, no maker table entered."}
+  bin_wall_inset: {value: 0.02, status: illustrative, note: "Distance from the lid outline to the body of a bin; illustrative size, no maker table entered."}
+  bin_lid_thickness: {value: 0.05, status: illustrative, note: "Thickness of the lid of a bin; illustrative size, no maker table entered."}
 rules:
   derived:
     is_row:
       expr: "kind = \"bike_rack\" or kind = \"bollard\""
     n: "if is_row then count else 1"
-    len: "if length > 0 then length else if kind = \"bench\" then 1.8 else if kind = \"planter\" then 1.2 else 0.5"
-    wid: "if width > 0 then width else if kind = \"bench\" then 0.5 else if kind = \"bike_rack\" then 0.5 else if kind = \"bollard\" then 0.15 else if kind = \"bin\" then 0.5 else 0.6"
-    hgt: "if height > 0 then height else if kind = \"bench\" then 0.45 else if kind = \"bike_rack\" then 0.85 else if kind = \"bollard\" then 0.9 else if kind = \"bin\" then 0.9 else 0.6"
+    len: "if length > 0 then length else if kind = \"bench\" then typical_length_bench else if kind = \"planter\" then typical_length_planter else typical_length_other"
+    wid: "if width > 0 then width else if kind = \"bench\" then typical_width_bench else if kind = \"bike_rack\" then typical_width_bike_rack else if kind = \"bollard\" then typical_width_bollard else if kind = \"bin\" then typical_width_bin else typical_width_planter"
+    hgt: "if height > 0 then height else if kind = \"bench\" then typical_height_bench else if kind = \"bike_rack\" then typical_height_bike_rack else if kind = \"bollard\" then typical_height_bollard else if kind = \"bin\" then typical_height_bin else typical_height_planter"
     t: "member"
-    wall_t: "max(member, 0.04)"
+    wall_t: "max(member, planter_wall_min)"
     unit_x: "if kind = \"bike_rack\" then t else if kind = \"bollard\" then wid else len"
     unit_y: "if kind = \"bollard\" then wid else wid"
     xs: "for i in 0..(n - 1) return (i - (n - 1) / 2) * spacing"
@@ -200,7 +222,7 @@ rules:
       severity: "error"
       message: "The units in the row overlap: the spacing is not larger than one unit."
     bench_supports_fit:
-      expr: "kind != \"bench\" or (seat_thickness < hgt and len > 0.4 and wid > 0.2)"
+      expr: "kind != \"bench\" or (seat_thickness < hgt and len > bench_min_length and wid > bench_min_width)"
       severity: "error"
       message: "The bench seat is too thick or too small for its supports."
     rack_member_fits:
@@ -224,7 +246,7 @@ recipe:
     args:
       items: "[-1, 1]"
       as: "s"
-      do: "box([s * (len / 2 - 0.1) - 0.03, -wid / 2 + 0.05, 0], [s * (len / 2 - 0.1) + 0.03, wid / 2 - 0.05, hgt - seat_thickness])"
+      do: "box([s * (len / 2 - bench_leg_end_inset) - bench_leg_half_width, -wid / 2 + bench_leg_side_inset, 0], [s * (len / 2 - bench_leg_end_inset) + bench_leg_half_width, wid / 2 - bench_leg_side_inset, hgt - seat_thickness])"
   bench_back:
     op: "box"
     when: "has_back"
@@ -270,13 +292,13 @@ recipe:
     op: "box"
     when: "kind = \"bin\""
     args:
-      min: "[-len / 2 + 0.02, -wid / 2 + 0.02, 0]"
-      max: "[len / 2 - 0.02, wid / 2 - 0.02, hgt - 0.05]"
+      min: "[-len / 2 + bin_wall_inset, -wid / 2 + bin_wall_inset, 0]"
+      max: "[len / 2 - bin_wall_inset, wid / 2 - bin_wall_inset, hgt - bin_lid_thickness]"
   bin_lid:
     op: "box"
     when: "kind = \"bin\""
     args:
-      min: "[-len / 2, -wid / 2, hgt - 0.05]"
+      min: "[-len / 2, -wid / 2, hgt - bin_lid_thickness]"
       max: "[len / 2, wid / 2, hgt]"
   planter_base:
     op: "box"
