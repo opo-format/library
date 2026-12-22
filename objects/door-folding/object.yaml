@@ -1,6 +1,6 @@
 id: "door-folding"
 name: "Folding door"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P3"
 catalogue_id: "O-05"
@@ -238,13 +238,17 @@ recipe:
     args:
       min: "[-opening_width / 2, 0]"
       max: "[opening_width / 2, opening_height]"
-  void:
+  void_opening:
     op: "extrude"
     args:
       profile: "opening"
       from: "void_from"
       to: "host.face_front - seat_y + mm(10)"
-    note: "The hole is the same for every fold angle."
+  void:
+    op: "union"
+    args:
+      items: "[void_opening, box([-opening_width / 2, -t - mm(10), opening_height - mm(1)], [opening_width / 2, t + mm(10), opening_height + track_height])]"
+    note: "The hole is the same for every fold angle. It includes the pocket the head track sits in, so the track and the wall never share space."
   track:
     op: "box"
     args:
