@@ -675,6 +675,11 @@ slots:
     type: "holes"
     default: []
     description: "Openings of this placed wall, of any size and place (proposal 0029): a list of `{id, outline}` with the outline a closed shape of points `[u, v]` in metres, u along the baseline from its start (developed round corners), v up from the base. A door opening of 0.9 x 2.1 m at 1.37 m from the start is `[{outline: [[1.37, 0], [2.27, 0], [2.27, 2.1], [1.37, 2.1]]}]`. The panels it crosses are cut to its edge, the members inside it are left out and the members it crosses are shortened with square ends. A hole stays where it is when the module changes. The opening has no door in it: place a door object at the hole. On a wall that is a polygon (a gable, a sloping or leaning front) the outline is in the frame of the face (proposal 0032): u horizontal in the plane of the face and v up the slope, in metres from the lower left corner of the face's bounding box (on a leaning face v is the distance up the slope, not the height). The part of a hole outside the polygon is cut off; a hole with nothing left inside it is not used. A hole wholly inside one cell leaves that cell's panel whole for now (the panel object takes one outline, no voids). Empty by default: the wall is the same as without the slot."
+values:
+  min_glass_between: {value: 0.01, status: illustrative, note: "Least clear width of glass between two members (a column between mullions, a row between transoms, a vision zone between a spandrel and a transom); illustrative, not from a norm."}
+  min_vision_height: {value: 0.3, status: illustrative, note: "Least height left for the vision zone of a storey above the spandrel (check limit); illustrative, not from a norm."}
+  max_lean: {value: 80, status: illustrative, note: "Largest lean from the vertical (degrees) a straight run is accepted at (check limit); illustrative, not from a norm."}
+  max_outside_turn: {value: 150, status: illustrative, note: "Largest turn of an outside corner (degrees) the corner members are drawn for (check limit); illustrative, not from a norm."}
 rules:
   derived:
     is_face:
@@ -788,10 +793,10 @@ rules:
       expr: "for k in 1..count(run_lengths) return run_lengths[k] - (if k = 1 then edge_w_v / 2 else if corner_turns[k - 1].left then reach_outside else reach_inside) - (if k = count(run_lengths) then edge_w_v / 2 else if corner_turns[k].left then reach_outside else reach_inside)"
       note: "Length left in each straight run of the baseline once the members at its two ends have taken their share."
     min_column:
-      expr: "mullion_w + 0.01"
+      expr: "mullion_w + min_glass_between"
       note: "The narrowest column that still has glass between its mullions."
     min_row:
-      expr: "transom_w + 0.01"
+      expr: "transom_w + min_glass_between"
       note: "The lowest row that still has glass between its transoms."
     column_leftovers:
       expr: "if columns_mode != \"size\" then [] else flatten(for len in run_lengths return if columns_anchor = \"center\" then [modulo(len / 2 - column_size / 2 + 0.0001, column_size) - 0.0001, modulo(len / 2 + column_size / 2 + 0.0001, column_size) - 0.0001] else [modulo(len + 0.0001, column_size) - 0.0001])"
@@ -831,19 +836,19 @@ rules:
       severity: "warning"
       message: "A unit is higher than the transport and handling limit (illustrative, to_verify)."
     sections_fit:
-      expr: "rows_mode != \"sections\" or (lower_height > lower_spandrel + transom_w + 0.01 and height - lower_height > upper_spandrel + transom_w + 0.01)"
+      expr: "rows_mode != \"sections\" or (lower_height > lower_spandrel + transom_w + min_glass_between and height - lower_height > upper_spandrel + transom_w + min_glass_between)"
       severity: "error"
       message: "The wall is too low for the two parts: the lower part must be higher than its spandrel zone plus the transom width, and the upper part (the wall height less the lower part) higher than its spandrel zone plus the transom width."
     spandrel_fits:
-      expr: "rows_mode != \"storeys\" or spandrel_height < storey_height - 0.3"
+      expr: "rows_mode != \"storeys\" or spandrel_height < storey_height - min_vision_height"
       severity: "error"
       message: "The spandrel zone leaves no vision zone."
     top_storey_fits:
-      expr: "rows_mode != \"storeys\" or top_storey > spandrel_height + transom_w + 0.01"
+      expr: "rows_mode != \"storeys\" or top_storey > spandrel_height + transom_w + min_glass_between"
       severity: "error"
       message: "The top storey is too low for the spandrel zone: it must be higher than the spandrel zone plus the transom width, or the glass is gone. Lower the spandrel zone or make the wall higher."
     lean_fits:
-      expr: "is_face or lean = 0 or (count(surface.baseline) = 2 and abs(lean) < 80)"
+      expr: "is_face or lean = 0 or (count(surface.baseline) = 2 and abs(lean) < max_lean)"
       severity: "error"
       message: "A lean needs a baseline of one straight segment and an angle under 80 degrees. Build a leaning corner from one face per wall."
     runs_long_enough:
@@ -863,7 +868,7 @@ rules:
       severity: "warning"
       message: "A mullion or transom turned by an angle that is not a multiple of 90 degrees meets the glass and the other members at the box of its profile, so gaps are left at its corners."
     corner_turn_limit:
-      expr: "outside_turn <= 150"
+      expr: "outside_turn <= max_outside_turn"
       severity: "error"
       message: "An outside corner turns by more than 150 degrees; the corner post would reach too far along the faces."
 recipe:

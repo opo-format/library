@@ -180,6 +180,8 @@ parameters:
     label: "Fixing brackets"
     group: "Materials"
     options: "materials"
+values:
+  wall_line_extension: {value: 0.1, status: illustrative, note: "How far the reference line of the wall face runs past the fins at each end (plan symbol only)."}
 rules:
   derived:
     is_vertical: "orientation = \"vertical\""
@@ -282,8 +284,8 @@ recipe:
     op: "line"
     plane: "xy"
     args:
-      start: "[-run_length / 2 - 0.1, 0]"
-      end: "[run_length / 2 + 0.1, 0]"
+      start: "[-run_length / 2 - wall_line_extension, 0]"
+      end: "[run_length / 2 + wall_line_extension, 0]"
     note: "The wall face the fins stand on, as a reference line."
 representations:
   model.low:
