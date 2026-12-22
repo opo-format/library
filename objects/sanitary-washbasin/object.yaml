@@ -221,7 +221,7 @@ rules:
       note: "Lowest point of the basin body, or of the pedestal, for the knee-space check."
     water_z: "bowl_bottom - 0.05"
     connections:
-      expr: "[{from: [-0.1, 0, water_z], to: [-0.1, -0.05, water_z], d: water_size}, {from: [0.1, 0, water_z], to: [0.1, -0.05, water_z], d: water_size}, {from: [0, depth / 2, cavity_floor - 0.01], to: [0, depth / 2, bowl_bottom - 0.08], d: waste_size}]"
+      expr: "[{from: [-0.1, 0, water_z], to: [-0.1, -0.05, water_z], d: water_size}, {from: [0.1, 0, water_z], to: [0.1, -0.05, water_z], d: water_size}, {from: [0, depth / 2, bowl_bottom], to: [0, depth / 2, bowl_bottom - 0.08], d: waste_size}]"
       note: "Cold and hot water stubs through the wall at 0.2 m centres (illustrative), and the waste below the bowl."
   checks:
     bowl_in_body:
@@ -293,12 +293,20 @@ recipe:
     args:
       geometry: "vessel_turned"
       by: "[0, depth / 2, 0]"
+  drain_hole:
+    op: "cylinder"
+    when: "not(is_round)"
+    args:
+      start: "[0, depth / 2, bowl_bottom - 0.01]"
+      end: "[0, depth / 2, rim_height + 0.01]"
+      radius: "waste_size / 2"
+    note: "The drain hole in the basin floor; the waste pipe starts under it."
   basin_box:
     op: "difference"
     when: "not(is_round)"
     args:
       a: "[body_box]"
-      b: "[cavity_box]"
+      b: "[cavity_box, drain_hole]"
   basin:
     op: "union"
     args:
@@ -308,7 +316,7 @@ recipe:
     when: "basin_type = \"pedestal\""
     args:
       min: "[-pedestal_width / 2, 0.03, 0]"
-      max: "[pedestal_width / 2, 0.03 + pedestal_depth, bowl_bottom + 0.001]"
+      max: "[pedestal_width / 2, 0.03 + pedestal_depth, bowl_bottom]"
   mixer:
     op: "union"
     when: "has_taps"
