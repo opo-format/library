@@ -1,0 +1,220 @@
+id: "space"
+name: "Space (room or area)"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+description: "A room or area drawn by its boundary: a closed outline in plan (holes allowed), a height and a level. Its body is the outline extruded from the storey level up to the height. Area, perimeter and volume are derived from the outline, never stored; a label in plan can read them. Name, usage and finish are text. Finding the outline from the surrounding walls is the application's work. The height is an illustrative default, not a norm value."
+tags:
+  - "space"
+  - "room"
+  - "area"
+template: "IfcSpace"
+references:
+  - ref: "ifc-4.3-add2-ifcspace"
+    role: "IFC parameters"
+    used: "Class, predefined type INTERNAL, LongName, and the space quantities."
+sheet:
+  scope: "A room or area from its outline, a height and a level, for hatching and for labels that give its name, area and perimeter."
+  not_in_scope:
+    - "finding the outline from walls (the application's work)"
+    - "boundaries between spaces and walls (IfcRelSpaceBoundary)"
+    - "occupancy, heating and cooling loads"
+  ifc: "IfcSpace · INTERNAL"
+  based_on: "— · IFC."
+  inputs: "Boundary (closed, planar) · optional holes · level."
+  parameters: "`label` (name) · `usage` · `finish` · `height` · `elevation_offset` (offset from the storey)."
+  rules: "Derived, not stored: `gross_area`, `net_area` (gross area less holes), `perimeter`, `gross_volume`, `net_volume`. The height must be above zero; the boundary must have an area."
+  lod: "Plan: the outline · model: the outline extruded to the height."
+parameters:
+  label:
+    type: "text"
+    default: ""
+    label: "Name"
+    group: "Data"
+    description: "Name shown in plan (IFC LongName), for example 'Kitchen'."
+  usage:
+    type: "text"
+    default: ""
+    label: "Usage"
+    group: "Data"
+    description: "Use of the space, as free text, for example 'Bedroom'."
+  finish:
+    type: "text"
+    default: ""
+    label: "Finish"
+    group: "Data"
+    description: "Floor, wall or ceiling finish, as free text."
+  height:
+    type: "length"
+    default: 2.7
+    label: "Height"
+    group: "Geometry"
+    limits:
+      min: 0.1
+      max: 50
+    description: "Height of the space above its floor level. An illustrative default, not a norm value."
+  elevation_offset:
+    type: "length"
+    default: 0.0
+    label: "Offset from storey"
+    group: "Geometry"
+    limits:
+      min: -20
+      max: 20
+    description: "Height of the floor of the space above the storey elevation."
+slots:
+  boundary:
+    type: "curve_loop"
+    plane: "xy"
+    default: [[0.0, 0.0], [6.0, 0.0], [6.0, 4.0], [0.0, 4.0]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Outline of the space in plan."
+  holes:
+    type: "curve_loop_list"
+    plane: "xy"
+    default: []
+    rules:
+      inside: "boundary"
+    description: "Parts of the plan that are not part of the space, for example a shaft or a column."
+rules:
+  derived:
+    top_z: "elevation_offset + height"
+    bottom_z: "elevation_offset"
+    gross_area: "area(boundary)"
+    holes_area: "sum(append(for h in holes return area(h), 0))"
+    net_area: "gross_area - holes_area"
+    perimeter: "perimeter(boundary)"
+    gross_volume: "gross_area * height"
+    net_volume: "net_area * height"
+  checks:
+    height_positive:
+      expr: "height > 0"
+      severity: "error"
+      message: "The height must be above zero."
+    boundary_area:
+      expr: "area(boundary) > 0"
+      severity: "error"
+      message: "The boundary needs an area above zero."
+  rulesets: {}
+recipe:
+  region:
+    op: "difference"
+    plane: "xy"
+    args:
+      a: "region(boundary)"
+      b: "region(holes)"
+  body:
+    op: "extrude"
+    plane: "xy"
+    args:
+      profile: "region"
+      from: "bottom_z"
+      to: "top_z"
+  edges:
+    op: "boundary_curves"
+    plane: "xy"
+    args:
+      region: "region"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "edges"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "edges"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "edges"
+        class: "projected"
+host:
+  is_host: false
+  accepts: []
+  provides: {}
+  level: "Placed on a storey; z = 0 is the storey elevation and the floor of the space lies at the offset."
+handles:
+  - slot: "boundary"
+    kind: "points"
+    view:
+      - "plan"
+  - slot: "holes"
+    kind: "points"
+    view:
+      - "plan"
+materials: []
+ifc:
+  class: "IfcSpace"
+  predefinedType: "INTERNAL"
+  properties:
+    "bsi::ifc::prop::LongName": "label"
+  quantities:
+    Qto_SpaceBaseQuantities:
+      values:
+        Height: "height"
+        GrossPerimeter: "perimeter"
+        GrossFloorArea: "gross_area"
+        NetFloorArea: "net_area"
+        GrossVolume: "gross_volume"
+        NetVolume: "net_volume"
