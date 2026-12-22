@@ -1,6 +1,6 @@
 id: "door-sliding"
 name: "Sliding door"
-version: "0.2.0"
+version: "0.3.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-03"
@@ -94,6 +94,18 @@ parameters:
       min: 0.005
       max: 0.1
     description: "Working default, not a norm."
+  track_profile_kind:
+    type: "choice"
+    default: "box"
+    label: "Profile of the track"
+    group: "Track"
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (track height, leaf thickness plus 20 mm)"
+      drawn: "Drawn outline"
+    description: "A drawn section (lines and arcs, with holes) swept along the track. The track height and depth are then the size of the box around the outline."
   track_height:
     type: "length"
     default: 0.06
@@ -161,9 +173,34 @@ parameters:
     label: "Hardware material"
     group: "Materials"
     options: "materials"
-slots: {}
+slots:
+  track_section_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.03, -0.03], [0.03, -0.03], [0.03, 0.03], [-0.03, 0.03]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Section of the track (drawn), in metres: lines and arcs, or a circle. u is the depth (through the wall) and v the height; the size is the box around the true outline, centred on the track."
+  track_section_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "track_section_outline"
+    description: "Holes of the drawn track section: closed outlines inside it, lines and arcs."
 rules:
   derived:
+    track_drawn: "track_profile_kind = \"drawn\""
+    track_box:
+      expr: "bounds(track_section_outline)"
+      note: "The box around the true section (proposal 0016)."
+    th:
+      expr: "if track_drawn then track_box.size[2] else track_height"
+      note: "Height of the track: the drawn section's v extent, or the track height."
+    track_shift:
+      expr: "[-track_box.centre[1], -track_box.centre[2]]"
+      note: "Moves the drawn section so that the centre of its box is on the centre line of the track."
     opening_width: "nominal_width"
     opening_height: "nominal_height"
     bi: "leaves = \"two\""
@@ -251,15 +288,31 @@ recipe:
       to: "leaf_y1"
   track:
     op: "box"
+    when: "not(track_drawn)"
     args:
       min: "[track_x0, leaf_y0 - mm(10), floor_gap + leaf_height]"
-      max: "[track_x1, leaf_y1 + mm(10), floor_gap + leaf_height + track_height]"
+      max: "[track_x1, leaf_y1 + mm(10), floor_gap + leaf_height + th]"
+  track_section:
+    op: "union"
+    plane: "profile"
+    when: "track_drawn"
+    args:
+      items: "[move(difference(region(track_section_outline), for h in track_section_holes return region(h)), track_shift)]"
+    note: "The drawn section of the track in its own plane."
+  track_swept:
+    op: "sweep"
+    when: "track_drawn"
+    args:
+      profile: "track_section"
+      path: "[[track_x0, (leaf_y0 + leaf_y1) / 2, floor_gap + leaf_height + th / 2], [track_x1, (leaf_y0 + leaf_y1) / 2, floor_gap + leaf_height + th / 2]]"
+      roll: "0"
+    note: "The track as one sweep of the section along its length."
   track_outline:
     op: "rectangle"
     plane: "xz"
     args:
       min: "[track_x0, floor_gap + leaf_height]"
-      max: "[track_x1, floor_gap + leaf_height + track_height]"
+      max: "[track_x1, floor_gap + leaf_height + th]"
   pull:
     op: "box"
     args:
@@ -368,6 +421,10 @@ representations:
         material: "frame_material"
         part: "Track"
         category: "frame"
+      - geometry: "track_swept"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
   model.medium:
     context: "model"
     lod: "medium"
@@ -388,6 +445,10 @@ representations:
         part: "Leaf"
         category: "leaf"
       - geometry: "track"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+      - geometry: "track_swept"
         material: "frame_material"
         part: "Track"
         category: "frame"
@@ -418,6 +479,10 @@ representations:
         part: "Leaf"
         category: "leaf"
       - geometry: "track"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+      - geometry: "track_swept"
         material: "frame_material"
         part: "Track"
         category: "frame"
