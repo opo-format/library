@@ -67,6 +67,11 @@ IfcWall:
       optional: true
       default: []
       description: "Optional underside of the wall as points (s, h), like top_line (proposal 0024). Heights may be negative (a footing below the base). Empty: flat bottom at the wall base."
+    solids:
+      type: "solid_list"
+      optional: true
+      default: []
+      description: "Solids added to and subtracted from the wall, in order (proposal 0047): a list of {op, solid} with op \"add\" or \"subtract\" and solid an exact solid of straight-edged extrusions in the form `opo exact` writes, in the object's coordinates. Each works on the result of the ones before it. An empty list gives the object without the slot. The result is one solid; layers stay hatches and follow the subtracts, an added solid is one part of the core layer's material. An entry that cannot be used is reported with its position and left out."
   rules:
     derived:
       has_top_line: "count(top_line) >= 2"
@@ -445,6 +450,12 @@ IfcSlab:
         - "plumb"
         - "square"
         - "level"
+  slots:
+    solids:
+      type: "solid_list"
+      optional: true
+      default: []
+      description: "Solids added to and subtracted from the slab, in order (proposal 0047): a list of {op, solid} with op \"add\" or \"subtract\" and solid an exact solid of straight-edged extrusions in the form `opo exact` writes, in the object's coordinates. Each works on the result of the ones before it. An empty list gives the object without the slot. The result is one solid; layers stay hatches and follow the subtracts, an added solid is one part of the core layer's material. An entry that cannot be used is reported with its position and left out."
   rules:
     derived:
       cos_slope: "cos(slope_angle)"
@@ -6019,6 +6030,12 @@ IfcRoof:
       default: true
     reference:
       default: "top"
+  slots:
+    solids:
+      type: "solid_list"
+      optional: true
+      default: []
+      description: "Solids added to and subtracted from the roof, in order (proposal 0047): a list of {op, solid} with op \"add\" or \"subtract\" and solid an exact solid of straight-edged extrusions in the form `opo exact` writes, in the object's coordinates. Each works on the result of the ones before it. An empty list gives the object without the slot. The result is one solid; layers stay hatches and follow the subtracts, an added solid is one part of the core layer's material. An entry that cannot be used is reported with its position and left out."
   materials:
     - "bituminous_membrane"
 IfcReinforcingMesh:
