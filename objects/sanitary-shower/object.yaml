@@ -298,7 +298,7 @@ rules:
     head_from: "[head_x, 0, head_height]"
     head_to: "[head_x, 0.15, head_height]"
     mixer_to: "[head_x, 0.06, mixer_height]"
-    waste_from: "[if point_drain then drain_x else 0, if point_drain then drain_y else 0.04, tray_top]"
+    waste_from: "[if point_drain then drain_x else 0, if point_drain then drain_y else 0.04, tray_from]"
     waste_to: "[waste_from[1], waste_from[2], tray_from - 0.05]"
   checks:
     drain_in_tray:
@@ -398,19 +398,19 @@ recipe:
     op: "box"
     when: "drain = \"linear\""
     args:
-      min: "[-width / 2 + 0.05, 0.02, tray_top - 0.01]"
+      min: "[-width / 2 + 0.05, 0.02, tray_top]"
       max: "[width / 2 - 0.05, 0.02 + drain_size, tray_top + 0.002]"
   drain_point:
     op: "cylinder"
     when: "point_drain"
     args:
-      start: "[drain_x, drain_y, tray_top - 0.01]"
+      start: "[drain_x, drain_y, tray_top]"
       end: "[drain_x, drain_y, tray_top + 0.002]"
       radius: "drain_size / 2"
   head_pipe:
     op: "cylinder"
     args:
-      start: "[head_x, 0, mixer_height]"
+      start: "[head_x, 0, mixer_height + 0.04]"
       end: "head_from"
       radius: "0.01"
   head_arm:
@@ -422,8 +422,8 @@ recipe:
   head:
     op: "cylinder"
     args:
-      start: "[head_x, 0.15, head_height - 0.01]"
-      end: "[head_x, 0.15, head_height + 0.01]"
+      start: "[head_x, 0.15, head_height - 0.03]"
+      end: "[head_x, 0.15, head_height - 0.01]"
       radius: "head_size / 2"
   mixer:
     op: "cylinder"
