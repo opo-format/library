@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-FileCopyrightText: OPO format contributors
+# SPDX-License-Identifier: CC0-1.0
 """A wall is one solid; its layers are drawn, not modelled (decision 0028).
 
 Fails if a wall type or the wall archetype puts a layer geometry (`layer_solids`,
