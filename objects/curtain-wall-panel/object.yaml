@@ -36,8 +36,9 @@ parameters:
     label: "Glass unit thickness"
     group: "Panel"
     limits:
-      min: 0.006
+      min: 0.0
       max: 0.08
+    description: "0 gives each panel as one flat face with no thickness and no volume (proposal 0033), at the middle of the glass unit it would have."
   back_panel_thickness:
     type: "length"
     default: 0.1
@@ -143,6 +144,7 @@ rules:
 recipe:
   glass:
     op: "difference"
+    when: "glass_thickness > 0"
     args:
       a: "[loft([for p in outline return [p[1] + normal[1] * (glass_shift + glass_thickness / 2), p[2] + normal[2] * (glass_shift + glass_thickness / 2), p[3] + normal[3] * (glass_shift + glass_thickness / 2)], for p in outline return [p[1] + normal[1] * (glass_shift - glass_thickness / 2), p[2] + normal[2] * (glass_shift - glass_thickness / 2), p[3] + normal[3] * (glass_shift - glass_thickness / 2)]])]"
       b: "concatenate(for v in voids return [loft([for p in v return [p[1] + normal[1] * (glass_shift + glass_thickness / 2 + 0.05), p[2] + normal[2] * (glass_shift + glass_thickness / 2 + 0.05), p[3] + normal[3] * (glass_shift + glass_thickness / 2 + 0.05)], for p in v return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - 0.05), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - 0.05), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - 0.05)]])])"
@@ -153,6 +155,53 @@ recipe:
     args:
       a: "[loft([for p in outline return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap)], for p in outline return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness)]])]"
       b: "concatenate(for v in voids return [loft([for p in v return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap + 0.05), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap + 0.05), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap + 0.05)], for p in v return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness - 0.05), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness - 0.05), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness - 0.05)]])])"
+  face_region:
+    op: "polygon"
+    plane: "xy"
+    when: "glass_thickness = 0"
+    args:
+      points: "for k in 1..count(outline) return [us[k], vs[k]]"
+    note: "The outline in the cell's own u and v, to be placed in 3D as one face."
+  face_holes:
+    op: "for_each"
+    plane: "xy"
+    when: "glass_thickness = 0"
+    args:
+      items: "voids"
+      as: "v"
+      do: "polygon(for p in v return [p[1] * across[1] + p[2] * across[2] + p[3] * across[3], p[1] * vert[1] + p[2] * vert[2] + p[3] * vert[3]])"
+  face_flat:
+    op: "face"
+    when: "glass_thickness = 0"
+    args:
+      region: "face_region"
+      holes: "face_holes"
+    note: "One flat face with no thickness (proposal 0033), in the plane xy, normal +z."
+  face_pitched:
+    op: "rotate"
+    when: "glass_thickness = 0"
+    args:
+      geometry: "face_flat"
+      center: "[0, 0, 0]"
+      angle: "atan2(vert[3], vert[2] * across[1] - vert[1] * across[2])"
+      axis: "[1, 0, 0]"
+    note: "Turned about x so that its y axis lies along the cell's up axis."
+  face_turned:
+    op: "rotate"
+    when: "glass_thickness = 0"
+    args:
+      geometry: "face_pitched"
+      center: "[0, 0, 0]"
+      angle: "atan2(across[2], across[1])"
+      axis: "[0, 0, 1]"
+    note: "Turned about the vertical so that its x axis lies along the cell's across axis; its z axis is now the normal."
+  glass_face:
+    op: "move"
+    when: "glass_thickness = 0"
+    args:
+      geometry: "face_turned"
+      by: "for k in 1..3 return normal[k] * (outline[1][1] * normal[1] + outline[1][2] * normal[2] + outline[1][3] * normal[3] + glass_shift)"
+    note: "The panel as one face at the middle of the glass unit's place (glass_thickness 0): the same place the middle of the glass would be."
   plan_glass:
     op: "line"
     plane: "xy"
@@ -171,6 +220,9 @@ representations:
       - geometry: "glass"
         material: "glass_material"
         part: "Glazing"
+      - geometry: "glass_face"
+        material: "glass_material"
+        part: "Glazing"
       - geometry: "back"
         material: "back_material"
         part: "Back panel"
@@ -185,6 +237,9 @@ representations:
       - geometry: "glass"
         material: "glass_material"
         part: "Glazing"
+      - geometry: "glass_face"
+        material: "glass_material"
+        part: "Glazing"
       - geometry: "back"
         material: "back_material"
         part: "Back panel"
@@ -197,6 +252,9 @@ representations:
       targetView: "MODEL_VIEW"
     items:
       - geometry: "glass"
+        material: "glass_material"
+        part: "Glazing"
+      - geometry: "glass_face"
         material: "glass_material"
         part: "Glazing"
       - geometry: "back"
