@@ -293,6 +293,8 @@ parameters:
       - name: "SurfaceColour"
         measure: "IfcLabel"
     optional: false
+values:
+  pin_radius_share: {value: 0.4, status: illustrative, note: "Radius of a pivot pin as a share of the blade thickness; illustrative proportion, no maker table entered."}
 rules:
   derived:
     top: "sill_height + height"
@@ -338,7 +340,7 @@ rules:
     blade_idx: "for k in 1..n_blades return k"
     pins_on: "has_ends and pivot_pins and blade_profile != \"tube\""
     pin_cut: "if pins_on then pin_length else 0"
-    pin_r: "blade_thickness * 0.4"
+    pin_r: "blade_thickness * pin_radius_share"
     frame_ends:
       expr: "if horiz then [{x0: -w2, x1: -w2 + frame_width, z0: sill_height, z1: top}, {x0: w2 - frame_width, x1: w2, z0: sill_height, z1: top}] else [{x0: -w2, x1: w2, z0: sill_height, z1: sill_height + frame_width}, {x0: -w2, x1: w2, z0: top - frame_width, z1: top}]"
       note: "The end members: plates at the blade ends."

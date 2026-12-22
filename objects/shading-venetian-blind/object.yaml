@@ -238,6 +238,9 @@ parameters:
     label: "Material"
     group: "Materials"
     options: "materials"
+values:
+  c_slat_shoulder: {value: 0.55, status: illustrative, note: "Height of the first curve points of a C-shaped slat as a share of the slat rise; illustrative shape, not a maker profile."}
+  c_slat_crown: {value: 0.9, status: illustrative, note: "Height of the second curve points of a C-shaped slat as a share of the slat rise; illustrative shape, not a maker profile."}
 rules:
   derived:
     x0: "-width / 2"
@@ -259,7 +262,7 @@ rules:
     sw: "slat_width"
     ln: "if slat_profile = \"flat\" then 0 else slat_rise"
     slat_local:
-      expr: "if slat_profile = \"flat\" then [[-sw / 2, 0], [sw / 2, 0], [sw / 2, t], [-sw / 2, t]] else if slat_profile = \"C\" then [[-sw / 2, 0], [-sw / 3, ln * 0.55], [-sw / 6, ln * 0.9], [0, ln], [sw / 6, ln * 0.9], [sw / 3, ln * 0.55], [sw / 2, 0], [sw / 2, t], [sw / 3, ln * 0.55 + t], [sw / 6, ln * 0.9 + t], [0, ln + t], [-sw / 6, ln * 0.9 + t], [-sw / 3, ln * 0.55 + t], [-sw / 2, t]] else [[-sw / 2, 0], [-sw / 6, 0], [sw / 6, ln], [sw / 2, ln], [sw / 2, ln + t], [sw / 6, ln + t], [-sw / 6, t], [-sw / 2, t]]"
+      expr: "if slat_profile = \"flat\" then [[-sw / 2, 0], [sw / 2, 0], [sw / 2, t], [-sw / 2, t]] else if slat_profile = \"C\" then [[-sw / 2, 0], [-sw / 3, ln * c_slat_shoulder], [-sw / 6, ln * c_slat_crown], [0, ln], [sw / 6, ln * c_slat_crown], [sw / 3, ln * c_slat_shoulder], [sw / 2, 0], [sw / 2, t], [sw / 3, ln * c_slat_shoulder + t], [sw / 6, ln * c_slat_crown + t], [0, ln + t], [-sw / 6, ln * c_slat_crown + t], [-sw / 3, ln * c_slat_shoulder + t], [-sw / 2, t]] else [[-sw / 2, 0], [-sw / 6, 0], [sw / 6, ln], [sw / 2, ln], [sw / 2, ln + t], [sw / 6, ln + t], [-sw / 6, t], [-sw / 2, t]]"
       note: "Slat section as [across the slat, normal to it], before tilting. The section is centred on its width."
     slat_tilted: "for p in slat_local return [p[1] * cos(slat_angle) - p[2] * sin(slat_angle), p[1] * sin(slat_angle) + p[2] * cos(slat_angle)]"
     sy_min: "min(for p in slat_tilted return p[1])"
