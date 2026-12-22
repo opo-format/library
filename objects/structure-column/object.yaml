@@ -24,7 +24,7 @@ sheet:
   ifc: "IfcColumn · COLUMN (PILASTER for engaged columns)"
   based_on: "— · IFC profile definitions · profile library."
   inputs: "Insertion point and base · height (path) · level."
-  parameters: "`profile_kind`, size values and `profile_name` · `justification_h`, `justification_v` · `roll` · `start_cut`, `end_cut` · `material`."
+  parameters: "`profile_kind`, size values and `profile_name` · `justification_h`, `justification_v` · `roll` · `start_cut`, `end_cut` · `covered` and `covered_extension` (stepped top under a slab) · `material`."
   sizes: "Example profiles only (layers/profiles-examples.yaml), generic sizes."
   lod: "Plan: cut profile, hatched by material (low: outline) · elevation and section: member."
 
@@ -240,6 +240,15 @@ parameters:
     group: "Ends"
     visible: "end_cut = \"plane\""
     description: "z of the normal of the cut plane, in the member's coordinates; it points out of the member. Used only when the cut is a plane."
+  covered_extension:
+    type: "length"
+    default: 0.0
+    label: "Extra extension of the covered part"
+    group: "Placement"
+    limits:
+      min: 0
+      max: 2
+    description: "How much further the part of the section inside `covered` reaches past the end of the column, along the axis. 0 leaves the column as it is. With `covered` it makes a stepped top: a column only partly under a slab reaches the slab with the covered part and keeps its own height elsewhere."
   material:
     type: "material"
     default: "reinforced_concrete"
@@ -443,6 +452,11 @@ slots:
       closed: true
       non_self_intersecting: true
     description: "Closed outline of a drawn profile (profile_kind drawn), in metres: u across, v up. Lines and arcs, or a circle (proposal 0012). Justification and roll work from the box around the true outline."
+  covered:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    description: "The covered part of the section (for example the slab outline cut with the column section, found by the application): closed outlines in the profile's coordinates, u across, v up, the same as `outline`. Only the part inside the profile counts; a region that reaches past the section is clipped. Used with `covered_extension`; empty by default."
   holes:
     type: "curve_loop_list"
     plane: "profile"
@@ -492,6 +506,22 @@ rules:
       expr: "if end_cut = \"vertical\" then sqrt(seg_end[1] ** 2 + seg_end[2] ** 2) > 0.000001 * len_end else if end_cut = \"horizontal\" then abs(seg_end[3]) > 0.000001 * len_end else if end_cut = \"plane\" then sqrt(end_cut_nx ** 2 + end_cut_ny ** 2 + end_cut_nz ** 2) > 0 and ((end_cut_nx * seg_end[1] + end_cut_ny * seg_end[2] + end_cut_nz * seg_end[3])) / len_end / sqrt(end_cut_nx ** 2 + end_cut_ny ** 2 + end_cut_nz ** 2) >= 0.17364817766693041 else true"
       note: "False where the end cut cannot be made on this path (proposal 0008): a vertical cut on a vertical path, a horizontal cut on a path with no rise, a plane whose normal is more than 80 degrees from the outward direction of the axis, or a zero normal."
     end_cut_used: "if end_cut_ok then end_cut else \"square\""
+    has_cover: "covered_extension > 0 and count(covered) > 0"
+    has_cover_step: "has_cover and end_cut_used = \"square\""
+    has_cover_piece: "has_cover and end_cut_used != \"square\""
+    cover_dir: "for k in 1..3 return seg_end[k] / len_end"
+    covered_inside:
+      expr: "profile_kind = \"rectangle\" and sum(for h in covered return if bounds(h).min[1] >= cu - width / 2 - 0.000001 and bounds(h).max[1] <= cu + width / 2 + 0.000001 and bounds(h).min[2] >= cv - depth / 2 - 0.000001 and bounds(h).max[2] <= cv + depth / 2 + 0.000001 then 0 else 1) = 0"
+      note: "True where every covered outline lies inside a rectangular section, so that the covered area is the sum of their areas (outlines must not overlap each other)."
+    covered_volume:
+      expr: "if not(has_cover) then 0 else if covered_inside then sum(for h in covered return area(h)) * covered_extension else null"
+      note: "Volume of the extra piece above the column's own end (square end cut). Null where the covered outlines reach past the section or the section is not a rectangle: the solid itself is exact, only this quantity is left out rather than guessed."
+    cover_big: "2 * (profile_width + profile_height) + 1"
+    cover_end: "for k in 1..3 return p_end[k] + cover_dir[k] * covered_extension"
+    ext_path:
+      expr: "if has_cover then concatenate([if start_extension = 0 then path[1] else p_start], sublist(path, 2, count(path) - 2), [cover_end]) else path"
+      note: "Axis carried on to the end of the extra extension."
+    cutter_path: "[p_end, for k in 1..3 return cover_end[k] + cover_dir[k] * cover_big]"
     axis_path:
       expr: "if start_extension = 0 and end_extension = 0 then path else concatenate([p_start], sublist(path, 2, count(path) - 2), [p_end])"
       note: "Axis with the end extensions applied. Without extensions it is the path itself, lines and arcs as drawn; an extension needs a path given as a list of points (see the check extension_straight)."
@@ -552,7 +582,7 @@ recipe:
     args:
       items: "[if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else if profile_kind = \"drawn\" then move(difference(region(outline), for h in holes return region(h)), drawn_shift) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])])]"
     note: "Profile in its own plane: u across (left of travel), v up."
-  body:
+  body_main:
     op: "sweep"
     args:
       profile: "profile"
@@ -562,6 +592,80 @@ recipe:
       end_cut: "end_cut_used"
       start_cut_normal: "[start_cut_nx, start_cut_ny, start_cut_nz]"
       end_cut_normal: "[end_cut_nx, end_cut_ny, end_cut_nz]"
+  covered_union:
+    op: "union"
+    plane: "profile"
+    when: "has_cover"
+    args:
+      items: "for h in covered return region(h)"
+  uncovered_part:
+    op: "difference"
+    plane: "profile"
+    when: "has_cover_piece"
+    args:
+      a: "[profile]"
+      b: "[covered_union]"
+  covered_part:
+    op: "difference"
+    plane: "profile"
+    when: "has_cover_piece"
+    args:
+      a: "[profile]"
+      b: "[uncovered_part]"
+    note: "The covered region clipped to the section: profile minus (profile minus region). Gives the area of the extra volume."
+  cutter_profile:
+    op: "difference"
+    plane: "profile"
+    when: "has_cover_step"
+    args:
+      a: "[rectangle([cu - cover_big, cv - cover_big], [cu + cover_big, cv + cover_big])]"
+      b: "[covered_union]"
+    note: "Everything round the profile except the covered region: it reaches past the profile's edges so that the cut never meets a side face edge on."
+  cover_ext_body:
+    op: "sweep"
+    when: "has_cover_step"
+    args:
+      profile: "profile"
+      path: "ext_path"
+      roll: "roll"
+      start_cut: "start_cut_used"
+      end_cut: "end_cut_used"
+      start_cut_normal: "[start_cut_nx, start_cut_ny, start_cut_nz]"
+      end_cut_normal: "[end_cut_nx, end_cut_ny, end_cut_nz]"
+    note: "The whole section carried on by the extra extension."
+  cover_cutter:
+    op: "sweep"
+    when: "has_cover_step"
+    args:
+      profile: "cutter_profile"
+      path: "cutter_path"
+      roll: "roll"
+      start_cut: "end_cut_used"
+      end_cut: "\"square\""
+      start_cut_normal: "[-end_cut_nx, -end_cut_ny, -end_cut_nz]"
+    note: "Takes the extra length away again from the part that is not covered, along the plane of the column's own end cut."
+  body_stepped:
+    op: "difference"
+    when: "has_cover_step"
+    args:
+      a: "[cover_ext_body]"
+      b: "[cover_cutter]"
+  cover_piece:
+    op: "sweep"
+    when: "has_cover_piece"
+    args:
+      profile: "covered_part"
+      path: "[p_end, cover_end]"
+      roll: "roll"
+      start_cut: "end_cut_used"
+      end_cut: "end_cut_used"
+      start_cut_normal: "[-end_cut_nx, -end_cut_ny, -end_cut_nz]"
+      end_cut_normal: "[end_cut_nx, end_cut_ny, end_cut_nz]"
+    note: "With a sloped or plane end cut the extra length is a second piece that meets the column along the plane of its end cut, because the engine cannot yet cut an already cut solid exactly. Square end cuts give one solid instead."
+  body:
+    op: "union"
+    args:
+      items: "[if has_cover_step then body_stepped else body_main, if has_cover_piece then cover_piece else null]"
   axis:
     op: "path3"
     args:
@@ -703,9 +807,9 @@ ifc:
       values:
         Length: "length"
         CrossSectionArea: "area"
-        GrossVolume: "area * length"
-        NetVolume: "area * length"
-        GrossWeight: "if density = null then null else area * length * density"
+        GrossVolume: "if covered_volume = null then null else area * length + covered_volume"
+        NetVolume: "if covered_volume = null then null else area * length + covered_volume"
+        GrossWeight: "if density = null or covered_volume = null then null else (area * length + covered_volume) * density"
       from_geometry:
         - "OuterSurfaceArea"
         - "GrossSurfaceArea"
