@@ -52,22 +52,22 @@ parameters:
     description: "Boards run the full length (horizontal) or full height (vertical) of the run; the subframe crosses them."
   run_length:
     type: "length"
-    default: 6.0
+    default: {value: 6.0, status: "illustrative", note: "Design choice. Stands in for the host wall until the object can read one."}
     label: "Run length"
     group: "Size"
     limits:
       min: 0.3
       max: 100
-    description: "Length of the wall face that is clad. Stands in for the host wall until the object can read one. Illustrative default, to_verify."
+    description: "Length of the wall face that is clad. Stands in for the host wall until the object can read one."
   run_height:
     type: "length"
-    default: 3.0
+    default: {value: 3.0, status: "illustrative", note: "Design choice. Stands in for the host wall until the object can read one."}
     label: "Run height"
     group: "Size"
     limits:
       min: 0.3
       max: 50
-    description: "Height of the clad zone. Stands in for the host wall until the object can read one. Illustrative default, to_verify."
+    description: "Height of the clad zone. Stands in for the host wall until the object can read one."
   base_height:
     type: "length"
     default: 0
@@ -78,34 +78,34 @@ parameters:
       max: 100
   module_u:
     type: "length"
-    default: 1.2
+    default: {value: 1.2, status: "to_verify", note: "Panel width: take it from a maker range of panel sizes."}
     label: "Panel or tile width (U)"
     group: "Layout"
     visible: "kind != \"boards\""
     limits:
       min: 0.05
       max: 4
-    description: "Size of one panel along the wall. Illustrative default, to_verify against a maker range."
+    description: "Size of one panel along the wall."
   module_v:
     type: "length"
-    default: 0.6
+    default: {value: 0.6, status: "to_verify", note: "Panel height: take it from a maker range of panel sizes."}
     label: "Panel or tile height (V)"
     group: "Layout"
     visible: "kind != \"boards\""
     limits:
       min: 0.05
       max: 4
-    description: "Size of one panel up the wall. Illustrative default, to_verify against a maker range."
+    description: "Size of one panel up the wall."
   board_width:
     type: "length"
-    default: 0.14
+    default: {value: 0.14, status: "to_verify", note: "Board width: take it from a maker range of boards."}
     label: "Board width"
     group: "Layout"
     visible: "kind = \"boards\""
     limits:
       min: 0.05
       max: 0.5
-    description: "Visible width of one board across its length. Illustrative default, to_verify."
+    description: "Visible width of one board across its length."
   joint:
     type: "choice"
     default: "open"
@@ -119,14 +119,14 @@ parameters:
       closed: "Closed joint (panels touch)"
   joint_width:
     type: "length"
-    default: 0.01
+    default: {value: 0.01, status: "to_verify", note: "Open joint width: take it from the panel maker's fixing data."}
     label: "Joint width"
     group: "Layout"
     visible: "joint = \"open\""
     limits:
       min: 0.002
       max: 0.05
-    description: "Gap between panels with an open joint. Illustrative default, to_verify."
+    description: "Gap between panels with an open joint."
   bond:
     type: "choice"
     default: "stack"
@@ -141,49 +141,48 @@ parameters:
       running: "Running bond (every second row offset by half a panel)"
   min_cut_width:
     type: "length"
-    default: 0.1
+    default: {value: 0.1, status: "illustrative", note: "Design choice for the warning on small cut panels."}
     label: "Smallest cut panel"
     group: "Layout"
     limits:
       min: 0.01
       max: 1
-    description: "A cut panel at an edge of the run, or at the opening, narrower than this gives a warning. Illustrative default, to_verify."
+    description: "A cut panel at an edge of the run, or at the opening, narrower than this gives a warning."
   panel_thickness:
     type: "length"
-    default: 0.008
+    default: {value: 0.008, status: "to_verify", note: "Panel thickness: take it from a maker range for the panel material."}
     label: "Panel thickness"
     group: "Construction"
     limits:
       min: 0.002
       max: 0.08
-    description: "Illustrative default, to_verify against a maker range."
   cavity:
     type: "length"
-    default: 0.04
+    default: {value: 0.04, status: "illustrative", note: "Design choice. The sheet lists cavity and subframe depth separately; here they are one value, to check against the sheet."}
     label: "Cavity and subframe depth"
     group: "Construction"
     limits:
       min: 0.01
       max: 0.4
-    description: "Distance from the wall face to the back of the panels. The subframe fills it, so this is also the depth of the battens. The sheet lists cavity and subframe depth separately; here they are one value (to_verify). Illustrative default."
+    description: "Distance from the wall face to the back of the panels. The subframe fills it, so this is also the depth of the battens. The sheet lists cavity and subframe depth separately; here they are one value."
   batten_width:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: "to_verify", note: "Batten width: take it from the subframe maker or the project's structural data."}
     label: "Batten width"
     group: "Construction"
     limits:
       min: 0.02
       max: 0.15
-    description: "Across the batten. Illustrative default, to_verify."
+    description: "Across the batten."
   batten_spacing:
     type: "length"
-    default: 0.6
+    default: {value: 0.6, status: "to_verify", note: "Largest batten spacing: take it from the panel maker's fixing data."}
     label: "Largest batten spacing"
     group: "Construction"
     limits:
       min: 0.2
       max: 1.5
-    description: "Battens (horizontal rails behind vertical boards) are spread evenly from one edge of the run to the other, no further apart than this. Illustrative default, to_verify."
+    description: "Battens (horizontal rails behind vertical boards) are spread evenly from one edge of the run to the other, no further apart than this."
   opening:
     type: "boolean"
     default: false
@@ -192,7 +191,7 @@ parameters:
     description: "Cut the cladding round one rectangular opening of the host wall (a window or a door)."
   opening_width:
     type: "length"
-    default: 1.2
+    default: {value: 1.2, status: "illustrative", note: "Design choice for a stand-in opening until the object can read the host's openings."}
     label: "Opening width"
     group: "Opening"
     visible: "opening"
@@ -202,7 +201,7 @@ parameters:
     description: "Clear width of the opening in the host wall. The cladding is cut to this outline, plus the returns."
   opening_height:
     type: "length"
-    default: 1.2
+    default: {value: 1.2, status: "illustrative", note: "Design choice for a stand-in opening until the object can read the host's openings."}
     label: "Opening height"
     group: "Opening"
     visible: "opening"
@@ -211,7 +210,7 @@ parameters:
       max: 20
   opening_sill:
     type: "length"
-    default: 0.9
+    default: {value: 0.9, status: "illustrative", note: "Design choice for a stand-in opening until the object can read the host's openings."}
     label: "Opening sill above host base"
     group: "Opening"
     visible: "opening"

@@ -60,26 +60,26 @@ parameters:
     description: "Preset sections, illustrative and not maker profiles. Skirting: square, chamfered, bullnose. Moulding: cove. Coping: square (flat) or pitched."
   height:
     type: "length"
-    default: 0.1
+    default: {value: 0.1, status: "to_verify", note: "Section height of the trim (skirting, moulding, coping edge): take it from the maker's profile data."}
     label: "Height"
     group: "Size"
     limits:
       min: 0.02
       max: 0.5
-    description: "Skirting and moulding: height of the section. Coping: thickness at the edges. Illustrative default (100 mm), to_verify against the maker."
+    description: "Skirting and moulding: height of the section. Coping: thickness at the edges."
   depth:
     type: "length"
-    default: 0.015
+    default: {value: 0.015, status: "to_verify", note: "How far the trim stands out from the wall face: take it from the maker's profile data."}
     label: "Depth from the wall"
     group: "Size"
     visible: "role != \"coping\""
     limits:
       min: 0.005
       max: 0.15
-    description: "How far the trim stands out from the wall face. Illustrative default (15 mm), to_verify."
+    description: "How far the trim stands out from the wall face."
   wall_thickness:
     type: "length"
-    default: 0.2
+    default: {value: 0.2, status: "illustrative", note: "Design choice: thickness of the wall or parapet under the coping."}
     label: "Wall thickness"
     group: "Coping"
     visible: "role = \"coping\""
@@ -89,24 +89,24 @@ parameters:
     description: "Thickness of the wall or parapet under the coping. The path is its centre line."
   overhang:
     type: "length"
-    default: 0.05
+    default: {value: 0.05, status: "to_verify", note: "The sheet gives 0.05 m (2 in) as the default; a minimum comes from the project or the maker's coping data, not from a norm in this library."}
     label: "Overhang each side"
     group: "Coping"
     visible: "role = \"coping\""
     limits:
       min: 0.0
       max: 0.2
-    description: "How far the coping projects past each face of the wall. The sheet gives 0.05 m (2 in) as the default; a minimum comes from the project, not from a norm in this library (to_verify)."
+    description: "How far the coping projects past each face of the wall."
   crown:
     type: "length"
-    default: 0.03
+    default: {value: 0.03, status: "illustrative", note: "Design choice for the fall of a pitched coping; check against the maker's coping data."}
     label: "Crown"
     group: "Coping"
     visible: "role = \"coping\" and profile = \"pitched\""
     limits:
       min: 0.0
       max: 0.15
-    description: "Extra height at the centre of a pitched coping, so rain falls to both sides. Illustrative default, to_verify."
+    description: "Extra height at the centre of a pitched coping, so rain falls to both sides."
   room_side:
     type: "choice"
     default: "left"
