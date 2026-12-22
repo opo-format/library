@@ -1,13 +1,22 @@
 id: "sanitary-washbasin"
 name: "Washbasin"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "F-04"
-ifc:
-  class: "IfcSanitaryTerminal"
-  predefinedType: "WASHHANDBASIN"
+description: "Washbasin in five types: wall-hung, pedestal, countertop, undercounter and vessel. A basin body with a bowl, one or three tap holes, an optional overflow, cold, hot and waste connections and a plan symbol with a front clearance zone. The accessible option adds a knee-space zone and checks the rim and knee heights against the accessibility rule set when one is active. All sizes are illustrative design values, not maker or norm values; none is cited."
+tags:
+  - "sanitary"
+  - "washbasin"
+  - "bathroom"
+template: "IfcSanitaryTerminal"
 sheet:
   scope: "Wall-hung, pedestal, semi-pedestal, countertop / undercounter / vessel basin; tap holes; optional vanity unit (nested F-08 base unit variant); mirror zone above (annotation)."
+  not_in_scope:
+    - "semi-pedestal basin, double basin and corner basin (later)"
+    - "vanity unit (nested F-08 base unit variant) and mirror zone (later)"
+    - "maker catalogue sizes and EN tap-hole spacings (to_verify: no source entered)"
+    - "taps of a vessel basin, which sit on the host worktop or wall"
   ifc: "IfcSanitaryTerminal · WASHHANDBASIN"
   based_on: "— · `accessibility` (ISO 21542 *(to verify)*; ADA rim ≤ 34\", knee ≥ 27\")."
   inputs: "Host wall; or host worktop for countertop types."
@@ -15,3 +24,601 @@ sheet:
   rules: "Rim height and knee clearance under `accessibility`."
   sizes: "EU widths 0.45–0.8 m in 50 mm steps *(typical maker range, to verify)* · US vanity tops 24\", 30\", 36\", 48\" *(typical, to verify)*."
   lod: "Plan: low outline · medium outline + bowl + tap · high from 3D."
+parameters:
+  basin_type:
+    type: "choice"
+    default: "wall_hung"
+    label: "Basin type"
+    group: "Type"
+    options:
+      - "wall_hung"
+      - "pedestal"
+      - "countertop"
+      - "undercounter"
+      - "vessel"
+    option_labels:
+      wall_hung: "Wall-hung"
+      pedestal: "Pedestal"
+      countertop: "Countertop"
+      undercounter: "Undercounter"
+      vessel: "Vessel"
+    description: "The sheet name of this choice is `type`. Countertop, undercounter and vessel basins sit on a worktop that another object (the host) provides; only the basin is drawn here. A vessel basin is round."
+  width:
+    type: "length"
+    default: 0.6
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 1.2
+    description: "Illustrative default, to_verify. For a vessel basin the diameter is the smaller of width and depth."
+  depth:
+    type: "length"
+    default: 0.45
+    label: "Depth, front to back"
+    group: "Size"
+    limits:
+      min: 0.25
+      max: 0.8
+    description: "Illustrative default, to_verify."
+  rim_height:
+    type: "length"
+    default: 0.85
+    label: "Rim height above the floor"
+    group: "Size"
+    limits:
+      min: 0.5
+      max: 1.1
+    description: "Illustrative default, to_verify. Top of the basin rim."
+  basin_height:
+    type: "length"
+    default: 0.2
+    label: "Basin body height"
+    group: "Size"
+    limits:
+      min: 0.08
+      max: 0.4
+    description: "Illustrative default, to_verify. From the underside of the basin to the rim."
+  bowl_depth:
+    type: "length"
+    default: 0.15
+    label: "Bowl depth"
+    group: "Size"
+    limits:
+      min: 0.05
+      max: 0.35
+    description: "Illustrative default, to_verify."
+  wall_thickness:
+    type: "length"
+    default: 0.025
+    label: "Basin wall thickness"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.08
+    description: "Illustrative default, to_verify."
+  tap_holes:
+    type: "choice"
+    default: "1"
+    label: "Tap holes"
+    group: "Taps"
+    options:
+      - "0"
+      - "1"
+      - "3"
+    description: "0: tap on the wall or worktop, none drawn; 1: a single mixer; 3: a spout and two handles. Ignored for a vessel basin."
+  deck:
+    type: "length"
+    default: 0.09
+    label: "Tap deck depth behind the bowl"
+    group: "Taps"
+    visible: "tap_holes != \"0\" and basin_type != \"vessel\""
+    limits:
+      min: 0.03
+      max: 0.25
+    description: "Illustrative default, to_verify."
+  handle_spacing:
+    type: "length"
+    default: 0.08
+    label: "Handle offset from the centre"
+    group: "Taps"
+    visible: "tap_holes = \"3\" and basin_type != \"vessel\""
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Illustrative default, to_verify. To be checked against the tap maker."
+  overflow:
+    type: "boolean"
+    default: true
+    label: "Overflow"
+    group: "Bowl"
+  accessible:
+    type: "boolean"
+    default: false
+    label: "Accessible (knee space)"
+    group: "Accessibility"
+    description: "Adds the knee-space zone to the plan and switches on the rim and knee checks when an accessibility rule set is active."
+  pedestal_width:
+    type: "length"
+    default: 0.2
+    label: "Pedestal width"
+    group: "Pedestal"
+    visible: "basin_type = \"pedestal\""
+    limits:
+      min: 0.1
+      max: 0.4
+    description: "Illustrative default, to_verify."
+  pedestal_depth:
+    type: "length"
+    default: 0.2
+    label: "Pedestal depth"
+    group: "Pedestal"
+    visible: "basin_type = \"pedestal\""
+    limits:
+      min: 0.1
+      max: 0.4
+    description: "Illustrative default, to_verify."
+  water_size:
+    type: "length"
+    default: 0.022
+    label: "Water connection outside diameter"
+    group: "Connections"
+    limits:
+      min: 0.008
+      max: 0.3
+    description: "Illustrative default, to_verify."
+  waste_size:
+    type: "length"
+    default: 0.04
+    label: "Waste connection outside diameter"
+    group: "Connections"
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Illustrative default, to_verify."
+  clearance_front:
+    type: "length"
+    default: 0.6
+    label: "Clearance in front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 3
+    description: "Project or maker value; illustrative default."
+  clearance_side:
+    type: "length"
+    default: 0.1
+    label: "Clearance at the sides"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 1
+    description: "Project or maker value; illustrative default."
+  symbol_code:
+    type: "text"
+    default: "WHB"
+    label: "Plan symbol code"
+    group: "Drawing"
+  basin_material:
+    type: "material"
+    default: "vitreous_china"
+    label: "Basin"
+    group: "Materials"
+    options: "materials"
+  tap_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Tap (stand-in for chrome)"
+    group: "Materials"
+    options: "materials"
+  connection_material:
+    type: "material"
+    default: "copper"
+    label: "Connections"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    is_round: "basin_type = \"vessel\""
+    has_taps: "tap_holes != \"0\" and not(is_round)"
+    bowl_bottom: "rim_height - basin_height"
+    cavity_floor: "rim_height - bowl_depth"
+    round_r: "min(width, depth) / 2"
+    deck_back: "if has_taps then deck else wall_thickness"
+    tap_y: "deck_back / 2"
+    underside:
+      expr: "if basin_type = \"pedestal\" then 0 else bowl_bottom"
+      note: "Lowest point of the basin body, or of the pedestal, for the knee-space check."
+    water_z: "bowl_bottom - 0.05"
+    connections:
+      expr: "[{from: [-0.1, 0, water_z], to: [-0.1, -0.05, water_z], d: water_size}, {from: [0.1, 0, water_z], to: [0.1, -0.05, water_z], d: water_size}, {from: [0, depth / 2, cavity_floor - 0.01], to: [0, depth / 2, bowl_bottom - 0.08], d: waste_size}]"
+      note: "Cold and hot water stubs through the wall at 0.2 m centres (illustrative), and the waste below the bowl."
+  checks:
+    bowl_in_body:
+      expr: "bowl_depth < basin_height"
+      severity: "error"
+      message: "The bowl is as deep as the basin body is high."
+    bowl_fits:
+      expr: "is_round or (2 * wall_thickness < width and wall_thickness + deck_back < depth - wall_thickness)"
+      severity: "error"
+      message: "The walls and the tap deck leave no room for a bowl."
+    above_floor:
+      expr: "bowl_bottom > 0"
+      severity: "error"
+      message: "The basin body reaches below the floor; lower the body height or raise the rim."
+    fits_storey:
+      expr: "rim_height < level.height"
+      severity: "warning"
+      message: "The rim is above the storey height."
+    accessible_rim:
+      expr: "not(accessible) or rules.accessibility = null or rules.accessibility.basin_rim_max = null or rim_height <= rules.accessibility.basin_rim_max"
+      severity: "warning"
+      message: "The rim is above the maximum of the active accessibility rule set."
+    accessible_knee:
+      expr: "not(accessible) or rules.accessibility = null or rules.accessibility.basin_knee_min = null or underside >= rules.accessibility.basin_knee_min"
+      severity: "warning"
+      message: "The knee space under the basin is lower than the minimum of the active accessibility rule set."
+    accessible_type:
+      expr: "not(accessible) or basin_type != \"pedestal\""
+      severity: "warning"
+      message: "A pedestal blocks the knee space; use a wall-hung or countertop basin for an accessible basin."
+  rulesets:
+    accessibility:
+      default: null
+      note: "No accessibility requirement by default. Layers activate one. The fields below are read when a rule set gives them; none of the shared rule sets has them yet (to_verify: ISO 21542 values, and the ADA rim and knee heights, are not entered)."
+      fields:
+        basin_rim_max: "length"
+        basin_knee_min: "length"
+recipe:
+  body_box:
+    op: "box"
+    when: "not(is_round)"
+    args:
+      min: "[-width / 2, 0, bowl_bottom]"
+      max: "[width / 2, depth, rim_height]"
+  cavity_box:
+    op: "box"
+    when: "not(is_round)"
+    args:
+      min: "[-width / 2 + wall_thickness, deck_back, cavity_floor]"
+      max: "[width / 2 - wall_thickness, depth - wall_thickness, rim_height + 0.01]"
+  vessel_profile:
+    op: "polygon"
+    plane: "xz"
+    when: "is_round"
+    args:
+      points: "[[0, bowl_bottom], [round_r, bowl_bottom], [round_r, rim_height], [round_r - wall_thickness, rim_height], [round_r - wall_thickness, cavity_floor], [0, cavity_floor]]"
+    note: "Half section of the round bowl, turned about the vertical axis."
+  vessel_turned:
+    op: "revolve"
+    when: "is_round"
+    args:
+      profile: "vessel_profile"
+      center: "[0, 0, 0]"
+      axis: "[0, 0, 1]"
+      angle: "360"
+  vessel:
+    op: "move"
+    when: "is_round"
+    args:
+      geometry: "vessel_turned"
+      by: "[0, depth / 2, 0]"
+  basin_box:
+    op: "difference"
+    when: "not(is_round)"
+    args:
+      a: "[body_box]"
+      b: "[cavity_box]"
+  basin:
+    op: "union"
+    args:
+      items: "[basin_box, vessel]"
+  pedestal:
+    op: "box"
+    when: "basin_type = \"pedestal\""
+    args:
+      min: "[-pedestal_width / 2, 0.03, 0]"
+      max: "[pedestal_width / 2, 0.03 + pedestal_depth, bowl_bottom + 0.001]"
+  mixer:
+    op: "union"
+    when: "has_taps"
+    args:
+      items: "[cylinder([0, tap_y, rim_height], [0, tap_y, rim_height + 0.1], 0.015), cylinder([0, tap_y, rim_height + 0.1], [0, tap_y + 0.1, rim_height + 0.1], 0.012)]"
+  handles:
+    op: "for_each"
+    when: "has_taps and tap_holes = \"3\""
+    args:
+      items: "[-1, 1]"
+      as: "k"
+      do: "cylinder([k * handle_spacing * 2, tap_y, rim_height], [k * handle_spacing * 2, tap_y, rim_height + 0.05], 0.014)"
+  overflow_slot:
+    op: "box"
+    when: "overflow and not(is_round)"
+    args:
+      min: "[-0.02, depth - wall_thickness - 0.004, rim_height - 0.06]"
+      max: "[0.02, depth - wall_thickness, rim_height - 0.04]"
+  stubs:
+    op: "for_each"
+    args:
+      items: "connections"
+      as: "c"
+      do: "cylinder(c.from, c.to, c.d / 2)"
+  plan_body:
+    op: "rectangle"
+    plane: "xy"
+    when: "not(is_round)"
+    args:
+      min: "[-width / 2, 0]"
+      max: "[width / 2, depth]"
+  plan_body_round:
+    op: "circle"
+    plane: "xy"
+    when: "is_round"
+    args:
+      center: "[0, depth / 2]"
+      radius: "round_r"
+  plan_bowl:
+    op: "rectangle"
+    plane: "xy"
+    when: "not(is_round)"
+    args:
+      min: "[-width / 2 + wall_thickness, deck_back]"
+      max: "[width / 2 - wall_thickness, depth - wall_thickness]"
+  plan_bowl_round:
+    op: "circle"
+    plane: "xy"
+    when: "is_round"
+    args:
+      center: "[0, depth / 2]"
+      radius: "round_r - wall_thickness"
+  plan_tap:
+    op: "circle"
+    plane: "xy"
+    when: "has_taps"
+    args:
+      center: "[0, tap_y]"
+      radius: "0.015"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2 - clearance_side, depth]"
+      max: "[width / 2 + clearance_side, depth + clearance_front]"
+  plan_knee:
+    op: "rectangle"
+    plane: "xy"
+    when: "accessible"
+    args:
+      min: "[-width / 2, 0]"
+      max: "[width / 2, depth]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, depth / 2]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "basin"
+        material: "basin_material"
+        part: "Basin"
+      - geometry: "pedestal"
+        material: "basin_material"
+        part: "Pedestal"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "basin"
+        material: "basin_material"
+        part: "Basin"
+      - geometry: "pedestal"
+        material: "basin_material"
+        part: "Pedestal"
+      - geometry: "mixer"
+        material: "tap_material"
+        part: "Tap"
+      - geometry: "handles"
+        material: "tap_material"
+        part: "Tap"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "basin"
+        material: "basin_material"
+        part: "Basin"
+      - geometry: "pedestal"
+        material: "basin_material"
+        part: "Pedestal"
+      - geometry: "mixer"
+        material: "tap_material"
+        part: "Tap"
+      - geometry: "handles"
+        material: "tap_material"
+        part: "Tap"
+      - geometry: "overflow_slot"
+        material: "basin_material"
+        part: "Overflow"
+      - geometry: "stubs"
+        material: "connection_material"
+        part: "Connections"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_body_round"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_body_round"
+        class: "projected"
+      - geometry: "plan_bowl"
+        class: "projected"
+      - geometry: "plan_bowl_round"
+        class: "projected"
+      - geometry: "plan_tap"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_knee"
+        class: "annotation"
+        role: "knee_space"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_body_round"
+        class: "projected"
+      - geometry: "plan_bowl"
+        class: "projected"
+      - geometry: "plan_bowl_round"
+        class: "projected"
+      - geometry: "plan_tap"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_knee"
+        class: "annotation"
+        role: "knee_space"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    wall_hung: "on_face: back of the basin on the wall face, rim at rim_height"
+    pedestal: "free: pedestal on the floor, back on the wall face"
+    countertop: "on a host worktop, rim at rim_height; the worktop is another object"
+    undercounter: "under a host worktop whose top is at rim_height"
+    vessel: "on a host worktop, rim at rim_height"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the back edge at floor level; y points away from the wall."
+  clearance: "plan_clearance (annotation zone, used for clash checks; not exported as geometry)"
+ports:
+  - name: "cold_water"
+    system_type: "DOMESTICCOLDWATER"
+    flow_direction: "SINK"
+    port_type: "PIPE"
+    nominal_size: "water_size"
+    position: "connections[1].to"
+    direction: "[0, -1, 0]"
+  - name: "hot_water"
+    system_type: "DOMESTICHOTWATER"
+    flow_direction: "SINK"
+    port_type: "PIPE"
+    nominal_size: "water_size"
+    position: "connections[2].to"
+    direction: "[0, -1, 0]"
+  - name: "waste"
+    system_type: "WASTEWATER"
+    flow_direction: "SOURCE"
+    port_type: "PIPE"
+    nominal_size: "waste_size"
+    position: "connections[3].to"
+    direction: "[0, 0, -1]"
+handles:
+  - parameter: "width"
+    view:
+      - "plan"
+      - "model"
+    at: "[width / 2, depth / 2, rim_height]"
+    axis: "x"
+    symmetric: true
+  - parameter: "rim_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, depth / 2, rim_height]"
+    axis: "z"
+materials:
+  - "vitreous_china"
+  - "stainless_steel"
+  - "copper"
+ifc:
+  class: "IfcSanitaryTerminal"
+  predefinedType: "\"WASHHANDBASIN\""
+  parameter_pset: "OPO_Parameters"
