@@ -1,19 +1,599 @@
 id: "shading-roller-shutter"
 name: "Roller shutter"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "S-04"
-ifc:
-  class: "IfcShadingDevice"
-  predefinedType: "SHUTTER"
+description: "Roller shutter on the outside of a window or door opening: a coil box above the opening, two guide rails and a curtain of slats that runs down from the box. The box is surface-mounted on the wall face, mounted on top of the window frame in the reveal, or built into the lintel (the box then cuts a recess in its host). The box size comes from the slat height, slat thickness and the opening height (wound curtain). The lowered parameter (0 open, 1 fully down) sets how far the curtain is drawn in 3D, plan and elevation; slats are drawn individually at high detail, with optional ventilation gaps. Defaults are illustrative design values, not maker or norm values; wind class is data only."
+tags:
+  - "shading"
+  - "roller-shutter"
+  - "shutter"
+  - "coil-box"
+template: "IfcShadingDevice"
+references:
+  - ref: "ifc-4.3-add2-ifcshadingdevice"
+    role: "IFC parameters"
+    used: "Class and the SHUTTER predefined type."
+  - ref: "en-13659"
+    role: "performance classes"
+    used: "Wind resistance class carried as data only; the standard sets no sizes."
 sheet:
   scope: "Roller shutter with a coil box (surface, top-mounted on the window frame, or built into the lintel), guide rails, slats (aluminium, PVC, steel), optional ventilation gaps. Shown fully or partly lowered."
   not_in_scope:
     - "drive mechanics"
+    - "guide rail channel profile (rails are solid bars; the curtain stops at the rail face)"
+    - "inspection cover and insulation of the box"
   ifc: "IfcShadingDevice · SHUTTER"
   based_on: "— · EN 13659 (roller shutters, including snow load resistance) · EN 12216."
   inputs: "Host window or door."
   parameters: "`box_type` surface | frame_top | lintel · `box_size` (derived from height and slat height *(maker table, to collect)*) · `slat_height` (common 37–55 mm) · `slat_thickness` · `guide_rail` width × depth · `lowered` (0–1) · `wind_class` (data)."
   rules: "Shared rules + frame-top box fits within the window head (check against the hosted window)."
   sizes: "Maker ranges *(to collect)*."
+  open_questions:
+    - "Frame-top box against the hosted window head: not checked against the window yet (the window is a separate object); only the opening height is checked."
+    - "Box size formula (wound curtain) is a geometric approximation; maker tables to collect."
+    - "Wind class values and EN 13659 class limits: to_verify."
   lod: "Medium: box, rails, curtain as a surface · high: slat lines and box section."
+parameters:
+  width:
+    type: "length"
+    default: 1.2
+    label: "Opening width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 6
+    description: "Width of the window or door opening the shutter covers. Illustrative default, to_verify against maker ranges."
+  height:
+    type: "length"
+    default: 1.4
+    label: "Opening height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 4
+    description: "Height of the opening the curtain covers. Illustrative default, to_verify against maker ranges."
+  sill_height:
+    type: "length"
+    default: 0.9
+    label: "Bottom above host base"
+    group: "Placement"
+    limits:
+      min: -5
+      max: 50
+  host_kind:
+    type: "choice"
+    default: "wall"
+    label: "Host"
+    group: "Placement"
+    options:
+      - "wall"
+    description: "A roller shutter sits on a wall opening."
+  box_type:
+    type: "choice"
+    default: "surface"
+    label: "Coil box"
+    group: "Box"
+    options:
+      - "surface"
+      - "frame_top"
+      - "lintel"
+    option_labels:
+      surface: "Surface: on the outside wall face, above the opening"
+      frame_top: "Frame top: on top of the window frame, inside the reveal (reduces the clear opening)"
+      lintel: "Lintel: built into the wall above the opening (cuts a recess in the host)"
+  axle_diameter:
+    type: "length"
+    default: 0.06
+    label: "Axle (winding shaft) diameter"
+    group: "Box"
+    limits:
+      min: 0.04
+      max: 0.15
+    description: "Illustrative default, to_verify against maker data sheets."
+  box_clearance:
+    type: "length"
+    default: 0.02
+    label: "Clearance round the wound curtain"
+    group: "Box"
+    limits:
+      min: 0.005
+      max: 0.08
+    description: "Illustrative default, to_verify against maker data sheets."
+  slat_height:
+    type: "length"
+    default: 0.045
+    label: "Slat height"
+    group: "Curtain"
+    limits:
+      min: 0.03
+      max: 0.08
+    description: "Common slat heights are about 37 to 55 mm; 45 mm here is an illustrative default, to_verify against maker data sheets."
+  slat_thickness:
+    type: "length"
+    default: 0.009
+    label: "Slat thickness"
+    group: "Curtain"
+    limits:
+      min: 0.004
+      max: 0.02
+    description: "Illustrative default, to_verify against maker data sheets."
+  ventilated:
+    type: "boolean"
+    default: false
+    label: "Ventilation gaps between slats"
+    group: "Curtain"
+  gap_height:
+    type: "length"
+    default: 0.008
+    label: "Ventilation gap height"
+    group: "Curtain"
+    visible: "ventilated"
+    limits:
+      min: 0.002
+      max: 0.03
+    description: "Illustrative default, to_verify against maker data sheets."
+  lowered:
+    type: "number"
+    default: 1.0
+    label: "Lowered (0 open, 1 fully down)"
+    group: "Drawing"
+    limits:
+      min: 0.0
+      max: 1.0
+      step:
+        metric: 0.25
+        imperial: 0.25
+  guide_rail_width:
+    type: "length"
+    default: 0.03
+    label: "Guide rail width"
+    group: "Guide rails"
+    limits:
+      min: 0.02
+      max: 0.1
+    description: "Illustrative default, to_verify against maker data sheets."
+  guide_rail_depth:
+    type: "length"
+    default: 0.03
+    label: "Guide rail depth"
+    group: "Guide rails"
+    limits:
+      min: 0.02
+      max: 0.1
+    description: "Illustrative default, to_verify against maker data sheets."
+  wind_class:
+    type: "text"
+    default: "unset"
+    label: "Wind resistance class (EN 13659)"
+    group: "Data"
+    description: "Data only, not checked. The classes and their values are not entered here: to_verify against EN 13659 and the maker's data sheet."
+  box_material:
+    type: "material"
+    default: "aluminium"
+    label: "Box and rails"
+    group: "Materials"
+    options: "materials"
+  slat_material:
+    type: "material"
+    default: "aluminium"
+    label: "Slats"
+    group: "Materials"
+    options: "materials"
+    description: "Aluminium, PVC (plastic) or steel."
+  Pset_ShadingDeviceCommon:
+    type: "property_set"
+    default: {}
+    label: "Pset_ShadingDeviceCommon"
+    group: "IFC data"
+    properties:
+      - name: "Reference"
+        measure: "IfcIdentifier"
+      - name: "Status"
+        measure: "IfcLabel"
+        enum:
+          - "DEMOLISH"
+          - "EXISTING"
+          - "NEW"
+          - "TEMPORARY"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "ShadingDeviceType"
+        measure: "IfcLabel"
+        enum:
+          - "FIXED"
+          - "MOVABLE"
+          - "OVERHANG"
+          - "SIDEFIN"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "MechanicalOperated"
+        measure: "IfcBoolean"
+      - name: "SolarTransmittance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "SolarReflectance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "VisibleLightTransmittance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "VisibleLightReflectance"
+        measure: "IfcNormalisedRatioMeasure"
+      - name: "ThermalTransmittance"
+        measure: "IfcThermalTransmittanceMeasure"
+      - name: "IsExternal"
+        measure: "IfcBoolean"
+      - name: "Roughness"
+        measure: "IfcLabel"
+      - name: "SurfaceColour"
+        measure: "IfcLabel"
+    optional: false
+rules:
+  derived:
+    top: "sill_height + height"
+    is_surface: "box_type = \"surface\""
+    is_frame_top: "box_type = \"frame_top\""
+    is_lintel: "box_type = \"lintel\""
+    profile_points: "[[-width / 2, sill_height], [width / 2, sill_height], [width / 2, top], [-width / 2, top]]"
+    coil_diameter:
+      expr: "sqrt(axle_diameter * axle_diameter + 4 * height * slat_thickness / 3.141592653589793)"
+      note: "Outer diameter of the fully wound curtain: the cross-section of the curtain (height times slat thickness) fills the ring round the axle. Slat interlock and curvature are ignored; illustrative, to_verify against maker tables."
+    box_size:
+      expr: "coil_diameter + 2 * box_clearance"
+      note: "Height and depth of the coil box (square section), derived from the opening height and the slat dimensions."
+    bx_half: "if is_surface then width / 2 + guide_rail_width else width / 2"
+    by0: "if is_surface then host.y_max else host.y_max - box_size"
+    by1: "by0 + box_size"
+    bz0: "if is_frame_top then top - box_size else top"
+    bz1: "bz0 + box_size"
+    ry0: "if is_surface then host.y_max else host.y_max - guide_rail_depth"
+    ry1: "ry0 + guide_rail_depth"
+    rx_in: "if is_surface then width / 2 else width / 2 - guide_rail_width"
+    rx_out: "rx_in + guide_rail_width"
+    cx: "rx_in"
+    cy: "(ry0 + ry1) / 2"
+    cz1:
+      expr: "bz0"
+      note: "The curtain hangs from the bottom of the box."
+    clear_top:
+      expr: "bz0 - sill_height"
+      note: "Height between the sill and the bottom of the box: the stretch the curtain can cover."
+    curtain_length: "lowered * clear_top"
+    cz0: "cz1 - curtain_length"
+    has_curtain: "curtain_length > 0.001"
+    bar_height: "min(0.03, curtain_length)"
+    pitch: "slat_height + (if ventilated then gap_height else 0)"
+    slat_zone: "curtain_length - bar_height"
+    slat_count: "if slat_zone > 0.001 then ceiling(slat_zone / pitch) else 0"
+    has_slats: "slat_count > 0"
+    slat_floor: "cz0 + bar_height"
+    clear_open_height: "clear_top - curtain_length"
+    box_total_height: "if is_frame_top then height else height + box_size"
+    area: "width * height"
+    above_cut:
+      expr: "sill_height > view.cut_height"
+      note: "Opening starts above the plan cut."
+    void_needed: "is_lintel"
+    void_depth: "box_size"
+  checks:
+    rails_fit:
+      expr: "2 * guide_rail_width < width"
+      severity: "error"
+      message: "The guide rails are wider than the opening."
+    rail_in_box:
+      expr: "guide_rail_depth <= box_size"
+      severity: "error"
+      message: "The guide rails are deeper than the coil box."
+    curtain_fits_rail:
+      expr: "slat_thickness < guide_rail_depth"
+      severity: "error"
+      message: "The slats are thicker than the guide rail is deep."
+    gap_smaller_than_slat:
+      expr: "not(ventilated) or gap_height < slat_height"
+      severity: "error"
+      message: "The ventilation gap must be smaller than the slat."
+    box_leaves_opening:
+      expr: "clear_top > 0.1"
+      severity: "error"
+      message: "The frame-top box leaves no opening to cover: the box is too big for the opening height."
+    lintel_fits_host:
+      expr: "not(is_lintel) or box_size <= host.thickness"
+      severity: "error"
+      message: "The box is deeper than the host wall: it cannot be built into the lintel."
+    box_inside_host:
+      expr: "is_frame_top or top + box_size <= host.top"
+      severity: "warning"
+      message: "The box reaches above the top of the host: check the room above the opening."
+  rulesets: {}
+recipe:
+  profile:
+    op: "polygon"
+    plane: "xz"
+    args:
+      points: "profile_points"
+  void_recess:
+    op: "box"
+    when: "void_needed"
+    args:
+      min: "[-width / 2, by0, bz0]"
+      max: "[width / 2, host.y_max + 0.01, bz1]"
+    note: "Lintel box: the recess in the host that the coil box sits in."
+  void:
+    op: "union"
+    args:
+      items: "[if void_needed then void_recess else null]"
+  box:
+    op: "box"
+    args:
+      min: "[-bx_half, by0, bz0]"
+      max: "[bx_half, by1, bz1]"
+    note: "The coil box with the wound curtain inside."
+  rail_left:
+    op: "box"
+    args:
+      min: "[-rx_out, ry0, sill_height]"
+      max: "[-rx_in, ry1, bz0]"
+  rail_right:
+    op: "box"
+    args:
+      min: "[rx_in, ry0, sill_height]"
+      max: "[rx_out, ry1, bz0]"
+  rails:
+    op: "union"
+    args:
+      items: "[rail_left, rail_right]"
+    note: "Solid bars: the rail channel profile is not modelled; the curtain stops at the rail face."
+  curtain:
+    op: "box"
+    when: "has_curtain"
+    args:
+      min: "[-cx, cy - slat_thickness / 2, cz0]"
+      max: "[cx, cy + slat_thickness / 2, cz1]"
+    note: "The lowered curtain as one panel."
+  bottom_bar:
+    op: "box"
+    when: "has_curtain"
+    args:
+      min: "[-cx, cy - slat_thickness / 2, cz0]"
+      max: "[cx, cy + slat_thickness / 2, cz0 + bar_height]"
+    note: "Bottom bar (end slat) of the curtain."
+  slats:
+    op: "for_each"
+    when: "has_slats"
+    args:
+      items: "for k in 1..max(slat_count, 1) return k"
+      as: "i"
+      do: "box([-cx, cy - slat_thickness / 2, max(cz1 - (i - 1) * pitch - slat_height, slat_floor)], [cx, cy + slat_thickness / 2, cz1 - (i - 1) * pitch])"
+    note: "One slat per step from the top; the last slat is cut at the bottom bar."
+  plan_box:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-bx_half, by0]"
+      max: "[bx_half, by1]"
+  plan_rails:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[rectangle([-rx_out, ry0], [-rx_in, ry1]), rectangle([rx_in, ry0], [rx_out, ry1])]"
+  plan_curtain:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_curtain"
+    args:
+      min: "[-cx, cy - slat_thickness / 2]"
+      max: "[cx, cy + slat_thickness / 2]"
+  elev_outline:
+    op: "boundary_curves"
+    plane: "xz"
+    args:
+      region: "profile"
+  elev_box:
+    op: "rectangle"
+    plane: "xz"
+    args:
+      min: "[-bx_half, bz0]"
+      max: "[bx_half, bz1]"
+  elev_rails:
+    op: "union"
+    plane: "xz"
+    args:
+      items: "[rectangle([-rx_out, sill_height], [-rx_in, bz0]), rectangle([rx_in, sill_height], [rx_out, bz0])]"
+  elev_curtain:
+    op: "rectangle"
+    plane: "xz"
+    when: "has_curtain"
+    args:
+      min: "[-cx, cz0]"
+      max: "[cx, cz1]"
+  elev_slat_lines:
+    op: "for_each"
+    plane: "xz"
+    when: "has_slats"
+    args:
+      items: "for k in 1..max(slat_count, 1) return k"
+      as: "i"
+      do: "line([-cx, max(cz1 - i * pitch, slat_floor)], [cx, max(cz1 - i * pitch, slat_floor)])"
+    note: "One line at the bottom of each slat."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "void"
+        role: "void"
+      - geometry: "box"
+        material: "box_material"
+        part: "Coil box"
+      - geometry: "curtain"
+        material: "slat_material"
+        part: "Curtain"
+    note: "Box and curtain as a panel."
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "void"
+        role: "void"
+      - geometry: "box"
+        material: "box_material"
+        part: "Coil box"
+      - geometry: "rails"
+        material: "box_material"
+        part: "Guide rails"
+      - geometry: "curtain"
+        material: "slat_material"
+        part: "Curtain"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "void"
+        role: "void"
+      - geometry: "box"
+        material: "box_material"
+        part: "Coil box"
+      - geometry: "rails"
+        material: "box_material"
+        part: "Guide rails"
+      - geometry: "slats"
+        material: "slat_material"
+        part: "Slats"
+      - geometry: "bottom_bar"
+        material: "slat_material"
+        part: "Bottom bar"
+    note: "Slats drawn one by one, with the ventilation gaps between them."
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+      - geometry: "plan_rails"
+        class: "projected"
+      - geometry: "plan_curtain"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+      - geometry: "plan_rails"
+        class: "projected"
+      - geometry: "plan_curtain"
+        class: "projected"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "elev_outline"
+        class: "projected"
+      - geometry: "elev_box"
+        class: "projected"
+      - geometry: "elev_rails"
+        class: "projected"
+      - geometry: "elev_curtain"
+        class: "projected"
+      - geometry: "elev_slat_lines"
+        class: "annotation"
+host:
+  hosts:
+    - "IfcWall"
+  inputs:
+    thickness:
+      type: "length"
+      default: 0.2
+    y_min:
+      type: "length"
+      default: -0.1
+    y_max:
+      type: "length"
+      default: 0.1
+    bottom:
+      type: "length"
+      default: 0.0
+    top:
+      type: "length"
+      default: 3.0
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to the host), lintel box only"
+    note: "Only the lintel box type cuts the host (the recess for the box); the other types sit on the face or in the reveal."
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the width on the host axis at the host base; the shutter sits on the outside face (+y)."
+handles:
+  - parameter: "width"
+    view:
+      - "elevation"
+      - "model"
+    at: "[width / 2, 0, sill_height + height / 2]"
+    axis: "x"
+    symmetric: true
+  - parameter: "height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, sill_height + height]"
+    axis: "z"
+materials:
+  - "aluminium"
+  - "plastic"
+  - "steel"
+ifc:
+  class: "IfcShadingDevice"
+  predefinedType: "\"SHUTTER\""
+  property_sets: "all parameters of type property_set, with the values set by `value` formulas"
+  properties: {}
+  quantities: {}
+  parameter_pset: "OPO_Parameters"
