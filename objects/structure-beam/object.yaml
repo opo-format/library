@@ -25,7 +25,7 @@ sheet:
   ifc: "IfcBeam · BEAM (JOIST, LINTEL, SPANDREL where they fit)"
   based_on: "— · IFC profile definitions · profile library."
   inputs: "Start and end points (path) · level."
-  parameters: "`profile_kind`, size values and `profile_name` · `justification_h`, `justification_v` · `roll` · `start_extension`, `end_extension` · `start_cut`, `end_cut` (square, vertical, horizontal, plane) · `material`."
+  parameters: "`profile_kind`, size values and `profile_name` · `justification_h`, `justification_v` · `roll` · `mirror` · `start_extension`, `end_extension` · `start_cut`, `end_cut` (square, vertical, horizontal, plane) · `material`."
   sizes: "Example profiles only (layers/profiles-examples.yaml); the IPE row is to_verify."
   lod: "Plan: dashed outline (above cut plane) · section: cut profile hatched."
 
@@ -158,6 +158,12 @@ parameters:
     limits:
       min: -180
       max: 180
+  mirror:
+    type: "boolean"
+    default: false
+    label: "Mirrored"
+    group: "Placement"
+    description: "Turns the profile over about its own vertical axis (left becomes right), so an angle, a channel or a drawn outline that is not symmetric can be placed on either side. The justification, the roll and the path stay as they are; only the section is reflected. Symmetric profiles do not change."
   start_extension:
     type: "length"
     default: 0.0
@@ -465,7 +471,7 @@ rules:
       expr: "if justification_v = \"top\" then -profile_height / 2 else if justification_v = \"bottom\" then profile_height / 2 else 0"
       note: "Profile centre, up."
     drawn_shift:
-      expr: "[cu - outline_box.centre[1], cv - outline_box.centre[2]]"
+      expr: "[cu - (if mirror then -outline_box.centre[1] else outline_box.centre[1]), cv - outline_box.centre[2]]"
       note: "Moves the drawn outline so that the centre of its box is at the profile centre."
     path_length:
       expr: "length(path)"
@@ -547,7 +553,7 @@ recipe:
     op: "union"
     plane: "profile"
     args:
-      items: "[if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else if profile_kind = \"drawn\" then move(difference(region(outline), for h in holes return region(h)), drawn_shift) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])])]"
+      items: "[if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + (if mirror then width / 2 - web_thickness else -width / 2), cv + -depth / 2], [cu + (if mirror then width / 2 else -width / 2 + web_thickness), cv + depth / 2])]) else if profile_kind = \"drawn\" then move(difference(if mirror then mirror(region(outline), \"x\") else region(outline), for h in holes return if mirror then mirror(region(h), \"x\") else region(h)), drawn_shift) else union([rectangle([cu + (if mirror then width / 2 - wall_thickness else -width / 2), cv + -depth / 2], [cu + (if mirror then width / 2 else -width / 2 + wall_thickness), cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])])]"
     note: "Profile in its own plane: u across (left of travel), v up."
   body:
     op: "sweep"
