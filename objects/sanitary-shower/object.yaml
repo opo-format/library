@@ -274,9 +274,9 @@ rules:
     t: "screen_thickness"
     screen_to: "tray_top + screen_height"
     arc_pts:
-      expr: "concatenate(for k in 0..13 return [-width / 2 + width * cos(90 * k / 12), width * sin(90 * k / 12)], for k in 0..13 return [-width / 2 + (width - t) * cos(90 - 90 * k / 12), (width - t) * sin(90 - 90 * k / 12)])"
+      expr: "concatenate(for k in 0..12 return [-width / 2 + width * cos(90 * k / 12), width * sin(90 * k / 12)], for k in 0..12 return [-width / 2 + (width - t) * cos(90 - 90 * k / 12), (width - t) * sin(90 - 90 * k / 12)])"
       note: "Outline of the curved screen on a quadrant tray: outer arc, then inner arc back."
-    tray_pts: "if is_quadrant then concatenate([[-width / 2, 0]], for k in 0..13 return [-width / 2 + width * cos(90 * k / 12), width * sin(90 * k / 12)]) else [[-width / 2, 0], [width / 2, 0], [width / 2, depth], [-width / 2, depth]]"
+    tray_pts: "if is_quadrant then concatenate([[-width / 2, 0]], for k in 0..12 return [-width / 2 + width * cos(90 * k / 12), width * sin(90 * k / 12)]) else [[-width / 2, 0], [width / 2, 0], [width / 2, depth], [-width / 2, depth]]"
     has_flat_panel: "is_quadrant = false and enclosure = \"panel\""
     has_door: "is_quadrant = false and enclosure = \"door\""
     has_flat_slide: "is_quadrant = false and enclosure = \"sliding\""
