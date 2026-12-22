@@ -1,15 +1,347 @@
 id: "kitchen-wall-unit"
 name: "Kitchen wall unit"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "F-09"
-ifc:
-  class: "IfcFurniture"
-  predefinedType: "USERDEFINED"
-  objectType: "KITCHEN_WALL_UNIT"
+description: "Wall-hung kitchen unit above the worktop: a carcase hung at a mount height over the worktop, with a front layout preset (one door, two doors, lift-up flap or open shelves), slab or shaker fronts and bar, knob, recessed or no handles. Plan shows the outline dashed as an overhead class. All sizes, the mount height and the front layouts are illustrative design values, not norm or maker values; none is cited, so none is marked as from a source (to_verify)."
+tags:
+  - "kitchen"
+  - "wall unit"
+  - "furniture"
+template: "IfcFurniture"
 sheet:
   scope: "Wall-hung unit above the worktop: doors, lift-up flaps, open shelves, extractor housing."
   ifc: "IfcFurniture · USERDEFINED (KITCHEN_WALL_UNIT)"
   parameters: "`width` · `height` · `depth` (0.32–0.35 m EU / 12\" US) · `mount_height` (bottom above worktop: ≥ 450 mm EU, 18\" US) · `fronts` · `handle`."
   sizes: "EU widths as F-08; heights by maker (0.36–0.96 m) *(to collect)* · US widths 9\"–48\" in 3\" steps; heights 30\", 36\", 42\"; depth 12\" (24\" over fridges)."
   lod: "Plan: overhead class (dashed) outline · elevation: fronts."
+parameters:
+  width:
+    type: "length"
+    default: 0.6
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.15
+      max: 1.2
+    description: "Illustrative default, to_verify against maker steps (widths as the base unit) before the object is stable."
+  height:
+    type: "length"
+    default: 0.72
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 1.0
+    description: "Carcase height. Illustrative default, to_verify: the sheet gives maker heights of 0.36 to 0.96 m as still to collect."
+  depth:
+    type: "length"
+    default: 0.34
+    label: "Depth"
+    group: "Size"
+    limits:
+      min: 0.2
+      max: 0.5
+    description: "Carcase depth, without the front. Illustrative default in the 0.32 to 0.35 m range of the sheet, to_verify (12 in in the US market, a separate size catalogue)."
+  worktop_height:
+    type: "length"
+    default: 0.9
+    label: "Worktop height"
+    group: "Mounting"
+    limits:
+      min: 0.8
+      max: 1.0
+    description: "Top of the worktop above the floor. Illustrative default, to_verify against EN 1116."
+  mount_height:
+    type: "length"
+    default: 0.5
+    label: "Mount height"
+    group: "Mounting"
+    limits:
+      min: 0.3
+      max: 0.9
+    description: "Bottom of the unit above the worktop. Illustrative default; the sheet names at least 450 mm in the EU, to_verify against its source."
+  carcase_thickness:
+    type: "length"
+    default: 0.018
+    label: "Carcase thickness"
+    group: "Carcase"
+    limits:
+      min: 0.012
+      max: 0.03
+    description: "Illustrative default, to_verify."
+  fronts:
+    type: "choice"
+    default: "doors_2"
+    label: "Front layout"
+    group: "Fronts"
+    options:
+      - "door_1"
+      - "doors_2"
+      - "flap"
+      - "open"
+    option_labels:
+      door_1: "One door"
+      doors_2: "Two doors"
+      flap: "Lift-up flap"
+      open: "Open shelves"
+  front_style:
+    type: "choice"
+    default: "slab"
+    label: "Front style"
+    group: "Fronts"
+    options:
+      - "slab"
+      - "shaker"
+    option_labels:
+      slab: "Slab"
+      shaker: "Shaker"
+  handle:
+    type: "choice"
+    default: "bar"
+    label: "Handle"
+    group: "Fronts"
+    options:
+      - "bar"
+      - "knob"
+      - "recessed"
+      - "none"
+    option_labels:
+      bar: "Bar"
+      knob: "Knob"
+      recessed: "Recessed"
+      none: "None"
+  front_thickness:
+    type: "length"
+    default: 0.018
+    label: "Front thickness"
+    group: "Fronts"
+    limits:
+      min: 0.01
+      max: 0.04
+    description: "Illustrative default, to_verify."
+  front_gap:
+    type: "length"
+    default: 0.003
+    label: "Gap between fronts"
+    group: "Fronts"
+    limits:
+      min: 0.001
+      max: 0.01
+    description: "Illustrative default, to_verify."
+  shelf_count:
+    type: "integer"
+    default: 2
+    label: "Shelves (open layout)"
+    group: "Fronts"
+    limits:
+      min: 1
+      max: 5
+    description: "Number of shelves inside the open layout. Illustrative default, to_verify."
+  carcase_material:
+    type: "material"
+    default: "timber"
+    label: "Carcase"
+    group: "Materials"
+    options: "materials"
+  front_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Fronts"
+    group: "Materials"
+    options: "materials"
+  handle_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Handles"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    z0: "worktop_height + mount_height"
+    cols: "if fronts = \"doors_2\" then 2 else 1"
+    front_w: "width / cols"
+    front_boxes: "for i in 1..cols return [-width / 2 + (i - 1) * front_w + front_gap / 2, -width / 2 + i * front_w - front_gap / 2, z0 + front_gap / 2, z0 + height - front_gap / 2]"
+    shelf_z: "for k in 1..shelf_count return z0 + k * height / (shelf_count + 1)"
+    handle_h: "0.1"
+  checks:
+    unit_has_height:
+      expr: "height > 0.25"
+      severity: "error"
+      message: "The unit is lower than 25 cm."
+    clear_above_worktop:
+      expr: "mount_height >= 0.45"
+      severity: "warning"
+      message: "The unit hangs less than 450 mm above the worktop (the sheet names 450 mm as the EU minimum, to_verify)."
+recipe:
+  carcase_body:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, z0]"
+      max: "[width / 2, depth, z0 + height]"
+  shelves_all:
+    op: "for_each"
+    when: "fronts = \"open\""
+    args:
+      items: "shelf_z"
+      as: "z"
+      do: "box([-width / 2 + carcase_thickness, carcase_thickness, z - carcase_thickness / 2], [width / 2 - carcase_thickness, depth - carcase_thickness, z + carcase_thickness / 2])"
+  fronts_all:
+    op: "for_each"
+    when: "fronts != \"open\""
+    args:
+      items: "front_boxes"
+      as: "b"
+      do: "box([b[1], -front_thickness, b[3]], [b[2], 0, b[4]])"
+  shaker_panels:
+    op: "for_each"
+    when: "front_style = \"shaker\" and fronts != \"open\""
+    args:
+      items: "front_boxes"
+      as: "b"
+      do: "box([b[1] + 0.06, -front_thickness - 0.004, b[3] + 0.06], [b[2] - 0.06, -front_thickness, b[4] - 0.06])"
+  handles_bar:
+    op: "for_each"
+    when: "handle = \"bar\" and fronts != \"open\""
+    args:
+      items: "front_boxes"
+      as: "b"
+      do: "box([(b[1] + b[2]) / 2 - 0.0075, -front_thickness - 0.03, b[3] + 0.05], [(b[1] + b[2]) / 2 + 0.0075, -front_thickness, b[3] + 0.05 + handle_h])"
+  handles_knob:
+    op: "for_each"
+    when: "handle = \"knob\" and fronts != \"open\""
+    args:
+      items: "front_boxes"
+      as: "b"
+      do: "box([(b[1] + b[2]) / 2 - 0.015, -front_thickness - 0.025, b[3] + 0.05], [(b[1] + b[2]) / 2 + 0.015, -front_thickness, b[3] + 0.08])"
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, -front_thickness]"
+      max: "[width / 2, depth]"
+  plan_front_line:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[-width / 2, 0]"
+      end: "[width / 2, 0]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcase_body"
+        material: "carcase_material"
+        part: "Carcase"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcase_body"
+        material: "carcase_material"
+        part: "Carcase"
+      - geometry: "shelves_all"
+        material: "carcase_material"
+        part: "Shelves"
+      - geometry: "fronts_all"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "handles_bar"
+        material: "handle_material"
+        part: "Handles"
+      - geometry: "handles_knob"
+        material: "handle_material"
+        part: "Knobs"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcase_body"
+        material: "carcase_material"
+        part: "Carcase"
+      - geometry: "shelves_all"
+        material: "carcase_material"
+        part: "Shelves"
+      - geometry: "fronts_all"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "shaker_panels"
+        material: "front_material"
+        part: "Shaker panels"
+      - geometry: "handles_bar"
+        material: "handle_material"
+        part: "Handles"
+      - geometry: "handles_knob"
+        material: "handle_material"
+        part: "Knobs"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "hidden"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "hidden"
+      - geometry: "plan_front_line"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "hidden"
+      - geometry: "plan_front_line"
+        class: "projected"
+materials:
+  - "timber"
+  - "painted_timber"
+  - "stainless_steel"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "KITCHEN_WALL_UNIT"
+  parameter_pset: "OPO_Parameters"
