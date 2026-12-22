@@ -208,6 +208,19 @@ parameters:
     label: "Connections"
     group: "Materials"
     options: "materials"
+values:
+  tap_inset: {value: 0.25, status: illustrative, note: "Distance of the tap from the end of the bath (negative x) along its length; illustrative size."}
+  waste_inset: {value: 0.2, status: illustrative, note: "Distance of the waste from the end of the bath (negative x); illustrative size."}
+  wall_tap_height: {value: 0.15, status: illustrative, note: "Height of a wall tap above the rim; illustrative size."}
+  wall_spout_reach: {value: 0.15, status: illustrative, note: "How far a wall spout reaches out from the wall; illustrative size."}
+  rim_tap_rise: {value: 0.12, status: illustrative, note: "Height of a rim tap above the rim; illustrative size."}
+  waste_drop: {value: 0.05, status: illustrative, note: "How far the waste pipe runs below the underside of the bath; illustrative size."}
+  port_spacing: {value: 0.075, status: illustrative, note: "Half the distance between the cold and hot water ports (0.15 m centres); illustrative size."}
+  port_stub: {value: 0.05, status: illustrative, note: "Distance of the water ports in front of the wall face (negative y); illustrative size."}
+  port_drop: {value: 0.1, status: illustrative, note: "Height of the water ports below the rim; illustrative size."}
+  foot_inset_length: {value: 0.3, status: illustrative, note: "Distance of the feet of a freestanding bath from the ends; illustrative size."}
+  foot_inset_width: {value: 0.15, status: illustrative, note: "Distance of the feet of a freestanding bath from the sides; illustrative size."}
+  foot_radius: {value: 0.03, status: illustrative, note: "Radius of a foot of a freestanding bath; illustrative size."}
 rules:
   derived:
     foot: "if type = \"freestanding\" then foot_height else 0"
@@ -222,17 +235,17 @@ rules:
     outer_pts: "concatenate(for k in 0..8 return [length/2 - outer_rx + outer_rx * cos(-90 + 90 * k / 8), 0 + outer_ry + outer_ry * sin(-90 + 90 * k / 8)], for k in 0..8 return [length/2 - outer_rx + outer_rx * cos(0 + 90 * k / 8), 0 + width - outer_ry + outer_ry * sin(0 + 90 * k / 8)], for k in 0..8 return [-length/2 + outer_rx + outer_rx * cos(90 + 90 * k / 8), 0 + width - outer_ry + outer_ry * sin(90 + 90 * k / 8)], for k in 0..8 return [-length/2 + outer_rx + outer_rx * cos(180 + 90 * k / 8), 0 + outer_ry + outer_ry * sin(180 + 90 * k / 8)])"
     inner_pts: "concatenate(for k in 0..8 return [inner_length/2 - inner_rx + inner_rx * cos(-90 + 90 * k / 8), rim_width + inner_ry + inner_ry * sin(-90 + 90 * k / 8)], for k in 0..8 return [inner_length/2 - inner_rx + inner_rx * cos(0 + 90 * k / 8), rim_width + inner_width - inner_ry + inner_ry * sin(0 + 90 * k / 8)], for k in 0..8 return [-inner_length/2 + inner_rx + inner_rx * cos(90 + 90 * k / 8), rim_width + inner_width - inner_ry + inner_ry * sin(90 + 90 * k / 8)], for k in 0..8 return [-inner_length/2 + inner_rx + inner_rx * cos(180 + 90 * k / 8), rim_width + inner_ry + inner_ry * sin(180 + 90 * k / 8)])"
     bowl_bottom: "rim_height - bowl_depth"
-    tap_x: "-length / 2 + 0.25"
-    waste_x: "-length / 2 + 0.2"
+    tap_x: "-length / 2 + tap_inset"
+    waste_x: "-length / 2 + waste_inset"
     tap_from:
-      expr: "if tap_position = \"end\" then [-length / 2 + rim_width / 2, width / 2, rim_height] else if tap_position = \"side\" then [tap_x, width - rim_width / 2, rim_height] else [tap_x, 0, rim_height + 0.15]"
+      expr: "if tap_position = \"end\" then [-length / 2 + rim_width / 2, width / 2, rim_height] else if tap_position = \"side\" then [tap_x, width - rim_width / 2, rim_height] else [tap_x, 0, rim_height + wall_tap_height]"
       note: "Base of the tap: on the rim, or on the wall."
     tap_to:
-      expr: "if tap_position = \"wall\" then [tap_x, 0.15, rim_height + 0.15] else [tap_from[1], tap_from[2], rim_height + 0.12]"
+      expr: "if tap_position = \"wall\" then [tap_x, wall_spout_reach, rim_height + wall_tap_height] else [tap_from[1], tap_from[2], rim_height + rim_tap_rise]"
       note: "Top of a rim tap, or the end of a wall spout."
     water_y: "0"
     waste_from: "[waste_x, width / 2, bowl_bottom]"
-    waste_to: "[waste_x, width / 2, foot - 0.05]"
+    waste_to: "[waste_x, width / 2, foot - waste_drop]"
   checks:
     bowl_in_tub:
       expr: "bowl_depth + foot < rim_height"
@@ -263,14 +276,14 @@ ports:
     flow_direction: "SINK"
     port_type: "PIPE"
     nominal_size: "water_size"
-    position: "[tap_x - 0.075, -0.05, rim_height - 0.1]"
+    position: "[tap_x - port_spacing, -port_stub, rim_height - port_drop]"
     direction: "[0, -1, 0]"
   - name: "hot_water"
     system_type: "DOMESTICHOTWATER"
     flow_direction: "SINK"
     port_type: "PIPE"
     nominal_size: "water_size"
-    position: "[tap_x + 0.075, -0.05, rim_height - 0.1]"
+    position: "[tap_x + port_spacing, -port_stub, rim_height - port_drop]"
     direction: "[0, -1, 0]"
 recipe:
   outer_outline:
@@ -318,7 +331,7 @@ recipe:
     args:
       items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
       as: "c"
-      do: "cylinder([c[1] * (length / 2 - 0.3), width / 2 + c[2] * (width / 2 - 0.15), 0], [c[1] * (length / 2 - 0.3), width / 2 + c[2] * (width / 2 - 0.15), foot], 0.03)"
+      do: "cylinder([c[1] * (length / 2 - foot_inset_length), width / 2 + c[2] * (width / 2 - foot_inset_width), 0], [c[1] * (length / 2 - foot_inset_length), width / 2 + c[2] * (width / 2 - foot_inset_width), foot], foot_radius)"
     note: "Four round feet. Illustrative."
   tap:
     op: "cylinder"
