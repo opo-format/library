@@ -21,7 +21,7 @@ sheet:
   - "a gable edge that ends at an inward corner, and two edges in line with different slopes (roof_planes gives no roof there, proposal 0034)"
   - "curved edges other than rounded corners and a drawn convex outline of lines and arcs with one angle (proposal 0041, later stages: concave arcs, several angles, flat cut-off, holes); rounded corners and a drawn outline take no holes, square cut or cutting roofs"
   - "a level edge cut; the square cut is made at eaves edges only (not at a gable edge, ridge or hip) and only trims the roof, never lengthens it; at a ridge or hip between slopes of different angle the layers meet with a small step, because each slope keeps its own thickness"
-  test_values: "Slope for each edge on 10 × 6 m, edges 1 and 3 at 30° and 45°, edges 2 and 4 gable edges (90°): ridge 10 m long, 2.196 m above the eaves, slopes together 74.981 m²; one slope for all at 30° gives the hip values below. Hip on 10 × 6 m at 30°, cut off flat at 1 m: five pieces, flat top 16.574 m², slopes together 66.718 m², volume 24.352 m³ with the default layers (0.365 m, measured square to the slope on the slopes, upright on the flat top). Shed 10° on an L of 10 × 10 m, arms 4 m wide, rising along y: slope 64.987 m². Boundary 10 × 6 m, 30°: gable ridge 10 m long and 1.732 m above the boundary, slopes together 69.282 m²; hip ridge 4 m long, 1.732 m high, slopes together 69.282 m²; shed 10° rising across the short side: high side 1.058 m above the low side, slope 60.926 m² (issue 136). Hip on an L of 10 × 10 m with arms 4 m wide, 30°: six slopes, a valley of 2.828 m in plan from the inner corner, ridges 12 m in all, ridge 1.155 m above the eaves, slopes together 73.901 m² (64 m² / cos 30°, issue 136). Hip on any other boundary, for example a T of two arms 4 m wide, 30°: slopes together plan area / cos 30° (proposal 0034)."
+  test_values: "Gable on 6 × 4 m, 30°, flat cut-off at 1 m: slopes together 27.215 m² (27.713 m² without the cut), a flat top 0.536 m wide and 6 m long (3.215 m²). Slope for each edge on 10 × 6 m, edges 1 and 3 at 30° and 45°, edges 2 and 4 gable edges (90°): ridge 10 m long, 2.196 m above the eaves, slopes together 74.981 m²; one slope for all at 30° gives the hip values below. Hip on 10 × 6 m at 30°, cut off flat at 1 m: five pieces, flat top 16.574 m², slopes together 66.718 m², volume 24.352 m³ with the default layers (0.365 m, measured square to the slope on the slopes, upright on the flat top). Shed 10° on an L of 10 × 10 m, arms 4 m wide, rising along y: slope 64.987 m². Boundary 10 × 6 m, 30°: gable ridge 10 m long and 1.732 m above the boundary, slopes together 69.282 m²; hip ridge 4 m long, 1.732 m high, slopes together 69.282 m²; shed 10° rising across the short side: high side 1.058 m above the low side, slope 60.926 m² (issue 136). Hip on an L of 10 × 10 m with arms 4 m wide, 30°: six slopes, a valley of 2.828 m in plan from the inner corner, ridges 12 m in all, ridge 1.155 m above the eaves, slopes together 73.901 m² (64 m² / cos 30°, issue 136). Hip on any other boundary, for example a T of two arms 4 m wide, 30°: slopes together plan area / cos 30° (proposal 0034)."
   rules: "Drawn outline (slot outline, form Hip, one angle): a closed convex curve of lines and arcs; planes over the straight edges, a true cone over each arc (roof_planes over arcs, proposal 0041). Test: a circle of 5 m radius at 30°: slopes 90.690 m², volume 33.102 m³ with the default layers; a stadium 8 × 6 m (half-round ends of 3 m radius, 2 m straight) at 30°: slopes 46.505 m², volume 16.974 m³; the outline of 10 × 6 m with 1 m corners gives the same 68.291 m² and 24.926 m³ as corner_radius 1.  Rounded corners: corner_radius above 0 on a hip roof over a convex boundary: the roof of the boundary moved in by the radius, raised by radius × tan(slope), with a flat sloping strip along each edge and a true cone over each corner. Test: 10 × 6 m, radius 1 m, 30°, default layers: slopes together 68.291 m² (the plan area 60 − (4 − π) over cos 30°), volume 24.926 m³.  Edge cut: plumb leaves an upright face on the boundary; square cuts each eaves edge with a plane square to its slope through the point where the reference face meets the boundary, taking away a wedge of (t - depth of the reference)² tan(angle) / 2 for each metre of edge (less what the hip lines at its ends cut off), so with the boundary on the bottom face square equals plumb. Test: hip on 10 × 6 m, 30°, default layers: plumb volume 10.115 m³ on the 6 × 4 m default, square 9.365 m³. Gable roofs need an axis-aligned rectangular boundary (error; use a slope for each edge with 90° on the gable edges for other boundaries). Shed, hip and a slope for each edge take any simple boundary of straight edges; where roof_planes finds no roof (a boundary that crosses itself, a gable edge at an inward corner, two edges in line with different slopes) it is an error."
 parameters:
   layers:
@@ -144,8 +144,8 @@ parameters:
     default: 0.0
     label: "Flat cut-off height"
     group: "Roof"
-    visible: "form = \"hip\" or form = \"by_edge\""
-    description: "0 = no cut-off. Above 0, the roof is cut off flat at this height above the eaves and the top is a level area (roof_planes, proposal 0034). Layers of the flat top are measured upright."
+    visible: "form = \"hip\" or form = \"by_edge\" or form = \"gable\""
+    description: "0 = no cut-off. Above 0, the roof is cut off flat at this height above the eaves and the top is a level area (roof_planes, proposal 0034). Layers of the flat top are measured upright. Hip, a slope for each edge, and gable on a rectangle (with the reference 'top' and a plumb cut); a shed is not cut off yet."
     limits:
       min: 0
       max: 20
@@ -303,8 +303,8 @@ rules:
       expr: "not(rounded) or (count(index_of(for t in b_turn return t > 0.000001, false)) = 0 and count(index_of(for i in 1..b_n return (core[modulo(i, b_n) + 1][1] - core[i][1]) * b_u[i][1] + (core[modulo(i, b_n) + 1][2] - core[i][2]) * b_u[i][2] > 0.000001, false)) = 0)"
       note: "Rounded corners need a convex boundary (every turn to the left) whose inset polygon keeps every edge pointing the same way."
     offset_gable:
-      expr: "form = \"gable\" and ro != 0"
-      note: "A gable with the ridge off the middle: its slopes come from roof_planes, with a different angle on each side."
+      expr: "form = \"gable\" and (ro != 0 or cut_height > 0)"
+      note: "A gable with the ridge off the middle or with a flat cut-off: its slopes come from roof_planes, with a different angle on each side (the same angle when the ridge is in the middle)."
     general:
       expr: "form = \"by_edge\" or offset_gable or (form = \"hip\" and ((not(is_rect) and not(is_l)) or cut_height > 0 or rounded)) or curved"
       note: "A roof whose slopes come from roof_planes: the form 'a slope for each edge', a hip roof on a boundary that is neither a rectangle nor an L with arms of the same width, and a hip roof with a flat cut-off."
@@ -464,9 +464,9 @@ rules:
       severity: "error"
       message: "The ridge line is two different points [[x1, y1], [x2, y2]] on a line that runs along x or along y."
     ridge_offset_ok:
-      expr: "not(offset_gable) or (is_rect and abs(ro) < span_v / 2 - 0.000001 and reference = \"top\" and edge_cut = \"plumb\" and cut_height = 0)"
+      expr: "not(offset_gable) or (is_rect and abs(ro) < span_v / 2 - 0.000001 and reference = \"top\" and edge_cut = \"plumb\")"
       severity: "error"
-      message: "A ridge off the middle needs a rectangular boundary, an offset smaller than half the span, the reference 'top', a plumb cut at the eaves and no flat cut-off."
+      message: "A ridge off the middle needs a rectangular boundary, an offset smaller than half the span, the reference 'top', a plumb cut at the eaves (a gable with a flat cut-off also needs the reference 'top' and a plumb cut)."
     curved_ok:
       expr: "not(curved) or (form = \"hip\" and slope_mode = \"angle\" and corner_radius = 0 and ridge_offset = 0 and edge_cut = \"plumb\" and cut_height = 0 and count(holes) = 0 and count(cut_by) = 0 and roof != null and count(index_of(for s in roof.slopes return s.straight, false)) = 0)"
       severity: "error"
