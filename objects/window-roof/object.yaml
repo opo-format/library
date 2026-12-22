@@ -1,19 +1,825 @@
-id: "window-roof"
-name: "Roof window"
-status: "planned"
-priority: "P2"
-catalogue_id: "O-14"
-ifc:
-  class: "IfcWindow"
-  predefinedType: "SKYLIGHT"
+id: window-roof
+name: Roof window
+version: 0.1.0
+status: draft
+priority: P2
+catalogue_id: O-14
+description: 'Window in a pitched roof: a frame and one sash that is centre-pivot or top-hung, glazing, a flashing outline round the frame on the outside, and an interior lining (splay) from the frame to the room (medium and high detail). It is drawn in the plane of the roof slope: x across the slope, z up the slope, y through the roof (positive outside); the pitch comes from the host as host.pitch and is used for the plan outline and the pitch check. Width and height are the outer frame. Defaults, the allowed pitch range and the sizes are illustrative design values, not maker or norm values; the maker data to confirm is marked to_verify. Not done: the lining as built between a sloping roof and a level ceiling (one symmetric splay only), the maker''s flashing kits, a roof-tilted rotation by the application.'
+tags:
+- window
+- roof-window
+- skylight
+- pivot
+- top-hung
+- openings
+template: IfcWindow
+references:
+- ref: ifc-4.3-add2-ifcwindow
+  role: IFC parameters
+  used: Class, PredefinedType SKYLIGHT, PartitioningType SINGLE_PANEL, panel OperationType PIVOTHORIZONTAL and TOPHUNG, Pset_WindowLiningProperties and Pset_WindowPanelProperties names.
+- ref: ifc-4.3-add2-ifcroof
+  role: host
+  used: The host class IfcRoof (and IfcSlab, predefined type ROOF).
+- ref: us-irc
+  role: rules
+  used: Escape window net area through the shared rule set (top-hung only).
 sheet:
-  scope: "Window in a pitched roof: frame, sash (centre-pivot or top-hung), glazing, flashing outline, interior lining (splay) at medium/high. Host: roof slab (IfcRoof / IfcSlab ROOF); oriented along the roof slope."
-  ifc: "IfcWindow · SKYLIGHT · panel OperationType PIVOTHORIZONTAL / TOPHUNG"
-  based_on: "— · market standard sizes shared across several makers."
-  inputs: "Host roof slab (pitch read from host); flashing type by roof covering."
-  parameters: "`width`, `height` (outer frame, along slope) · `operation` centre_pivot | top_hung · `flashing` none | profiled | flat · `lining_splay` (interior reveal angles) · `handle` top | bottom."
-  rules: "Host pitch within window's allowed range (e.g. 15°–90°, maker data) · escape: top-hung sizes can satisfy `escape_windows` (computed)."
-  sizes: "EU (de facto, several makers): 55 × 78, 55 × 98, 66 × 98, 66 × 118, 78 × 98, 78 × 118, 78 × 140, 78 × 160, 94 × 118, 94 × 140, 114 × 118, 114 × 140, 134 × 98, 134 × 140 cm · US skylight sizes (curb/deck-mounted, inches) to collect."
-  lod: "Plan: outline projected on plan with roof slope (overhead class when above cut plane)."
+  scope: 'Window in a pitched roof: frame, sash (centre-pivot or top-hung), glazing, flashing outline, interior lining (splay) at medium/high. Host: roof slab (IfcRoof / IfcSlab ROOF); oriented along the roof slope.'
+  ifc: IfcWindow · SKYLIGHT · panel OperationType PIVOTHORIZONTAL / TOPHUNG
+  based_on: — · market standard sizes shared across several makers.
+  inputs: Host roof slab (pitch read from host); flashing type by roof covering.
+  parameters: '`width`, `height` (outer frame, along slope) · `operation` centre_pivot | top_hung · `flashing` none | profiled | flat · `lining_splay` (interior reveal angles) · `handle` top | bottom.'
+  rules: 'Host pitch within window''s allowed range (e.g. 15°–90°, maker data) · escape: top-hung sizes can satisfy `escape_windows` (computed).'
+  sizes: 'EU (de facto, several makers): 55 × 78, 55 × 98, 66 × 98, 66 × 118, 78 × 98, 78 × 118, 78 × 140, 78 × 160, 94 × 118, 94 × 140, 114 × 118, 114 × 140, 134 × 98, 134 × 140 cm · US skylight sizes (curb/deck-mounted, inches) to collect.'
+  lod: 'Plan: outline projected on plan with roof slope (overhead class when above cut plane).'
   open_questions:
-    - "Maker size codes are trademarks; catalogue uses dimensions only."
+  - Maker size codes are trademarks; catalogue uses dimensions only.
+parameters:
+  width:
+    type: length
+    default: 0.78
+    label: Width (outer frame)
+    group: Size
+    limits:
+      min: 0.3
+      max: 3.0
+    description: Across the slope. Illustrative default; the common market widths in the sheet are to_verify.
+  height:
+    type: length
+    default: 1.18
+    label: Height (outer frame, along the slope)
+    group: Size
+    limits:
+      min: 0.4
+      max: 4.0
+    description: Measured up the slope, not in plan. Illustrative default; the market sizes in the sheet are to_verify.
+  sill_height:
+    type: length
+    default: 0.0
+    label: Bottom edge up the slope
+    group: Placement
+    limits:
+      min: -5
+      max: 50
+    description: Distance of the bottom of the frame from the insertion point, measured up the slope.
+  operation:
+    type: choice
+    default: centre_pivot
+    label: Operation
+    group: Sash
+    options:
+    - centre_pivot
+    - top_hung
+    option_labels:
+      centre_pivot: Centre pivot (turns about a horizontal axis at mid-height)
+      top_hung: Top hung (hinged at the top, opens outwards)
+  handle:
+    type: choice
+    default: bottom
+    label: Handle
+    group: Sash
+    options:
+    - top
+    - bottom
+    option_labels:
+      top: Top rail
+      bottom: Bottom rail
+  flashing:
+    type: choice
+    default: profiled
+    label: Flashing
+    group: Flashing
+    options:
+    - none
+    - profiled
+    - flat
+    option_labels:
+      none: None
+      profiled: Profiled (raised apron for a profiled covering)
+      flat: Flat (thin apron for a flat covering)
+  flashing_width:
+    type: length
+    default: 0.1
+    label: Flashing width round the frame
+    group: Flashing
+    visible: flashing != "none"
+    limits:
+      min: 0.03
+      max: 0.4
+    description: Illustrative default, to_verify against the maker flashing kit and the roof covering.
+  flashing_height:
+    type: length
+    default: 0.04
+    label: Profiled flashing height above the roof
+    group: Flashing
+    visible: flashing = "profiled"
+    limits:
+      min: 0.01
+      max: 0.15
+    description: Illustrative default, to_verify.
+  lining:
+    type: boolean
+    default: true
+    label: Interior lining
+    group: Lining
+  lining_depth:
+    type: length
+    default: 0.25
+    label: Lining depth (frame to room)
+    group: Lining
+    visible: lining
+    limits:
+      min: 0.05
+      max: 1.0
+    description: 'Illustrative default, to_verify: it depends on the roof build-up.'
+  lining_splay:
+    type: angle
+    default: 0.0
+    label: Lining splay
+    group: Lining
+    visible: lining
+    limits:
+      min: 0.0
+      max: 60.0
+    description: Angle by which the lining opens out towards the room on every side; 0 is a straight lining. Illustrative default, to_verify against maker lining kits.
+  lining_thickness:
+    type: length
+    default: 0.02
+    label: Lining thickness
+    group: Lining
+    visible: lining
+    limits:
+      min: 0.005
+      max: 0.1
+  pitch_min:
+    type: angle
+    default: 15.0
+    label: Smallest host pitch
+    group: Rules
+    limits:
+      min: 0.0
+      max: 90.0
+    description: 'Maker data, to_verify: the lowest roof pitch the window is made for. 15° is an illustrative value from the sheet.'
+  pitch_max:
+    type: angle
+    default: 90.0
+    label: Largest host pitch
+    group: Rules
+    limits:
+      min: 0.0
+      max: 90.0
+    description: Maker data, to_verify. 90° is an illustrative value from the sheet.
+  fitting_gap:
+    type: length
+    default: 0.0
+    label: Fitting gap round the frame
+    group: Frame
+    limits:
+      min: 0.0
+      max: 0.05
+  frame_width:
+    type: length
+    default: 0.07
+    label: Frame width (lining thickness)
+    group: Frame
+    limits:
+      min: 0.02
+      max: 0.3
+  frame_depth:
+    type: length
+    default: 0.1
+    label: Frame depth
+    group: Frame
+    limits:
+      min: 0.05
+      max: 0.4
+  sash_width:
+    type: length
+    default: 0.06
+    label: Sash width
+    group: Fixed sash
+    limits:
+      min: 0.03
+      max: 0.15
+  sash_depth:
+    type: length
+    default: 0.04
+    label: Sash depth
+    group: Fixed sash
+    limits:
+      min: 0.02
+      max: 0.15
+  glass_thickness:
+    type: length
+    default: 0.028
+    label: Glazing unit thickness
+    group: Glazing
+    limits:
+      min: 0.004
+      max: 0.08
+    description: Illustrative default, to_verify.
+  frame_material:
+    type: material
+    default: painted_timber
+    label: Frame
+    group: Materials
+    options: materials
+  flashing_material:
+    type: material
+    default: aluminium
+    label: Flashing
+    group: Materials
+    options: materials
+    visible: flashing != "none"
+  lining_material:
+    type: material
+    default: painted_timber
+    label: Lining
+    group: Materials
+    options: materials
+    visible: lining
+  Pset_DoorWindowGlazingType:
+    type: property_set
+    default: {}
+    label: Pset_DoorWindowGlazingType
+    group: IFC data
+    properties:
+    - name: GlassLayers
+      measure: IfcCountMeasure
+    - name: GlassThickness1
+      measure: IfcPositiveLengthMeasure
+    - name: GlassThickness2
+      measure: IfcPositiveLengthMeasure
+    - name: GlassThickness3
+      measure: IfcPositiveLengthMeasure
+    - name: FillGas
+      measure: IfcLabel
+    - name: GlassColour
+      measure: IfcLabel
+    - name: IsTempered
+      measure: IfcBoolean
+    - name: IsLaminated
+      measure: IfcBoolean
+    - name: IsCoated
+      measure: IfcBoolean
+    - name: IsWired
+      measure: IfcBoolean
+    - name: VisibleLightReflectance
+      measure: IfcNormalisedRatioMeasure
+    - name: VisibleLightTransmittance
+      measure: IfcNormalisedRatioMeasure
+    - name: SolarAbsorption
+      measure: IfcNormalisedRatioMeasure
+    - name: SolarReflectance
+      measure: IfcNormalisedRatioMeasure
+    - name: SolarTransmittance
+      measure: IfcNormalisedRatioMeasure
+    - name: SolarHeatGainTransmittance
+      measure: IfcNormalisedRatioMeasure
+    - name: ShadingCoefficient
+      measure: IfcNormalisedRatioMeasure
+    - name: ThermalTransmittanceSummer
+      measure: IfcThermalTransmittanceMeasure
+    - name: ThermalTransmittanceWinter
+      measure: IfcThermalTransmittanceMeasure
+    optional: false
+  Pset_WindowCommon:
+    type: property_set
+    default: {}
+    label: Pset_WindowCommon
+    group: IFC data
+    properties:
+    - name: Reference
+      measure: IfcIdentifier
+    - name: Status
+      measure: IfcLabel
+      enum:
+      - DEMOLISH
+      - EXISTING
+      - NEW
+      - TEMPORARY
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    - name: AcousticRating
+      measure: IfcLabel
+    - name: FireRating
+      measure: IfcLabel
+    - name: SecurityRating
+      measure: IfcLabel
+    - name: IsExternal
+      measure: IfcBoolean
+    - name: Infiltration
+      measure: IfcVolumetricFlowRateMeasure
+    - name: ThermalTransmittance
+      measure: IfcThermalTransmittanceMeasure
+    - name: GlazingAreaFraction
+      measure: IfcPositiveRatioMeasure
+    - name: HasSillExternal
+      measure: IfcBoolean
+    - name: HasSillInternal
+      measure: IfcBoolean
+    - name: HasDrive
+      measure: IfcBoolean
+    - name: SmokeStop
+      measure: IfcBoolean
+    - name: FireExit
+      measure: IfcBoolean
+    - name: WaterTightnessRating
+      measure: IfcLabel
+    - name: MechanicalLoadRating
+      measure: IfcLabel
+    - name: WindLoadRating
+      measure: IfcLabel
+    optional: false
+  Pset_WindowLiningProperties:
+    type: property_set
+    default: {}
+    label: Pset_WindowLiningProperties
+    group: IFC data
+    properties:
+    - name: LiningDepth
+      measure: IfcPositiveLengthMeasure
+    - name: LiningThickness
+      measure: IfcNonNegativeLengthMeasure
+    - name: TransomThickness
+      measure: IfcNonNegativeLengthMeasure
+    - name: MullionThickness
+      measure: IfcNonNegativeLengthMeasure
+    - name: FirstTransomOffset
+      measure: IfcNormalisedRatioMeasure
+    - name: SecondTransomOffset
+      measure: IfcNormalisedRatioMeasure
+    - name: FirstMullionOffset
+      measure: IfcNormalisedRatioMeasure
+    - name: SecondMullionOffset
+      measure: IfcNormalisedRatioMeasure
+    - name: LiningOffset
+      measure: IfcLengthMeasure
+    - name: LiningToPanelOffsetX
+      measure: IfcLengthMeasure
+    - name: LiningToPanelOffsetY
+      measure: IfcLengthMeasure
+    optional: false
+  Pset_WindowPanelProperties:
+    type: property_set
+    default: {}
+    label: Pset_WindowPanelProperties
+    group: IFC data
+    properties:
+    - name: OperationType
+      measure: IfcLabel
+      enum:
+      - BOTTOMHUNG
+      - FIXEDCASEMENT
+      - OTHEROPERATION
+      - PIVOTHORIZONTAL
+      - PIVOTVERTICAL
+      - REMOVABLECASEMENT
+      - SIDEHUNGLEFTHAND
+      - SIDEHUNGRIGHTHAND
+      - SLIDINGHORIZONTAL
+      - SLIDINGVERTICAL
+      - TILTANDTURNLEFTHAND
+      - TILTANDTURNRIGHTHAND
+      - TOPHUNG
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    - name: PanelPosition
+      measure: IfcLabel
+      enum:
+      - BOTTOM
+      - LEFT
+      - MIDDLE
+      - RIGHT
+      - TOP
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    - name: FrameDepth
+      measure: IfcPositiveLengthMeasure
+    - name: FrameThickness
+      measure: IfcPositiveLengthMeasure
+    optional: false
+rules:
+  derived:
+    fd2: frame_depth / 2
+    ow:
+      expr: width
+      note: 'Outer frame width: the roof opening is the frame outline.'
+    oh: height
+    is_recess: 'false'
+    y_from: host.y_min - 0.01
+    y_to: host.y_max + 0.01
+    z_from: host.bottom - 0.01
+    z_to: host.top + 0.01
+    depth: host.thickness
+    profile_points: '[[-ow / 2, sill_height], [ow / 2, sill_height], [ow / 2, sill_height + oh], [-ow / 2, sill_height + oh]]'
+    open_width: ow
+    open_height: oh
+    area: ow * oh
+    above_cut:
+      expr: 'true'
+      note: 'A roof window is above the plan cut: drawn as an overhead outline.'
+    top: sill_height + oh
+    fy:
+      expr: '0'
+      note: The frame is centred on the roof plane.
+    x0: -ow / 2 + fitting_gap
+    x1: ow / 2 - fitting_gap
+    z0: sill_height + fitting_gap
+    z1: sill_height + oh - fitting_gap
+    xs0: x0 + frame_width
+    xs1: x1 - frame_width
+    zb: z0 + frame_width
+    zt: z1 - frame_width
+    gx0: xs0 + sash_width
+    gx1: xs1 - sash_width
+    gz0: zb + sash_width
+    gz1: zt - sash_width
+    clear_width: gx1 - gx0
+    clear_height: gz1 - gz0
+    glass_area: clear_width * clear_height
+    glazing_fraction: glass_area / area
+    gmid:
+      expr: (gz0 + gz1) / 2
+      note: 'Mid-height of the glass: the pivot axis of a centre-pivot sash.'
+    pitch:
+      expr: if host.pitch = null then 30 else host.pitch
+      note: Roof pitch read from the host (degrees); 30 if the host gives none.
+    run:
+      expr: cos(pitch)
+      note: Plan length per metre measured up the slope.
+    flash_h:
+      expr: if flashing = "profiled" then flashing_height else 0.005
+      note: Height of the flashing above the roof face; a flat flashing is a thin sheet.
+    fl_out: flashing_width
+    ex:
+      expr: lining_depth * tan(lining_splay)
+      note: How far the lining opens out on each side at the room end.
+    ly0: host.y_min
+    ly1: host.y_min - lining_depth
+    net_area:
+      expr: if operation = "top_hung" then clear_width * clear_height else 0
+      note: Upper bound of the clear opening of a top-hung sash (the open sash and hardware reduce it; to_verify against maker data). A centre-pivot sash has none counted.
+    arrow_x: (xs0 + xs1) / 2
+    plan_z0: sill_height * run
+    plan_z1: (sill_height + oh) * run
+  checks:
+    frame_fits:
+      expr: ow > 2 * frame_width and oh > 2 * frame_width
+      severity: error
+      message: The frame is wider than the opening.
+    glazing_fits:
+      expr: clear_width > 0.05 and clear_height > 0.05
+      severity: error
+      message: The frame and sash leave no room for the glass.
+    sash_fits:
+      expr: sash_depth <= frame_depth
+      severity: error
+      message: The sash is deeper than the frame.
+    glass_fits_depth:
+      expr: glass_thickness <= sash_depth
+      severity: error
+      message: The glazing unit is thicker than the sash it sits in.
+    pitch_range:
+      expr: pitch >= pitch_min and pitch <= pitch_max
+      severity: warning
+      message: The roof pitch is outside the range this window is made for (maker data, to_verify).
+    escape_area:
+      expr: rules.escape_windows = null or operation != "top_hung" or net_area >= rules.escape_windows.net_area_min
+      severity: warning
+      message: The top-hung sash gives less net clear opening than the active escape window rule set requires.
+  rulesets:
+    escape_windows:
+      default: null
+      note: Off by default. Shared variants (library rulesets/escape_windows). Only the net area is checked, for a top-hung sash.
+      fields:
+        net_area_min: number
+recipe:
+  profile:
+    op: polygon
+    plane: xz
+    args:
+      points: profile_points
+  void:
+    op: extrude
+    plane: xz
+    note: 'The opening in the roof: the outline of the frame, square to the roof plane.'
+    args:
+      profile: profile
+      from: y_from
+      to: y_to
+  elev_outline:
+    op: boundary_curves
+    plane: xz
+    args:
+      region: profile
+  frame:
+    op: union
+    note: Jambs, head and sill rail.
+    args:
+      items: '[box([x0, fy - fd2, z0], [xs0, fy + fd2, z1]), box([xs1, fy - fd2, z0], [x1, fy + fd2, z1]), box([xs0, fy - fd2, zt], [xs1, fy + fd2, z1]), box([xs0, fy - fd2, z0], [xs1, fy + fd2, zb])]'
+  sash:
+    op: union
+    note: Sash stiles and rails round the glass; drawn closed.
+    args:
+      items: '[box([xs0, fy - sash_depth / 2, zb], [gx0, fy + sash_depth / 2, zt]), box([gx1, fy - sash_depth / 2, zb], [xs1, fy + sash_depth / 2, zt]), box([gx0, fy - sash_depth / 2, gz1], [gx1, fy + sash_depth / 2, zt]), box([gx0, fy - sash_depth / 2, zb], [gx1, fy + sash_depth / 2, gz0])]'
+  pane:
+    op: box
+    args:
+      min: '[gx0, fy - glass_thickness / 2, gz0]'
+      max: '[gx1, fy + glass_thickness / 2, gz1]'
+  pane_low:
+    op: box
+    args:
+      min: '[xs0, fy - glass_thickness / 2, zb]'
+      max: '[xs1, fy + glass_thickness / 2, zt]'
+  flashing_body:
+    op: union
+    when: flashing != "none"
+    note: 'The flashing apron: a band round the frame on the roof face, outside.'
+    args:
+      items: '[box([x0 - fl_out, host.y_max, z0 - fl_out], [x1 + fl_out, host.y_max + flash_h, z0]), box([x0 - fl_out, host.y_max, z1], [x1 + fl_out, host.y_max + flash_h, z1 + fl_out]), box([x0 - fl_out, host.y_max, z0], [x0, host.y_max + flash_h, z1]), box([x1, host.y_max, z0], [x1 + fl_out, host.y_max + flash_h, z1])]'
+  lining_body:
+    op: union
+    when: lining
+    note: 'The lining: four panels round the room-side opening, each a loft from the frame edge to the room end, widening by the splay.'
+    args:
+      items: '[loft([[[xs0 - lining_thickness, ly0, zb - lining_thickness], [xs0, ly0, zb - lining_thickness], [xs0, ly0, zt + lining_thickness], [xs0 - lining_thickness, ly0, zt + lining_thickness]], [[xs0 - lining_thickness - ex, ly1, zb - lining_thickness - ex], [xs0 - ex, ly1, zb - lining_thickness - ex], [xs0 - ex, ly1, zt + lining_thickness + ex], [xs0 - lining_thickness - ex, ly1, zt + lining_thickness + ex]]]), loft([[[xs1, ly0, zb - lining_thickness], [xs1 + lining_thickness, ly0, zb - lining_thickness], [xs1 + lining_thickness, ly0, zt + lining_thickness], [xs1, ly0, zt + lining_thickness]], [[xs1 + ex, ly1, zb - lining_thickness - ex], [xs1 + lining_thickness + ex, ly1, zb - lining_thickness - ex], [xs1 + lining_thickness + ex, ly1, zt + lining_thickness + ex], [xs1 + ex, ly1, zt + lining_thickness + ex]]]), loft([[[xs0, ly0, zb - lining_thickness], [xs1, ly0, zb - lining_thickness], [xs1, ly0, zb], [xs0, ly0, zb]], [[xs0 - ex, ly1, zb - lining_thickness - ex], [xs1 + ex, ly1, zb - lining_thickness - ex], [xs1 + ex, ly1, zb - ex], [xs0 - ex, ly1, zb - ex]]]), loft([[[xs0, ly0, zt], [xs1, ly0, zt], [xs1, ly0, zt + lining_thickness], [xs0, ly0, zt + lining_thickness]], [[xs0 - ex, ly1, zt + ex], [xs1 + ex, ly1, zt + ex], [xs1 + ex, ly1, zt + lining_thickness + ex], [xs0 - ex, ly1, zt + lining_thickness + ex]]])]'
+  handle_body:
+    op: box
+    note: Handle on the room side of the sash (high detail).
+    args:
+      min: '[-0.04, fy - sash_depth / 2 - 0.03, if handle = "top" then gz1 - 0.02 else gz0 - 0.0]'
+      max: '[0.04, fy - sash_depth / 2, if handle = "top" then gz1 + 0.0 else gz0 + 0.02]'
+  pivot_pins:
+    op: union
+    when: operation = "centre_pivot"
+    note: Pivot pins at mid-height (high detail).
+    args:
+      items: '[box([xs0, fy - 0.01, gmid - 0.01], [gx0, fy + 0.01, gmid + 0.01]), box([gx1, fy - 0.01, gmid - 0.01], [xs1, fy + 0.01, gmid + 0.01])]'
+  hinges:
+    op: union
+    when: operation = "top_hung"
+    note: Top hinges (high detail).
+    args:
+      items: '[box([gx0 + 0.05, fy - 0.01, gz1], [gx0 + 0.12, fy + 0.01, gz1 + 0.01]), box([gx1 - 0.12, fy - 0.01, gz1], [gx1 - 0.05, fy + 0.01, gz1 + 0.01])]'
+  plan_outline:
+    op: union
+    plane: xy
+    note: 'Outline of the frame projected on plan: the height along the slope times cos(pitch).'
+    args:
+      items: '[polyline([[x0, plan_z0], [x1, plan_z0], [x1, plan_z1], [x0, plan_z1], [x0, plan_z0]])]'
+  plan_inner:
+    op: union
+    plane: xy
+    args:
+      items: '[polyline([[xs0, plan_z0 + frame_width * run], [xs1, plan_z0 + frame_width * run], [xs1, plan_z1 - frame_width * run], [xs0, plan_z1 - frame_width * run], [xs0, plan_z0 + frame_width * run]])]'
+  plan_glass:
+    op: union
+    plane: xy
+    note: The glass line in the plan.
+    args:
+      items: '[line([gx0, gmid * run], [gx1, gmid * run])]'
+  plan_symbol:
+    op: union
+    plane: xy
+    note: Pivot axis, or the opening triangle of a top-hung sash with its apex at the hinge.
+    args:
+      items: if operation = "centre_pivot" then [line([xs0, gmid * run], [xs1, gmid * run])] else [polyline([[xs0, gz0 * run], [arrow_x, gz1 * run], [xs1, gz0 * run]])]
+  elev_glass:
+    op: union
+    plane: xz
+    args:
+      items: '[polyline([[gx0, gz0], [gx1, gz0], [gx1, gz1], [gx0, gz1], [gx0, gz0]])]'
+  elev_symbol:
+    op: union
+    plane: xz
+    note: Pivot axis, or the opening triangle with its apex at the hinge (top).
+    args:
+      items: if operation = "centre_pivot" then [line([xs0, gmid], [xs1, gmid])] else [polyline([[gx0, gz0], [arrow_x, gz1], [gx1, gz0]])]
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: void
+      role: void
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: pane_low
+      material: '"glass"'
+    note: The void is not drawn; it cuts the host.
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: void
+      role: void
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: sash
+      material: frame_material
+      part: Sash
+    - geometry: pane
+      material: '"glass"'
+      part: Glazing
+    - geometry: flashing_body
+      material: flashing_material
+      part: Flashing
+    - geometry: lining_body
+      material: lining_material
+      part: Lining
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: void
+      role: void
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: sash
+      material: frame_material
+      part: Sash
+    - geometry: pane
+      material: '"glass"'
+      part: Glazing
+    - geometry: flashing_body
+      material: flashing_material
+      part: Flashing
+    - geometry: lining_body
+      material: lining_material
+      part: Lining
+    - geometry: handle_body
+      material: '"aluminium"'
+      part: Hardware
+    - geometry: pivot_pins
+      material: '"aluminium"'
+      part: Hardware
+    - geometry: hinges
+      material: '"aluminium"'
+      part: Hardware
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outline
+      class: overhead
+      role: outline
+    note: The outline of the frame projected on plan with the roof pitch; above the cut, so overhead.
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outline
+      class: overhead
+      role: outline
+    - geometry: plan_glass
+      class: overhead
+      role: glass_line
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outline
+      class: overhead
+      role: outline
+    - geometry: plan_inner
+      class: overhead
+    - geometry: plan_glass
+      class: overhead
+      role: glass_line
+    - geometry: plan_symbol
+      class: annotation
+      role: opening
+  elevation:
+    context: elevation
+    lod: all
+    source: authored
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    items:
+    - geometry: elev_glass
+      class: annotation
+      role: opening
+    - geometry: elev_symbol
+      class: annotation
+      role: opening
+host:
+  hosts:
+  - IfcWall
+  - IfcSlab
+  - IfcRoof
+  - IfcCovering
+  - IfcPlate
+  - IfcCurtainWall
+  - IfcBeam
+  - IfcColumn
+  - IfcMember
+  inputs:
+    thickness:
+      type: length
+      default: 0.2
+    y_min:
+      type: length
+      default: -0.1
+    y_max:
+      type: length
+      default: 0.1
+    bottom:
+      type: length
+      default: 0.0
+    top:
+      type: length
+      default: 3.0
+    pitch:
+      type: angle
+      default: 30.0
+  void:
+    geometry: void
+    ifc: this element (IfcRelVoidsElement to the host)
+  insertion:
+    point: '[0, 0, 0]'
+    description: 'Roof: the centre of the width on the roof plane, at the bottom edge of the frame when sill_height is 0, measured up the slope. The application orients the object along the slope; host.pitch is the slope angle.'
+handles:
+- parameter: width
+  view:
+  - elevation
+  - model
+  at: '[ow / 2, 0, sill_height + oh / 2]'
+  axis: x
+  symmetric: true
+- parameter: height
+  view:
+  - elevation
+  - model
+  at: '[0, 0, sill_height + oh]'
+  axis: z
+materials:
+- painted_timber
+- glass
+- aluminium
+ifc:
+  class: IfcWindow
+  predefinedType: '"SKYLIGHT"'
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties:
+    bsi::ifc::prop::OverallWidth: open_width
+    bsi::ifc::prop::OverallHeight: open_height
+    bsi::ifc::prop::PartitioningType: '"SINGLE_PANEL"'
+    Pset_WindowLiningProperties.LiningDepth: frame_depth
+    Pset_WindowLiningProperties.LiningThickness: frame_width
+  quantities:
+    Qto_WindowBaseQuantities:
+      values:
+        Width: open_width
+        Height: open_height
+        Area: area
+      from_geometry:
+      - Perimeter
+  parameter_pset: OPO_Parameters
+  decomposition: 'IfcWindow with one Pset_WindowPanelProperties: OperationType PIVOTHORIZONTAL for a centre-pivot sash, TOPHUNG for a top-hung sash; PanelPosition NOTKNOWN.'

@@ -1,11 +1,15 @@
 id: "transport-lift"
 name: "Lift (elevator)"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "T-01"
-ifc:
-  class: "IfcTransportElement"
-  predefinedType: "ELEVATOR"
+description: "One lift in its shaft: car with front (and optionally rear) doors, a landing door at every served level, the shaft space and the pit and headroom, with a landing clearance zone in front of each door. The shaft walls are not part of the object; the shaft is reserved and checked. Car and door sizes, clearances, pit, headroom, load and speed are illustrative design values, not norm or maker values; the EN 81-70 type minimums in the checks and every size are to_verify against EN 81-70, EN 81-20 and ISO 4190-1 (paid norms; the type minimums are those of the object sheet, not read from the norm) before the object is stable. Slab openings and levels-from-the-project are not yet generated: the served levels are a count at an even spacing."
+tags:
+  - "transport"
+  - "lift"
+  - "elevator"
+template: "IfcTransportElement"
 sheet:
   scope: "One lift in a shaft: car (internal clear width × depth × height), car door and one landing door per served level (front, or front and rear for through-cars), shaft clear space, pit depth below the lowest level, headroom above the highest level, slab openings. Shown in plan with the car, the doors and the shaft symbol."
   not_in_scope:
@@ -22,3 +26,799 @@ sheet:
   lod: "Plan low: shaft rectangle with a cross · medium: car outline, doors (open line), shaft · high: door panels, frames, car wall thickness. Section: pit, car at the lowest level, headroom zone."
   open_questions:
     - "Whether the shaft walls should be generated as a nested wall assembly (option) or always left to the wall tool."
+parameters:
+  car_type:
+    type: "choice"
+    default: "custom"
+    label: "Car type (EN 81-70)"
+    group: "Car"
+    options:
+      - "custom"
+      - "type_1"
+      - "type_2"
+      - "type_3"
+      - "type_4"
+      - "type_5"
+    option_labels:
+      custom: "Custom size"
+      type_1: "Type 1"
+      type_2: "Type 2"
+      type_3: "Type 3"
+      type_4: "Type 4"
+      type_5: "Type 5"
+    description: "EN 81-70 accessibility type. Custom applies no type minimum. The type minimums used by the checks are to_verify against EN 81-70."
+  car_width:
+    type: "length"
+    default: 1.1
+    label: "Car clear width"
+    group: "Car"
+    limits:
+      min: 0.8
+      max: 3.0
+    description: "Internal clear width. Illustrative default, to_verify against EN 81-70 and ISO 4190-1."
+  car_depth:
+    type: "length"
+    default: 1.4
+    label: "Car clear depth"
+    group: "Car"
+    limits:
+      min: 0.8
+      max: 3.0
+    description: "Internal clear depth. Illustrative default, to_verify against EN 81-70 and ISO 4190-1."
+  car_height:
+    type: "length"
+    default: 2.2
+    label: "Car clear height"
+    group: "Car"
+    limits:
+      min: 2.0
+      max: 3.0
+    description: "Internal clear height. Illustrative default, to_verify against EN 81-20 / ISO 4190-1."
+  car_wall:
+    type: "length"
+    default: 0.05
+    label: "Car wall thickness"
+    group: "Car"
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Illustrative default, to_verify; drawn at medium and high LOD."
+  door_width:
+    type: "length"
+    default: 0.9
+    label: "Door clear width"
+    group: "Doors"
+    limits:
+      min: 0.7
+      max: 2.0
+    description: "Clear opening of the car and landing doors. Illustrative default, to_verify against EN 81-70."
+  door_height:
+    type: "length"
+    default: 2.1
+    label: "Door clear height"
+    group: "Doors"
+    limits:
+      min: 1.9
+      max: 2.6
+    description: "Illustrative default, to_verify."
+  door_type:
+    type: "choice"
+    default: "centre_opening"
+    label: "Door type"
+    group: "Doors"
+    options:
+      - "side_opening"
+      - "centre_opening"
+    option_labels:
+      side_opening: "Side opening"
+      centre_opening: "Centre opening"
+  door_position:
+    type: "choice"
+    default: "centred"
+    label: "Door position in the car wall"
+    group: "Doors"
+    options:
+      - "centred"
+      - "side"
+    option_labels:
+      centred: "Centred"
+      side: "To one side (+x)"
+  side_margin:
+    type: "length"
+    default: 0.05
+    label: "Wall beside a side door"
+    group: "Doors"
+    visible: "door_position = \"side\""
+    limits:
+      min: 0
+      max: 0.5
+    description: "Illustrative default, to_verify."
+  entrances:
+    type: "choice"
+    default: "front"
+    label: "Entrances"
+    group: "Doors"
+    options:
+      - "front"
+      - "front_rear"
+    option_labels:
+      front: "Front only"
+      front_rear: "Front and through (through car)"
+    description: "Front and side entrances (front_side) are not yet drawn."
+  panel_thickness:
+    type: "length"
+    default: 0.04
+    label: "Door panel thickness"
+    group: "Doors"
+    limits:
+      min: 0.01
+      max: 0.15
+    description: "Illustrative default, to_verify."
+  door_gap:
+    type: "length"
+    default: 0.03
+    label: "Gap between car and landing door"
+    group: "Doors"
+    limits:
+      min: 0.01
+      max: 0.2
+    description: "Illustrative default, to_verify."
+  frame_width:
+    type: "length"
+    default: 0.1
+    label: "Landing door frame width"
+    group: "Doors"
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Illustrative default, to_verify."
+  shaft_mode:
+    type: "choice"
+    default: "derived"
+    label: "Shaft size"
+    group: "Shaft"
+    options:
+      - "derived"
+      - "entered"
+    option_labels:
+      derived: "From the car and the clearances"
+      entered: "Entered"
+  shaft_clear_side:
+    type: "length"
+    default: 0.15
+    label: "Clearance beside the car"
+    group: "Shaft"
+    visible: "shaft_mode = \"derived\""
+    limits:
+      min: 0.02
+      max: 0.6
+    description: "Illustrative default, to_verify against ISO 4190-1."
+  shaft_clear_front:
+    type: "length"
+    default: 0.1
+    label: "Clearance in front (landing door zone)"
+    group: "Shaft"
+    limits:
+      min: 0.02
+      max: 0.6
+    description: "Between the landing door face and the shaft front wall plane, measured from the landing door. Illustrative default, to_verify."
+  shaft_clear_back:
+    type: "length"
+    default: 0.2
+    label: "Clearance behind the car"
+    group: "Shaft"
+    visible: "shaft_mode = \"derived\" and entrances = \"front\""
+    limits:
+      min: 0.02
+      max: 0.8
+    description: "Illustrative default, to_verify against ISO 4190-1."
+  shaft_width_in:
+    type: "length"
+    default: 1.6
+    label: "Shaft width (entered)"
+    group: "Shaft"
+    visible: "shaft_mode = \"entered\""
+    limits:
+      min: 0.8
+      max: 5.0
+    description: "Illustrative default, to_verify."
+  shaft_depth_in:
+    type: "length"
+    default: 1.9
+    label: "Shaft depth (entered)"
+    group: "Shaft"
+    visible: "shaft_mode = \"entered\""
+    limits:
+      min: 0.8
+      max: 5.0
+    description: "Illustrative default, to_verify."
+  pit_depth:
+    type: "length"
+    default: 1.2
+    label: "Pit depth below the lowest level"
+    group: "Shaft"
+    limits:
+      min: 0.3
+      max: 3.0
+    description: "Illustrative default, to_verify: it depends on the speed class (ISO 4190-1)."
+  headroom:
+    type: "length"
+    default: 3.6
+    label: "Headroom above the highest level"
+    group: "Shaft"
+    limits:
+      min: 2.2
+      max: 8.0
+    description: "Floor of the highest level to the underside of the top of the shaft. Illustrative default, to_verify: it depends on the speed class (ISO 4190-1)."
+  level_height:
+    type: "length"
+    default: 3.0
+    label: "Spacing of the served levels"
+    group: "Levels"
+    limits:
+      min: 2.2
+      max: 8.0
+    description: "Even spacing, used until levels come from the project. Illustrative default."
+  stops:
+    type: "integer"
+    default: 3
+    label: "Levels served"
+    group: "Levels"
+    limits:
+      min: 2
+      max: 30
+  clearance_front:
+    type: "length"
+    default: 1.5
+    label: "Landing clearance in front of each door"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 4.0
+    description: "Free zone for the landing, drawn as an annotation. Illustrative default, to_verify; the size comes from the accessibility rule set when one is active."
+  rated_load:
+    type: "number"
+    default: 0
+    label: "Rated load (kg)"
+    group: "Data"
+    limits:
+      min: 0
+      max: 10000
+    description: "Data only. 0 means not given. to_verify: no value is entered; it comes from the maker or from ISO 4190-1."
+  speed:
+    type: "number"
+    default: 0
+    label: "Rated speed (m/s)"
+    group: "Data"
+    limits:
+      min: 0
+      max: 20
+    description: "Data only. 0 means not given. to_verify: no value is entered."
+  fire_lift:
+    type: "boolean"
+    default: false
+    label: "Fire-fighting lift"
+    group: "Data"
+    description: "Data only."
+  symbol_code:
+    type: "text"
+    default: "LIFT"
+    label: "Plan symbol code"
+    group: "Drawing"
+  car_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Car"
+    group: "Materials"
+    options: "materials"
+  door_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Doors"
+    group: "Materials"
+    options: "materials"
+  frame_material:
+    type: "material"
+    default: "steel"
+    label: "Landing door frames"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    door_cx: "if door_position = \"side\" then (car_width - door_width) / 2 - side_margin else 0"
+    dx0: "door_cx - door_width / 2"
+    dx1: "door_cx + door_width / 2"
+    through: "entrances = \"front_rear\""
+    shaft_w: "if shaft_mode = \"derived\" then car_width + 2 * shaft_clear_side else shaft_width_in"
+    shaft_y0: "-(door_gap + panel_thickness + shaft_clear_front)"
+    shaft_back: "if through then shaft_clear_front + door_gap + panel_thickness else shaft_clear_back"
+    shaft_d: "if shaft_mode = \"derived\" then car_depth + (door_gap + panel_thickness + shaft_clear_front) + shaft_back else shaft_depth_in"
+    shaft_y1: "shaft_y0 + shaft_d"
+    top_level_z: "(stops - 1) * level_height"
+    min_door: "if car_type = \"custom\" then 0 else if car_type = \"type_1\" then 0.8 else if car_type = \"type_5\" then 1.1 else 0.9"
+    car_ok: "car_type = \"custom\" or (car_type = \"type_1\" and car_width >= 1.0 and car_depth >= 1.25) or (car_type = \"type_2\" and car_width >= 1.1 and car_depth >= 1.4) or (car_type = \"type_3\" and car_width >= 1.1 and car_depth >= 2.1) or (car_type = \"type_4\" and min(car_width, car_depth) >= 1.4 and max(car_width, car_depth) >= 1.6) or (car_type = \"type_5\" and min(car_width, car_depth) >= 1.4 and max(car_width, car_depth) >= 2.0)"
+  checks:
+    car_meets_type:
+      expr: "car_ok"
+      severity: "warning"
+      message: "The car is smaller than the minimum of the chosen EN 81-70 type (minimums to_verify)."
+    door_meets_type:
+      expr: "door_width >= min_door"
+      severity: "warning"
+      message: "The door is narrower than the minimum of the chosen EN 81-70 type (minimums to_verify)."
+    door_fits_car:
+      expr: "door_width + 2 * (if door_position = \"side\" then side_margin else 0.05) <= car_width"
+      severity: "error"
+      message: "The door does not fit in the car wall."
+    door_lower_than_car:
+      expr: "door_height < car_height"
+      severity: "error"
+      message: "The door is as high as the car."
+    shaft_holds_car:
+      expr: "shaft_w >= car_width + 2 * 0.05 and shaft_y0 <= -(door_gap + panel_thickness) and shaft_y1 >= car_depth + (if through then door_gap + panel_thickness else 0.05)"
+      severity: "error"
+      message: "The shaft is too small for the car and its doors."
+    headroom_over_car:
+      expr: "headroom > car_height + 0.5"
+      severity: "warning"
+      message: "The headroom is small for the car (illustrative limit, to_verify against ISO 4190-1)."
+    pit_not_zero:
+      expr: "pit_depth > 0"
+      severity: "error"
+      message: "A lift needs a pit."
+recipe:
+  car_solid:
+    op: "box"
+    args:
+      min: "[-car_width / 2 - car_wall, -car_wall, 0]"
+      max: "[car_width / 2 + car_wall, car_depth + car_wall, car_height + car_wall]"
+  car_floor:
+    op: "box"
+    args:
+      min: "[-car_width / 2 - car_wall, -car_wall, 0]"
+      max: "[car_width / 2 + car_wall, car_depth + car_wall, 0.05]"
+  car_ceiling:
+    op: "box"
+    args:
+      min: "[-car_width / 2 - car_wall, -car_wall, car_height]"
+      max: "[car_width / 2 + car_wall, car_depth + car_wall, car_height + car_wall]"
+  car_left:
+    op: "box"
+    args:
+      min: "[-car_width / 2 - car_wall, 0, 0.05]"
+      max: "[-car_width / 2, car_depth, car_height]"
+  car_right:
+    op: "box"
+    args:
+      min: "[car_width / 2, 0, 0.05]"
+      max: "[car_width / 2 + car_wall, car_depth, car_height]"
+  car_back:
+    op: "box"
+    when: "through = false"
+    args:
+      min: "[-car_width / 2 - car_wall, car_depth, 0.05]"
+      max: "[car_width / 2 + car_wall, car_depth + car_wall, car_height]"
+  car_front_left:
+    op: "box"
+    when: "dx0 > -car_width / 2"
+    args:
+      min: "[-car_width / 2, -car_wall, 0.05]"
+      max: "[dx0, 0, car_height]"
+  car_front_right:
+    op: "box"
+    when: "dx1 < car_width / 2"
+    args:
+      min: "[dx1, -car_wall, 0.05]"
+      max: "[car_width / 2, 0, car_height]"
+  car_front_head:
+    op: "box"
+    when: "door_height < car_height"
+    args:
+      min: "[dx0, -car_wall, door_height]"
+      max: "[dx1, 0, car_height]"
+  car_rear_left:
+    op: "box"
+    when: "through and dx0 > -car_width / 2"
+    args:
+      min: "[-car_width / 2, car_depth, 0.05]"
+      max: "[dx0, car_depth + car_wall, car_height]"
+  car_rear_right:
+    op: "box"
+    when: "through and dx1 < car_width / 2"
+    args:
+      min: "[dx1, car_depth, 0.05]"
+      max: "[car_width / 2, car_depth + car_wall, car_height]"
+  car_rear_head:
+    op: "box"
+    when: "through and door_height < car_height"
+    args:
+      min: "[dx0, car_depth, door_height]"
+      max: "[dx1, car_depth + car_wall, car_height]"
+  car_door_panels:
+    op: "for_each"
+    args:
+      items: "if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]"
+      as: "p"
+      do: "box([p[1], 0, 0.05], [p[2], panel_thickness, 0.05 + door_height])"
+  car_door_panels_rear:
+    op: "for_each"
+    when: "through"
+    args:
+      items: "if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]"
+      as: "p"
+      do: "box([p[1], car_depth - panel_thickness, 0.05], [p[2], car_depth, 0.05 + door_height])"
+  landing_doors:
+    op: "for_each"
+    args:
+      items: "for j in 1..stops return (j - 1) * level_height"
+      as: "z"
+      do: "union(for p in (if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]) return box([p[1], -door_gap - panel_thickness, z], [p[2], -door_gap, z + door_height]))"
+  landing_doors_rear:
+    op: "for_each"
+    when: "through"
+    args:
+      items: "for j in 1..stops return (j - 1) * level_height"
+      as: "z"
+      do: "union(for p in (if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]) return box([p[1], car_depth + door_gap, z], [p[2], car_depth + door_gap + panel_thickness, z + door_height]))"
+  landing_frames:
+    op: "for_each"
+    args:
+      items: "for j in 1..stops return (j - 1) * level_height"
+      as: "z"
+      do: "union(box([dx0 - frame_width, -door_gap - panel_thickness - 0.02, z], [dx0, -door_gap + 0.02, z + door_height + frame_width]), box([dx1, -door_gap - panel_thickness - 0.02, z], [dx1 + frame_width, -door_gap + 0.02, z + door_height + frame_width]), box([dx0, -door_gap - panel_thickness - 0.02, z + door_height], [dx1, -door_gap + 0.02, z + door_height + frame_width]))"
+  landing_frames_rear:
+    op: "for_each"
+    when: "through"
+    args:
+      items: "for j in 1..stops return (j - 1) * level_height"
+      as: "z"
+      do: "union(box([dx0 - frame_width, car_depth + door_gap - 0.02, z], [dx0, car_depth + door_gap + panel_thickness + 0.02, z + door_height + frame_width]), box([dx1, car_depth + door_gap - 0.02, z], [dx1 + frame_width, car_depth + door_gap + panel_thickness + 0.02, z + door_height + frame_width]), box([dx0, car_depth + door_gap - 0.02, z + door_height], [dx1, car_depth + door_gap + panel_thickness + 0.02, z + door_height + frame_width]))"
+  shaft_space:
+    op: "box"
+    args:
+      min: "[-shaft_w / 2, shaft_y0, -pit_depth]"
+      max: "[shaft_w / 2, shaft_y1, top_level_z + headroom]"
+  plan_shaft:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-shaft_w / 2, shaft_y0]"
+      max: "[shaft_w / 2, shaft_y1]"
+  plan_cross_1:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[-shaft_w / 2, shaft_y0]"
+      end: "[shaft_w / 2, shaft_y1]"
+  plan_cross_2:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[-shaft_w / 2, shaft_y1]"
+      end: "[shaft_w / 2, shaft_y0]"
+  plan_car:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-car_width / 2, 0]"
+      max: "[car_width / 2, car_depth]"
+  plan_car_outer:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-car_width / 2 - car_wall, -car_wall]"
+      max: "[car_width / 2 + car_wall, car_depth + car_wall]"
+  plan_door_line:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[dx0, 0]"
+      end: "[dx1, 0]"
+  plan_door_line_rear:
+    op: "line"
+    plane: "xy"
+    when: "through"
+    args:
+      start: "[dx0, car_depth]"
+      end: "[dx1, car_depth]"
+  plan_door_panels:
+    op: "for_each"
+    args:
+      items: "if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]"
+      as: "p"
+      do: "rectangle([p[1], 0], [p[2], panel_thickness])"
+  plan_door_panels_rear:
+    op: "for_each"
+    when: "through"
+    args:
+      items: "if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]"
+      as: "p"
+      do: "rectangle([p[1], car_depth - panel_thickness], [p[2], car_depth])"
+  plan_landing_doors:
+    op: "for_each"
+    args:
+      items: "if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]"
+      as: "p"
+      do: "rectangle([p[1], -door_gap - panel_thickness], [p[2], -door_gap])"
+  plan_landing_doors_rear:
+    op: "for_each"
+    when: "through"
+    args:
+      items: "if door_type = \"centre_opening\" then [[dx0, door_cx], [door_cx, dx1]] else [[dx0, dx1]]"
+      as: "p"
+      do: "rectangle([p[1], car_depth + door_gap], [p[2], car_depth + door_gap + panel_thickness])"
+  plan_frame_left:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[dx0 - frame_width, -door_gap - panel_thickness - 0.02]"
+      max: "[dx0, -door_gap + 0.02]"
+  plan_frame_right:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[dx1, -door_gap - panel_thickness - 0.02]"
+      max: "[dx1 + frame_width, -door_gap + 0.02]"
+  plan_frame_left_rear:
+    op: "rectangle"
+    plane: "xy"
+    when: "through"
+    args:
+      min: "[dx0 - frame_width, car_depth + door_gap - 0.02]"
+      max: "[dx0, car_depth + door_gap + panel_thickness + 0.02]"
+  plan_frame_right_rear:
+    op: "rectangle"
+    plane: "xy"
+    when: "through"
+    args:
+      min: "[dx1, car_depth + door_gap - 0.02]"
+      max: "[dx1 + frame_width, car_depth + door_gap + panel_thickness + 0.02]"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    when: "clearance_front > 0"
+    args:
+      min: "[dx0, shaft_y0 - clearance_front]"
+      max: "[dx1, shaft_y0]"
+  plan_clearance_rear:
+    op: "rectangle"
+    plane: "xy"
+    when: "through and clearance_front > 0"
+    args:
+      min: "[dx0, shaft_y1]"
+      max: "[dx1, shaft_y1 + clearance_front]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, car_depth / 2]"
+      value: "symbol_code"
+      height: "0.0025"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "car_solid"
+        material: "car_material"
+        part: "Car"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "car_floor"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_ceiling"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_left"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_right"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_back"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_front_left"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_front_right"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_front_head"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_rear_left"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_rear_right"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_rear_head"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_door_panels"
+        material: "door_material"
+        part: "Car door"
+      - geometry: "car_door_panels_rear"
+        material: "door_material"
+        part: "Car door"
+      - geometry: "landing_doors"
+        material: "door_material"
+        part: "Landing doors"
+      - geometry: "landing_doors_rear"
+        material: "door_material"
+        part: "Landing doors"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "car_floor"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_ceiling"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_left"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_right"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_back"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_front_left"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_front_right"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_front_head"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_rear_left"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_rear_right"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_rear_head"
+        material: "car_material"
+        part: "Car"
+      - geometry: "car_door_panels"
+        material: "door_material"
+        part: "Car door"
+      - geometry: "car_door_panels_rear"
+        material: "door_material"
+        part: "Car door"
+      - geometry: "landing_doors"
+        material: "door_material"
+        part: "Landing doors"
+      - geometry: "landing_doors_rear"
+        material: "door_material"
+        part: "Landing doors"
+      - geometry: "landing_frames"
+        material: "frame_material"
+        part: "Landing door frames"
+      - geometry: "landing_frames_rear"
+        material: "frame_material"
+        part: "Landing door frames"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_shaft"
+        class: "projected"
+      - geometry: "plan_cross_1"
+        class: "projected"
+      - geometry: "plan_cross_2"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_shaft"
+        class: "projected"
+      - geometry: "plan_car_outer"
+        class: "cut"
+      - geometry: "plan_door_line"
+        class: "projected"
+      - geometry: "plan_door_line_rear"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_clearance_rear"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_shaft"
+        class: "projected"
+      - geometry: "plan_car_outer"
+        class: "cut"
+      - geometry: "plan_car"
+        class: "projected"
+      - geometry: "plan_door_panels"
+        class: "projected"
+      - geometry: "plan_door_panels_rear"
+        class: "projected"
+      - geometry: "plan_landing_doors"
+        class: "projected"
+      - geometry: "plan_landing_doors_rear"
+        class: "projected"
+      - geometry: "plan_frame_left"
+        class: "projected"
+      - geometry: "plan_frame_right"
+        class: "projected"
+      - geometry: "plan_frame_left_rear"
+        class: "projected"
+      - geometry: "plan_frame_right_rear"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_clearance_rear"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+host:
+  is_host: false
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the car front edge (the front car door line) at the floor of the lowest served level; y points into the shaft, away from the front landing."
+  clearance: "plan_clearance (annotation zone in front of each door, used for clash checks; not exported as geometry)"
+materials:
+  - "stainless_steel"
+  - "steel"
+ifc:
+  class: "IfcTransportElement"
+  predefinedType: "ELEVATOR"
+  parameter_pset: "OPO_Parameters"
