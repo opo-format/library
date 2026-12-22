@@ -175,11 +175,23 @@ rules:
       severity: "warning"
       message: "The unit hangs less than 450 mm above the worktop (the sheet names 450 mm as the EU minimum, to_verify)."
 recipe:
-  carcase_body:
+  carcase_box:
     op: "box"
     args:
       min: "[-width / 2, 0, z0]"
       max: "[width / 2, depth, z0 + height]"
+  carcase_inside:
+    op: "box"
+    when: "fronts = \"open\""
+    args:
+      min: "[-width / 2 + carcase_thickness, -carcase_thickness, z0 + carcase_thickness]"
+      max: "[width / 2 - carcase_thickness, depth - carcase_thickness, z0 + height - carcase_thickness]"
+    note: "The inside of an open unit, open at the front, so the shelves stand in air and not in solid timber."
+  carcase_body:
+    op: "difference"
+    args:
+      a: "carcase_box"
+      b: "if fronts = \"open\" then carcase_inside else null"
   shelves_all:
     op: "for_each"
     when: "fronts = \"open\""
