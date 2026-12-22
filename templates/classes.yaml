@@ -134,13 +134,13 @@ IfcWall:
         expr: "for q in line_pieces return if q = null then null else {s0: q.s0, s1: q.s1, t0: max(for g in top_eff_segments return if g.b[1] - g.a[1] > 0.000001 and g.a[1] <= q.s0 + 0.000001 and q.s1 <= g.b[1] + 0.000001 then g.a[2] + (g.b[2] - g.a[2]) * (q.s0 - g.a[1]) / (g.b[1] - g.a[1]) else -1000000), t1: max(for g in top_eff_segments return if g.b[1] - g.a[1] > 0.000001 and g.a[1] <= q.s0 + 0.000001 and q.s1 <= g.b[1] + 0.000001 then g.a[2] + (g.b[2] - g.a[2]) * (q.s1 - g.a[1]) / (g.b[1] - g.a[1]) else -1000000), b0: min(for g in bottom_eff_segments return if g.b[1] - g.a[1] > 0.000001 and g.a[1] <= q.s0 + 0.000001 and q.s1 <= g.b[1] + 0.000001 then g.a[2] + (g.b[2] - g.a[2]) * (q.s0 - g.a[1]) / (g.b[1] - g.a[1]) else 1000000), b1: min(for g in bottom_eff_segments return if g.b[1] - g.a[1] > 0.000001 and g.a[1] <= q.s0 + 0.000001 and q.s1 <= g.b[1] + 0.000001 then g.a[2] + (g.b[2] - g.a[2]) * (q.s1 - g.a[1]) / (g.b[1] - g.a[1]) else 1000000)}"
         note: "Each stretch with its top and bottom heights (above the wall base) at both ends; the lines are straight inside it."
       path_seg:
-        expr: "for k in 1..count(path) - 1 return sqrt((path[k + 1][1] - path[k][1]) ** 2 + (path[k + 1][2] - path[k][2]) ** 2)"
+        expr: "if count(path) = null then [] else for k in 1..count(path) - 1 return sqrt((path[k + 1][1] - path[k][1]) ** 2 + (path[k + 1][2] - path[k][2]) ** 2)"
         note: "Length of each straight segment of the path."
       path_s:
-        expr: "for k in 1..count(path) return if k = 1 then 0 else sum(sublist(path_seg, 1, k - 1))"
+        expr: "if count(path) = null then [] else for k in 1..count(path) return if k = 1 then 0 else sum(sublist(path_seg, 1, k - 1))"
         note: "Distance along the path of each of its points."
       bend_zones:
-        expr: "if count(path) < 3 then [] else for k in 2..count(path) - 1 return {a: path_s[k] - (if path_seg[k - 1] * path_seg[k] + (path[k][1] - path[k - 1][1]) * (path[k + 1][1] - path[k][1]) + (path[k][2] - path[k - 1][2]) * (path[k + 1][2] - path[k][2]) < 0.000000001 then 1000000 else max(left_face, total_thickness - left_face) * abs((path[k][1] - path[k - 1][1]) * (path[k + 1][2] - path[k][2]) - (path[k][2] - path[k - 1][2]) * (path[k + 1][1] - path[k][1])) / (path_seg[k - 1] * path_seg[k] + (path[k][1] - path[k - 1][1]) * (path[k + 1][1] - path[k][1]) + (path[k][2] - path[k - 1][2]) * (path[k + 1][2] - path[k][2]))), b: path_s[k] + (if path_seg[k - 1] * path_seg[k] + (path[k][1] - path[k - 1][1]) * (path[k + 1][1] - path[k][1]) + (path[k][2] - path[k - 1][2]) * (path[k + 1][2] - path[k][2]) < 0.000000001 then 1000000 else max(left_face, total_thickness - left_face) * abs((path[k][1] - path[k - 1][1]) * (path[k + 1][2] - path[k][2]) - (path[k][2] - path[k - 1][2]) * (path[k + 1][1] - path[k][1])) / (path_seg[k - 1] * path_seg[k] + (path[k][1] - path[k - 1][1]) * (path[k + 1][1] - path[k][1]) + (path[k][2] - path[k - 1][2]) * (path[k + 1][2] - path[k][2])))}"
+        expr: "if count(path) = null or count(path) < 3 then [] else for k in 2..count(path) - 1 return {a: path_s[k] - (if path_seg[k - 1] * path_seg[k] + (path[k][1] - path[k - 1][1]) * (path[k + 1][1] - path[k][1]) + (path[k][2] - path[k - 1][2]) * (path[k + 1][2] - path[k][2]) < 0.000000001 then 1000000 else max(left_face, total_thickness - left_face) * abs((path[k][1] - path[k - 1][1]) * (path[k + 1][2] - path[k][2]) - (path[k][2] - path[k - 1][2]) * (path[k + 1][1] - path[k][1])) / (path_seg[k - 1] * path_seg[k] + (path[k][1] - path[k - 1][1]) * (path[k + 1][1] - path[k][1]) + (path[k][2] - path[k - 1][2]) * (path[k + 1][2] - path[k][2]))), b: path_s[k] + (if path_seg[k - 1] * path_seg[k] + (path[k][1] - path[k - 1][1]) * (path[k + 1][1] - path[k][1]) + (path[k][2] - path[k - 1][2]) * (path[k + 1][2] - path[k][2]) < 0.000000001 then 1000000 else max(left_face, total_thickness - left_face) * abs((path[k][1] - path[k - 1][1]) * (path[k + 1][2] - path[k][2]) - (path[k][2] - path[k - 1][2]) * (path[k + 1][1] - path[k][1])) / (path_seg[k - 1] * path_seg[k] + (path[k][1] - path[k - 1][1]) * (path[k + 1][1] - path[k][1]) + (path[k][2] - path[k - 1][2]) * (path[k + 1][2] - path[k][2])))}"
         note: "For each bend of the path (proposal 0024): the distances from d - e to d + e, e = f * tan(turn / 2), f the distance from the path to the farthest face. The top line and the bottom line must be level over them."
       top_level_at_bends:
         expr: "sum(for z in bend_zones return sum(for q in top_segments return if abs(q.b[2] - q.a[2]) > 0.000000001 and q.a[1] < z.b - 0.000000001 and q.b[1] > z.a + 0.000000001 then 1 else 0)) = 0"
@@ -176,10 +176,10 @@ IfcWall:
         expr: "if count(path) < 3 then 0.1 else 0.1 + max(left_face, total_thickness - left_face) + max(for z in bend_zones return min((z.b - z.a) / 2, 100))"
         note: "Room round the plan shape for the cutter of a top face on a bent path (a mitre reaches beyond the vertex by up to the half-width of its zone)."
       face_path_s:
-        expr: "for k in 1..count(path) return (path[k][1] - path[1][1]) * dir_x + (path[k][2] - path[1][2]) * dir_y"
+        expr: "if count(path) = null then [0] else for k in 1..count(path) return (path[k][1] - path[1][1]) * dir_x + (path[k][2] - path[1][2]) * dir_y"
         note: "Each point of the path along the first leg (the frame of the top face)."
       face_path_n:
-        expr: "for k in 1..count(path) return (path[k][2] - path[1][2]) * dir_x - (path[k][1] - path[1][1]) * dir_y"
+        expr: "if count(path) = null then [0] else for k in 1..count(path) return (path[k][2] - path[1][2]) * dir_x - (path[k][1] - path[1][1]) * dir_y"
         note: "Each point of the path across the first leg, positive to the left."
       face_s0:
         expr: "min(face_path_s) - face_margin"
