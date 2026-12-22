@@ -1,6 +1,6 @@
 id: "door-single-swing"
 name: "Single swing door"
-version: "0.11.0"
+version: "0.11.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-01"
@@ -643,6 +643,9 @@ rules:
       note: "Moves the drawn section so that the centre of its box is on the centre line of the lining."
     opening_width: "if nominal_reference = \"opening\" then nominal_width else if nominal_reference = \"frame_outside\" then nominal_width + 2 * fit_gap else if nominal_reference = \"leaf\" then (if leaf_type = \"rebated\" then nominal_width - 2 * leaf_lap else nominal_width + 2 * leaf_gap) + 2 * lt + 2 * fit_gap else nominal_width + 2 * sw + 2 * lt + 2 * fit_gap"
     opening_height: "if nominal_reference = \"opening\" then nominal_height else if nominal_reference = \"frame_outside\" then nominal_height + gap_top else if nominal_reference = \"leaf\" then (if leaf_type = \"rebated\" then nominal_height - lap_top + bottom_gap else nominal_height + leaf_gap + bottom_gap) + lt + gap_top else nominal_height + sw + lt + gap_top"
+    rise:
+      expr: "if pointed then max(arch_rise, sqrt((fit_gap + lt + sw + mm(1)) * opening_width / 2)) else arch_rise"
+      note: "The rise the pointed arch is built with. A rise too low for the inner outlines to meet is raised to the lowest that works, so the door still builds; the check pointed_rise_fits then says so."
     slant_slope:
       expr: "if slanted then slant_rise / opening_width else 0"
       note: "How much the head climbs for each metre across the opening."
@@ -661,10 +664,10 @@ rules:
       expr: "if round_arch then (opening_width ** 2 / 4 + arch_rise ** 2) / (2 * arch_rise) else null"
       note: "Radius of the arch of the opening."
     arch_pointed_radius:
-      expr: "if pointed then (opening_width ** 2 / 4 + arch_rise ** 2) / opening_width else null"
+      expr: "if pointed then (opening_width ** 2 / 4 + rise ** 2) / opening_width else null"
       note: "Pointed arch: the radius of each of its two arcs. Each arc starts at a springing point of the opening, has its centre on the springing line, and they meet at the apex."
     arch_zc:
-      expr: "if round_arch then opening_height - arch_radius else if pointed then opening_height - arch_rise else null"
+      expr: "if round_arch then opening_height - arch_radius else if pointed then opening_height - rise else null"
       note: "Round arch: the height of the centre of the arch; every outline of the door is an arc about this point, moved in or out by its distance from the opening. Pointed arch: the height of the springing line, where the sides end."
     lining_a:
       expr: "opening_width / 2 - (fit_gap + lt / 2)"
@@ -841,6 +844,10 @@ rules:
       expr: "not(round_arch) or arch_rise <= opening_width / 2 + 0.000001"
       severity: "error"
       message: "The rise of the arch is more than half the width of the opening: it would be more than a half circle."
+    pointed_rise_fits:
+      expr: "not(pointed) or arch_rise ** 2 / (opening_width / 2) > fit_gap + lt + sw"
+      severity: "error"
+      message: "The pointed arch is too flat for its width: the two arcs of the inner outlines would no longer meet. Raise the arch or make the opening narrower."
     arch_leaves_straight_sides:
       expr: "not(arched) or opening_height - arch_rise > bottom_gap + mm(500)"
       severity: "error"
