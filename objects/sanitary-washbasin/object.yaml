@@ -339,6 +339,8 @@ recipe:
       max: "[0.02, depth - wall_thickness, rim_height - 0.04]"
   stubs:
     op: "for_each"
+    when: "basin_type != \"pedestal\""
+    note: "A pedestal hides the pipes, so they are not modelled inside it (they stay in the connection list)."
     args:
       items: "connections"
       as: "c"
