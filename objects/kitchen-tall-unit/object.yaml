@@ -1,14 +1,462 @@
 id: "kitchen-tall-unit"
 name: "Kitchen tall unit"
-status: "planned"
+version: "0.1.0"
+status: "draft"
 priority: "P2"
 catalogue_id: "F-10"
-ifc:
-  class: "IfcFurniture"
-  predefinedType: "USERDEFINED"
-  objectType: "KITCHEN_TALL_UNIT"
+description: "Kitchen floor-to-top unit: a tall carcase on a set-back plinth with either one full-height door, two split doors, or a niche for a built-in appliance (oven, oven and microwave, fridge, fridge-freezer) with a door above and below it. Slab or shaker fronts and bar, knob, recessed or no handles. The appliance is drawn as a plain front block in the niche. Plan shows the outline cut at the plan level with the front line. All sizes, niche heights and front layouts are illustrative design values, not norm or maker values; none is cited, so none is marked as from a source (to_verify)."
+tags:
+  - "kitchen"
+  - "tall unit"
+  - "furniture"
+template: "IfcFurniture"
 sheet:
   scope: "Floor-to-top unit: larder, broom, appliance housing (built-in oven, fridge), split fronts."
   ifc: "IfcFurniture · USERDEFINED (KITCHEN_TALL_UNIT)"
   parameters: "`width` · `height` · `depth` · `fronts` (split heights) · `housing` none | oven | oven_microwave | fridge | fridge_freezer."
   sizes: "EU: heights align with wall unit tops (maker) · US: heights 84\", 90\", 96\"; widths 18\", 24\", 30\", 33\", 36\"; depth 24\" (12\" pantry)."
+parameters:
+  width:
+    type: "length"
+    default: 0.6
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 1.0
+    description: "Illustrative default, to_verify against maker steps (EN widths for appliance housings 0.6 m are not checked here)."
+  height:
+    type: "length"
+    default: 2.1
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 1.6
+      max: 2.6
+    description: "Overall height above the floor. Illustrative default, to_verify (the sheet says EU heights align with wall unit tops, by maker; US 84, 90 and 96 in are a separate catalogue)."
+  depth:
+    type: "length"
+    default: 0.58
+    label: "Depth"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.7
+    description: "Carcase depth, without the front. Illustrative default, to_verify (24 in in the US market, a separate size catalogue)."
+  plinth_height:
+    type: "length"
+    default: 0.12
+    label: "Plinth height"
+    group: "Carcase"
+    limits:
+      min: 0.05
+      max: 0.2
+    description: "Illustrative default, to_verify."
+  plinth_setback:
+    type: "length"
+    default: 0.05
+    label: "Plinth setback"
+    group: "Carcase"
+    limits:
+      min: 0
+      max: 0.15
+    description: "Distance of the plinth front behind the carcase front. Illustrative default, to_verify."
+  carcase_thickness:
+    type: "length"
+    default: 0.018
+    label: "Carcase thickness"
+    group: "Carcase"
+    limits:
+      min: 0.012
+      max: 0.03
+    description: "Illustrative default from the sheet of the base unit (0.018 m), to_verify."
+  housing:
+    type: "choice"
+    default: "none"
+    label: "Appliance housing"
+    group: "Housing"
+    options:
+      - "none"
+      - "oven"
+      - "oven_microwave"
+      - "fridge"
+      - "fridge_freezer"
+    option_labels:
+      none: "None (larder or broom unit)"
+      oven: "Built-in oven"
+      oven_microwave: "Oven and microwave"
+      fridge: "Built-in fridge"
+      fridge_freezer: "Built-in fridge-freezer"
+  oven_niche_bottom:
+    type: "length"
+    default: 0.65
+    label: "Oven niche bottom"
+    group: "Housing"
+    limits:
+      min: 0.3
+      max: 1.4
+    description: "Height of the underside of the oven niche above the floor. Illustrative default, to_verify. Used for oven and oven and microwave housings only."
+  oven_niche_height:
+    type: "length"
+    default: 0.6
+    label: "Oven niche height"
+    group: "Housing"
+    limits:
+      min: 0.4
+      max: 0.9
+    description: "Illustrative default, to_verify against the appliance maker. Oven and microwave housings use twice this height plus a gap."
+  fridge_niche_height:
+    type: "length"
+    default: 1.78
+    label: "Fridge niche height"
+    group: "Housing"
+    limits:
+      min: 0.8
+      max: 2.1
+    description: "Illustrative default, to_verify against the appliance maker. The niche starts at the plinth. Fridge-freezer housings use this height; a fridge housing uses 0.8 of it."
+  fronts:
+    type: "choice"
+    default: "split_2"
+    label: "Front layout (no housing)"
+    group: "Fronts"
+    options:
+      - "door_1"
+      - "split_2"
+    option_labels:
+      door_1: "One full-height door"
+      split_2: "Two doors, split"
+  split_height:
+    type: "length"
+    default: 1.0
+    label: "Split height"
+    group: "Fronts"
+    limits:
+      min: 0.4
+      max: 1.8
+    description: "Height of the joint between the lower and upper door above the floor, for the split layout without housing. Illustrative default, to_verify."
+  front_style:
+    type: "choice"
+    default: "slab"
+    label: "Front style"
+    group: "Fronts"
+    options:
+      - "slab"
+      - "shaker"
+    option_labels:
+      slab: "Slab"
+      shaker: "Shaker"
+  handle:
+    type: "choice"
+    default: "bar"
+    label: "Handle"
+    group: "Fronts"
+    options:
+      - "bar"
+      - "knob"
+      - "recessed"
+      - "none"
+    option_labels:
+      bar: "Bar"
+      knob: "Knob"
+      recessed: "Recessed"
+      none: "None"
+  front_thickness:
+    type: "length"
+    default: 0.018
+    label: "Front thickness"
+    group: "Fronts"
+    limits:
+      min: 0.01
+      max: 0.04
+    description: "Illustrative default, to_verify."
+  front_gap:
+    type: "length"
+    default: 0.003
+    label: "Gap between fronts"
+    group: "Fronts"
+    limits:
+      min: 0.001
+      max: 0.01
+    description: "Illustrative default, to_verify."
+  carcase_material:
+    type: "material"
+    default: "timber"
+    label: "Carcase"
+    group: "Materials"
+    options: "materials"
+  front_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Fronts"
+    group: "Materials"
+    options: "materials"
+  handle_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Handles"
+    group: "Materials"
+    options: "materials"
+  appliance_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Appliance front"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    has_niche: "housing != \"none\""
+    is_fridge: "housing = \"fridge\" or housing = \"fridge_freezer\""
+    niche_h: "if housing = \"oven\" then oven_niche_height else if housing = \"oven_microwave\" then 2 * oven_niche_height + 0.01 else if housing = \"fridge\" then 0.8 * fridge_niche_height else if housing = \"fridge_freezer\" then fridge_niche_height else 0"
+    niche_z0: "if is_fridge then plinth_height else oven_niche_bottom"
+    niche_z1: "niche_z0 + niche_h"
+    lower_top: "if has_niche then niche_z0 else if fronts = \"split_2\" then split_height else plinth_height"
+    upper_bottom: "if has_niche then niche_z1 else if fronts = \"split_2\" then split_height else plinth_height"
+    has_lower: "lower_top - plinth_height > 0.1"
+    has_upper: "height - upper_bottom > 0.1"
+    lower_h: "lower_top - plinth_height"
+    upper_h: "height - upper_bottom"
+    lower_hz: "lower_top - 0.15"
+    upper_hz: "if has_niche or fronts = \"split_2\" then upper_bottom + 0.15 else 1.0"
+    handle_h: "0.2"
+  checks:
+    carcase_has_height:
+      expr: "height - plinth_height > 0.8"
+      severity: "error"
+      message: "The height leaves less than 80 cm for the carcase."
+    niche_fits:
+      expr: "niche_z1 <= height - 0.05"
+      severity: "error"
+      message: "The appliance niche reaches above the top of the unit."
+    niche_clear_of_plinth:
+      expr: "niche_z0 >= plinth_height"
+      severity: "error"
+      message: "The appliance niche starts below the plinth."
+    no_sliver_front:
+      expr: "(lower_h <= 0.01 or lower_h > 0.1) and (upper_h <= 0.01 or upper_h > 0.1)"
+      severity: "warning"
+      message: "A front between 1 cm and 10 cm high is left and is not drawn."
+recipe:
+  carcase_body:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, plinth_height]"
+      max: "[width / 2, depth, height]"
+  plinth_body:
+    op: "box"
+    args:
+      min: "[-width / 2 + carcase_thickness, plinth_setback, 0]"
+      max: "[width / 2 - carcase_thickness, depth - carcase_thickness, plinth_height]"
+  appliance_front:
+    op: "box"
+    when: "has_niche"
+    args:
+      min: "[-width / 2 + carcase_thickness, -0.01, niche_z0 + front_gap]"
+      max: "[width / 2 - carcase_thickness, 0.02, niche_z1 - front_gap]"
+  front_lower:
+    op: "box"
+    when: "has_lower"
+    args:
+      min: "[-width / 2 + front_gap / 2, -front_thickness, plinth_height + front_gap / 2]"
+      max: "[width / 2 - front_gap / 2, 0, lower_top - front_gap / 2]"
+  front_upper:
+    op: "box"
+    when: "has_upper"
+    args:
+      min: "[-width / 2 + front_gap / 2, -front_thickness, upper_bottom + front_gap / 2]"
+      max: "[width / 2 - front_gap / 2, 0, height - front_gap / 2]"
+  shaker_lower:
+    op: "box"
+    when: "has_lower and front_style = \"shaker\""
+    args:
+      min: "[-width / 2 + 0.06, -front_thickness - 0.004, plinth_height + 0.06]"
+      max: "[width / 2 - 0.06, -front_thickness, lower_top - 0.06]"
+  shaker_upper:
+    op: "box"
+    when: "has_upper and front_style = \"shaker\""
+    args:
+      min: "[-width / 2 + 0.06, -front_thickness - 0.004, upper_bottom + 0.06]"
+      max: "[width / 2 - 0.06, -front_thickness, height - 0.06]"
+  handle_bar_lower:
+    op: "box"
+    when: "has_lower and handle = \"bar\""
+    args:
+      min: "[-0.0075, -front_thickness - 0.03, lower_hz - handle_h / 2]"
+      max: "[0.0075, -front_thickness, lower_hz + handle_h / 2]"
+  handle_bar_upper:
+    op: "box"
+    when: "has_upper and handle = \"bar\""
+    args:
+      min: "[-0.0075, -front_thickness - 0.03, upper_hz - handle_h / 2]"
+      max: "[0.0075, -front_thickness, upper_hz + handle_h / 2]"
+  handle_knob_lower:
+    op: "box"
+    when: "has_lower and handle = \"knob\""
+    args:
+      min: "[-0.015, -front_thickness - 0.025, lower_hz - 0.015]"
+      max: "[0.015, -front_thickness, lower_hz + 0.015]"
+  handle_knob_upper:
+    op: "box"
+    when: "has_upper and handle = \"knob\""
+    args:
+      min: "[-0.015, -front_thickness - 0.025, upper_hz - 0.015]"
+      max: "[0.015, -front_thickness, upper_hz + 0.015]"
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, -front_thickness]"
+      max: "[width / 2, depth]"
+  plan_front_line:
+    op: "line"
+    plane: "xy"
+    args:
+      start: "[-width / 2, 0]"
+      end: "[width / 2, 0]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcase_body"
+        material: "carcase_material"
+        part: "Carcase"
+      - geometry: "plinth_body"
+        material: "carcase_material"
+        part: "Plinth"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcase_body"
+        material: "carcase_material"
+        part: "Carcase"
+      - geometry: "plinth_body"
+        material: "carcase_material"
+        part: "Plinth"
+      - geometry: "appliance_front"
+        material: "appliance_material"
+        part: "Appliance"
+      - geometry: "front_lower"
+        material: "front_material"
+        part: "Front lower"
+      - geometry: "front_upper"
+        material: "front_material"
+        part: "Front upper"
+      - geometry: "handle_bar_lower"
+        material: "handle_material"
+        part: "Handle lower"
+      - geometry: "handle_bar_upper"
+        material: "handle_material"
+        part: "Handle upper"
+      - geometry: "handle_knob_lower"
+        material: "handle_material"
+        part: "Knob lower"
+      - geometry: "handle_knob_upper"
+        material: "handle_material"
+        part: "Knob upper"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcase_body"
+        material: "carcase_material"
+        part: "Carcase"
+      - geometry: "plinth_body"
+        material: "carcase_material"
+        part: "Plinth"
+      - geometry: "appliance_front"
+        material: "appliance_material"
+        part: "Appliance"
+      - geometry: "front_lower"
+        material: "front_material"
+        part: "Front lower"
+      - geometry: "front_upper"
+        material: "front_material"
+        part: "Front upper"
+      - geometry: "handle_bar_lower"
+        material: "handle_material"
+        part: "Handle lower"
+      - geometry: "handle_bar_upper"
+        material: "handle_material"
+        part: "Handle upper"
+      - geometry: "handle_knob_lower"
+        material: "handle_material"
+        part: "Knob lower"
+      - geometry: "handle_knob_upper"
+        material: "handle_material"
+        part: "Knob upper"
+      - geometry: "shaker_lower"
+        material: "front_material"
+        part: "Shaker panel lower"
+      - geometry: "shaker_upper"
+        material: "front_material"
+        part: "Shaker panel upper"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "cut"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "cut"
+      - geometry: "plan_front_line"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "cut"
+      - geometry: "plan_front_line"
+        class: "projected"
+materials:
+  - "timber"
+  - "painted_timber"
+  - "stainless_steel"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "KITCHEN_TALL_UNIT"
+  parameter_pset: "OPO_Parameters"
