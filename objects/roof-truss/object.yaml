@@ -1,0 +1,481 @@
+id: "roof-truss"
+name: "Roof truss (timber or steel, one or a row)"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+catalogue_id: "K-09"
+description: "Triangular roof truss in a vertical plane, for a symmetrical pitched roof: a bottom chord, two top chords (rafters) with an eave overhang, and webs of three patterns (king post, Pratt, Howe). Built from nested structure-member objects, each cut so that members touch exactly on their faces. Timber (rectangular sawn sections) or steel (square hollow sections). One truss, or a row of trusses at a spacing along y. Every section size, the pitch, the spacing and the limits are illustrative design values, not norm or maker values; none is cited (to_verify). Joints are drawn as members butting on faces, with no plates, bolts or notches; no structural design is made."
+tags:
+  - "roof"
+  - "truss"
+  - "rafter"
+  - "structure"
+  - "timber"
+  - "steel"
+  - "assembly"
+template: "IfcElementAssembly"
+sheet:
+  scope: "Symmetrical triangular roof truss (king post, Pratt, Howe), timber or steel, as one truss or a row at a spacing. Nests structure-member objects for the chords and webs. Not in scope: monopitch, scissor, attic, raised-tie and non-symmetrical trusses, camber, connection plates and bolts, bracing between trusses, purlins, structural design."
+  ifc: "IfcElementAssembly · TRUSS, aggregating IfcMember CHORD, RAFTER, POST and STRUT"
+  based_on: "IfcElementAssembly class template (flat truss) · structure-member."
+  inputs: "Insertion point (the outer bottom corner of the bottom chord at the left bearing); the truss lies in the x–z plane."
+  parameters: "`span`, `pitch`, `overhang` · `pattern`, `panels` · `count`, `spacing` · `material` and section sizes."
+  sizes: "All sizes illustrative (to_verify)."
+  lod: "Children's LODs. Plan: roof outline of each truss as a band (medium), projection of the model (high)."
+parameters:
+  span:
+    type: "length"
+    default: {value: 6.0, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Span (outside of bearings)"
+    group: "Truss"
+    limits:
+      min: 2
+      max: 20
+    description: "Distance between the outer faces of the two bearings, along x."
+  pitch:
+    type: "angle"
+    default: {value: 22.5, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Roof pitch"
+    group: "Truss"
+    limits:
+      min: 12
+      max: 60
+    description: "Angle of the top chords to the horizontal. At least 12 degrees: the heel cut of the bottom chord needs it."
+  overhang:
+    type: "length"
+    default: {value: 0.4, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Eave overhang"
+    group: "Truss"
+    limits:
+      min: 0
+      max: 1.5
+    description: "How far the top chords go past the bearing, measured level (plumb cut at the end)."
+  pattern:
+    type: "choice"
+    default: "king_post"
+    label: "Web pattern"
+    group: "Truss"
+    options:
+      - "king_post"
+      - "pratt"
+      - "howe"
+    option_labels:
+      king_post: "King post (post at the middle, two struts)"
+      pratt: "Pratt (verticals, diagonals sloping down towards the middle)"
+      howe: "Howe (verticals, diagonals sloping up towards the middle)"
+    description: "King post: one post under the ridge and a strut each side. Pratt and Howe: a vertical at every panel point and a diagonal in each panel that has a vertical at both ends."
+  panels:
+    type: "integer"
+    default: 3
+    label: "Panels in each half"
+    group: "Truss"
+    visible: "pattern != \"king_post\""
+    limits:
+      min: 2
+      max: 6
+    description: "Number of equal panels in each half of the span (Pratt and Howe). The vertical at the middle is the king post."
+  count:
+    type: "integer"
+    default: 1
+    label: "Number of trusses"
+    group: "Row"
+    limits:
+      min: 1
+      max: 40
+    description: "Trusses in a row, the first at y = 0 and the others at the spacing towards +y."
+  spacing:
+    type: "length"
+    default: {value: 0.6, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Spacing"
+    group: "Row"
+    visible: "count > 1"
+    limits:
+      min: 0.3
+      max: 1.5
+    description: "Centre to centre of two trusses in the row."
+  material:
+    type: "material"
+    default: "timber"
+    label: "Material"
+    group: "Materials"
+    options: "materials"
+    description: "Timber (rectangular sections) or steel (square hollow sections). Other materials are drawn as timber sections."
+  timber_chord_thickness:
+    type: "length"
+    default: {value: 0.047, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Chord thickness (timber)"
+    group: "Timber sections"
+    visible: "material != \"steel\""
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Across the truss (along y)."
+  timber_chord_depth:
+    type: "length"
+    default: {value: 0.147, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Chord depth (timber)"
+    group: "Timber sections"
+    visible: "material != \"steel\""
+    limits:
+      min: 0.05
+      max: 0.4
+    description: "In the plane of the truss. Bottom chord and top chords have the same depth."
+  timber_web_thickness:
+    type: "length"
+    default: {value: 0.047, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Web thickness (timber)"
+    group: "Timber sections"
+    visible: "material != \"steel\""
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Across the truss (along y)."
+  timber_web_depth:
+    type: "length"
+    default: {value: 0.097, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Web depth (timber)"
+    group: "Timber sections"
+    visible: "material != \"steel\""
+    limits:
+      min: 0.04
+      max: 0.3
+    description: "In the plane of the truss."
+  steel_chord_width:
+    type: "length"
+    default: {value: 0.1, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Chord width (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.04
+      max: 0.4
+    description: "Across the truss (along y), square hollow section."
+  steel_chord_depth:
+    type: "length"
+    default: {value: 0.1, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Chord depth (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.04
+      max: 0.4
+    description: "In the plane of the truss."
+  steel_chord_wall:
+    type: "length"
+    default: {value: 0.005, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Chord wall thickness (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.002
+      max: 0.03
+  steel_web_width:
+    type: "length"
+    default: {value: 0.06, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Web width (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Across the truss (along y), square hollow section."
+  steel_web_depth:
+    type: "length"
+    default: {value: 0.06, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Web depth (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "In the plane of the truss."
+  steel_web_wall:
+    type: "length"
+    default: {value: 0.004, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Web wall thickness (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.002
+      max: 0.03
+values:
+  web_low_fraction: {value: 0.25, status: illustrative, note: "Where a diagonal or strut meets the lower end of a panel: this fraction of the clear height above the bottom chord. Drawing choice, not from a norm."}
+  web_high_fraction: {value: 0.75, status: illustrative, note: "Where a diagonal meets the upper end of a panel: this fraction of the clear height. Drawing choice, not from a norm."}
+  min_clear_fraction: {value: 0.25, status: illustrative, note: "A diagonal or strut must fit in the clear height with its edges inside this fraction of it at each end, so that it touches no chord (check). Drawing choice."}
+slots: {}
+rules:
+  derived:
+    tp:
+      expr: "tan(pitch)"
+      note: "Slope of the top chords."
+    sp: "sin(pitch)"
+    cp: "cos(pitch)"
+    half:
+      expr: "span / 2"
+      note: "Half the span: the ridge."
+    m:
+      expr: "if pattern = \"king_post\" then 1 else panels"
+      note: "Panels in each half: 1 for a king post truss."
+    chord_kind: "if material = \"steel\" then \"rect_hollow\" else \"rectangle\""
+    chord_w:
+      expr: "if material = \"steel\" then steel_chord_width else timber_chord_thickness"
+      note: "Chord size across the truss."
+    chord_d:
+      expr: "if material = \"steel\" then steel_chord_depth else timber_chord_depth"
+      note: "Chord size in the plane of the truss."
+    chord_wall: "if material = \"steel\" then steel_chord_wall else 0.006"
+    web_w: "if material = \"steel\" then steel_web_width else timber_web_thickness"
+    web_d:
+      expr: "if material = \"steel\" then steel_web_depth else timber_web_depth"
+      note: "Web size in the plane of the truss (also the width of a vertical along x)."
+    web_wall: "if material = \"steel\" then steel_web_wall else 0.006"
+    heel_x:
+      expr: "chord_d / (2 * tp)"
+      note: "Where the underside of the top chord crosses the axis of the bottom chord: the bottom chord ends on that slope, its outer lower corner at the bearing (x = 0)."
+    rafter_z0:
+      expr: "chord_d / (2 * cp) - chord_d / 2"
+      note: "Height of the axis of a top chord at x = 0 (its underside passes through the outer lower corner of the bottom chord)."
+    rafter_eave_z:
+      expr: "rafter_z0 - tp * overhang"
+      note: "Height of the axis of a top chord at its eave end."
+    apex_z:
+      expr: "rafter_z0 + tp * half"
+      note: "Height of the axis of the top chords at the ridge."
+    under_half_z:
+      expr: "tp * half - chord_d / 2"
+      note: "Height of the underside of the top chords at the ridge."
+    chord_top:
+      expr: "chord_d / 2"
+      note: "Height of the top face of the bottom chord."
+    axis_y: "0"
+    chord_members:
+      expr: "[{path: [[heel_x, 0, 0], [span - heel_x, 0, 0]], values: {predefined_type: \"CHORD\", profile_kind: chord_kind, width: chord_w, depth: chord_d, wall_thickness: chord_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"plane\", start_cut_nx: -sp, start_cut_ny: 0, start_cut_nz: cp, end_cut: \"plane\", end_cut_nx: sp, end_cut_ny: 0, end_cut_nz: cp}}, {path: [[-overhang, 0, rafter_eave_z], [half, 0, apex_z]], values: {predefined_type: \"RAFTER\", profile_kind: chord_kind, width: chord_w, depth: chord_d, wall_thickness: chord_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"vertical\", end_cut: \"vertical\"}}, {path: [[half, 0, apex_z], [span + overhang, 0, rafter_eave_z]], values: {predefined_type: \"RAFTER\", profile_kind: chord_kind, width: chord_w, depth: chord_d, wall_thickness: chord_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"vertical\", end_cut: \"vertical\"}}]"
+      note: "Bottom chord and the two top chords (rafters). The bottom chord ends are cut on the slope of the underside of the top chords, and the top chords are cut plumb at the eave and at the ridge, so that each pair of members meets exactly on a face."
+    left_x:
+      expr: "for k in 1..m return k * span / (2 * m)"
+      note: "Positions of the verticals in the left half; the last is the one at the middle."
+    right_x:
+      expr: "if m > 1 then for k in 1..(m - 1) return span - k * span / (2 * m) else []"
+      note: "Verticals in the right half, mirrored."
+    vertical_x: "concatenate(left_x, right_x)"
+    vertical_members:
+      expr: "for x in vertical_x return if x = half then {path: [[x, 0, chord_top], [x, 0, (tp * (half - web_d / 2) - chord_d / 2)]], values: {predefined_type: \"POST\", profile_kind: chord_kind, width: web_w, depth: web_d, wall_thickness: web_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"horizontal\", end_cut: \"horizontal\"}} else if x < half then {path: [[x, 0, chord_top], [x, 0, (tp * (x) - chord_d / 2)]], values: {predefined_type: \"MEMBER\", profile_kind: chord_kind, width: web_w, depth: web_d, wall_thickness: web_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"horizontal\", end_cut: \"plane\", end_cut_nx: -sp, end_cut_ny: 0, end_cut_nz: cp}} else {path: [[x, 0, chord_top], [x, 0, (tp * (span - x) - chord_d / 2)]], values: {predefined_type: \"MEMBER\", profile_kind: chord_kind, width: web_w, depth: web_d, wall_thickness: web_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"horizontal\", end_cut: \"plane\", end_cut_nx: sp, end_cut_ny: 0, end_cut_nz: cp}}"
+      note: "A vertical from the top face of the bottom chord to the underside of the top chord; the one under the ridge ends level, just under the two top chords (a small wedge stays open at the ridge)."
+    diag_ends:
+      expr: "if pattern = \"king_post\" then [] else for j in 2..m return {xa: (j - 1) * span / (2 * m) + web_d / 2, xb: j * span / (2 * m) - web_d / 2}"
+      note: "For each panel with a vertical at both ends: x of the right face of the left vertical (xa) and of the left face of the right vertical (xb)."
+    diag_heights:
+      expr: "for e in diag_ends return if pattern = \"pratt\" then {za: (chord_top + web_high_fraction * ((tp * (e.xa) - chord_d / 2) - chord_top)), zb: (chord_top + web_low_fraction * ((tp * (e.xb) - chord_d / 2) - chord_top))} else {za: (chord_top + web_low_fraction * ((tp * (e.xa) - chord_d / 2) - chord_top)), zb: (chord_top + web_high_fraction * ((tp * (e.xb) - chord_d / 2) - chord_top))}"
+      note: "Heights of the axis of each diagonal at its two ends: Pratt slopes down towards the middle, Howe up."
+    diagonal_members:
+      expr: "if count(diag_ends) = 0 then [] else flatten(for i in 1..count(diag_ends) return [{path: [[diag_ends[i].xa, 0, diag_heights[i].za], [diag_ends[i].xb, 0, diag_heights[i].zb]], values: {predefined_type: \"STRUT\", profile_kind: chord_kind, width: web_w, depth: web_d, wall_thickness: web_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"vertical\", end_cut: \"vertical\"}}, {path: [[span - diag_ends[i].xb, 0, diag_heights[i].zb], [span - diag_ends[i].xa, 0, diag_heights[i].za]], values: {predefined_type: \"STRUT\", profile_kind: chord_kind, width: web_w, depth: web_d, wall_thickness: web_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"vertical\", end_cut: \"vertical\"}}])"
+      note: "Diagonals in the panels between two verticals, left half and its mirror. Each ends in a plumb cut on the face of the vertical it meets."
+    strut_x:
+      expr: "half / 2"
+      note: "Where the axis of a king post strut meets the top chord, level from the bearing."
+    strut_foot_x:
+      expr: "half - web_d / 2"
+      note: "Left face of the king post."
+    strut_foot_z: "chord_top + web_low_fraction * ((tp * (strut_foot_x) - chord_d / 2) - chord_top)"
+    strut_members:
+      expr: "if pattern = \"king_post\" then [{path: [[strut_x, 0, (tp * (strut_x) - chord_d / 2)], [strut_foot_x, 0, strut_foot_z]], values: {predefined_type: \"STRUT\", profile_kind: chord_kind, width: web_w, depth: web_d, wall_thickness: web_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"plane\", start_cut_nx: -sp, start_cut_ny: 0, start_cut_nz: cp, end_cut: \"vertical\"}}, {path: [[span - strut_foot_x, 0, strut_foot_z], [span - strut_x, 0, (tp * (strut_x) - chord_d / 2)]], values: {predefined_type: \"STRUT\", profile_kind: chord_kind, width: web_w, depth: web_d, wall_thickness: web_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"vertical\", end_cut: \"plane\", end_cut_nx: sp, end_cut_ny: 0, end_cut_nz: cp}}] else []"
+      note: "King post struts: from the underside of each top chord, level from the bearing at a quarter of the span, down to the post."
+    web_members: "concatenate(vertical_members, diagonal_members, strut_members)"
+    row_y:
+      expr: "for k in 1..count return (k - 1) * spacing"
+      note: "y of each truss in the row."
+    chords_placed: "flatten(for y in row_y return for c in chord_members return {y: y, path: c.path, values: c.values})"
+    webs_placed: "flatten(for y in row_y return for c in web_members return {y: y, path: c.path, values: c.values})"
+    member_object: "\"opo-format.org/library/objects/structure-member\""
+    member_count: "(count(chord_members) + count(web_members)) * count"
+    rise:
+      expr: "apex_z + chord_d / (2 * cp)"
+      note: "Height of the roof line (top face of the top chords) at the ridge, above the axis of the bottom chord."
+    eave_x:
+      expr: "overhang + 0"
+      note: "Eave projection."
+  checks:
+    heel_fits:
+      expr: "heel_x < half"
+      severity: "error"
+      message: "The bottom chord is too deep for this span and pitch: its slope-cut ends meet before the middle. Make the chord shallower, the span wider or the pitch steeper."
+    panel_clear:
+      expr: "count(diag_ends) = 0 or sum(concatenate([0], for i in 1..count(diag_ends) return if web_d / (2 * cos(atan2(diag_heights[i].zb - diag_heights[i].za, diag_ends[i].xb - diag_ends[i].xa))) <= min_clear_fraction * (tp * diag_ends[i].xa - chord_d) then 0 else 1)) = 0"
+      severity: "warning"
+      message: "A diagonal is too deep for its panel: at its low end the clear height under the top chord is less than four times its edge distance, so its edge may touch a chord. Use a shallower web, a wider truss, a steeper pitch or fewer panels."
+    strut_clear:
+      expr: "pattern != \"king_post\" or web_d / (2 * cos(atan2((tp * strut_x - chord_d / 2) - strut_foot_z, strut_foot_x - strut_x))) <= min_clear_fraction * (tp * strut_foot_x - chord_d)"
+      severity: "warning"
+      message: "A king post strut is too deep for the truss: its edge may touch the bottom chord. Use a shallower web, a wider truss or a steeper pitch."
+    overhang_ok:
+      expr: "overhang >= 0"
+      severity: "error"
+      message: "The overhang cannot be negative."
+    posts_inside:
+      expr: "m * 2 * web_d < span"
+      severity: "error"
+      message: "The verticals are too wide for the number of panels."
+  rulesets: {}
+recipe:
+  chords_low:
+    op: "for_each"
+    args:
+      items: "chords_placed"
+      as: "u"
+      do: "move(instance(member_object, u.values, {path: u.path}, \"model.low\"), [0, u.y, 0])"
+  webs_low:
+    op: "for_each"
+    args:
+      items: "webs_placed"
+      as: "u"
+      do: "move(instance(member_object, u.values, {path: u.path}, \"model.low\"), [0, u.y, 0])"
+  chords_medium:
+    op: "for_each"
+    args:
+      items: "chords_placed"
+      as: "u"
+      do: "move(instance(member_object, u.values, {path: u.path}, \"model.medium\"), [0, u.y, 0])"
+  webs_medium:
+    op: "for_each"
+    args:
+      items: "webs_placed"
+      as: "u"
+      do: "move(instance(member_object, u.values, {path: u.path}, \"model.medium\"), [0, u.y, 0])"
+  chords_high:
+    op: "for_each"
+    args:
+      items: "chords_placed"
+      as: "u"
+      do: "move(instance(member_object, u.values, {path: u.path}, \"model.high\"), [0, u.y, 0])"
+  webs_high:
+    op: "for_each"
+    args:
+      items: "webs_placed"
+      as: "u"
+      do: "move(instance(member_object, u.values, {path: u.path}, \"model.high\"), [0, u.y, 0])"
+  plan_line:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "row_y"
+      as: "y"
+      do: "line([-overhang, y], [span + overhang, y])"
+  plan_band:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "row_y"
+      as: "y"
+      do: "rectangle([-overhang, y - chord_w / 2], [span + overhang, y + chord_w / 2])"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "chords_low"
+        material: "material"
+        part: "Chords"
+      - geometry: "webs_low"
+        material: "material"
+        part: "Webs"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "chords_medium"
+        material: "material"
+        part: "Chords"
+      - geometry: "webs_medium"
+        material: "material"
+        part: "Webs"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "chords_high"
+        material: "material"
+        part: "Chords"
+      - geometry: "webs_high"
+        material: "material"
+        part: "Webs"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_line"
+        class: "overhead"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_band"
+        class: "overhead"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "derived"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    derive:
+      from: "model.high"
+      method: "project"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+host:
+  is_host: false
+  nested:
+    objects:
+      - "opo-format.org/library/objects/structure-member"
+    rule: "Nested objects are referenced by id and version; a packaged .opo embeds them (spec §4.9)."
+handles: []
+materials:
+  - "timber"
+  - "steel"
+ifc:
+  class: "IfcElementAssembly"
+  predefinedType: "\"TRUSS\""
+  parameter_pset: "OPO_Parameters"
+  decomposition: "IfcElementAssembly aggregating the nested members (IfcRelAggregates): IfcMember CHORD (bottom chord), RAFTER (top chords), POST and MEMBER (verticals), STRUT (diagonals and struts)."

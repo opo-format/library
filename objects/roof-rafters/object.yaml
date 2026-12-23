@@ -1,0 +1,464 @@
+id: "roof-rafters"
+name: "Rafters (cut roof: rafter pairs on a ridge board, timber or steel)"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+catalogue_id: "K-10"
+description: "Rafters of a symmetrical pitched roof built on site (a cut roof): rows of rafter pairs at a spacing along y, meeting a ridge board, with optional collar ties and ceiling joists. Built from nested structure-member objects; each rafter is cut plumb at the eave and where it meets the ridge board, and each collar tie is cut on the underside of the rafters, so that members touch exactly on their faces. Timber (rectangular sawn sections) or steel (hollow sections). The underside of the rafters passes through the outer top corner of the ceiling joist (or of the wall plate that takes its place), at x = 0. Every section size, the pitch, the spacing and the limits are illustrative design values, not norm or maker values; none is cited (to_verify). No notches, birdsmouths, straps or nails are drawn; no structural design is made."
+tags:
+  - "roof"
+  - "rafter"
+  - "ridge"
+  - "structure"
+  - "timber"
+  - "steel"
+  - "assembly"
+template: "IfcElementAssembly"
+sheet:
+  scope: "Rafter pairs in a row on a ridge board for a symmetrical pitched roof, with optional collar ties and ceiling joists; timber or steel. Nests structure-member objects. Not in scope: hips and valleys, purlins and struts, birdsmouth notches, rafters of unequal pitch, trussed rafters (see roof-truss), structural design."
+  ifc: "IfcElementAssembly · USERDEFINED (CUT_ROOF_FRAME), aggregating IfcMember RAFTER, RIDGE (USERDEFINED), COLLAR, MEMBER (ceiling joist)"
+  based_on: "IfcElementAssembly class template · structure-member."
+  inputs: "Insertion point (outer top corner of the left bearing, at the level of the underside of the rafters; first rafter pair at y = 0); the roof lies in the x–z plane with the ridge along y."
+  parameters: "`span`, `pitch`, `overhang` · `count`, `spacing` · `collar_ties`, `collar_level` · `ceiling_joists` · `material` and section sizes."
+  sizes: "All sizes illustrative (to_verify)."
+  lod: "Children's LODs. Plan: outline of the roof frame (medium), projection of the model (high)."
+parameters:
+  span:
+    type: "length"
+    default: {value: 6.0, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Span (outside of bearings)"
+    group: "Roof"
+    limits:
+      min: 2
+      max: 12
+    description: "Distance between the outer faces of the two bearings, along x."
+  pitch:
+    type: "angle"
+    default: {value: 35.0, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Roof pitch"
+    group: "Roof"
+    limits:
+      min: 10
+      max: 60
+    description: "Angle of the rafters to the horizontal."
+  overhang:
+    type: "length"
+    default: {value: 0.4, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Eave overhang"
+    group: "Roof"
+    limits:
+      min: 0
+      max: 1.5
+    description: "How far the rafters go past the bearing, measured level (plumb cut at the end)."
+  count:
+    type: "integer"
+    default: 6
+    label: "Rafter pairs"
+    group: "Row"
+    limits:
+      min: 1
+      max: 80
+    description: "Pairs of rafters in the row, the first at y = 0 and the others at the spacing towards +y."
+  spacing:
+    type: "length"
+    default: {value: 0.6, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Spacing"
+    group: "Row"
+    visible: "count > 1"
+    limits:
+      min: 0.2
+      max: 1.5
+    description: "Centre to centre of two rafters in the row."
+  collar_ties:
+    type: "boolean"
+    default: false
+    label: "Collar ties"
+    group: "Ties"
+    description: "A horizontal tie between each pair of rafters, cut on the underside of the rafters."
+  collar_level:
+    type: "number"
+    default: {value: 0.6, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Collar level"
+    group: "Ties"
+    visible: "collar_ties"
+    limits:
+      min: 0.3
+      max: 0.85
+    description: "Height of the axis of the collar tie as a fraction of the height of the ridge underside above the feet."
+  ceiling_joists:
+    type: "boolean"
+    default: false
+    label: "Ceiling joists"
+    group: "Ties"
+    description: "A ceiling joist under each pair of rafters, its top face at the level of the feet of the rafters (x = 0 to the span)."
+  material:
+    type: "material"
+    default: "timber"
+    label: "Material"
+    group: "Materials"
+    options: "materials"
+    description: "Timber (rectangular sections) or steel (hollow sections). Other materials are drawn as timber sections."
+  timber_rafter_thickness:
+    type: "length"
+    default: {value: 0.047, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Rafter thickness (timber)"
+    group: "Timber sections"
+    visible: "material != \"steel\""
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Across the roof (along y)."
+  timber_rafter_depth:
+    type: "length"
+    default: {value: 0.147, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Rafter depth (timber)"
+    group: "Timber sections"
+    visible: "material != \"steel\""
+    limits:
+      min: 0.05
+      max: 0.4
+    description: "Square to the slope."
+  timber_ridge_thickness:
+    type: "length"
+    default: {value: 0.038, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Ridge board thickness (timber)"
+    group: "Timber sections"
+    visible: "material != \"steel\""
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Along x."
+  timber_tie_thickness:
+    type: "length"
+    default: {value: 0.047, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Tie thickness (timber)"
+    group: "Timber sections"
+    visible: "material != \"steel\""
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Collar tie and ceiling joist, along y."
+  timber_collar_depth:
+    type: "length"
+    default: {value: 0.097, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Collar tie depth (timber)"
+    group: "Timber sections"
+    visible: "material != \"steel\""
+    limits:
+      min: 0.04
+      max: 0.3
+  timber_joist_depth:
+    type: "length"
+    default: {value: 0.122, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Ceiling joist depth (timber)"
+    group: "Timber sections"
+    visible: "material != \"steel\""
+    limits:
+      min: 0.04
+      max: 0.4
+  steel_rafter_width:
+    type: "length"
+    default: {value: 0.06, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Rafter width (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Across the roof (along y), rectangular hollow section."
+  steel_rafter_depth:
+    type: "length"
+    default: {value: 0.12, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Rafter depth (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.04
+      max: 0.4
+    description: "Square to the slope."
+  steel_rafter_wall:
+    type: "length"
+    default: {value: 0.004, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Rafter wall thickness (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.002
+      max: 0.03
+  steel_ridge_width:
+    type: "length"
+    default: {value: 0.1, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Ridge beam width (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.04
+      max: 0.4
+    description: "Along x, rectangular hollow section."
+  steel_tie_width:
+    type: "length"
+    default: {value: 0.05, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Tie width (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Collar tie and ceiling joist, along y."
+  steel_collar_depth:
+    type: "length"
+    default: {value: 0.06, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Collar tie depth (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.03
+      max: 0.3
+  steel_joist_depth:
+    type: "length"
+    default: {value: 0.1, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Ceiling joist depth (steel)"
+    group: "Steel sections"
+    visible: "material = \"steel\""
+    limits:
+      min: 0.03
+      max: 0.4
+values:
+  ridge_drop: {value: 0.05, status: illustrative, note: "How far the ridge board goes below the underside of the rafters where they meet it. Drawing choice, not from a norm."}
+  solid_section_wall: {value: 0.006, status: illustrative, note: "Wall thickness given to a timber member (unused by a solid section, needed by the member object). Drawing choice."}
+  steel_wall_tie: {value: 0.004, status: illustrative, note: "Wall thickness of steel collar ties, ceiling joists and the ridge beam. Illustrative, not from a norm."}
+slots: {}
+rules:
+  derived:
+    tp:
+      expr: "tan(pitch)"
+      note: "Slope of the rafters."
+    sp: "sin(pitch)"
+    cp: "cos(pitch)"
+    half:
+      expr: "span / 2"
+      note: "Half the span: the ridge."
+    kind: "if material = \"steel\" then \"rect_hollow\" else \"rectangle\""
+    rafter_w: "if material = \"steel\" then steel_rafter_width else timber_rafter_thickness"
+    rafter_d: "if material = \"steel\" then steel_rafter_depth else timber_rafter_depth"
+    rafter_wall: "if material = \"steel\" then steel_rafter_wall else solid_section_wall"
+    ridge_w: "if material = \"steel\" then steel_ridge_width else timber_ridge_thickness"
+    tie_w: "if material = \"steel\" then steel_tie_width else timber_tie_thickness"
+    collar_d: "if material = \"steel\" then steel_collar_depth else timber_collar_depth"
+    joist_d: "if material = \"steel\" then steel_joist_depth else timber_joist_depth"
+    tie_wall: "if material = \"steel\" then steel_wall_tie else solid_section_wall"
+    rafter_z0:
+      expr: "rafter_d / (2 * cp)"
+      note: "Height of the axis of a rafter at x = 0 (its underside passes through the origin, the outer top corner of the bearing)."
+    ridge_face_x:
+      expr: "half - ridge_w / 2"
+      note: "Where the rafters meet the ridge board."
+    ridge_top_z:
+      expr: "tp * half + rafter_d / cp"
+      note: "Top of the ridge board: the roof line at the ridge."
+    ridge_bottom_z: "tp * ridge_face_x - ridge_drop"
+    ridge_depth: "ridge_top_z - ridge_bottom_z"
+    ridge_mid_z: "(ridge_top_z + ridge_bottom_z) / 2"
+    row_y:
+      expr: "for k in 1..count return (k - 1) * spacing"
+      note: "y of each rafter pair in the row."
+    row_end: "(count - 1) * spacing"
+    rafter_pair:
+      expr: "[{y: 0, path: [[-overhang, 0, (rafter_z0 + tp * (-overhang))], [ridge_face_x, 0, (rafter_z0 + tp * (ridge_face_x))]], values: {predefined_type: \"RAFTER\", profile_kind: kind, width: rafter_w, depth: rafter_d, wall_thickness: rafter_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"vertical\", end_cut: \"vertical\"}}, {y: 0, path: [[span - ridge_face_x, 0, (rafter_z0 + tp * (ridge_face_x))], [span + overhang, 0, (rafter_z0 + tp * (-overhang))]], values: {predefined_type: \"RAFTER\", profile_kind: kind, width: rafter_w, depth: rafter_d, wall_thickness: rafter_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"vertical\", end_cut: \"vertical\"}}]"
+      note: "A left and a right rafter, cut plumb at the eave and at the faces of the ridge board."
+    collar_z:
+      expr: "collar_level * tp * half"
+      note: "Height of the axis of a collar tie."
+    collar_member:
+      expr: "if collar_ties then [{y: 0, path: [[(collar_z) / tp, 0, collar_z], [span - (collar_z) / tp, 0, collar_z]], values: {predefined_type: \"COLLAR\", profile_kind: kind, width: tie_w, depth: collar_d, wall_thickness: tie_wall, material: material, justification_h: \"centre\", justification_v: \"centre\", start_cut: \"plane\", start_cut_nx: -sp, start_cut_ny: 0, start_cut_nz: cp, end_cut: \"plane\", end_cut_nx: sp, end_cut_ny: 0, end_cut_nz: cp}}] else []"
+      note: "A collar tie: its axis ends on the underside of the rafters, and both ends are cut on that slope."
+    joist_member:
+      expr: "if ceiling_joists then [{y: 0, path: [[0, 0, -joist_d / 2], [span, 0, -joist_d / 2]], values: {predefined_type: \"MEMBER\", profile_kind: kind, width: tie_w, depth: joist_d, wall_thickness: tie_wall, material: material, justification_h: \"centre\", justification_v: \"centre\"}}] else []"
+      note: "A ceiling joist with its top face at x-axis level z = 0, under the feet of the rafters. Square ends."
+    pair_members:
+      expr: "concatenate(rafter_pair, collar_member, joist_member)"
+      note: "Everything repeated for each pair, at y = 0."
+    pairs_placed: "flatten(for y in row_y return for c in pair_members return {y: y, path: c.path, values: c.values})"
+    ridge_placed:
+      expr: "[{y: 0, path: [[half, -rafter_w / 2, ridge_mid_z], [half, row_end + rafter_w / 2, ridge_mid_z]], values: {predefined_type: \"USERDEFINED\", object_type: \"RIDGE\", profile_kind: kind, width: ridge_w, depth: ridge_depth, wall_thickness: tie_wall, material: material, justification_h: \"centre\", justification_v: \"centre\"}}]"
+      note: "The ridge board along y, a little longer than the row at each end."
+    member_object: "\"opo-format.org/library/objects/structure-member\""
+    member_count: "count(pairs_placed) + 1"
+  checks:
+    ridge_fits:
+      expr: "ridge_face_x > 0"
+      severity: "error"
+      message: "The ridge board is wider than the span."
+    collar_fits:
+      expr: "not(collar_ties) or (collar_z / tp > 0 and collar_z / tp < half - ridge_w / 2 - collar_d)"
+      severity: "error"
+      message: "The collar tie does not fit between the rafters at this level: move it lower or make the roof steeper."
+    overhang_ok:
+      expr: "overhang >= 0"
+      severity: "error"
+      message: "The overhang cannot be negative."
+  rulesets: {}
+recipe:
+  pairs_low:
+    op: "for_each"
+    args:
+      items: "pairs_placed"
+      as: "u"
+      do: "move(instance(member_object, u.values, {path: u.path}, \"model.low\"), [0, u.y, 0])"
+  ridge_low:
+    op: "for_each"
+    args:
+      items: "ridge_placed"
+      as: "u"
+      do: "move(instance(member_object, u.values, {path: u.path}, \"model.low\"), [0, u.y, 0])"
+  pairs_medium:
+    op: "for_each"
+    args:
+      items: "pairs_placed"
+      as: "u"
+      do: "move(instance(member_object, u.values, {path: u.path}, \"model.medium\"), [0, u.y, 0])"
+  ridge_medium:
+    op: "for_each"
+    args:
+      items: "ridge_placed"
+      as: "u"
+      do: "move(instance(member_object, u.values, {path: u.path}, \"model.medium\"), [0, u.y, 0])"
+  pairs_high:
+    op: "for_each"
+    args:
+      items: "pairs_placed"
+      as: "u"
+      do: "move(instance(member_object, u.values, {path: u.path}, \"model.high\"), [0, u.y, 0])"
+  ridge_high:
+    op: "for_each"
+    args:
+      items: "ridge_placed"
+      as: "u"
+      do: "move(instance(member_object, u.values, {path: u.path}, \"model.high\"), [0, u.y, 0])"
+  plan_line:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "row_y"
+      as: "y"
+      do: "line([-overhang, y], [span + overhang, y])"
+  plan_band:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "row_y"
+      as: "y"
+      do: "rectangle([-overhang, y - rafter_w / 2], [span + overhang, y + rafter_w / 2])"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pairs_low"
+        material: "material"
+        part: "Rafters and ties"
+      - geometry: "ridge_low"
+        material: "material"
+        part: "Ridge"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pairs_medium"
+        material: "material"
+        part: "Rafters and ties"
+      - geometry: "ridge_medium"
+        material: "material"
+        part: "Ridge"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pairs_high"
+        material: "material"
+        part: "Rafters and ties"
+      - geometry: "ridge_high"
+        material: "material"
+        part: "Ridge"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_line"
+        class: "overhead"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_band"
+        class: "overhead"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "derived"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    derive:
+      from: "model.high"
+      method: "project"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+host:
+  is_host: false
+  nested:
+    objects:
+      - "opo-format.org/library/objects/structure-member"
+    rule: "Nested objects are referenced by id and version; a packaged .opo embeds them (spec §4.9)."
+handles: []
+materials:
+  - "timber"
+  - "steel"
+ifc:
+  class: "IfcElementAssembly"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "CUT_ROOF_FRAME"
+  parameter_pset: "OPO_Parameters"
+  decomposition: "IfcElementAssembly aggregating the nested members (IfcRelAggregates): IfcMember RAFTER, COLLAR, MEMBER (ceiling joist) and USERDEFINED RIDGE (nested structure-member instances)."
