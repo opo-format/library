@@ -1,6 +1,6 @@
 id: "electrical-socket-outlet"
 name: "Socket outlet"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P3"
 catalogue_id: "M-03"
@@ -148,6 +148,12 @@ parameters:
       min: 0.01
       max: 0.1
     description: "Sits inside the host wall or floor."
+  recess_wall:
+    type: "boolean"
+    default: false
+    label: "Cut a pocket in the wall for the back box"
+    group: "Size"
+    description: "Off (default): the back box is drawn inside the host wall and shares its space, as before. On: the host wall or floor opens a pocket of the back box's size and the back box fills it, so the two no longer share space."
   mount_height:
     type: "length"
     default: {value: 0.3, status: to_verify, note: "Illustrative value 0.3 m, to verify (the sheet gives 0.3 m, and 1.05 m above worktops)."}
@@ -273,6 +279,12 @@ recipe:
     args:
       min: "box_min"
       max: "box_max"
+  pocket:
+    op: "box"
+    when: "recess_wall"
+    args:
+      min: "box_min"
+      max: "box_max"
   insert_data:
     op: "for_each"
     when: "face_insert = \"data_jack\""
@@ -322,6 +334,11 @@ representations:
       - geometry: "plate"
         material: "casing_material"
         part: "Plate"
+      - geometry: "pocket"
+        role: "void"
+      - geometry: "pocket"
+        material: "casing_material"
+        part: "Back box"
   model.medium:
     context: "model"
     lod: "medium"
@@ -336,6 +353,11 @@ representations:
       - geometry: "plate"
         material: "casing_material"
         part: "Plate"
+      - geometry: "pocket"
+        role: "void"
+      - geometry: "pocket"
+        material: "casing_material"
+        part: "Back box"
       - geometry: "insert_data"
         material: "casing_material"
         part: "Insert"
@@ -364,6 +386,8 @@ representations:
       - geometry: "back_box"
         material: "casing_material"
         part: "Back box"
+      - geometry: "pocket"
+        role: "void"
   plan.low:
     context: "plan"
     lod: "low"
@@ -440,6 +464,10 @@ host:
       type: "length"
       from: "face_front"
       default: 0.0575
+  void:
+    geometry: "pocket"
+    ifc: "IfcOpeningElement"
+    note: "Only with recess_wall on: the pocket of the back box in the host wall or floor. Off (the default): no pocket, nothing is cut."
   mounting:
     wall: "on_face: back of the plate on the host wall face, plate centre at mount_height"
     floor: "in the host floor: plate flush on the floor face"
