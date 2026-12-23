@@ -247,6 +247,12 @@ parameters:
     label: "Mullions"
     group: "Members"
     description: "Off leaves the vertical members between the cells out. The cells then meet at their edges (no gap and no member)."
+  lines_at_holes:
+    type: "boolean"
+    default: false
+    label: "Grid lines at holes"
+    group: "Grid"
+    description: "Puts a post line at each side of a hole and a rail line over its top (and under its bottom when it is off the floor), so every pane around a door or window is a rectangle. A grid line within 0.1 m of one of these moves onto it, so they are one member. Off: the plain cut of proposal 0029 (an L-shaped pane beside a door). An application that hosts a door or window in the wall switches it on."
   has_transoms:
     type: "boolean"
     default: true
@@ -1114,6 +1120,10 @@ rules:
       expr: "for i in index_of(for st in support_sets return st.middle or st.start or st.end, true) return support_sets[i]"
       note: "The sets that place something: one grid rule each, in this order (the rule number of a support is its place in this list, from 0)."
   checks:
+    fire_stop_at_hole:
+      expr: "not(fire_stops and slab_edge_gap > 0 and not(is_face)) or count(flatten(for f in floors return if f > 0 then (for h in holes return if min(for q in h.outline return q[2]) < f + fire_stop_depth and max(for q in h.outline return q[2]) > f then [1] else []) else [])) = 0"
+      severity: "warning"
+      message: "A hole reaches a floor level: the fire stop behind the frame runs on behind the hole and is not interrupted by it. Close the stop in the detail of the door or window."
     spandrel_back_ok:
       expr: "spandrel_back >= 0.1 - 0.0001"
       severity: "warning"
@@ -1189,6 +1199,7 @@ recipe:
       join: "join"
       overrides: "overrides"
       holes: "holes"
+      hole_lines: "if lines_at_holes then {holes: holes, offset_u: if has_mullions then mw / 2 else 0, offset_v: if has_transoms then tw / 2 else 0, snap: 0.1, keep_inside: has_transoms} else null"
       supports: "for d in support_defs return {direction: d.dir, layout: {pattern: [{size: if d.middle then d.spacing else 1000}], distribution: \"max_spacing\"}, ends: (if d.start and d.end then \"both\" else if d.start then \"start\" else if d.end then \"end\" else false), inset: (if d.dir = \"level\" then max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap + d.depth else 0), offset_along: d.along, offset_across: max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap, turn: d.turn}"
       classes:
         segment: "if segment.line_cls = \"corner\" then (if flatten(for t in corner_turns return if abs(t.x - segment.start[1]) + abs(t.y - segment.start[2]) < 0.001 then [t.left] else [])[1] = false then \"corner_inside\" else \"corner\") else if segment.line_cls = \"border\" then (if segment.direction = \"v\" then \"jamb\" else if segment.start[3] < surface.base + 0.001 then \"sill\" else \"head\") else if segment.direction = \"v\" then \"mullion\" else \"transom\""
@@ -1330,6 +1341,16 @@ representations:
 host:
   is_host: false
   level: "Base and top heights of the surface input."
+  provides:
+    thickness: "md"
+    face_front: "frame_centre + md / 2"
+    face_back: "md / 2 - frame_centre"
+    exterior: "\"none\""
+    layers: "[]"
+    core_front: "frame_centre + md / 2"
+    core_back: "md / 2 - frame_centre"
+    y_max: "frame_centre + md / 2"
+    y_min: "frame_centre - md / 2"
   nested:
     objects:
       - "opo-format.org/library/objects/curtain-wall-mullion"
