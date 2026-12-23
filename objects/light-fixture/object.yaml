@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P3"
 catalogue_id: "E-08"
-description: "Light fixture in six kinds: pendant, recessed downlight, surface ceiling light, wall light, track spot and floor lamp, round or rectangular. Ceiling kinds hang from the storey height. The plan shows the reflected ceiling plan symbol: the outline, with a cross for a downlight and a dashed cut-out. Lighting data (flux, colour temperature, power, beam angle) and the photometric file name are stored as data only. Sizes and lighting values are illustrative defaults, not maker or norm values; none is cited."
+description: "Light fixture in six kinds: pendant, recessed downlight, surface ceiling light, wall light, track spot and floor lamp, round or rectangular. Ceiling kinds hang from the storey height. The plan shows the reflected ceiling plan symbol: the outline, with a cross for a downlight and a dashed cut-out. Lighting data (flux, colour temperature, power, beam angle) and the photometric file name are stored as data only. Sizes and lighting values are illustrative defaults, not maker or norm values; none is cited. The reflected ceiling plan (`rcp`) draws the ceiling kinds: downlight (outline with a cross), surface light (outline with diagonals) and pendant (outline with a dot); round or rectangular as the shape. Wall, track and floor kinds draw nothing there. At scales smaller than 1:50 the symbol is at least a nominal drawn size (`rcp_min_size_low`, `rcp_min_size_medium`) so a small fixture stays readable on paper; the detailed representation draws the true size. Reflected ceiling plan symbols follow common drawing practice and are not checked against a standard (EN ISO 7519 / office standard); to_verify."
 tags:
   - "electrical"
   - "light fixture"
@@ -251,6 +251,8 @@ values:
   pole_radius: {value: 0.012, status: illustrative, note: "Radius of the pole of a floor lamp; illustrative drawn size, no maker table entered."}
   base_thickness: {value: 0.02, status: illustrative, note: "Thickness of the base disc of a floor lamp; illustrative drawn size, no maker table entered."}
   code_text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code text in the plan; illustrative drawn size, no maker table entered."}
+  rcp_min_size_low: {value: 0.7, status: to_verify, note: "Smallest drawn symbol size (diameter or side) in the reflected ceiling plan at 1:200 and smaller scales (about 3.5 mm on paper at 1:200); a drawing-practice choice, check against the office standard. Larger objects keep their true size."}
+  rcp_min_size_medium: {value: 0.3, status: to_verify, note: "Smallest drawn symbol size (diameter or side) in the reflected ceiling plan from 1:200 to 1:50 (about 3 mm on paper at 1:100); a drawing-practice choice, check against the office standard. Larger objects keep their true size."}
 rules:
   derived:
     underside:
@@ -431,6 +433,153 @@ recipe:
       at: "[0, if kind = \"wall\" then fy + projection / 2 else 0]"
       value: "symbol_code"
       height: "code_text_height"
+  rcp_low_outline_round:
+    op: "circle"
+    plane: "xy"
+    when: "is_round and (kind = \"downlight\" or kind = \"surface\" or kind = \"pendant\")"
+    args:
+      center: "[0, 0]"
+      radius: "max(ex, rcp_min_size_low) / 2"
+  rcp_low_outline_box:
+    op: "rectangle"
+    plane: "xy"
+    when: "is_box and (kind = \"downlight\" or kind = \"surface\" or kind = \"pendant\")"
+    args:
+      min: "[-max(ex, rcp_min_size_low) / 2, -max(ey, rcp_min_size_low) / 2]"
+      max: "[max(ex, rcp_min_size_low) / 2, max(ey, rcp_min_size_low) / 2]"
+  rcp_low_plus_x:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"downlight\""
+    args:
+      start: "[-max(ex, rcp_min_size_low) / 2, 0]"
+      end: "[max(ex, rcp_min_size_low) / 2, 0]"
+  rcp_low_plus_y:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"downlight\""
+    args:
+      start: "[0, -max(ey, rcp_min_size_low) / 2]"
+      end: "[0, max(ey, rcp_min_size_low) / 2]"
+  rcp_low_diag_a:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"surface\""
+    args:
+      start: "if is_round then [-max(ex, rcp_min_size_low) / 2 * 0.7071, -max(ex, rcp_min_size_low) / 2 * 0.7071] else [-max(ex, rcp_min_size_low) / 2, -max(ey, rcp_min_size_low) / 2]"
+      end: "if is_round then [max(ex, rcp_min_size_low) / 2 * 0.7071, max(ex, rcp_min_size_low) / 2 * 0.7071] else [max(ex, rcp_min_size_low) / 2, max(ey, rcp_min_size_low) / 2]"
+  rcp_low_diag_b:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"surface\""
+    args:
+      start: "if is_round then [-max(ex, rcp_min_size_low) / 2 * 0.7071, max(ex, rcp_min_size_low) / 2 * 0.7071] else [-max(ex, rcp_min_size_low) / 2, max(ey, rcp_min_size_low) / 2]"
+      end: "if is_round then [max(ex, rcp_min_size_low) / 2 * 0.7071, -max(ex, rcp_min_size_low) / 2 * 0.7071] else [max(ex, rcp_min_size_low) / 2, -max(ey, rcp_min_size_low) / 2]"
+  rcp_low_dot:
+    op: "circle"
+    plane: "xy"
+    when: "kind = \"pendant\""
+    args:
+      center: "[0, 0]"
+      radius: "min(max(ex, rcp_min_size_low), max(ey, rcp_min_size_low)) / 8"
+  rcp_medium_outline_round:
+    op: "circle"
+    plane: "xy"
+    when: "is_round and (kind = \"downlight\" or kind = \"surface\" or kind = \"pendant\")"
+    args:
+      center: "[0, 0]"
+      radius: "max(ex, rcp_min_size_medium) / 2"
+  rcp_medium_outline_box:
+    op: "rectangle"
+    plane: "xy"
+    when: "is_box and (kind = \"downlight\" or kind = \"surface\" or kind = \"pendant\")"
+    args:
+      min: "[-max(ex, rcp_min_size_medium) / 2, -max(ey, rcp_min_size_medium) / 2]"
+      max: "[max(ex, rcp_min_size_medium) / 2, max(ey, rcp_min_size_medium) / 2]"
+  rcp_medium_plus_x:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"downlight\""
+    args:
+      start: "[-max(ex, rcp_min_size_medium) / 2, 0]"
+      end: "[max(ex, rcp_min_size_medium) / 2, 0]"
+  rcp_medium_plus_y:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"downlight\""
+    args:
+      start: "[0, -max(ey, rcp_min_size_medium) / 2]"
+      end: "[0, max(ey, rcp_min_size_medium) / 2]"
+  rcp_medium_diag_a:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"surface\""
+    args:
+      start: "if is_round then [-max(ex, rcp_min_size_medium) / 2 * 0.7071, -max(ex, rcp_min_size_medium) / 2 * 0.7071] else [-max(ex, rcp_min_size_medium) / 2, -max(ey, rcp_min_size_medium) / 2]"
+      end: "if is_round then [max(ex, rcp_min_size_medium) / 2 * 0.7071, max(ex, rcp_min_size_medium) / 2 * 0.7071] else [max(ex, rcp_min_size_medium) / 2, max(ey, rcp_min_size_medium) / 2]"
+  rcp_medium_diag_b:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"surface\""
+    args:
+      start: "if is_round then [-max(ex, rcp_min_size_medium) / 2 * 0.7071, max(ex, rcp_min_size_medium) / 2 * 0.7071] else [-max(ex, rcp_min_size_medium) / 2, max(ey, rcp_min_size_medium) / 2]"
+      end: "if is_round then [max(ex, rcp_min_size_medium) / 2 * 0.7071, -max(ex, rcp_min_size_medium) / 2 * 0.7071] else [max(ex, rcp_min_size_medium) / 2, -max(ey, rcp_min_size_medium) / 2]"
+  rcp_medium_dot:
+    op: "circle"
+    plane: "xy"
+    when: "kind = \"pendant\""
+    args:
+      center: "[0, 0]"
+      radius: "min(max(ex, rcp_min_size_medium), max(ey, rcp_min_size_medium)) / 8"
+  rcp_high_outline_round:
+    op: "circle"
+    plane: "xy"
+    when: "is_round and (kind = \"downlight\" or kind = \"surface\" or kind = \"pendant\")"
+    args:
+      center: "[0, 0]"
+      radius: "ex / 2"
+  rcp_high_outline_box:
+    op: "rectangle"
+    plane: "xy"
+    when: "is_box and (kind = \"downlight\" or kind = \"surface\" or kind = \"pendant\")"
+    args:
+      min: "[-ex / 2, -ey / 2]"
+      max: "[ex / 2, ey / 2]"
+  rcp_high_plus_x:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"downlight\""
+    args:
+      start: "[-ex / 2, 0]"
+      end: "[ex / 2, 0]"
+  rcp_high_plus_y:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"downlight\""
+    args:
+      start: "[0, -ey / 2]"
+      end: "[0, ey / 2]"
+  rcp_high_diag_a:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"surface\""
+    args:
+      start: "if is_round then [-ex / 2 * 0.7071, -ex / 2 * 0.7071] else [-ex / 2, -ey / 2]"
+      end: "if is_round then [ex / 2 * 0.7071, ex / 2 * 0.7071] else [ex / 2, ey / 2]"
+  rcp_high_diag_b:
+    op: "line"
+    plane: "xy"
+    when: "kind = \"surface\""
+    args:
+      start: "if is_round then [-ex / 2 * 0.7071, ex / 2 * 0.7071] else [-ex / 2, ey / 2]"
+      end: "if is_round then [ex / 2 * 0.7071, -ex / 2 * 0.7071] else [ex / 2, -ey / 2]"
+  rcp_high_dot:
+    op: "circle"
+    plane: "xy"
+    when: "kind = \"pendant\""
+    args:
+      center: "[0, 0]"
+      radius: "min(ex, ey) / 8"
 representations:
   model.low:
     context: "model"
@@ -606,6 +755,79 @@ representations:
       - geometry: "plan_track"
         class: "projected"
       - geometry: "plan_code"
+        class: "annotation"
+  rcp.low:
+    context: "rcp"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "rcp_low_outline_round"
+        class: "projected"
+      - geometry: "rcp_low_outline_box"
+        class: "projected"
+      - geometry: "rcp_low_plus_x"
+        class: "annotation"
+      - geometry: "rcp_low_plus_y"
+        class: "annotation"
+      - geometry: "rcp_low_diag_a"
+        class: "annotation"
+      - geometry: "rcp_low_diag_b"
+        class: "annotation"
+      - geometry: "rcp_low_dot"
+        class: "annotation"
+  rcp.medium:
+    context: "rcp"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "rcp_medium_outline_round"
+        class: "projected"
+      - geometry: "rcp_medium_outline_box"
+        class: "projected"
+      - geometry: "rcp_medium_plus_x"
+        class: "annotation"
+      - geometry: "rcp_medium_plus_y"
+        class: "annotation"
+      - geometry: "rcp_medium_diag_a"
+        class: "annotation"
+      - geometry: "rcp_medium_diag_b"
+        class: "annotation"
+      - geometry: "rcp_medium_dot"
+        class: "annotation"
+  rcp.high:
+    context: "rcp"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "rcp_high_outline_round"
+        class: "projected"
+      - geometry: "rcp_high_outline_box"
+        class: "projected"
+      - geometry: "rcp_high_plus_x"
+        class: "annotation"
+      - geometry: "rcp_high_plus_y"
+        class: "annotation"
+      - geometry: "rcp_high_diag_a"
+        class: "annotation"
+      - geometry: "rcp_high_diag_b"
+        class: "annotation"
+      - geometry: "rcp_high_dot"
         class: "annotation"
   elevation:
     context: "elevation"
