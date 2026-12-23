@@ -1,0 +1,694 @@
+id: "wc-accessible"
+name: "Accessible WC set"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+catalogue_id: "F-16"
+description: "Accessible toilet room set against a back wall: a WC with a free transfer space at one side, a wall-hung washbasin with knee space, a grab rail on the side wall beside the WC and a support rail at the transfer side, a door leaf in the front wall, and a clear turning circle drawn as a marked zone in the plan. The WC, the basin and the wall grab rail are the library objects sanitary-wc, sanitary-washbasin and handrail-wall, placed as nested instances. The walls come from the building; this object draws the fixtures, the rails, the door leaf and the zones. EVERY accessible size in it (room, transfer space, heights, rail lengths, turning circle, door width) is an illustrative design value, not a value from ISO 21542, EN 17210 or any other standard, because those standards are paid and have not been read; each is to_verify. Fire rating and hardware of the door are not entered."
+tags:
+  - "sanitary"
+  - "accessibility"
+  - "wc"
+  - "grab rail"
+  - "assembly"
+template: "IfcFurniture"
+sheet:
+  scope: "Accessible WC room set: WC with transfer space, wall-hung basin, wall grab rail and transfer-side support rail, door leaf, clear turning circle as a marked plan zone."
+  not_in_scope:
+    - "the walls, floor, ceiling and the door opening in the front wall (the host building supplies them; the opening is cut by the wall)"
+    - "an emergency call, a mirror, a fold-down rail mechanism, a baby-changing table, a shower"
+    - "door hardware, closer and fire rating (see the door objects)"
+    - "all accessible sizes from a standard (to_verify: none entered from a source)"
+    - "a cubicle in a toilet block: see toilet-cubicle"
+  ifc: "IfcFurniture · USERDEFINED (objectType ACCESSIBLE_WC_SET), aggregating the nested sanitary terminals and railing"
+  based_on: "— · ISO 21542 and EN 17210 (named only, not opened), `accessibility`."
+  inputs: "Insertion point at the middle of the back wall, floor level; the back wall face is at y = 0; rotation."
+  parameters: "`room_width`, `room_depth` (clear inside) · `transfer_side` · `wc_to_wall` · `wc_mounting`, `wc_cistern` · `seat_height` · `grab_height`, `grab_length` · `support_rail` (option) · `basin_*` · `turning_diameter` · `door_width`, `hinge_side`, `swing`."
+  rules: "The turning circle fits the room · the transfer space beside the pan is free of the basin · the door fits the front · a door that opens into the room is flagged."
+  sizes: "None entered from a source: all to_verify."
+  lod: "Children's LODs for the WC, the basin and the grab rail; the support rail and door leaf are simple solids. Plan: the nested objects as plain outlines (their low plans; their own clearance zones are left out), the transfer space and the turning circle as annotation zones at medium and high."
+parameters:
+  room_width:
+    type: "length"
+    default: {value: 2.2, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Clear room width"
+    group: "Room"
+    limits:
+      min: 1.5
+      max: 4.0
+    description: "Between the side walls, inside."
+  room_depth:
+    type: "length"
+    default: {value: 2.2, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Clear room depth"
+    group: "Room"
+    limits:
+      min: 1.5
+      max: 5.0
+    description: "From the back wall to the front wall, inside. The door leaf is in the front wall."
+  transfer_side:
+    type: "choice"
+    default: "left"
+    label: "Transfer side"
+    group: "WC"
+    options:
+      - "left"
+      - "right"
+    option_labels:
+      left: "Free space on the left of the person sitting"
+      right: "Free space on the right of the person sitting"
+    description: "Seen by the person sitting on the WC and facing the room. The side wall is on the other side."
+  wc_to_wall:
+    type: "length"
+    default: {value: 0.5, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "WC centre to the side wall"
+    group: "WC"
+    limits:
+      min: 0.3
+      max: 1.0
+  wc_mounting:
+    type: "choice"
+    default: "floor"
+    label: "WC mounting"
+    group: "WC"
+    options:
+      - "floor"
+      - "wall_hung"
+    option_labels:
+      floor: "Floor-standing"
+      wall_hung: "Wall-hung"
+  wc_cistern:
+    type: "choice"
+    default: "close_coupled"
+    label: "Cistern"
+    group: "WC"
+    options:
+      - "concealed"
+      - "close_coupled"
+      - "high_level"
+    option_labels:
+      concealed: "Concealed (in the wall)"
+      close_coupled: "Close-coupled (on the pan)"
+      high_level: "High-level (on the wall)"
+  wc_projection:
+    type: "length"
+    default: {value: 0.7, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "WC projection"
+    group: "WC"
+    limits:
+      min: 0.5
+      max: 0.8
+    description: "Wall to the front of the pan."
+  seat_height:
+    type: "length"
+    default: {value: 0.48, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Seat height"
+    group: "WC"
+    limits:
+      min: 0.4
+      max: 0.55
+  transfer_width:
+    type: "length"
+    default: {value: 0.8, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Transfer space beside the pan"
+    group: "WC"
+    limits:
+      min: 0.3
+      max: 1.5
+    description: "Least clear width beside the pan, on the transfer side, free of the basin."
+  grab_height:
+    type: "length"
+    default: {value: 0.8, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Wall grab rail height"
+    group: "Rails"
+    limits:
+      min: 0.6
+      max: 1.2
+    description: "Top of the grip above the floor."
+  grab_start:
+    type: "length"
+    default: {value: 0.15, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Wall grab rail start"
+    group: "Rails"
+    limits:
+      min: 0.0
+      max: 1.0
+    description: "Distance of the near end from the back wall."
+  grab_length:
+    type: "length"
+    default: {value: 0.8, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Wall grab rail length"
+    group: "Rails"
+    limits:
+      min: 0.3
+      max: 1.5
+  support_rail:
+    type: "boolean"
+    default: true
+    label: "Support rail at the transfer side"
+    group: "Rails"
+    description: "A horizontal rail from the back wall beside the pan on the transfer side, on a wall plate."
+  support_offset:
+    type: "length"
+    default: {value: 0.3, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Support rail from the WC centre"
+    group: "Rails"
+    visible: "support_rail"
+    limits:
+      min: 0.2
+      max: 0.6
+  support_length:
+    type: "length"
+    default: {value: 0.75, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Support rail length"
+    group: "Rails"
+    visible: "support_rail"
+    limits:
+      min: 0.3
+      max: 1.2
+  support_height:
+    type: "length"
+    default: {value: 0.8, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Support rail height"
+    group: "Rails"
+    visible: "support_rail"
+    limits:
+      min: 0.5
+      max: 1.0
+  basin_width:
+    type: "length"
+    default: {value: 0.6, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Basin width"
+    group: "Basin"
+    limits:
+      min: 0.4
+      max: 1.0
+  basin_rim:
+    type: "length"
+    default: {value: 0.8, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Basin rim height"
+    group: "Basin"
+    limits:
+      min: 0.6
+      max: 1.0
+  basin_to_wall:
+    type: "length"
+    default: {value: 0.35, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Basin centre to the far side wall"
+    group: "Basin"
+    limits:
+      min: 0.3
+      max: 1.0
+  turning_diameter:
+    type: "length"
+    default: {value: 1.5, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Clear turning circle"
+    group: "Turning space"
+    limits:
+      min: 1.0
+      max: 2.5
+    description: "Diameter of the marked zone in the plan."
+  door_width:
+    type: "length"
+    default: {value: 0.9, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Door clear width"
+    group: "Door"
+    limits:
+      min: 0.7
+      max: 1.4
+  door_height:
+    type: "length"
+    default: {value: 2.1, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
+    label: "Door height"
+    group: "Door"
+    limits:
+      min: 1.9
+      max: 2.6
+  door_offset:
+    type: "length"
+    default: 0.0
+    label: "Door centre across the front wall"
+    group: "Door"
+    limits:
+      min: -1.5
+      max: 1.5
+    description: "Distance of the door centre from the middle of the room (+x)."
+  hinge_side:
+    type: "choice"
+    default: "left"
+    label: "Door hinge side"
+    group: "Door"
+    options:
+      - "left"
+      - "right"
+    option_labels:
+      left: "Hinged on the left (seen from outside)"
+      right: "Hinged on the right (seen from outside)"
+    description: "Seen from outside, standing in front of the closed door."
+  swing:
+    type: "choice"
+    default: "out"
+    label: "Door swing"
+    group: "Door"
+    options:
+      - "out"
+      - "in"
+    option_labels:
+      out: "Opens out"
+      in: "Opens into the room"
+    description: "An accessible room usually has a door that opens out, so that it does not cut into the turning space."
+  door_leaf_thickness:
+    type: "length"
+    default: {value: 0.04, status: "to_verify", note: "Illustrative thickness; to verify against the door objects and maker data."}
+    label: "Door leaf thickness"
+    group: "Door"
+    limits:
+      min: 0.02
+      max: 0.08
+  rail_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Rails"
+    group: "Materials"
+    options: "materials"
+  door_material:
+    type: "material"
+    default: "timber"
+    label: "Door leaf"
+    group: "Materials"
+    options: "materials"
+  symbol_code:
+    type: "text"
+    default: "AWC"
+    label: "Plan symbol code"
+    group: "Drawing"
+values:
+  pan_width: {value: 0.36, status: illustrative, note: "Pan width passed to the WC; the same illustrative default as sanitary-wc, to verify against EN 33 and maker data there."}
+  support_radius: {value: 0.02, status: illustrative, note: "Radius of the support rail (40 mm grip); illustrative size."}
+  support_plate_width: {value: 0.1, status: illustrative, note: "Width of the wall plate of the support rail; illustrative size."}
+  support_plate_height: {value: 0.1, status: illustrative, note: "Height of the wall plate of the support rail; illustrative size."}
+  support_plate_thickness: {value: 0.01, status: illustrative, note: "Thickness of the wall plate of the support rail; illustrative size."}
+  door_floor_gap: {value: 0.01, status: illustrative, note: "Gap under the door leaf; illustrative size."}
+  zone_label_height: {value: 0.0025, status: illustrative, note: "Text height of the plan code at drawing scale; illustrative."}
+rules:
+  derived:
+    ts: "if transfer_side = \"left\" then -1 else 1"
+    half_w: "room_width / 2"
+    wc_x: "-ts * (half_w - wc_to_wall)"
+    basin_x: "ts * (half_w - basin_to_wall)"
+    near_wall_x: "-ts * half_w"
+    far_wall_x: "ts * half_w"
+    grab_wall_side: "if ts = 1 then \"left\" else \"right\""
+    grab_path: "[[near_wall_x, grab_start, 0], [near_wall_x, grab_start + grab_length, 0]]"
+    support_x: "wc_x + ts * support_offset"
+    transfer_free:
+      expr: "room_width - wc_to_wall - pan_width / 2 - (basin_to_wall + basin_width / 2)"
+      note: "Clear width on the transfer side between the pan edge and the basin."
+    turn_cx: "0"
+    turn_cy: "wc_projection + turning_diameter / 2"
+    hinge_neg: "hinge_side = \"right\""
+    is_out: "swing = \"out\""
+    door_a: "door_offset - door_width / 2"
+    door_b: "door_offset + door_width / 2"
+    pin_x: "if hinge_neg then door_a else door_b"
+    pin_y: "room_depth + door_leaf_thickness / 2"
+    arc_start: "if is_out then (if hinge_neg then 0 else 90) else (if hinge_neg then -90 else 180)"
+    transfer_x0: "wc_x + ts * pan_width / 2"
+    transfer_x1: "wc_x + ts * (pan_width / 2 + transfer_width)"
+  checks:
+    turning_in_room:
+      expr: "turning_diameter <= room_width and wc_projection + turning_diameter <= room_depth"
+      severity: "error"
+      message: "The turning circle does not fit in the room in front of the pan."
+    transfer_free_of_basin:
+      expr: "transfer_free >= transfer_width"
+      severity: "warning"
+      message: "The basin leaves less than the transfer width beside the pan."
+    wc_in_room:
+      expr: "wc_to_wall > pan_width / 2 and wc_to_wall < room_width - pan_width / 2"
+      severity: "error"
+      message: "The WC is not inside the room."
+    grab_in_room:
+      expr: "grab_start + grab_length <= room_depth"
+      severity: "error"
+      message: "The wall grab rail is longer than the room."
+    door_fits:
+      expr: "door_width < room_width and abs(door_offset) + door_width / 2 <= half_w"
+      severity: "error"
+      message: "The door does not fit in the front wall."
+    door_swing_clear:
+      expr: "swing = \"out\""
+      severity: "warning"
+      message: "A door that opens into the room cuts into the turning space; check the swing against the turning circle."
+recipe:
+  wc_low:
+    op: "for_each"
+    args:
+      items: "[wc_x]"
+      as: "x"
+      do: "move(instance(\"opo-format.org/library/objects/sanitary-wc\", {mounting: wc_mounting, cistern: wc_cistern, projection: wc_projection, seat_height: seat_height, pan_width: pan_width}, {}, \"model.low\"), [x, 0, 0])"
+  basin_low:
+    op: "for_each"
+    args:
+      items: "[basin_x]"
+      as: "x"
+      do: "move(instance(\"opo-format.org/library/objects/sanitary-washbasin\", {basin_type: \"wall_hung\", accessible: true, width: basin_width, rim_height: basin_rim}, {}, \"model.low\"), [x, 0, 0])"
+  grab_low:
+    op: "instance"
+    args:
+      object: "\"opo-format.org/library/objects/handrail-wall\""
+      values: "{height: grab_height, wall_side: grab_wall_side, end: \"rounded\", material: rail_material}"
+      inputs: "{path: grab_path}"
+      representation: "model.low"
+  wc_medium:
+    op: "for_each"
+    args:
+      items: "[wc_x]"
+      as: "x"
+      do: "move(instance(\"opo-format.org/library/objects/sanitary-wc\", {mounting: wc_mounting, cistern: wc_cistern, projection: wc_projection, seat_height: seat_height, pan_width: pan_width}, {}, \"model.medium\"), [x, 0, 0])"
+  basin_medium:
+    op: "for_each"
+    args:
+      items: "[basin_x]"
+      as: "x"
+      do: "move(instance(\"opo-format.org/library/objects/sanitary-washbasin\", {basin_type: \"wall_hung\", accessible: true, width: basin_width, rim_height: basin_rim}, {}, \"model.medium\"), [x, 0, 0])"
+  grab_medium:
+    op: "instance"
+    args:
+      object: "\"opo-format.org/library/objects/handrail-wall\""
+      values: "{height: grab_height, wall_side: grab_wall_side, end: \"rounded\", material: rail_material}"
+      inputs: "{path: grab_path}"
+      representation: "model.medium"
+  wc_high:
+    op: "for_each"
+    args:
+      items: "[wc_x]"
+      as: "x"
+      do: "move(instance(\"opo-format.org/library/objects/sanitary-wc\", {mounting: wc_mounting, cistern: wc_cistern, projection: wc_projection, seat_height: seat_height, pan_width: pan_width}, {}, \"model.high\"), [x, 0, 0])"
+  basin_high:
+    op: "for_each"
+    args:
+      items: "[basin_x]"
+      as: "x"
+      do: "move(instance(\"opo-format.org/library/objects/sanitary-washbasin\", {basin_type: \"wall_hung\", accessible: true, width: basin_width, rim_height: basin_rim}, {}, \"model.high\"), [x, 0, 0])"
+  grab_high:
+    op: "instance"
+    args:
+      object: "\"opo-format.org/library/objects/handrail-wall\""
+      values: "{height: grab_height, wall_side: grab_wall_side, end: \"rounded\", material: rail_material}"
+      inputs: "{path: grab_path}"
+      representation: "model.high"
+  plan_wc_low:
+    op: "for_each"
+    args:
+      items: "[wc_x]"
+      as: "x"
+      do: "move(instance(\"opo-format.org/library/objects/sanitary-wc\", {mounting: wc_mounting, cistern: wc_cistern, projection: wc_projection, seat_height: seat_height, pan_width: pan_width}, {}, \"plan.low\"), [x, 0])"
+  plan_basin_low:
+    op: "for_each"
+    args:
+      items: "[basin_x]"
+      as: "x"
+      do: "move(instance(\"opo-format.org/library/objects/sanitary-washbasin\", {basin_type: \"wall_hung\", accessible: true, width: basin_width, rim_height: basin_rim}, {}, \"plan.low\"), [x, 0])"
+  plan_grab_low:
+    op: "instance"
+    args:
+      object: "\"opo-format.org/library/objects/handrail-wall\""
+      values: "{height: grab_height, wall_side: grab_wall_side, end: \"rounded\", material: rail_material}"
+      inputs: "{path: grab_path}"
+      representation: "plan.low"
+  support_plate:
+    op: "box"
+    when: "support_rail"
+    args:
+      min: "[support_x - support_plate_width / 2, 0, support_height - support_plate_height / 2]"
+      max: "[support_x + support_plate_width / 2, support_plate_thickness, support_height + support_plate_height / 2]"
+  support_bar:
+    op: "cylinder"
+    when: "support_rail"
+    args:
+      start: "[support_x, support_plate_thickness, support_height]"
+      end: "[support_x, support_length, support_height]"
+      radius: "support_radius"
+  door_leaf:
+    op: "box"
+    args:
+      min: "[door_a, room_depth, door_floor_gap]"
+      max: "[door_b, room_depth + door_leaf_thickness, door_height]"
+  plan_support_plate:
+    op: "rectangle"
+    plane: "xy"
+    when: "support_rail"
+    args:
+      min: "[support_x - support_plate_width / 2, 0]"
+      max: "[support_x + support_plate_width / 2, support_plate_thickness]"
+  plan_support_bar:
+    op: "rectangle"
+    plane: "xy"
+    when: "support_rail"
+    args:
+      min: "[support_x - support_radius, support_plate_thickness]"
+      max: "[support_x + support_radius, support_length]"
+  plan_door_leaf:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[door_a, room_depth]"
+      max: "[door_b, room_depth + door_leaf_thickness]"
+  plan_swing:
+    op: "arc"
+    plane: "xy"
+    args:
+      center: "[pin_x, pin_y]"
+      radius: "door_width"
+      start_angle: "arc_start"
+      end_angle: "arc_start + 90"
+  plan_turning_circle:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[turn_cx, turn_cy]"
+      radius: "turning_diameter / 2"
+  plan_transfer:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[min(transfer_x0, transfer_x1), 0]"
+      max: "[max(transfer_x0, transfer_x1), wc_projection]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[turn_cx, turn_cy]"
+      value: "symbol_code"
+      height: "zone_label_height"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "wc_low"
+        part: "WC"
+      - geometry: "basin_low"
+        part: "Washbasin"
+      - geometry: "grab_low"
+        part: "Grab rail"
+      - geometry: "support_plate"
+        material: "rail_material"
+        part: "Support rail"
+      - geometry: "support_bar"
+        material: "rail_material"
+        part: "Support rail"
+      - geometry: "door_leaf"
+        material: "door_material"
+        part: "Door"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "wc_medium"
+        part: "WC"
+      - geometry: "basin_medium"
+        part: "Washbasin"
+      - geometry: "grab_medium"
+        part: "Grab rail"
+      - geometry: "support_plate"
+        material: "rail_material"
+        part: "Support rail"
+      - geometry: "support_bar"
+        material: "rail_material"
+        part: "Support rail"
+      - geometry: "door_leaf"
+        material: "door_material"
+        part: "Door"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "wc_high"
+        part: "WC"
+      - geometry: "basin_high"
+        part: "Washbasin"
+      - geometry: "grab_high"
+        part: "Grab rail"
+      - geometry: "support_plate"
+        material: "rail_material"
+        part: "Support rail"
+      - geometry: "support_bar"
+        material: "rail_material"
+        part: "Support rail"
+      - geometry: "door_leaf"
+        material: "door_material"
+        part: "Door"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_wc_low"
+        class: "projected"
+      - geometry: "plan_basin_low"
+        class: "projected"
+      - geometry: "plan_grab_low"
+        class: "projected"
+      - geometry: "plan_support_plate"
+        class: "projected"
+      - geometry: "plan_support_bar"
+        class: "projected"
+      - geometry: "plan_door_leaf"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_wc_low"
+        class: "projected"
+      - geometry: "plan_basin_low"
+        class: "projected"
+      - geometry: "plan_grab_low"
+        class: "projected"
+      - geometry: "plan_support_plate"
+        class: "projected"
+      - geometry: "plan_support_bar"
+        class: "projected"
+      - geometry: "plan_door_leaf"
+        class: "projected"
+      - geometry: "plan_swing"
+        class: "annotation"
+        role: "swing"
+      - geometry: "plan_turning_circle"
+        class: "annotation"
+        role: "turning_circle"
+      - geometry: "plan_transfer"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_wc_low"
+        class: "projected"
+      - geometry: "plan_basin_low"
+        class: "projected"
+      - geometry: "plan_grab_low"
+        class: "projected"
+      - geometry: "plan_support_plate"
+        class: "projected"
+      - geometry: "plan_support_bar"
+        class: "projected"
+      - geometry: "plan_door_leaf"
+        class: "projected"
+      - geometry: "plan_swing"
+        class: "annotation"
+        role: "swing"
+      - geometry: "plan_turning_circle"
+        class: "annotation"
+        role: "turning_circle"
+      - geometry: "plan_transfer"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    floor: "free: back of the set on the wall face; the side walls, front wall and its door opening come from the building"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the back wall at floor level; y points into the room, x along the back wall."
+  clearance: "plan_turning_circle and plan_transfer (annotation zones, used for clash checks; not exported as geometry)"
+  nested:
+    objects:
+      - "opo-format.org/library/objects/sanitary-wc"
+      - "opo-format.org/library/objects/sanitary-washbasin"
+      - "opo-format.org/library/objects/handrail-wall"
+    rule: "Nested objects are referenced by id and version; a packaged .opo embeds them (spec §4.9)."
+materials:
+  - "stainless_steel"
+  - "timber"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "ACCESSIBLE_WC_SET"
+  parameter_pset: "OPO_Parameters"
+  decomposition: "IfcFurniture (aggregate) aggregating the nested IfcSanitaryTerminal (WC, washbasin) and IfcRailing (grab rail); the support rail and door leaf are parts of the aggregate."

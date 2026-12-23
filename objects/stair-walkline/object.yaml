@@ -407,6 +407,12 @@ parameters:
     label: "Riser boards"
     group: "Materials"
     description: "Material of the riser boards. Empty: the concrete or fill material."
+  arrow_label_down:
+    type: "text"
+    default: "DN"
+    label: "Walking line label on the floor above"
+    group: "Drawing"
+    description: "Written at the top step in the plan of the floor the stair arrives at (plan_above, proposal 0057)."
   arrow_label:
     type: "text"
     default: "UP"
@@ -908,6 +914,17 @@ rules:
       expr: "concatenate(for q in flatten(for i in 1..nseg return concatenate(if nf[i] < 1 then [] else for t in 1..nf[i] return {p: [walkline[i][1] + sd[i][1] * (fe0[i] + (t - 1) * fg[i]) + sn[i][1] * (-(right_width - 0.05)), walkline[i][2] + sd[i][2] * (fe0[i] + (t - 1) * fg[i]) + sn[i][2] * (-(right_width - 0.05)), (fbase[i] + t) * riser + handrail_height]}, if i < nseg then (if csharp[i] and not(carc[i]) and cleft[i] then [{p: [walkline[i + 1][1] - ce[i] * sd[i][1] + sn[i][1] * (-(right_width - 0.05)), walkline[i + 1][2] - ce[i] * sd[i][2] + sn[i][2] * (-(right_width - 0.05)), (if cu[i] = 0 then cbase[i] else cbase[i] + (cu[i] + 1) / 2) * riser + handrail_height]}, {p: [walkline[i + 1][1] + ce[i] * sd[i + 1][1] + sn[i + 1][1] * (-(right_width - 0.05)), walkline[i + 1][2] + ce[i] * sd[i + 1][2] + sn[i + 1][2] * (-(right_width - 0.05)), (if cu[i] = 0 then cbase[i] else cbase[i] + (cu[i] + 1) / 2) * riser + handrail_height]}] else (if carc[i] then flatten(for t in 0..8 return [{p: [arc_c[i][1] + (if cleft[i] then (landing_inner_radius + left_width + right_width) - 0.05 else landing_inner_radius + 0.05) * ((-b_sg[i] * sn[i][1]) * cos((b_sg[i] * t / 8 * b_theta[i])) - (-b_sg[i] * sn[i][2]) * sin((b_sg[i] * t / 8 * b_theta[i]))), arc_c[i][2] + (if cleft[i] then (landing_inner_radius + left_width + right_width) - 0.05 else landing_inner_radius + 0.05) * ((-b_sg[i] * sn[i][1]) * sin((b_sg[i] * t / 8 * b_theta[i])) + (-b_sg[i] * sn[i][2]) * cos((b_sg[i] * t / 8 * b_theta[i]))), (if cu[i] = 0 then cbase[i] else cbase[i] + (cu[i] + 1) / 2) * riser + handrail_height]}]) else [{p: [walkline[i + 1][1] + cbis[i][1] * (-(right_width - 0.05)), walkline[i + 1][2] + cbis[i][2] * (-(right_width - 0.05)), (if cu[i] = 0 then cbase[i] else if ckind[i] = \"winders\" and not(bal) and not(cleft[i]) then cbase[i] + cu[i] + 1 else cbase[i] + (cu[i] + 1) / 2) * riser + handrail_height]}])) else [])) return q.p, [[walkline[nseg + 1][1] + sn[nseg][1] * (-(right_width - 0.05)), walkline[nseg + 1][2] + sn[nseg][2] * (-(right_width - 0.05)), total_rise + handrail_height]])"
       note: "Right handrail over the tread fronts, at the middle corner tread height across each corner."
     rail_path_left: "concatenate(for q in flatten(for i in 1..nseg return concatenate(if nf[i] < 1 then [] else for t in 1..nf[i] return {p: [walkline[i][1] + sd[i][1] * (fe0[i] + (t - 1) * fg[i]) + sn[i][1] * (left_width - 0.05), walkline[i][2] + sd[i][2] * (fe0[i] + (t - 1) * fg[i]) + sn[i][2] * (left_width - 0.05), (fbase[i] + t) * riser + handrail_height]}, if i < nseg then (if csharp[i] and not(carc[i]) and not(cleft[i]) then [{p: [walkline[i + 1][1] - ce[i] * sd[i][1] + sn[i][1] * (left_width - 0.05), walkline[i + 1][2] - ce[i] * sd[i][2] + sn[i][2] * (left_width - 0.05), (if cu[i] = 0 then cbase[i] else cbase[i] + (cu[i] + 1) / 2) * riser + handrail_height]}, {p: [walkline[i + 1][1] + ce[i] * sd[i + 1][1] + sn[i + 1][1] * (left_width - 0.05), walkline[i + 1][2] + ce[i] * sd[i + 1][2] + sn[i + 1][2] * (left_width - 0.05), (if cu[i] = 0 then cbase[i] else cbase[i] + (cu[i] + 1) / 2) * riser + handrail_height]}] else (if carc[i] then flatten(for t in 0..8 return [{p: [arc_c[i][1] + (if not(cleft[i]) then (landing_inner_radius + left_width + right_width) - 0.05 else landing_inner_radius + 0.05) * ((-b_sg[i] * sn[i][1]) * cos((b_sg[i] * t / 8 * b_theta[i])) - (-b_sg[i] * sn[i][2]) * sin((b_sg[i] * t / 8 * b_theta[i]))), arc_c[i][2] + (if not(cleft[i]) then (landing_inner_radius + left_width + right_width) - 0.05 else landing_inner_radius + 0.05) * ((-b_sg[i] * sn[i][1]) * sin((b_sg[i] * t / 8 * b_theta[i])) + (-b_sg[i] * sn[i][2]) * cos((b_sg[i] * t / 8 * b_theta[i]))), (if cu[i] = 0 then cbase[i] else cbase[i] + (cu[i] + 1) / 2) * riser + handrail_height]}]) else [{p: [walkline[i + 1][1] + cbis[i][1] * (left_width - 0.05), walkline[i + 1][2] + cbis[i][2] * (left_width - 0.05), (if cu[i] = 0 then cbase[i] else if ckind[i] = \"winders\" and not(bal) and cleft[i] then cbase[i] + cu[i] + 1 else cbase[i] + (cu[i] + 1) / 2) * riser + handrail_height]}])) else [])) return q.p, [[walkline[nseg + 1][1] + sn[nseg][1] * (left_width - 0.05), walkline[nseg + 1][2] + sn[nseg][2] * (left_width - 0.05), total_rise + handrail_height]])"
+    cut_ix: "flatten(for j in 1..count(treads_xy) return if treads_xy[j].n = cut_n then [j] else [])"
+    rg_0: "for q in rail_path_left return if count(cut_ix) = 0 then 1 else (q[1] - treads_xy[cut_ix[1]].poly[1][1]) * sd[1][1] + (q[2] - treads_xy[cut_ix[1]].poly[1][2]) * sd[1][2]"
+    sk_0: "flatten(for k in 1..count(rail_path_left) return if rg_0[k] > 0.000001 then [k] else [])"
+    nb_0: "if count(sk_0) = 0 then count(rail_path_left) else sk_0[1] - 1"
+    rs_0: "concatenate(for k in flatten(for k in 1..nb_0 return if k = 1 or abs(rail_path_left[k][1] - rail_path_left[k - 1][1]) + abs(rail_path_left[k][2] - rail_path_left[k - 1][2]) > 0.000001 then [k] else []) return [rail_path_left[k][1], rail_path_left[k][2]], if nb_0 >= 1 and nb_0 < count(rail_path_left) and rg_0[nb_0] < -0.000001 then [[rail_path_left[nb_0][1] - rg_0[nb_0] / (rg_0[nb_0 + 1] - rg_0[nb_0]) * (rail_path_left[nb_0 + 1][1] - rail_path_left[nb_0][1]), rail_path_left[nb_0][2] - rg_0[nb_0] / (rg_0[nb_0 + 1] - rg_0[nb_0]) * (rail_path_left[nb_0 + 1][2] - rail_path_left[nb_0][2])]] else [])"
+    rd_0: "concatenate(if nb_0 >= 1 and nb_0 < count(rail_path_left) then (if rg_0[nb_0] < -0.000001 then [[rail_path_left[nb_0][1] - rg_0[nb_0] / (rg_0[nb_0 + 1] - rg_0[nb_0]) * (rail_path_left[nb_0 + 1][1] - rail_path_left[nb_0][1]), rail_path_left[nb_0][2] - rg_0[nb_0] / (rg_0[nb_0 + 1] - rg_0[nb_0]) * (rail_path_left[nb_0 + 1][2] - rail_path_left[nb_0][2])]] else [[rail_path_left[nb_0][1], rail_path_left[nb_0][2]]]) else [], for k in nb_0 + 1..count(rail_path_left) return [rail_path_left[k][1], rail_path_left[k][2]])"
+    rg_1: "for q in rail_path_right return if count(cut_ix) = 0 then 1 else (q[1] - treads_xy[cut_ix[1]].poly[3][1]) * sd[1][1] + (q[2] - treads_xy[cut_ix[1]].poly[3][2]) * sd[1][2]"
+    sk_1: "flatten(for k in 1..count(rail_path_right) return if rg_1[k] > 0.000001 then [k] else [])"
+    nb_1: "if count(sk_1) = 0 then count(rail_path_right) else sk_1[1] - 1"
+    rs_1: "concatenate(for k in flatten(for k in 1..nb_1 return if k = 1 or abs(rail_path_right[k][1] - rail_path_right[k - 1][1]) + abs(rail_path_right[k][2] - rail_path_right[k - 1][2]) > 0.000001 then [k] else []) return [rail_path_right[k][1], rail_path_right[k][2]], if nb_1 >= 1 and nb_1 < count(rail_path_right) and rg_1[nb_1] < -0.000001 then [[rail_path_right[nb_1][1] - rg_1[nb_1] / (rg_1[nb_1 + 1] - rg_1[nb_1]) * (rail_path_right[nb_1 + 1][1] - rail_path_right[nb_1][1]), rail_path_right[nb_1][2] - rg_1[nb_1] / (rg_1[nb_1 + 1] - rg_1[nb_1]) * (rail_path_right[nb_1 + 1][2] - rail_path_right[nb_1][2])]] else [])"
+    rd_1: "concatenate(if nb_1 >= 1 and nb_1 < count(rail_path_right) then (if rg_1[nb_1] < -0.000001 then [[rail_path_right[nb_1][1] - rg_1[nb_1] / (rg_1[nb_1 + 1] - rg_1[nb_1]) * (rail_path_right[nb_1 + 1][1] - rail_path_right[nb_1][1]), rail_path_right[nb_1][2] - rg_1[nb_1] / (rg_1[nb_1 + 1] - rg_1[nb_1]) * (rail_path_right[nb_1 + 1][2] - rail_path_right[nb_1][2])]] else [[rail_path_right[nb_1][1], rail_path_right[nb_1][2]]]) else [], for k in nb_1 + 1..count(rail_path_right) return [rail_path_right[k][1], rail_path_right[k][2]])"
     landing_rail_right:
       expr: "flatten(for c in cidx return if ckind[c] = \"landing\" and cu[c] = 1 and (not(csharp[c]) or carc[c]) then [{x: if carc[c] then arc_c[c][1] + (if cleft[c] then (landing_inner_radius + left_width + right_width) - 0.05 else landing_inner_radius + 0.05) * (-b_sg[c] * sn[c][1]) else walkline[c + 1][1] + cbis[c][1] * -(right_width - 0.05), y: if carc[c] then arc_c[c][2] + (if cleft[c] then (landing_inner_radius + left_width + right_width) - 0.05 else landing_inner_radius + 0.05) * (-b_sg[c] * sn[c][2]) else walkline[c + 1][2] + cbis[c][2] * -(right_width - 0.05), fx: walkline[c + 1][1] - cx[c] * sd[c][1] + sn[c][1] * -(right_width - 0.05), fy: walkline[c + 1][2] - cx[c] * sd[c][2] + sn[c][2] * -(right_width - 0.05), z: (cbase[c] + 1) * riser}] else [])"
       note: "The landings the right handrail passes over: the corner point of the rail, the point where the landing starts on the rail line and the height of the landing, so posts and balusters on the landing stand on it and not on the tread below."
@@ -1149,6 +1166,19 @@ recipe:
     args:
       start: "first_line[1]"
       end: "first_line[2]"
+  arrow_down:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "[[walkline[1][1] + 0.15 * sd[1][1] + 0.075 * sn[1][1], walkline[1][2] + 0.15 * sd[1][2] + 0.075 * sn[1][2]], [walkline[1][1], walkline[1][2]], [walkline[1][1] + 0.15 * sd[1][1] - 0.075 * sn[1][1], walkline[1][2] + 0.15 * sd[1][2] - 0.075 * sn[1][2]]]"
+    note: "Arrowhead at the bottom end of the walking line: the plan of the floor above shows the flight going down."
+  label_down:
+    op: "text"
+    plane: "xy"
+    args:
+      at: "[end_pt[1] - 0.12 * end_dir[1] + 0.2 * sn[nseg][1], end_pt[2] - 0.12 * end_dir[2] + 0.2 * sn[nseg][2]]"
+      value: "arrow_label_down"
+      height: "0.0025"
   walk_line:
     op: "polyline"
     plane: "xy"
@@ -1175,6 +1205,18 @@ recipe:
       values: "if railing_left_fixing = \"wall\" then {predefined_type: \"HANDRAIL\", height: handrail_height, mount: \"wall\", outside: \"left\", wall_distance: 0.05, top_is_handrail: true} else {predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true}"
       inputs: "{path: for e in flatten(for k in 1..count(rail_path_left) return if k = 1 or k = count(rail_path_left) or (((rail_path_left[k][2] - rail_path_left[k - 1][2]) * (rail_path_left[k + 1][3] - rail_path_left[k][3]) - (rail_path_left[k][3] - rail_path_left[k - 1][3]) * (rail_path_left[k + 1][2] - rail_path_left[k][2])) * ((rail_path_left[k][2] - rail_path_left[k - 1][2]) * (rail_path_left[k + 1][3] - rail_path_left[k][3]) - (rail_path_left[k][3] - rail_path_left[k - 1][3]) * (rail_path_left[k + 1][2] - rail_path_left[k][2])) + ((rail_path_left[k][3] - rail_path_left[k - 1][3]) * (rail_path_left[k + 1][1] - rail_path_left[k][1]) - (rail_path_left[k][1] - rail_path_left[k - 1][1]) * (rail_path_left[k + 1][3] - rail_path_left[k][3])) * ((rail_path_left[k][3] - rail_path_left[k - 1][3]) * (rail_path_left[k + 1][1] - rail_path_left[k][1]) - (rail_path_left[k][1] - rail_path_left[k - 1][1]) * (rail_path_left[k + 1][3] - rail_path_left[k][3])) + ((rail_path_left[k][1] - rail_path_left[k - 1][1]) * (rail_path_left[k + 1][2] - rail_path_left[k][2]) - (rail_path_left[k][2] - rail_path_left[k - 1][2]) * (rail_path_left[k + 1][1] - rail_path_left[k][1])) * ((rail_path_left[k][1] - rail_path_left[k - 1][1]) * (rail_path_left[k + 1][2] - rail_path_left[k][2]) - (rail_path_left[k][2] - rail_path_left[k - 1][2]) * (rail_path_left[k + 1][1] - rail_path_left[k][1])) > 0.0001 * ((rail_path_left[k][1] - rail_path_left[k - 1][1]) * (rail_path_left[k][1] - rail_path_left[k - 1][1]) + (rail_path_left[k][2] - rail_path_left[k - 1][2]) * (rail_path_left[k][2] - rail_path_left[k - 1][2]) + (rail_path_left[k][3] - rail_path_left[k - 1][3]) * (rail_path_left[k][3] - rail_path_left[k - 1][3])) * ((rail_path_left[k + 1][1] - rail_path_left[k][1]) * (rail_path_left[k + 1][1] - rail_path_left[k][1]) + (rail_path_left[k + 1][2] - rail_path_left[k][2]) * (rail_path_left[k + 1][2] - rail_path_left[k][2]) + (rail_path_left[k + 1][3] - rail_path_left[k][3]) * (rail_path_left[k + 1][3] - rail_path_left[k][3]))) then [{p: [rail_path_left[k][1], rail_path_left[k][2], rail_path_left[k][3] - handrail_height]}] else []) return e.p, ground: for e in concatenate(flatten(for k in 1..count(rail_path_left) - 1 return if count(flatten(for g in concatenate(wg_left, wi_left) return if abs(g.x - rail_path_left[k + 1][1]) + abs(g.y - rail_path_left[k + 1][2]) < 0.001 then [g] else [])) > 0 then flatten(for g in flatten(for g in concatenate(wg_left, wi_left) return if abs(g.x - rail_path_left[k + 1][1]) + abs(g.y - rail_path_left[k + 1][2]) < 0.001 then [g] else []) return concatenate([{p: [rail_path_left[k][1], rail_path_left[k][2], rail_path_left[k][3] - handrail_height]}], g.pts)) else if count(flatten(for g in concatenate(wg_left, wi_left) return if abs(g.x - rail_path_left[k][1]) + abs(g.y - rail_path_left[k][2]) < 0.001 then [g] else [])) > 0 then flatten(for g in flatten(for g in concatenate(wg_left, wi_left) return if abs(g.x - rail_path_left[k][1]) + abs(g.y - rail_path_left[k][2]) < 0.001 then [g] else []) return [{p: [g.x2, g.y2, g.z2]}, {p: [rail_path_left[k + 1][1], rail_path_left[k + 1][2], g.z2]}]) else if count(flatten(for l in landing_rail_left return if abs(l.x - rail_path_left[k + 1][1]) + abs(l.y - rail_path_left[k + 1][2]) < 0.001 then [l] else [])) = 0 then if structure != \"waist\" and nosing > 0 then flatten(for sl in [sqrt((rail_path_left[k + 1][1] - rail_path_left[k][1]) ** 2 + (rail_path_left[k + 1][2] - rail_path_left[k][2]) ** 2)] return if sl > 3 * nosing then [{p: [rail_path_left[k][1], rail_path_left[k][2], rail_path_left[k][3] - handrail_height]}, {p: [rail_path_left[k + 1][1] - nosing * (rail_path_left[k + 1][1] - rail_path_left[k][1]) / sl, rail_path_left[k + 1][2] - nosing * (rail_path_left[k + 1][2] - rail_path_left[k][2]) / sl, rail_path_left[k][3] - handrail_height]}, {p: [rail_path_left[k + 1][1] - nosing * (rail_path_left[k + 1][1] - rail_path_left[k][1]) / sl, rail_path_left[k + 1][2] - nosing * (rail_path_left[k + 1][2] - rail_path_left[k][2]) / sl, rail_path_left[k + 1][3] - handrail_height]}] else [{p: [rail_path_left[k][1], rail_path_left[k][2], rail_path_left[k][3] - handrail_height]}, {p: [rail_path_left[k + 1][1], rail_path_left[k + 1][2], rail_path_left[k][3] - handrail_height]}]) else [{p: [rail_path_left[k][1], rail_path_left[k][2], rail_path_left[k][3] - handrail_height]}, {p: [rail_path_left[k + 1][1], rail_path_left[k + 1][2], rail_path_left[k][3] - handrail_height]}] else flatten(for l in flatten(for l in landing_rail_left return if abs(l.x - rail_path_left[k + 1][1]) + abs(l.y - rail_path_left[k + 1][2]) < 0.001 then [l] else []) return [{p: [rail_path_left[k][1], rail_path_left[k][2], rail_path_left[k][3] - handrail_height]}, {p: [l.fx, l.fy, rail_path_left[k][3] - handrail_height]}, {p: [l.fx, l.fy, l.z]}, {p: [rail_path_left[k + 1][1], rail_path_left[k + 1][2], l.z]}])), [{p: [rail_path_left[count(rail_path_left)][1], rail_path_left[count(rail_path_left)][2], rail_path_left[count(rail_path_left)][3] - handrail_height]}]) return e.p}"
     note: "The guard follows the nosing line and stands on the steps: the stair passes its treads as the ground, so every post and baluster reaches the tread under it."
+  rail_solid_plan:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if railing_left and count(rs_0) > 1 then band({start: rs_0[1], segments: for k in 2..count(rs_0) return {line: {to: rs_0[k]}}}, 0.02, -0.02) else null, if railing_right and count(rs_1) > 1 then band({start: rs_1[1], segments: for k in 2..count(rs_1) return {line: {to: rs_1[k]}}}, 0.02, -0.02) else null]"
+    note: "The handrail as a thin outline (two lines) along the steps drawn solid, up to the break line."
+  rail_dash_plan:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if railing_left and count(rd_0) > 1 then polyline(rd_0) else null, if railing_right and count(rd_1) > 1 then polyline(rd_1) else null]"
+    note: "The handrail past the break line, as one dashed line (detailed plan only)."
   plan_rails:
     op: "union"
     plane: "xy"
@@ -1324,6 +1366,87 @@ representations:
         part: "Railing"
       - geometry: "railing_left_obj"
         part: "Railing"
+  plan_above.low:
+    context: "plan_above"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the stair arrives at (proposal 0057): the whole flight seen from above, walking line with the arrow pointing down, DN at the top, steps numbered as on the plan from below. The slab's opening and what lies under the slab are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "project"
+      cut_height: "total_rise + 1.5"
+      exclude_parts:
+        - "Railing"
+    overlay:
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "arrow_down"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label_down"
+        class: "annotation"
+      - geometry: "plan_rails"
+        class: "projected"
+        role: "railing_line"
+  plan_above.medium:
+    context: "plan_above"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the stair arrives at (proposal 0057): the whole flight seen from above, walking line with the arrow pointing down, DN at the top, steps numbered as on the plan from below. The slab's opening and what lies under the slab are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "project"
+      cut_height: "total_rise + 1.5"
+    overlay:
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "arrow_down"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label_down"
+        class: "annotation"
+      - geometry: "step_numbers"
+        class: "annotation"
+        role: "step_numbers"
+  plan_above.high:
+    context: "plan_above"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the stair arrives at (proposal 0057): the whole flight seen from above, walking line with the arrow pointing down, DN at the top, steps numbered as on the plan from below. The slab's opening and what lies under the slab are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "project"
+      cut_height: "total_rise + 1.5"
+    overlay:
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "arrow_down"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label_down"
+        class: "annotation"
+      - geometry: "step_numbers"
+        class: "annotation"
+        role: "step_numbers"
   plan.low:
     context: "plan"
     lod: "low"
@@ -1388,6 +1511,9 @@ representations:
       - geometry: "step_numbers"
         class: "annotation"
         role: "step_numbers"
+      - geometry: "rail_solid_plan"
+        class: "projected"
+        role: "railing_line"
   plan.high:
     context: "plan"
     lod: "high"
@@ -1420,6 +1546,12 @@ representations:
         role: "step_numbers"
       - geometry: "nosings"
         class: "hidden"
+      - geometry: "rail_solid_plan"
+        class: "projected"
+        role: "railing_line"
+      - geometry: "rail_dash_plan"
+        class: "overhead"
+        role: "railing_line"
 host:
   is_host: false
   level: "Base on a storey, top at the next storey (or a set rise)."

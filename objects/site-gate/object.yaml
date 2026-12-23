@@ -1,0 +1,480 @@
+id: "site-gate"
+name: "Gate"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "G-06"
+description: "Gate in a straight fence line: two square gate posts, and one or two leaves between them. A leaf is a frame (two stiles, a top and a bottom rail) with pickets, one panel or no infill. The gate runs along x from the insertion point and meets site-fence at its posts (same post size by default). Posts, frame and infill touch exactly where they meet; the clearance between a leaf and the post or the other leaf is 0 by default (a parameter gives it a value), and there is a gap under the leaf. In plan the closed leaves are cut and the swing of each leaf is drawn as an annotation arc, to the side the gate opens to. The leaves are modelled closed; the open position is not drawn in 3D. Hinges, latch and lock are not modelled. Every size is an illustrative design value, not a norm or maker value, so each is to_verify; the clear width for an accessible gate comes from paid standards (ISO 21542, EN 17210) and is not entered."
+tags:
+  - "site"
+  - "gate"
+  - "fence"
+  - "entrance"
+template: "IfcDoor"
+sheet:
+  scope: "Single or double swing gate between two posts: clear width, height, leaf frame and infill, hinge side, swing side and angle (plan arc). Made as a standalone object on a fence line, IFC class IfcDoor, predefined type GATE."
+  not_in_scope:
+    - "sliding, folding and cantilever gates, barriers and turnstiles"
+    - "hinges, latch, lock, closer and drop bolt (not modelled)"
+    - "opening the leaf in 3D (the leaf is closed; the arc in plan shows the swing)"
+    - "a wall or fence cut for the gate (the gate stands in a gap of the fence the user leaves)"
+  ifc: "IfcDoor · GATE"
+  based_on: "— · IFC. No norm value entered; every size is to_verify. Accessible clear widths: ISO 21542, EN 17210 (paid standards, not read)."
+  inputs: "Insertion point at the outer face of the first gate post, at the ground, on the axis of the fence; rotation. Path as input like the linear archetype: along x."
+  parameters: "`clear_width`, `height` · `leaves` single | double · `hinge_side` · `swing_side`, `swing_angle` · `post_size`, `post_depth` · `leaf_thickness`, `stile_width`, `rail_height`, `ground_gap`, `leaf_gap`, `centre_gap` · `infill` bars | panel | none · `bar_width`, `bar_gap`, `infill_thickness` · `material`, `infill_material`."
+  sizes: "Defaults 1.0 m clear, 1.8 m high, posts 0.1 m square: illustrative, to_verify."
+  lod: "Plan: posts and leaves cut, swing arcs as annotation · model: posts, frame and panel (low), posts, frame and infill (medium, high)."
+parameters:
+  clear_width:
+    type: "length"
+    default: {value: 1.0, status: "to_verify", note: "Distance between the inner faces of the two gate posts. Illustrative; an accessible width comes from ISO 21542 or EN 17210 (paid, not read), to_verify."}
+    label: "Clear width between the posts"
+    group: "Size"
+    limits:
+      min: 0.4
+      max: 8
+  height:
+    type: "length"
+    default: {value: 1.8, status: "to_verify", note: "Top of the posts and leaves above the ground. Illustrative; match the fence, to_verify."}
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.4
+      max: 4
+  leaves:
+    type: "choice"
+    default: "single"
+    label: "Leaves"
+    group: "Leaves"
+    options:
+      - "single"
+      - "double"
+    option_labels:
+      single: "Single leaf"
+      double: "Double leaf"
+  hinge_side:
+    type: "choice"
+    default: "left"
+    label: "Hinge side (single leaf)"
+    group: "Leaves"
+    visible: "leaves = \"single\""
+    options:
+      - "left"
+      - "right"
+    option_labels:
+      left: "Left (start of the gate)"
+      right: "Right (end of the gate)"
+  swing_side:
+    type: "choice"
+    default: "plus_y"
+    label: "Opens towards"
+    group: "Leaves"
+    options:
+      - "plus_y"
+      - "minus_y"
+    option_labels:
+      plus_y: "+y side"
+      minus_y: "-y side"
+  swing_angle:
+    type: "angle"
+    default: {value: 90, status: "to_verify", note: "Angle of the swing arc drawn in plan. Illustrative, to_verify."}
+    label: "Swing angle drawn"
+    group: "Leaves"
+    limits:
+      min: 10
+      max: 180
+  post_size:
+    type: "length"
+    default: {value: 0.1, status: "to_verify", note: "Side of the square gate post; the same as the fence post. Illustrative, to_verify."}
+    label: "Post size"
+    group: "Posts"
+    limits:
+      min: 0.03
+      max: 0.4
+  post_depth:
+    type: "length"
+    default: {value: 0.6, status: "to_verify", note: "How far the post goes below the origin level. Illustrative, to_verify."}
+    label: "Post depth in the ground"
+    group: "Posts"
+    limits:
+      min: 0
+      max: 2
+  leaf_thickness:
+    type: "length"
+    default: {value: 0.04, status: "to_verify", note: "Thickness of the stiles and rails across the gate. Illustrative, to_verify."}
+    label: "Leaf frame thickness"
+    group: "Leaves"
+    limits:
+      min: 0.02
+      max: 0.2
+  stile_width:
+    type: "length"
+    default: {value: 0.05, status: "to_verify", note: "Width of the two upright frame members. Illustrative, to_verify."}
+    label: "Stile width"
+    group: "Leaves"
+    limits:
+      min: 0.02
+      max: 0.3
+  rail_height:
+    type: "length"
+    default: {value: 0.1, status: "to_verify", note: "Height of the top and the bottom rail of the leaf. Illustrative, to_verify."}
+    label: "Rail height (section)"
+    group: "Leaves"
+    limits:
+      min: 0.02
+      max: 0.3
+  ground_gap:
+    type: "length"
+    default: {value: 0.1, status: "to_verify", note: "Clear height between the ground and the underside of the leaf. Illustrative, to_verify."}
+    label: "Gap under the leaf"
+    group: "Leaves"
+    limits:
+      min: 0
+      max: 0.5
+  leaf_gap:
+    type: "length"
+    default: {value: 0.0, status: "to_verify", note: "Gap between a leaf and the post it hangs on or shuts against; 0 so that the parts touch. A real gate has a small clearance: enter it here. Illustrative, to_verify."}
+    label: "Clearance leaf to post"
+    group: "Leaves"
+    limits:
+      min: 0
+      max: 0.05
+  centre_gap:
+    type: "length"
+    default: {value: 0.0, status: "to_verify", note: "Gap where the two leaves of a double gate meet; 0 so that the parts touch. Illustrative, to_verify."}
+    label: "Gap between two leaves"
+    group: "Leaves"
+    visible: "leaves = \"double\""
+    limits:
+      min: 0
+      max: 0.1
+  infill:
+    type: "choice"
+    default: "bars"
+    label: "Infill"
+    group: "Infill"
+    options:
+      - "bars"
+      - "panel"
+      - "none"
+    option_labels:
+      bars: "Vertical bars"
+      panel: "One panel"
+      none: "Open (frame only)"
+  bar_width:
+    type: "length"
+    default: {value: 0.02, status: "to_verify", note: "Width of a bar. Illustrative, to_verify."}
+    label: "Bar width"
+    group: "Infill"
+    visible: "infill = \"bars\""
+    limits:
+      min: 0.01
+      max: 0.2
+  bar_gap:
+    type: "length"
+    default: {value: 0.1, status: "to_verify", note: "Clear gap between bars. Illustrative, to_verify."}
+    label: "Gap between bars"
+    group: "Infill"
+    visible: "infill = \"bars\""
+    limits:
+      min: 0.005
+      max: 0.3
+  infill_thickness:
+    type: "length"
+    default: {value: 0.02, status: "to_verify", note: "Thickness of a bar or the panel across the gate; at most the frame thickness. Illustrative, to_verify."}
+    label: "Infill thickness"
+    group: "Infill"
+    visible: "infill != \"none\""
+    limits:
+      min: 0.003
+      max: 0.1
+  material:
+    type: "material"
+    default: "steel"
+    label: "Posts and frame"
+    group: "Materials"
+    options: "materials"
+  infill_material:
+    type: "material"
+    default: "steel"
+    label: "Infill"
+    group: "Materials"
+    options: "materials"
+values:
+  min_leaf_width: {value: 0.2, status: illustrative, note: "Least leaf width for the drawing check only; no norm value."}
+rules:
+  derived:
+    n_leaf:
+      expr: "if leaves = \"double\" then 2 else 1"
+    lw:
+      expr: "if leaves = \"double\" then (clear_width - 2 * leaf_gap - centre_gap) / 2 else clear_width - 2 * leaf_gap"
+      note: "Width of one leaf."
+    leaf_xs:
+      expr: "if leaves = \"double\" then [post_size + leaf_gap, post_size + clear_width - leaf_gap - lw] else [post_size + leaf_gap]"
+      note: "Start of each leaf along the gate."
+    post2_x:
+      expr: "post_size + clear_width"
+      note: "Start of the second post."
+    top_z:
+      expr: "height - rail_height"
+    infill_bottom:
+      expr: "ground_gap + rail_height"
+    inner:
+      expr: "lw - 2 * stile_width"
+      note: "Clear width of the infill between the stiles of one leaf."
+    n_bar:
+      expr: "if infill = \"bars\" then max(1, floor((inner + bar_gap) / (bar_width + bar_gap))) else 0"
+    bar_margin:
+      expr: "if n_bar > 0 then (inner - (n_bar * bar_width + (n_bar - 1) * bar_gap)) / 2 else 0"
+    stile_xs:
+      expr: "for j in 0..(2 * n_leaf - 1) return leaf_xs[floor(j / 2) + 1] + (j - floor(j / 2) * 2) * (lw - stile_width)"
+    bar_xs:
+      expr: "if n_bar > 0 then for j in 0..(n_leaf * n_bar - 1) return leaf_xs[floor(j / n_bar) + 1] + stile_width + bar_margin + (j - floor(j / n_bar) * n_bar) * (bar_width + bar_gap) else []"
+    arc_a_on:
+      expr: "leaves = \"double\" or hinge_side = \"left\""
+    arc_b_on:
+      expr: "leaves = \"double\" or hinge_side = \"right\""
+    hinge_a_x:
+      expr: "leaf_xs[1]"
+    hinge_b_x:
+      expr: "leaf_xs[n_leaf] + lw"
+    arc_a_start:
+      expr: "if swing_side = \"plus_y\" then 0 else 360 - swing_angle"
+    arc_a_end:
+      expr: "if swing_side = \"plus_y\" then swing_angle else 360"
+    arc_b_start:
+      expr: "if swing_side = \"plus_y\" then 180 - swing_angle else 180"
+    arc_b_end:
+      expr: "if swing_side = \"plus_y\" then 180 else 180 + swing_angle"
+  checks:
+    frame_in_post:
+      expr: "leaf_thickness <= post_size"
+      severity: "error"
+      message: "The leaf is thicker than the post."
+    infill_in_frame:
+      expr: "infill_thickness <= leaf_thickness"
+      severity: "error"
+      message: "The infill is thicker than the leaf frame."
+    rails_fit:
+      expr: "ground_gap + 2 * rail_height < height"
+      severity: "error"
+      message: "The two rails and the gap under the leaf do not fit in the height."
+    leaf_wide_enough:
+      expr: "lw >= min_leaf_width + 2 * stile_width"
+      severity: "error"
+      message: "The leaf is too narrow for its frame: widen the gate or use a single leaf."
+recipe:
+  posts:
+    op: "union"
+    args:
+      items: "[box([0, -post_size / 2, -post_depth], [post_size, post_size / 2, height]), box([post2_x, -post_size / 2, -post_depth], [post2_x + post_size, post_size / 2, height])]"
+  stiles:
+    op: "for_each"
+    args:
+      items: "stile_xs"
+      as: "x"
+      do: "box([x, -leaf_thickness / 2, ground_gap], [x + stile_width, leaf_thickness / 2, height])"
+  top_rails:
+    op: "for_each"
+    args:
+      items: "leaf_xs"
+      as: "x"
+      do: "box([x + stile_width, -leaf_thickness / 2, top_z], [x + lw - stile_width, leaf_thickness / 2, height])"
+  bottom_rails:
+    op: "for_each"
+    args:
+      items: "leaf_xs"
+      as: "x"
+      do: "box([x + stile_width, -leaf_thickness / 2, ground_gap], [x + lw - stile_width, leaf_thickness / 2, infill_bottom])"
+  bars:
+    op: "for_each"
+    when: "infill = \"bars\""
+    args:
+      items: "bar_xs"
+      as: "x"
+      do: "box([x, -infill_thickness / 2, infill_bottom], [x + bar_width, infill_thickness / 2, top_z])"
+  panels:
+    op: "for_each"
+    when: "infill = \"panel\""
+    args:
+      items: "leaf_xs"
+      as: "x"
+      do: "box([x + stile_width, -infill_thickness / 2, infill_bottom], [x + lw - stile_width, infill_thickness / 2, top_z])"
+  plan_posts:
+    op: "union"
+    args:
+      items: "[rectangle([0, -post_size / 2], [post_size, post_size / 2]), rectangle([post2_x, -post_size / 2], [post2_x + post_size, post_size / 2])]"
+  plan_leaves:
+    op: "for_each"
+    args:
+      items: "leaf_xs"
+      as: "x"
+      do: "rectangle([x, -leaf_thickness / 2], [x + lw, leaf_thickness / 2])"
+  swing_arc_a:
+    op: "arc"
+    plane: "xy"
+    when: "arc_a_on"
+    args:
+      center: "[hinge_a_x, 0]"
+      radius: "lw"
+      start_angle: "arc_a_start"
+      end_angle: "arc_a_end"
+      segments: "64"
+  swing_arc_b:
+    op: "arc"
+    plane: "xy"
+    when: "arc_b_on"
+    args:
+      center: "[hinge_b_x, 0]"
+      radius: "lw"
+      start_angle: "arc_b_start"
+      end_angle: "arc_b_end"
+      segments: "64"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "posts"
+        material: "material"
+        part: "Post"
+      - geometry: "stiles"
+        material: "material"
+        part: "Frame"
+      - geometry: "top_rails"
+        material: "material"
+        part: "Frame"
+      - geometry: "bottom_rails"
+        material: "material"
+        part: "Frame"
+      - geometry: "panels"
+        material: "infill_material"
+        part: "Infill"
+      - geometry: "bars"
+        material: "infill_material"
+        part: "Infill"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "posts"
+        material: "material"
+        part: "Post"
+      - geometry: "stiles"
+        material: "material"
+        part: "Frame"
+      - geometry: "top_rails"
+        material: "material"
+        part: "Frame"
+      - geometry: "bottom_rails"
+        material: "material"
+        part: "Frame"
+      - geometry: "panels"
+        material: "infill_material"
+        part: "Infill"
+      - geometry: "bars"
+        material: "infill_material"
+        part: "Infill"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "posts"
+        material: "material"
+        part: "Post"
+      - geometry: "stiles"
+        material: "material"
+        part: "Frame"
+      - geometry: "top_rails"
+        material: "material"
+        part: "Frame"
+      - geometry: "bottom_rails"
+        material: "material"
+        part: "Frame"
+      - geometry: "panels"
+        material: "infill_material"
+        part: "Infill"
+      - geometry: "bars"
+        material: "infill_material"
+        part: "Infill"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_posts"
+        class: "cut"
+      - geometry: "plan_leaves"
+        class: "cut"
+      - geometry: "swing_arc_a"
+        class: "annotation"
+      - geometry: "swing_arc_b"
+        class: "annotation"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_posts"
+        class: "cut"
+      - geometry: "plan_leaves"
+        class: "cut"
+      - geometry: "swing_arc_a"
+        class: "annotation"
+      - geometry: "swing_arc_b"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_posts"
+        class: "cut"
+      - geometry: "plan_leaves"
+        class: "cut"
+      - geometry: "swing_arc_a"
+        class: "annotation"
+      - geometry: "swing_arc_b"
+        class: "annotation"
+materials:
+  - "steel"
+  - "timber"
+ifc:
+  class: "IfcDoor"
+  predefinedType: "\"GATE\""
+  parameter_pset: "OPO_Parameters"
