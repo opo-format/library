@@ -1,0 +1,363 @@
+id: "fire-extinguisher"
+name: "Fire extinguisher"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "M-10"
+description: "Portable fire extinguisher: a cylinder body, a neck, a valve head and an operating lever, standing on the floor or hung on a wall bracket. The extinguishing agent is stored as data only; the colour and the labelling are not drawn. The plan shows the outline and the symbol code. Sizes and values are illustrative defaults, not maker or norm values; none is cited. IFC has no fire extinguisher type: it is written as an IfcFireSuppressionTerminal with the user-defined type FIREEXTINGUISHER."
+tags:
+  - "fire protection"
+  - "extinguisher"
+template: "IfcFireSuppressionTerminal"
+sheet:
+  scope: "Portable extinguisher on the floor or on a wall bracket."
+  not_in_scope:
+    - "siting and number of extinguishers"
+    - "colour coding and labels"
+  ifc: "IfcFireSuppressionTerminal · USERDEFINED (FIREEXTINGUISHER)"
+  based_on: "— · EN 3-7 (portable fire extinguishers) *(scope to verify; no value entered from it)*."
+  inputs: "Host wall (wall mounting) or a point on the floor."
+  parameters: "`mount` floor | wall · `body_diameter`, `body_height` · `bottom_height` (wall) · `agent` (data)."
+  rules: "Valve head clear of the storey height (error) · bracket fits the body (error)."
+  sizes: "—"
+  lod: "Plan: outline + code · model: body, neck, head, lever, bracket."
+parameters:
+  mount:
+    type: "choice"
+    default: "floor"
+    label: "Mounting"
+    group: "Placement"
+    options:
+      - "floor"
+      - "wall"
+    option_labels:
+      floor: "Standing on the floor"
+      wall: "Hung on a wall bracket"
+    description: "A floor extinguisher stands on the floor; a wall extinguisher hangs against the host wall face on a bracket, its base at the bottom height."
+  body_diameter:
+    type: "length"
+    default: {value: 0.14, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Body diameter"
+    group: "Size"
+    limits:
+      min: 0.06
+      max: 0.3
+    description: "Diameter of the cylinder body."
+  body_height:
+    type: "length"
+    default: {value: 0.4, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Body height"
+    group: "Size"
+    limits:
+      min: 0.2
+      max: 0.8
+    description: "Height of the cylinder body."
+  bottom_height:
+    type: "length"
+    default: {value: 0.3, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Height of the base (wall)"
+    group: "Placement"
+    visible: "mount = \"wall\""
+    limits:
+      min: 0.0
+      max: 1.5
+    description: "Floor to the base of a wall extinguisher."
+  agent:
+    type: "choice"
+    default: "powder"
+    label: "Extinguishing agent (data)"
+    group: "Data"
+    options:
+      - "water"
+      - "foam"
+      - "powder"
+      - "co2"
+    option_labels:
+      water: "Water"
+      foam: "Foam"
+      powder: "Powder"
+      co2: "Carbon dioxide"
+    description: "Data only: it does not change the geometry; colour and labelling are not drawn."
+  symbol_code:
+    type: "text"
+    default: "FE"
+    label: "Plan symbol code"
+    group: "Drawing"
+  body_material:
+    type: "material"
+    default: "steel"
+    label: "Body, neck and head"
+    group: "Materials"
+    options: "materials"
+  lever_material:
+    type: "material"
+    default: "steel"
+    label: "Lever and bracket"
+    group: "Materials"
+    options: "materials"
+slots: {}
+values:
+  neck_radius: {value: 0.02, status: to_verify, note: "Radius of the neck above the body. Illustrative drawn size, no maker table or norm value entered."}
+  neck_height: {value: 0.03, status: to_verify, note: "Height of the neck above the body. Illustrative drawn size, no maker table or norm value entered."}
+  head_width: {value: 0.1, status: to_verify, note: "Width of the valve head (across). Illustrative drawn size, no maker table or norm value entered."}
+  head_depth: {value: 0.05, status: to_verify, note: "Depth of the valve head. Illustrative drawn size, no maker table or norm value entered."}
+  head_height: {value: 0.05, status: to_verify, note: "Height of the valve head. Illustrative drawn size, no maker table or norm value entered."}
+  lever_thickness: {value: 0.008, status: to_verify, note: "Thickness of the operating lever on top of the head. Illustrative drawn size, no maker table or norm value entered."}
+  bracket_depth: {value: 0.015, status: to_verify, note: "How far the wall bracket stands off the wall. Illustrative drawn size, no maker table or norm value entered."}
+  bracket_width: {value: 0.05, status: to_verify, note: "Width of the wall bracket. Illustrative drawn size, no maker table or norm value entered."}
+  bracket_height: {value: 0.12, status: to_verify, note: "Height of the wall bracket. Illustrative drawn size, no maker table or norm value entered."}
+  bracket_above_base: {value: 0.15, status: to_verify, note: "Height of the bottom of the bracket above the base of the extinguisher. Illustrative drawn size, no maker table or norm value entered."}
+  label_gap: {value: 0.03, status: to_verify, note: "Gap between the symbol and the plan text next to it. Illustrative drawn size, no maker table or norm value entered."}
+  code_text_height: {value: 0.0025, status: to_verify, note: "Height of the symbol code text in the plan. Illustrative drawn size, no maker table or norm value entered."}
+rules:
+  derived:
+    is_wall: "mount = \"wall\""
+    fy:
+      expr: "host.face_front"
+      note: "Front face of the host wall; the bracket sits on it. Only the wall mounting uses it."
+    r: "body_diameter / 2"
+    cy: "if is_wall then fy + bracket_depth + r else 0"
+    z0: "if is_wall then bottom_height else 0"
+    z1: "z0 + body_height"
+    z2: "z1 + neck_height"
+    z3: "z2 + head_height"
+    top_z: "z3 + lever_thickness"
+  checks:
+    head_fits_body:
+      expr: "head_width <= 2 * r + 0.000001 and head_depth <= 2 * r + 0.000001"
+      severity: "warning"
+      message: "The valve head is wider than the body."
+    neck_fits_body:
+      expr: "neck_radius < r"
+      severity: "error"
+      message: "The neck is as wide as the body or wider."
+    bracket_on_body:
+      expr: "not(is_wall) or (bracket_above_base + bracket_height <= body_height and bracket_width <= body_diameter)"
+      severity: "error"
+      message: "The bracket does not fit on the body."
+    under_ceiling:
+      expr: "top_z < level.height"
+      severity: "error"
+      message: "The extinguisher is as tall as the storey or taller."
+  rulesets: {}
+recipe:
+  body:
+    op: "cylinder"
+    args:
+      start: "[0, cy, z0]"
+      end: "[0, cy, z1]"
+      radius: "r"
+  neck:
+    op: "cylinder"
+    args:
+      start: "[0, cy, z1]"
+      end: "[0, cy, z2]"
+      radius: "neck_radius"
+  head:
+    op: "box"
+    args:
+      min: "[-head_width / 2, cy - head_depth / 2, z2]"
+      max: "[head_width / 2, cy + head_depth / 2, z3]"
+  lever:
+    op: "box"
+    args:
+      min: "[-head_width / 2, cy - head_depth / 2, z3]"
+      max: "[head_width / 2, cy + head_depth / 2, top_z]"
+  bracket:
+    op: "box"
+    when: "is_wall"
+    args:
+      min: "[-bracket_width / 2, fy, z0 + bracket_above_base]"
+      max: "[bracket_width / 2, fy + bracket_depth, z0 + bracket_above_base + bracket_height]"
+  plan_body:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[0, cy]"
+      radius: "r"
+  plan_head:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-head_width / 2, cy - head_depth / 2]"
+      max: "[head_width / 2, cy + head_depth / 2]"
+  plan_bracket:
+    op: "rectangle"
+    plane: "xy"
+    when: "is_wall"
+    args:
+      min: "[-bracket_width / 2, fy]"
+      max: "[bracket_width / 2, fy + bracket_depth]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, cy + r + label_gap]"
+      value: "symbol_code"
+      height: "code_text_height"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "body_material"
+        part: "Body"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "body_material"
+        part: "Body"
+      - geometry: "neck"
+        material: "body_material"
+        part: "Neck"
+      - geometry: "head"
+        material: "body_material"
+        part: "Head"
+      - geometry: "lever"
+        material: "lever_material"
+        part: "Lever"
+      - geometry: "bracket"
+        material: "lever_material"
+        part: "Bracket"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "body_material"
+        part: "Body"
+      - geometry: "neck"
+        material: "body_material"
+        part: "Neck"
+      - geometry: "head"
+        material: "body_material"
+        part: "Head"
+      - geometry: "lever"
+        material: "lever_material"
+        part: "Lever"
+      - geometry: "bracket"
+        material: "lever_material"
+        part: "Bracket"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_head"
+        class: "projected"
+      - geometry: "plan_bracket"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_head"
+        class: "projected"
+      - geometry: "plan_bracket"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  hosts:
+    - "IfcWall"
+  inputs:
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+  mounting:
+    floor: "free: stands on the floor"
+    wall: "on_face: bracket on the wall face, body against the bracket, base at bottom_height"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Axis of the body in plan, at floor level; for a wall extinguisher the middle of the bracket on the wall face (y points away from the wall)."
+  clearance: "none"
+handles:
+  - parameter: "bottom_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, bottom_height]"
+    axis: "z"
+ports: []
+materials:
+  - "steel"
+ifc:
+  class: "IfcFireSuppressionTerminal"
+  predefinedType: "USERDEFINED"
+  objectType: "\"FIREEXTINGUISHER\""
+  parameter_pset: "OPO_Parameters"
