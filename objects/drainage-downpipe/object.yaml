@@ -1,6 +1,6 @@
 id: drainage-downpipe
 name: Downpipe
-version: 0.1.0
+version: 0.1.1
 status: draft
 priority: P2
 description: Hollow rainwater downpipe, round or square, swept along a vertical path from the top (start) to the bottom (end), with a rainwater port at each end. Sizes and wall thickness are illustrative defaults, not maker or norm values; none is cited.
@@ -268,6 +268,13 @@ recipe:
       path: plan_path
       left: width / 2
       right: -width / 2
+  plan_top:
+    op: difference
+    plane: xy
+    args:
+      a: if section = "round" then circle([p_start[1], p_start[2]], width / 2) else rectangle([p_start[1] - width / 2, p_start[2] - width / 2], [p_start[1] + width / 2, p_start[2] + width / 2])
+      b: if section = "round" then circle([p_start[1], p_start[2]], width / 2 - wall_thickness) else rectangle([p_start[1] - width / 2 + wall_thickness, p_start[2] - width / 2 + wall_thickness], [p_start[1] + width / 2 - wall_thickness, p_start[2] + width / 2 - wall_thickness])
+    note: The section seen from above at the top of the path. A path that runs straight down has no width in plan, so the band alone drew nothing.
   plan_axis:
     op: polyline
     plane: xy
@@ -323,6 +330,8 @@ representations:
     items:
     - geometry: plan_axis
       class: overhead
+    - geometry: plan_top
+      class: projected
   plan.medium:
     context: plan
     lod: medium
@@ -336,6 +345,8 @@ representations:
     items:
     - geometry: plan_band
       class: overhead
+    - geometry: plan_top
+      class: projected
     note: Drawn as overhead outline (members above the plan cut). Where the member is cut by the plan (columns), the derived cut applies.
   plan.high:
     context: plan
