@@ -4,7 +4,7 @@ Changes that alter existing files or drawings, newest first. Options that are of
 
 ## 23 December
 
-- **window-casement, round and drawn outlines (0.11.3):** the interior and exterior sill boards, and the notches in the wall for them, are left out when `outline_mode` is `round` or `custom` (both boards were on by default), with a warning that says so. Before: a straight board as wide as the circle lay under it, almost entirely inside the wall (about 7,100 cm³ shared with the wall for a 1.2 m round window). Rectangle and arch windows, and every other window, are unchanged. Set both sill options off to remove the warning.
+- **window-casement, round outline (0.11.3):** the interior and exterior sill boards, and the notches in the wall for them, are no longer made when `outline_mode` is `round` (both boards were on by default). Before: a straight board as wide as the circle lay under it, almost entirely inside the wall (about 7,100 cm³ shared with the wall for a 1.2 m round window). Rectangle, arch and drawn outlines, and every other window, are unchanged; the sill options describe what they do with each outline.
 
 ## 22 December
 

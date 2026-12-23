@@ -629,11 +629,13 @@ parameters:
     default: true
     label: "Interior sill board"
     group: "Sills"
+    description: "A straight board under the opening. Not made for a round outline, whose bottom edge is not straight (the board would stand in the wall). With a drawn outline the board is as wide as the box around it: switch it off where the lowest edge is not level and straight."
   exterior_sill:
     type: "boolean"
     default: true
     label: "Exterior sill"
     group: "Sills"
+    description: "A straight sill outside the opening. Not made for a round outline, whose bottom edge is not straight (the board would stand in the wall). With a drawn outline it is as wide as the box around it: switch it off where the lowest edge is not level and straight."
   inner_sill_projection:
     type: "length"
     default: 0.04
@@ -1136,8 +1138,8 @@ rules:
     n: "if rect then panels else 1"
     arch_win: "outline_mode = \"arch\""
     straight_bottom:
-      expr: "outline_mode = \"rectangle\" or outline_mode = \"arch\""
-      note: "The bottom edge of the opening is straight, so a straight sill board can lie under it. A round or drawn outline has none: the board would stand mostly in the wall."
+      expr: "outline_mode != \"round\""
+      note: "A straight sill board can lie under the opening. A round outline has no straight bottom edge: the board would stand mostly in the wall, so it is left out (no warning: that is the normal case). A drawn outline keeps its boards, as wide as its box."
     sill_in: "interior_sill and straight_bottom"
     sill_out: "exterior_sill and straight_bottom"
     round_win:
@@ -1242,10 +1244,6 @@ rules:
       expr: "if count(index_of(opens, true)) > 0 then sash_inner_w * sash_inner_h else 0"
       note: "Net clear opening of one opening sash (for escape windows)."
   checks:
-    sill_boards_need_straight_bottom:
-      expr: "straight_bottom or not(interior_sill or exterior_sill)"
-      severity: "warning"
-      message: "Sill boards are left out: the bottom edge of a round or drawn opening is not straight, so a straight board would stand in the wall. Set both sill boards off to remove this warning."
     frame_in_wall:
       expr: "is_recess or abs(fy) + fd2 <= host.thickness / 2 + 0.001"
       severity: "warning"
