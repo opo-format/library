@@ -1,0 +1,341 @@
+id: "furniture-reception-counter"
+name: "Reception counter"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "E-10"
+description: "Straight reception counter: a front panel body with a top that overhangs on the visitor side, and an optional lowered section at the right end for people who sit or use a wheelchair. The visitor side is at the front (y = 0). The plan shows the top outline and a use zone in front for visitors. Sizes are illustrative design values, not maker or norm values; none is cited. The lowered height and the lowered width are accessibility figures from standards that are not freely available (for example ISO 21542): they are entered as to_verify and not taken from any norm. IFC class: IfcFurniture with the predefined type USERDEFINED (object type RECEPTIONCOUNTER)."
+tags:
+  - "furniture"
+  - "reception"
+  - "counter"
+template: "IfcFurniture"
+sheet:
+  scope: "Straight counter with a top overhang and an optional lowered section."
+  not_in_scope:
+    - "L-shaped and curved counters, screens and desk fittings (later)"
+    - "accessible sizes: ISO 21542 and EN 17210 values are to_verify, no value is entered from them"
+  ifc: "IfcFurniture · USERDEFINED (RECEPTIONCOUNTER)"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the middle of the visitor edge of the base; rotation."
+  parameters: "`width`, `depth`, `height` · `top_thickness`, `overhang` · `lowered_section` none | right · `lowered_width`, `lowered_height` · `clearance_front` · materials."
+  sizes: "All sizes illustrative, to_verify."
+  lod: "Plan: top outline (low); with the lowered top, use zone and code (medium, high) · model: counter front and top (low); with the lowered section (medium, high)."
+parameters:
+  width:
+    type: "length"
+    default: {value: 2.4, status: to_verify, note: "Illustrative default, not from a norm or a maker."}
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.8
+      max: 8
+  depth:
+    type: "length"
+    default: {value: 0.6, status: to_verify, note: "Illustrative default, not from a norm or a maker."}
+    label: "Depth of the base"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 1.5
+  height:
+    type: "length"
+    default: {value: 1.1, status: to_verify, note: "Illustrative default, not from a norm or a maker; the height of a standing counter varies by use."}
+    label: "Height of the top"
+    group: "Size"
+    limits:
+      min: 0.6
+      max: 1.5
+  top_thickness:
+    type: "length"
+    default: {value: 0.04, status: to_verify, note: "Illustrative default, not from a norm or a maker."}
+    label: "Top thickness"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.15
+  overhang:
+    type: "length"
+    default: {value: 0.15, status: to_verify, note: "Overhang of the top on the visitor side. Illustrative, not from a norm or a maker."}
+    label: "Top overhang on the visitor side"
+    group: "Size"
+    limits:
+      min: 0
+      max: 0.5
+  lowered_section:
+    type: "choice"
+    default: "none"
+    label: "Lowered section"
+    group: "Options"
+    options:
+      - "none"
+      - "right"
+    option_labels:
+      none: "None"
+      right: "At the right end"
+    description: "A lower part of the counter for visitors who sit or use a wheelchair."
+  lowered_width:
+    type: "length"
+    default: {value: 0.9, status: to_verify, note: "Illustrative default. Accessible widths come from paid standards (for example ISO 21542); not entered from them."}
+    label: "Width of the lowered section"
+    group: "Options"
+    visible: "lowered_section = \"right\""
+    limits:
+      min: 0.6
+      max: 3
+  lowered_height:
+    type: "length"
+    default: {value: 0.8, status: to_verify, note: "Illustrative default. Accessible heights come from paid standards (for example ISO 21542); not entered from them."}
+    label: "Height of the lowered top"
+    group: "Options"
+    visible: "lowered_section = \"right\""
+    limits:
+      min: 0.5
+      max: 1.0
+  clearance_front:
+    type: "length"
+    default: {value: 1.2, status: to_verify, note: "Use zone drawn in front for visitors. Illustrative, not from a norm; check against the project."}
+    label: "Use zone in front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 4
+    description: "Drawn in the plan; 0 switches it off."
+  symbol_code:
+    type: "text"
+    default: "RC"
+    label: "Plan symbol code"
+    group: "Drawing"
+  top_material:
+    type: "material"
+    default: "timber"
+    label: "Top"
+    group: "Materials"
+    options: "materials"
+  body_material:
+    type: "material"
+    default: "timber"
+    label: "Counter front"
+    group: "Materials"
+    options: "materials"
+slots: {}
+values:
+  code_text_height: {value: 0.0025, status: to_verify, note: "Height of the symbol code text in the plan. Illustrative drawn size."}
+rules:
+  derived:
+    has_low: "lowered_section = \"right\""
+    low_w: "if has_low then lowered_width else 0"
+    x_split: "width / 2 - low_w"
+    base_top: "height - top_thickness"
+    low_base_top: "lowered_height - top_thickness"
+  checks:
+    lowered_fits:
+      expr: "not(has_low) or lowered_width < width - 0.3"
+      severity: "error"
+      message: "The lowered section leaves almost no counter at the standing height."
+    lowered_below_top:
+      expr: "not(has_low) or lowered_height < height"
+      severity: "error"
+      message: "The lowered top is not lower than the counter top."
+    top_thinner_than_counter:
+      expr: "top_thickness < lowered_height"
+      severity: "error"
+      message: "The top is thicker than the lowered section is high."
+  rulesets: {}
+recipe:
+  base_high:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, 0]"
+      max: "[x_split, depth, base_top]"
+  top_high:
+    op: "box"
+    args:
+      min: "[-width / 2, -overhang, base_top]"
+      max: "[x_split, depth, height]"
+  base_low:
+    op: "box"
+    when: "has_low"
+    args:
+      min: "[x_split, 0, 0]"
+      max: "[width / 2, depth, low_base_top]"
+  top_low:
+    op: "box"
+    when: "has_low"
+    args:
+      min: "[x_split, -overhang, low_base_top]"
+      max: "[width / 2, depth, lowered_height]"
+  plan_top:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, -overhang]"
+      max: "[x_split, depth]"
+  plan_low_top:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_low"
+    args:
+      min: "[x_split, -overhang]"
+      max: "[width / 2, depth]"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    when: "clearance_front > 0"
+    args:
+      min: "[-width / 2, -overhang - clearance_front]"
+      max: "[width / 2, -overhang]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, depth / 2]"
+      value: "symbol_code"
+      height: "code_text_height"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_high"
+        material: "body_material"
+        part: "Counter front"
+      - geometry: "top_high"
+        material: "top_material"
+        part: "Top"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_high"
+        material: "body_material"
+        part: "Counter front"
+      - geometry: "top_high"
+        material: "top_material"
+        part: "Top"
+      - geometry: "base_low"
+        material: "body_material"
+        part: "Lowered front"
+      - geometry: "top_low"
+        material: "top_material"
+        part: "Lowered top"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_high"
+        material: "body_material"
+        part: "Counter front"
+      - geometry: "top_high"
+        material: "top_material"
+        part: "Top"
+      - geometry: "base_low"
+        material: "body_material"
+        part: "Lowered front"
+      - geometry: "top_low"
+        material: "top_material"
+        part: "Lowered top"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_top"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_top"
+        class: "projected"
+      - geometry: "plan_low_top"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_top"
+        class: "projected"
+      - geometry: "plan_low_top"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the visitor edge of the base at floor level; y points to the staff side."
+  clearance: "plan_clearance (annotation zone, used for clash checks; not exported as geometry)"
+materials:
+  - "timber"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "USERDEFINED"
+  objectType: "\"RECEPTIONCOUNTER\""
+  parameter_pset: "OPO_Parameters"
