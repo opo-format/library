@@ -5,6 +5,7 @@ Changes that alter existing files or drawings, newest first. Options that are of
 ## 23 December
 
 - **window-casement, round outline (0.11.3):** the interior and exterior sill boards, and the notches in the wall for them, are no longer made when `outline_mode` is `round` (both boards were on by default). Before: a straight board as wide as the circle lay under it, almost entirely inside the wall (about 7,100 cm³ shared with the wall for a 1.2 m round window). Rectangle, arch and drawn outlines, and every other window, are unchanged; the sill options describe what they do with each outline.
+- **All six stairs, plan:** the handrail is now drawn as a thin outline (two lines) along the steps up to the break line, also where the rail itself is above the 1.2 m cut, and in the detailed plan (1:50) as one dashed line past the break line. The medium plan shows nothing past the break line. Before: the handrail was missing above the cut on the spiral, curved and winder stairs, and on straight, L and U it showed only in the low-detail plan. Stair plans look different; 3D is unchanged.
 
 ## 22 December
 
