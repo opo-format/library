@@ -1,0 +1,282 @@
+id: heating-boiler
+name: Boiler
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-11
+description: 'Boiler for a technical room or a kitchen cupboard, wall-hung or floor-standing: a cased body with a front panel, heating flow and return, gas connection and condensate drain at the underside (wall-hung) or on the back (floor-standing), a flue up or through the wall at the back, and a plan symbol with a service clearance zone in front and at the sides. Heat output is a data field only. All sizes and clearances are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify.'
+tags: [heating, boiler, technical room]
+template: IfcBoiler
+sheet:
+  scope: 'Wall-hung and floor-standing boiler: casing, front panel, pipe, gas, drain and flue connections as stubs with ports, service clearance in the plan.'
+  not_in_scope: ['combustion and flue design, and the flue route', 'hot water cylinders, buffer tanks, pumps and controls (separate objects)', 'maker catalogue sizes and clearances (to_verify: none cited)', the hole in the wall for a rear flue (the wall is another object)]
+  ifc: IfcBoiler · WATER
+  based_on: — · IFC.
+  inputs: Point in a technical room; its back against the wall.
+  parameters: '`kind` wall_hung | floor_standing · `width`, `depth`, `height` (0 = typical for the kind) · `mount_height` · `flue_kind` top | rear · `pipe_size`, `gas_size`, `drain_size`, `flue_size` · `clearance_front`, `clearance_side` · `output` (data).'
+  rules: Casing holds the connections and flue (error / warning) · reaches the storey height (warning).
+  sizes: Typical sizes by kind, to_verify against maker data.
+  lod: 'Plan: outline (low), plus clearance zone (medium), plus panel line and flue circle (high) · model: envelope, casing and panel, connections.'
+parameters:
+  kind:
+    type: choice
+    default: wall_hung
+    label: Kind
+    group: Type
+    options: [wall_hung, floor_standing]
+    option_labels: {wall_hung: Wall-hung boiler, floor_standing: Floor-standing boiler}
+    description: A wall-hung boiler hangs on the wall with its underside at `mount_height`; a floor-standing boiler stands on the floor with its back to the wall.
+  width:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Width
+    group: Size
+    limits: {min: 0, max: 3}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  depth:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Depth
+    group: Size
+    limits: {min: 0, max: 3}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Height
+    group: Size
+    limits: {min: 0, max: 3}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  mount_height:
+    type: length
+    default: {value: 1.0, status: to_verify, note: Illustrative value; the height follows the maker's installation instructions.}
+    label: Underside above floor
+    group: Placement
+    limits: {min: 0, max: 3}
+    visible: kind = "wall_hung"
+  flue_kind:
+    type: choice
+    default: top
+    label: Flue outlet
+    group: Connection
+    options: [top, rear]
+    option_labels: {top: Up from the top, rear: Through the wall at the back}
+    description: A rear flue goes through the wall behind the boiler; the hole in the wall is not made by this object.
+  pipe_size:
+    type: length
+    default: {value: 0.022, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Heating flow and return outside diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.6}
+  gas_size:
+    type: length
+    default: {value: 0.015, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Gas connection outside diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.6}
+  drain_size:
+    type: length
+    default: {value: 0.032, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Condensate drain outside diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.6}
+  flue_size:
+    type: length
+    default: {value: 0.1, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Flue diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.6}
+  clearance_front:
+    type: length
+    default: {value: 0.6, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance, front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only. Project or maker value.
+  clearance_side:
+    type: length
+    default: {value: 0.1, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance, sides
+    group: Clearance
+    limits: {min: 0, max: 2}
+    description: Plan annotation only. Project or maker value.
+  output:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
+    label: Heat output (W)
+    group: Data
+    description: Data only, in W at the maker's rating conditions. 0 means not given.
+    limits: {min: 0, max: 2000000}
+  symbol_code: {type: text, default: BLR, label: Plan symbol code, group: Drawing}
+  casing_material: {type: material, default: sheet_metal, label: Casing, group: Materials, options: materials}
+  connection_material: {type: material, default: copper, label: Connections and flue, group: Materials, options: materials}
+values:
+  wall_width: {value: 0.4, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_depth: {value: 0.3, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_height: {value: 0.7, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  floor_width: {value: 0.6, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  floor_depth: {value: 0.65, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  floor_height: {value: 0.95, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  panel_thickness: {value: 0.02, status: illustrative, note: Thickness of the front panel as drawn; drawing size.}
+  stub_length: {value: 0.05, status: illustrative, note: Length of a connection stub as drawn; drawing size.}
+  flue_length: {value: 0.15, status: illustrative, note: Length of the flue stub as drawn above or behind the casing; drawing size.}
+  rear_pipe_z: {value: 0.2, status: to_verify, note: 'Height of the pipe connections of a floor-standing boiler on its back; illustrative, check the maker''s data.'}
+  flue_margin: {value: 0.05, status: illustrative, note: Distance from the top of the casing to the edge of a rear flue; drawing choice.}
+  flow_x: {value: -0.35, status: illustrative, note: 'Position of the heating flow along the width, as a fraction of the width from the middle; typical layout, not a maker value.'}
+  return_x: {value: -0.2, status: illustrative, note: 'Position of the heating return, as a fraction of the width; typical layout.'}
+  gas_x: {value: 0.2, status: illustrative, note: 'Position of the gas connection, as a fraction of the width; typical layout.'}
+  drain_x: {value: 0.35, status: illustrative, note: 'Position of the condensate drain, as a fraction of the width; typical layout.'}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_floor: kind = "floor_standing"
+    w: if width > 0 then width else if is_floor then floor_width else wall_width
+    d: if depth > 0 then depth else if is_floor then floor_depth else wall_depth
+    h: if height > 0 then height else if is_floor then floor_height else wall_height
+    bottom: if is_floor then 0 else mount_height
+    top: bottom + h
+    front_y: d - panel_thickness
+    is_rear_flue: flue_kind = "rear"
+    conn_z: if is_floor then rear_pipe_z else bottom
+    pipe_y: if is_floor then 0 else d / 2
+    stub_vec: if is_floor then [0, -stub_length, 0] else [0, 0, -stub_length]
+    pipe_dir: if is_floor then [0, -1, 0] else [0, 0, -1]
+    flue_y: if is_rear_flue then 0 else d / 2
+    flue_z: if is_rear_flue then top - flue_margin - flue_size / 2 else top
+    flue_vec: if is_rear_flue then [0, -flue_length, 0] else [0, 0, flue_length]
+    flue_dir: if is_rear_flue then [0, -1, 0] else [0, 0, 1]
+    connections: {expr: '[{from: [w * flow_x, pipe_y, conn_z], to: [w * flow_x + stub_vec[1], pipe_y + stub_vec[2], conn_z + stub_vec[3]], d: pipe_size}, {from: [w * return_x, pipe_y, conn_z], to: [w * return_x + stub_vec[1], pipe_y + stub_vec[2], conn_z + stub_vec[3]], d: pipe_size}, {from: [w * gas_x, pipe_y, conn_z], to: [w * gas_x + stub_vec[1], pipe_y + stub_vec[2], conn_z + stub_vec[3]], d: gas_size}, {from: [w * drain_x, pipe_y, conn_z], to: [w * drain_x + stub_vec[1], pipe_y + stub_vec[2], conn_z + stub_vec[3]], d: drain_size}, {from: [0, flue_y, flue_z], to: [0 + flue_vec[1], flue_y + flue_vec[2], flue_z + flue_vec[3]], d: flue_size}]', note: 'Heating flow, heating return, gas, condensate drain, flue (in this order). Pipes leave the underside of a wall-hung boiler and the back of a floor-standing one; the flue goes up or through the wall at the back. Typical layout, to check against the maker''s data.'}
+  checks:
+    ports_fit: {expr: w >= 0.3, severity: warning, message: The body is narrower than the default connection layout; set port positions from maker data.}
+    flue_fits: {expr: flue_size + 0.05 <= w and flue_size + flue_margin * 2 <= h, severity: error, message: The flue is too large for the casing.}
+    fits_storey: {expr: top + (if is_rear_flue then 0 else flue_length) <= level.height, severity: warning, message: The boiler or its flue reaches above the storey height.}
+  rulesets: {}
+recipe:
+  body_box:
+    op: box
+    args: {min: '[-w / 2, 0, bottom]', max: '[w / 2, front_y, top]'}
+  front_panel:
+    op: box
+    args: {min: '[-w / 2, front_y, bottom]', max: '[w / 2, d, top]'}
+  envelope:
+    op: box
+    args: {min: '[-w / 2, 0, bottom]', max: '[w / 2, d, top]'}
+  stubs:
+    op: for_each
+    args: {items: connections, as: c, do: 'cylinder(c.from, c.to, c.d / 2)'}
+  plan_body:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, 0]', max: '[w / 2, d]'}
+  plan_panel:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, front_y]', max: '[w / 2, d]'}
+  plan_flue:
+    op: circle
+    plane: xy
+    when: not(is_rear_flue)
+    args: {center: '[0, d / 2]', radius: flue_size / 2}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2 - clearance_side, d]', max: '[w / 2 + clearance_side, d + clearance_front]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, d * 0.2]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: envelope, material: casing_material, part: Body}
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body_box, material: casing_material, part: Body}
+    - {geometry: front_panel, material: casing_material, part: Front panel}
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body_box, material: casing_material, part: Body}
+    - {geometry: front_panel, material: casing_material, part: Front panel}
+    - {geometry: stubs, material: connection_material, part: Connections}
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_clearance, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_panel, class: projected}
+    - {geometry: plan_flue, class: projected}
+    - {geometry: plan_clearance, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {wall_hung: 'on_face: back of the casing on the wall face (y = 0), underside at mount_height', floor_standing: 'free: stands on the floor, back against the wall face'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the back of the casing on the wall face, at floor level; y points away from the wall.'}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: heating_flow, system_type: HEATING, flow_direction: SOURCE, port_type: PIPE, nominal_size: pipe_size, position: 'connections[1].to', direction: pipe_dir}
+- {name: heating_return, system_type: HEATING, flow_direction: SINK, port_type: PIPE, nominal_size: pipe_size, position: 'connections[2].to', direction: pipe_dir}
+- {name: gas, system_type: GAS, flow_direction: SINK, port_type: PIPE, nominal_size: gas_size, position: 'connections[3].to', direction: pipe_dir}
+- {name: condensate, system_type: DRAINAGE, flow_direction: SOURCE, port_type: PIPE, nominal_size: drain_size, position: 'connections[4].to', direction: pipe_dir}
+- {name: flue, system_type: EXHAUST, flow_direction: SOURCE, port_type: DUCT, nominal_size: flue_size, position: 'connections[5].to', direction: flue_dir}
+handles:
+- parameter: width
+  view: [plan, model]
+  at: '[w / 2, d / 2, top]'
+  axis: x
+  symmetric: true
+- parameter: height
+  view: [elevation, model]
+  at: '[0, d / 2, top]'
+  axis: z
+materials: [sheet_metal, copper]
+ifc: {class: IfcBoiler, predefinedType: WATER, parameter_pset: OPO_Parameters}
