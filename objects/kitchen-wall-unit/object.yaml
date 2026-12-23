@@ -1,6 +1,6 @@
 id: "kitchen-wall-unit"
 name: "Kitchen wall unit"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "F-09"
@@ -189,16 +189,15 @@ recipe:
       max: "[width / 2, depth, z0 + height]"
   carcase_inside:
     op: "box"
-    when: "fronts = \"open\""
     args:
       min: "[-width / 2 + carcase_thickness, -carcase_thickness, z0 + carcase_thickness]"
       max: "[width / 2 - carcase_thickness, depth - carcase_thickness, z0 + height - carcase_thickness]"
-    note: "The inside of an open unit, open at the front, so the shelves stand in air and not in solid timber."
+    note: "The inside of the unit, open at the front: closed by the fronts, or left open for open shelves, so that a section shows panels and not solid timber."
   carcase_body:
     op: "difference"
     args:
       a: "carcase_box"
-      b: "if fronts = \"open\" then carcase_inside else null"
+      b: "carcase_inside"
   shelves_all:
     op: "for_each"
     when: "fronts = \"open\""
