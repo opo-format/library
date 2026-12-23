@@ -1,6 +1,6 @@
 id: "furniture-storage"
 name: "Freestanding storage (sideboard, chest)"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P3"
 catalogue_id: "E-07"
@@ -115,6 +115,8 @@ parameters:
     label: "Legs and plinth"
     group: "Materials"
     options: "materials"
+values:
+  carcass_panel: {value: 0.018, status: to_verify, note: "Thickness of the cabinet panels, drawn in section; illustrative, to check against maker data."}
 rules:
   derived:
     carcass_height: "height - base_height"
@@ -127,11 +129,22 @@ rules:
       severity: "error"
       message: "The base leaves less than 20 cm for the carcass."
 recipe:
-  carcass_body:
+  carcass_box:
     op: "box"
     args:
       min: "[-width / 2, 0, base_height]"
       max: "[width / 2, depth, height]"
+  carcass_inside:
+    op: "box"
+    args:
+      min: "[-width / 2 + carcass_panel, -carcass_panel, base_height + carcass_panel]"
+      max: "[width / 2 - carcass_panel, depth - carcass_panel, height - carcass_panel]"
+    note: "The inside of the cabinet, open at the front and closed by the fronts, so that a section shows panels and not solid timber."
+  carcass_body:
+    op: "difference"
+    args:
+      a: "[carcass_box]"
+      b: "[carcass_inside]"
   fronts_row:
     op: "for_each"
     args:
