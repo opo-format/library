@@ -488,6 +488,32 @@ parameters:
     limits:
       min: 0.05
       max: 0.1
+  fire_rating:
+    type: "text"
+    default: ""
+    label: "Fire rating"
+    group: "Fire door"
+    description: "Free text the user fills in, for example the rating on the maker's label. It is stored with the door's data only: the library enters no rating, no norm value and no test result, and nothing is drawn. Empty (the default) means none stated."
+  door_closer:
+    type: "choice"
+    default: "none"
+    label: "Door closer"
+    group: "Fire door"
+    options:
+      - "none"
+      - "back_face"
+      - "front_face"
+    option_labels:
+      none: "None"
+      back_face: "Surface closer on the face away from the swing"
+      front_face: "Surface closer on the swing-side face"
+    description: "A simple surface-mounted closer: a body near the hinge side at the top of the leaf and an arm along the leaf. It turns with the leaf. None, the default, draws nothing. Sizes are illustrative (values.closer_*), not maker or norm values, and to_verify. The plan is unchanged."
+  deadbolt:
+    type: "boolean"
+    default: false
+    label: "Deadbolt plate and thumb turn"
+    group: "Fire door"
+    description: "A plate on each face of the leaf above the handle, with a thumb turn on the swing-side one. Off by default. Sizes are illustrative (values.deadbolt_*), not maker or norm values, and to_verify."
   opening_angle:
     type: "angle"
     default: 90.0
@@ -552,6 +578,21 @@ parameters:
     label: "Hardware material"
     group: "Materials"
     options: "materials"
+values:
+  closer_body_width: {value: 0.22, status: to_verify, note: "Length of the closer body along the leaf. Illustrative, not from a norm or a maker."}
+  closer_body_height: {value: 0.06, status: to_verify, note: "Height of the closer body. Illustrative, not from a norm or a maker."}
+  closer_body_depth: {value: 0.05, status: to_verify, note: "How far the closer body stands off the leaf face. Illustrative, not from a norm or a maker."}
+  closer_arm_length: {value: 0.3, status: to_verify, note: "Length of the closer arm along the leaf, from the end of the body. Illustrative, not from a norm or a maker."}
+  closer_arm_height: {value: 0.02, status: to_verify, note: "Height of the closer arm. Illustrative, not from a norm or a maker."}
+  closer_arm_depth: {value: 0.015, status: to_verify, note: "How far the closer arm stands off the leaf face. Illustrative, not from a norm or a maker."}
+  closer_inset: {value: 0.03, status: to_verify, note: "Distance from the hinge edge of the leaf to the start of the closer body. Illustrative."}
+  closer_top_drop: {value: 0.08, status: to_verify, note: "Distance from the top of the leaf (or of the straight jamb in an arched head) down to the top of the closer body. Illustrative."}
+  deadbolt_plate_width: {value: 0.04, status: to_verify, note: "Width of the deadbolt plate. Illustrative, not from a norm or a maker."}
+  deadbolt_plate_height: {value: 0.12, status: to_verify, note: "Height of the deadbolt plate. Illustrative, not from a norm or a maker."}
+  deadbolt_plate_thickness: {value: 0.008, status: to_verify, note: "Thickness of the deadbolt plate. Illustrative, not from a norm or a maker."}
+  deadbolt_above_handle: {value: 0.15, status: to_verify, note: "Height of the deadbolt plate centre above the handle centre. Illustrative."}
+  thumb_turn_radius: {value: 0.012, status: to_verify, note: "Radius of the thumb turn knob. Illustrative, not from a norm or a maker."}
+  thumb_turn_length: {value: 0.02, status: to_verify, note: "How far the thumb turn stands proud of its plate. Illustrative, not from a norm or a maker."}
 slots:
   lining_outline:
     type: "curve_loop"
@@ -839,6 +880,15 @@ rules:
       expr: "[hinge[1], frame_front]"
       note: "Hinge of the plan symbols, on the frame face, so the drawn leaf touches the frame."
     handle_x: "leaf_width / 2 - backset"
+    has_closer: "door_closer != \"none\""
+    closer_top:
+      expr: "min(bottom_gap + leaf_height, jamb_height) - closer_top_drop"
+      note: "Top of the closer body."
+    closer_x0: "-leaf_width / 2 + closer_inset"
+    closer_x1: "closer_x0 + closer_body_width"
+    closer_z_mid: "closer_top - closer_body_height / 2"
+    closer_on_front: "door_closer = \"front_face\""
+    deadbolt_z: "handle_height + deadbolt_above_handle"
     hinge_count: "if leaf_height > mm(2300) then 3 else 2"
     hinge_z:
       expr: "[bottom_gap + mm(250), bottom_gap + leaf_height - mm(250), bottom_gap + leaf_height / 2]"
@@ -915,6 +965,14 @@ rules:
       expr: "handle_height + mm(30) < bottom_gap + leaf_height and backset < leaf_width / 2"
       severity: "error"
       message: "Handle lies outside the leaf."
+    closer_fits_leaf:
+      expr: "not(has_closer) or (closer_x0 + closer_body_width + closer_arm_length <= leaf_width / 2 - mm(30) and closer_top - closer_body_height >= bottom_gap + mm(1500))"
+      severity: "warning"
+      message: "The door closer does not fit on the leaf: the body and arm are longer than the leaf, or the body is lower than 1.5 m above the leaf bottom."
+    deadbolt_on_leaf:
+      expr: "not(deadbolt) or (deadbolt_z + deadbolt_plate_height / 2 < bottom_gap + leaf_height - mm(30) and handle_x + deadbolt_plate_width / 2 < leaf_width / 2)"
+      severity: "warning"
+      message: "The deadbolt plate lies outside the leaf."
     clear_width:
       expr: "rules.accessibility = null or (if rules.accessibility.measure = \"clear_passage\" then clear_width else usable_clear_width) >= rules.accessibility.min_clear_width"
       severity: "warning"
@@ -1491,6 +1549,49 @@ recipe:
       geometry: "handle_closed"
       center: "[hinge[1], hinge[2], 0]"
       angle: "leaf_angle"
+  closer_body:
+    op: "box"
+    when: "has_closer"
+    args:
+      min: "[closer_x0, if closer_on_front then leaf_front else leaf_back - closer_body_depth, closer_top - closer_body_height]"
+      max: "[closer_x1, if closer_on_front then leaf_front + closer_body_depth else leaf_back, closer_top]"
+  closer_arm:
+    op: "box"
+    when: "has_closer"
+    args:
+      min: "[closer_x1, if closer_on_front then leaf_front else leaf_back - closer_arm_depth, closer_z_mid - closer_arm_height / 2]"
+      max: "[closer_x1 + closer_arm_length, if closer_on_front then leaf_front + closer_arm_depth else leaf_back, closer_z_mid + closer_arm_height / 2]"
+  deadbolt_plate_front:
+    op: "box"
+    when: "deadbolt"
+    args:
+      min: "[handle_x - deadbolt_plate_width / 2, leaf_front, deadbolt_z - deadbolt_plate_height / 2]"
+      max: "[handle_x + deadbolt_plate_width / 2, leaf_front + deadbolt_plate_thickness, deadbolt_z + deadbolt_plate_height / 2]"
+  deadbolt_plate_back:
+    op: "box"
+    when: "deadbolt"
+    args:
+      min: "[handle_x - deadbolt_plate_width / 2, leaf_back - deadbolt_plate_thickness, deadbolt_z - deadbolt_plate_height / 2]"
+      max: "[handle_x + deadbolt_plate_width / 2, leaf_back, deadbolt_z + deadbolt_plate_height / 2]"
+  thumb_turn:
+    op: "cylinder"
+    when: "deadbolt"
+    args:
+      start: "[handle_x, leaf_front + deadbolt_plate_thickness, deadbolt_z]"
+      end: "[handle_x, leaf_front + deadbolt_plate_thickness + thumb_turn_length, deadbolt_z]"
+      radius: "thumb_turn_radius"
+  fittings_closed:
+    op: "union"
+    args:
+      items: "[closer_body, closer_arm, deadbolt_plate_front, deadbolt_plate_back, thumb_turn]"
+  fittings:
+    op: "rotate"
+    when: "has_closer or deadbolt"
+    args:
+      geometry: "fittings_closed"
+      center: "[hinge[1], hinge[2], 0]"
+      angle: "leaf_angle"
+    note: "Closer and deadbolt turn with the leaf, like the handle."
   lever_simple_profile:
     op: "rectangle"
     plane: "xz"
@@ -1672,6 +1773,10 @@ representations:
         material: "hardware_material"
         part: "Hardware"
         category: "hardware"
+      - geometry: "fittings"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
   model.high:
     context: "model"
     lod: "high"
@@ -1735,6 +1840,10 @@ representations:
         part: "Hardware"
         category: "hardware"
       - geometry: "hinges"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "fittings"
         material: "hardware_material"
         part: "Hardware"
         category: "hardware"
