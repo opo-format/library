@@ -148,6 +148,11 @@ parameters:
       min: 0.01
       max: 0.05
     description: "Thickness of the riser board under the front edge of each tread."
+  arrow_label:
+    type: "text"
+    default: "UP"
+    label: "Walking line label"
+    group: "Drawing"
   balusters:
     type: "boolean"
     default: false
@@ -616,6 +621,27 @@ recipe:
       radius: "r_walk"
       start_angle: "sa + ta * turn_sign / 2"
       end_angle: "sa + turn_sign * (turn + landing_angle / 2)"
+  arrow:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "[[r_walk * cos(sa + turn_sign * (turn + landing_angle / 2)) - 0.15 * turn_sign * (-sin(sa + turn_sign * (turn + landing_angle / 2))) + 0.075 * cos(sa + turn_sign * (turn + landing_angle / 2)), r_walk * sin(sa + turn_sign * (turn + landing_angle / 2)) - 0.15 * turn_sign * cos(sa + turn_sign * (turn + landing_angle / 2)) + 0.075 * sin(sa + turn_sign * (turn + landing_angle / 2))], [r_walk * cos(sa + turn_sign * (turn + landing_angle / 2)), r_walk * sin(sa + turn_sign * (turn + landing_angle / 2))], [r_walk * cos(sa + turn_sign * (turn + landing_angle / 2)) - 0.15 * turn_sign * (-sin(sa + turn_sign * (turn + landing_angle / 2))) - 0.075 * cos(sa + turn_sign * (turn + landing_angle / 2)), r_walk * sin(sa + turn_sign * (turn + landing_angle / 2)) - 0.15 * turn_sign * cos(sa + turn_sign * (turn + landing_angle / 2)) - 0.075 * sin(sa + turn_sign * (turn + landing_angle / 2))]]"
+    note: "Arrowhead at the upper end of the walking line."
+  label:
+    op: "text"
+    plane: "xy"
+    args:
+      at: "[(r_walk + r_out) / 2 * cos(sa - turn_sign * ta / 2), (r_walk + r_out) / 2 * sin(sa - turn_sign * ta / 2)]"
+      value: "arrow_label"
+      height: "0.0025"
+  step_numbers:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "for j in 1..treads return j"
+      as: "j"
+      do: "text([(r_walk + r_out) / 2 * cos(sa + turn_sign * (j - 0.5) * ta), (r_walk + r_out) / 2 * sin(sa + turn_sign * (j - 0.5) * ta)], j, 0.002)"
+    note: "Tread numbers, counted up the stair."
 representations:
   model.low:
     context: "model"
@@ -720,6 +746,7 @@ representations:
     derive:
       from: "model.low"
       method: "project"
+      cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.001"
     overlay:
       - geometry: "treads_above_plan"
         class: "overhead"
@@ -730,6 +757,11 @@ representations:
       - geometry: "walk_line"
         class: "annotation"
         role: "walking_line"
+      - geometry: "arrow"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label"
+        class: "annotation"
   plan.medium:
     context: "plan"
     lod: "medium"
@@ -743,6 +775,7 @@ representations:
     derive:
       from: "model.medium"
       method: "project"
+      cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.001"
     overlay:
       - geometry: "treads_above_plan"
         class: "overhead"
@@ -753,6 +786,14 @@ representations:
       - geometry: "walk_line"
         class: "annotation"
         role: "walking_line"
+      - geometry: "arrow"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label"
+        class: "annotation"
+      - geometry: "step_numbers"
+        class: "annotation"
+        role: "step_numbers"
   plan.high:
     context: "plan"
     lod: "high"
@@ -765,6 +806,7 @@ representations:
     derive:
       from: "model.high"
       method: "project"
+      cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.001"
     overlay:
       - geometry: "treads_above_plan"
         class: "overhead"
@@ -775,6 +817,14 @@ representations:
       - geometry: "walk_line"
         class: "annotation"
         role: "walking_line"
+      - geometry: "arrow"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label"
+        class: "annotation"
+      - geometry: "step_numbers"
+        class: "annotation"
+        role: "step_numbers"
   section:
     context: "section"
     lod: "all"
