@@ -1,6 +1,6 @@
 id: "sanitary-bidet"
 name: "Bidet"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P3"
 catalogue_id: "F-02"
@@ -128,10 +128,14 @@ parameters:
 values:
   deck_clear_length: {value: 0.2, status: illustrative, note: "Least length of the basin beyond the rear deck; illustrative check limit."}
   basin_inset: {value: 0.04, status: illustrative, note: "Inset of the drawn basin from the bowl outline at the sides and the front; illustrative size."}
+  basin_wall: {value: 0.025, status: to_verify, note: "Thickness of the vitreous china wall around the basin, drawn in section; an illustrative plausible size, to check against maker data."}
+  basin_base: {value: 0.03, status: to_verify, note: "Least solid under the basin floor; illustrative, to check against maker data."}
+  basin_depth: {value: 0.15, status: to_verify, note: "Depth of the basin below the underside of the rim; illustrative, to check against maker data."}
 rules:
   derived:
     bowl_low: "if mounting = \"floor\" then 0 else pan_bottom"
     tap_y: "deck_depth / 2"
+    basin_floor: "max(bowl_low + basin_base, rim_height - rim_thickness - basin_depth)"
   checks:
     bowl_under_rim:
       expr: "bowl_low < rim_height - rim_thickness"
@@ -142,16 +146,37 @@ rules:
       severity: "error"
       message: "The projection is too short for the rear deck and the basin."
 recipe:
-  bowl:
+  bowl_solid:
     op: "box"
     args:
       min: "[-width / 2, 0, bowl_low]"
       max: "[width / 2, projection, rim_height - rim_thickness]"
-  rim:
+  basin_cavity:
+    op: "box"
+    args:
+      min: "[-width / 2 + basin_wall, deck_depth, basin_floor]"
+      max: "[width / 2 - basin_wall, projection - basin_wall, rim_height]"
+    note: "The basin, open at the top."
+  bowl:
+    op: "difference"
+    args:
+      a: "[bowl_solid]"
+      b: "[basin_cavity]"
+  rim_solid:
     op: "box"
     args:
       min: "[-width / 2, 0, rim_height - rim_thickness]"
       max: "[width / 2, projection, rim_height]"
+  rim_opening:
+    op: "box"
+    args:
+      min: "[-width / 2 + basin_wall, deck_depth, rim_height - rim_thickness - 0.01]"
+      max: "[width / 2 - basin_wall, projection - basin_wall, rim_height + 0.01]"
+  rim:
+    op: "difference"
+    args:
+      a: "[rim_solid]"
+      b: "[rim_opening]"
   tap:
     op: "cylinder"
     args:
