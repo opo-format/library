@@ -1,0 +1,209 @@
+id: "foundation-strip-footing"
+name: "Strip footing"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+catalogue_id: "B-01"
+description: "Strip footing under a wall: a concrete strip of the given length, width and thickness, with its top at the origin level and its axis along x. Optional upstand (a stem or kicker on top of the strip). Plan draws the strip dashed (it is below the cut). Sizes are illustrative design values, not norm or maker values: a footing is sized by the structural engineer for the ground and the load."
+tags:
+  - "foundation"
+  - "footing"
+  - "strip"
+template: "IfcFooting"
+sheet:
+  scope: "Strip footing as a simple concrete solid: length, width, thickness and an optional upstand. Made from the IfcFooting class template."
+  not_in_scope:
+    - "reinforcement, starter bars and cover (not drawn)"
+    - "blinding, damp-proofing and excavation (not built yet)"
+    - "stepped footings and footings under a curved wall"
+    - "design of any size for load or ground (the engineer's work)"
+  ifc: "IfcFooting · STRIP_FOOTING"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the start of the axis, at the top of the strip; rotation."
+  parameters: "`length`, `width`, `thickness` · `upstand_width`, `upstand_height` (0 for none) · `material`."
+  sizes: "Defaults 5 m long, 0.6 m wide, 0.3 m thick: illustrative, to_verify (no norm or table entered)."
+  lod: "Plan: dashed outline of the strip, upstand cut (medium, high) · model: strip (low), strip and upstand (medium, high)."
+parameters:
+  length:
+    type: "length"
+    default: 5.0
+    label: "Length"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 100
+    description: "Illustrative default, to_verify."
+  width:
+    type: "length"
+    default: 0.6
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.2
+      max: 3
+    description: "Illustrative default, to_verify (set by the engineer for the ground and the load)."
+  thickness:
+    type: "length"
+    default: 0.3
+    label: "Thickness"
+    group: "Size"
+    limits:
+      min: 0.1
+      max: 2
+    description: "Illustrative default, to_verify."
+  upstand_width:
+    type: "length"
+    default: 0.2
+    label: "Upstand width"
+    group: "Upstand"
+    visible: "upstand_height > 0"
+    limits:
+      min: 0.05
+      max: 2
+    description: "Width of the stem on top of the strip, centred on the axis. Illustrative default, to_verify."
+  upstand_height:
+    type: "length"
+    default: 0.0
+    label: "Upstand height"
+    group: "Upstand"
+    limits:
+      min: 0
+      max: 3
+    description: "Height of the stem above the top of the strip. Zero gives a plain strip."
+  material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Material"
+    group: "Materials"
+    options: "materials"
+values:
+  min_upstand_margin: {value: 0.05, status: illustrative, note: "Least distance from the side of the upstand to the edge of the strip, as a drawing check only; illustrative, no norm value entered."}
+rules:
+  checks:
+    upstand_on_strip:
+      expr: "upstand_height = 0 or upstand_width + 2 * min_upstand_margin <= width"
+      severity: "error"
+      message: "The upstand is wider than the strip less a small margin at each side."
+    longer_than_wide:
+      expr: "length >= width"
+      severity: "warning"
+      message: "The strip is shorter than it is wide; use a pad footing."
+recipe:
+  strip:
+    op: "box"
+    args:
+      min: "[0, -width / 2, -thickness]"
+      max: "[length, width / 2, 0]"
+  upstand:
+    op: "box"
+    when: "upstand_height > 0"
+    args:
+      min: "[0, -upstand_width / 2, 0]"
+      max: "[length, upstand_width / 2, upstand_height]"
+  plan_strip:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[0, -width / 2]"
+      max: "[length, width / 2]"
+  plan_upstand:
+    op: "rectangle"
+    plane: "xy"
+    when: "upstand_height > 0"
+    args:
+      min: "[0, -upstand_width / 2]"
+      max: "[length, upstand_width / 2]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "strip"
+        material: "material"
+        part: "Strip"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "strip"
+        material: "material"
+        part: "Strip"
+      - geometry: "upstand"
+        material: "material"
+        part: "Upstand"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "strip"
+        material: "material"
+        part: "Strip"
+      - geometry: "upstand"
+        material: "material"
+        part: "Upstand"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_strip"
+        class: "hidden"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_strip"
+        class: "hidden"
+      - geometry: "plan_upstand"
+        class: "cut"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_strip"
+        class: "hidden"
+      - geometry: "plan_upstand"
+        class: "cut"
+materials:
+  - "reinforced_concrete"
+ifc:
+  class: "IfcFooting"
+  predefinedType: "\"STRIP_FOOTING\""
+  parameter_pset: "OPO_Parameters"

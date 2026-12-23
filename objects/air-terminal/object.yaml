@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P3"
 catalogue_id: "M-02"
-description: "Air terminal in five kinds: ceiling diffuser (square or round), linear slot diffuser, wall grille, floor register and external louvre. The face sits flush with the ceiling underside, on the wall face or in the floor; a duct neck and a plenum box (high detail) stand behind it, each part touching the next exactly. The plan shows the reflected ceiling plan symbol: the outline with diagonals (square), a cross (round) or a centre line (slot) and the system letter. Airflow and throw are stored as data only. Sizes and airflow are illustrative defaults, not maker or norm values; none is cited."
+description: "Air terminal in five kinds: ceiling diffuser (square or round), linear slot diffuser, wall grille, floor register and external louvre. The face sits flush with the ceiling underside, on the wall face or in the floor; a duct neck and a plenum box (high detail) stand behind it, each part touching the next exactly. The plan shows the reflected ceiling plan symbol: the outline with diagonals (square), a cross (round) or a centre line (slot) and the system letter. Airflow and throw are stored as data only. Sizes and airflow are illustrative defaults, not maker or norm values; none is cited. The reflected ceiling plan (`rcp`) draws the ceiling kinds only (square: outline with diagonals; round: circle with a cross; slot: outline with a centre line); wall, floor and external kinds are not in the ceiling and draw nothing there. Reflected ceiling plan symbols follow common drawing practice and are not checked against a standard (EN ISO 7519 / office standard); to_verify."
 tags:
   - "hvac"
   - "air terminal"
@@ -425,6 +425,35 @@ recipe:
       at: "[0, wy + t / 2]"
       value: "sym"
       height: "code_text_height"
+  rcp_outline_box:
+    op: "rectangle"
+    plane: "xy"
+    when: "is_ceil and not(is_round)"
+    args:
+      min: "[-fx / 2, -fy / 2]"
+      max: "[fx / 2, fy / 2]"
+  rcp_diag_a:
+    op: "line"
+    plane: "xy"
+    when: "is_ceil and not(is_round) and not(is_slot)"
+    args:
+      start: "[-fx / 2, -fy / 2]"
+      end: "[fx / 2, fy / 2]"
+  rcp_diag_b:
+    op: "line"
+    plane: "xy"
+    when: "is_ceil and not(is_round) and not(is_slot)"
+    args:
+      start: "[-fx / 2, fy / 2]"
+      end: "[fx / 2, -fy / 2]"
+  rcp_code:
+    op: "text"
+    plane: "xy"
+    when: "is_ceil"
+    args:
+      at: "[0, 0]"
+      value: "sym"
+      height: "code_text_height"
 representations:
   model.low:
     context: "model"
@@ -608,6 +637,85 @@ representations:
       - geometry: "plan_code"
         class: "annotation"
       - geometry: "plan_code_wall"
+        class: "annotation"
+  rcp.low:
+    context: "rcp"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline_round"
+        class: "projected"
+      - geometry: "rcp_outline_box"
+        class: "projected"
+      - geometry: "rcp_diag_a"
+        class: "annotation"
+      - geometry: "rcp_diag_b"
+        class: "annotation"
+      - geometry: "plan_cross_x"
+        class: "annotation"
+      - geometry: "plan_cross_y"
+        class: "annotation"
+      - geometry: "plan_slot_line_1"
+        class: "annotation"
+      - geometry: "rcp_code"
+        class: "annotation"
+  rcp.medium:
+    context: "rcp"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline_round"
+        class: "projected"
+      - geometry: "rcp_outline_box"
+        class: "projected"
+      - geometry: "rcp_diag_a"
+        class: "annotation"
+      - geometry: "rcp_diag_b"
+        class: "annotation"
+      - geometry: "plan_cross_x"
+        class: "annotation"
+      - geometry: "plan_cross_y"
+        class: "annotation"
+      - geometry: "plan_slot_line_1"
+        class: "annotation"
+      - geometry: "rcp_code"
+        class: "annotation"
+  rcp.high:
+    context: "rcp"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline_round"
+        class: "projected"
+      - geometry: "rcp_outline_box"
+        class: "projected"
+      - geometry: "rcp_diag_a"
+        class: "annotation"
+      - geometry: "rcp_diag_b"
+        class: "annotation"
+      - geometry: "plan_cross_x"
+        class: "annotation"
+      - geometry: "plan_cross_y"
+        class: "annotation"
+      - geometry: "plan_slot_line_1"
+        class: "annotation"
+      - geometry: "rcp_code"
         class: "annotation"
   elevation:
     context: "elevation"

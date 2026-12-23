@@ -1,0 +1,213 @@
+id: "foundation-pad-footing"
+name: "Pad footing"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+catalogue_id: "B-02"
+description: "Pad footing under a column: a concrete block centred on the origin with its top at the origin level, and an optional pedestal (a stub column) on top. Plan draws the pad dashed and the pedestal cut. Sizes are illustrative design values, not norm or maker values: a footing is sized by the structural engineer for the ground and the load."
+tags:
+  - "foundation"
+  - "footing"
+  - "pad"
+template: "IfcFooting"
+sheet:
+  scope: "Pad footing as a simple concrete solid with an optional pedestal. Made from the IfcFooting class template."
+  not_in_scope:
+    - "reinforcement, starter bars and cover (not drawn)"
+    - "blinding, base plate and holding-down bolts (not built yet)"
+    - "sloped or stepped pads"
+    - "design of any size for load or ground (the engineer's work)"
+  ifc: "IfcFooting · PAD_FOOTING"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the middle of the pad, at its top; rotation."
+  parameters: "`width`, `depth`, `thickness` · `pedestal_width`, `pedestal_depth`, `pedestal_height` (0 for none) · `material`."
+  sizes: "Defaults 1.2 × 1.2 m, 0.5 m thick (the IfcFooting template sizes): illustrative, to_verify (no norm or table entered)."
+  lod: "Plan: dashed outline of the pad, pedestal cut (medium, high) · model: pad (low), pad and pedestal (medium, high)."
+parameters:
+  width:
+    type: "length"
+    default: 1.2
+    label: "Width (x)"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 10
+    description: "Illustrative default, to_verify."
+  depth:
+    type: "length"
+    default: 1.2
+    label: "Depth (y)"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 10
+    description: "Illustrative default, to_verify."
+  thickness:
+    type: "length"
+    default: 0.5
+    label: "Thickness"
+    group: "Size"
+    limits:
+      min: 0.1
+      max: 3
+    description: "Illustrative default, to_verify."
+  pedestal_width:
+    type: "length"
+    default: 0.4
+    label: "Pedestal width (x)"
+    group: "Pedestal"
+    visible: "pedestal_height > 0"
+    limits:
+      min: 0.1
+      max: 3
+    description: "Illustrative default, to_verify."
+  pedestal_depth:
+    type: "length"
+    default: 0.4
+    label: "Pedestal depth (y)"
+    group: "Pedestal"
+    visible: "pedestal_height > 0"
+    limits:
+      min: 0.1
+      max: 3
+    description: "Illustrative default, to_verify."
+  pedestal_height:
+    type: "length"
+    default: 0.0
+    label: "Pedestal height"
+    group: "Pedestal"
+    limits:
+      min: 0
+      max: 5
+    description: "Height of the pedestal above the top of the pad. Zero gives a plain pad."
+  material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Material"
+    group: "Materials"
+    options: "materials"
+rules:
+  checks:
+    pedestal_on_pad:
+      expr: "pedestal_height = 0 or (pedestal_width < width and pedestal_depth < depth)"
+      severity: "error"
+      message: "The pedestal does not fit on the pad."
+recipe:
+  pad:
+    op: "box"
+    args:
+      min: "[-width / 2, -depth / 2, -thickness]"
+      max: "[width / 2, depth / 2, 0]"
+  pedestal:
+    op: "box"
+    when: "pedestal_height > 0"
+    args:
+      min: "[-pedestal_width / 2, -pedestal_depth / 2, 0]"
+      max: "[pedestal_width / 2, pedestal_depth / 2, pedestal_height]"
+  plan_pad:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, -depth / 2]"
+      max: "[width / 2, depth / 2]"
+  plan_pedestal:
+    op: "rectangle"
+    plane: "xy"
+    when: "pedestal_height > 0"
+    args:
+      min: "[-pedestal_width / 2, -pedestal_depth / 2]"
+      max: "[pedestal_width / 2, pedestal_depth / 2]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pad"
+        material: "material"
+        part: "Pad"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pad"
+        material: "material"
+        part: "Pad"
+      - geometry: "pedestal"
+        material: "material"
+        part: "Pedestal"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pad"
+        material: "material"
+        part: "Pad"
+      - geometry: "pedestal"
+        material: "material"
+        part: "Pedestal"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_pad"
+        class: "hidden"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_pad"
+        class: "hidden"
+      - geometry: "plan_pedestal"
+        class: "cut"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_pad"
+        class: "hidden"
+      - geometry: "plan_pedestal"
+        class: "cut"
+materials:
+  - "reinforced_concrete"
+ifc:
+  class: "IfcFooting"
+  predefinedType: "\"PAD_FOOTING\""
+  parameter_pset: "OPO_Parameters"
