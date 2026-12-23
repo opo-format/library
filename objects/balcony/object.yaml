@@ -1,0 +1,754 @@
+id: "balcony"
+name: "Balcony / loggia slab"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+description: "Balcony or loggia floor: one concrete slab projecting from a facade, with a fall to the outer edge for drainage, an optional thermal break between the slab and the building, an optional drip edge on the outer edge, and a nested guard (railing-guard) along the outer edge and the sides. The slab is one solid with a level underside and a top that falls away from the facade; its layers (finish, screed, concrete) are hatches where it is cut and layer solids for the engine only, never 3D geometry (decisions 0028, 0031). The thermal break and the drip edge are simple separate parts that touch the slab exactly (no overlap), not layers. A loggia is the same slab set between side walls: switch off the side guards and the thermal break. Sizes, the fall and the build-up are illustrative defaults, not maker or norm values; none is cited (to_verify). Structure, load, cantilever design and fire resistance are not checked."
+tags:
+  - "balcony"
+  - "loggia"
+  - "slab"
+  - "thermal break"
+  - "drip edge"
+  - "guard"
+template: "IfcSlab"
+references:
+  - ref: "ifc-4.3-add2-ifcslab"
+    role: "IFC parameters"
+    used: "Class, Pset_SlabCommon and concrete property set names, property names, value types (names only)."
+  - ref: "en-12056-3"
+    role: "rules"
+    used: "Named for checking falls and outlets of roof and balcony drainage; no value is taken from it (all sizes illustrative, status to_verify)."
+sheet:
+  scope: "Balcony or loggia slab on a straight facade: rectangle of width x projection, layers as hatches, a fall to the outer edge, optional thermal break strip at the facade, optional drip edge strip on the outer edge, nested railing-guard along the outer edge and the sides."
+  not_in_scope:
+    - "structural design of the cantilever, reinforcement, load-bearing thermal break products (no maker values)"
+    - "non-rectangular and curved balconies (use slab-concrete with its boundary and a railing-guard)"
+    - "side drip edges, door threshold and upstand details, drain outlets and spouts (see drainage-roof-drain)"
+    - "the facade wall and the building floor (separate objects)"
+  ifc: "IfcSlab · USERDEFINED (BALCONY), nested IfcRailing"
+  based_on: "slab-concrete (IfcSlab template) · EN 12056-3 named for checking falls; no value is taken from it."
+  inputs: "Width along the facade, projection from the facade, level and offset (the finished top at the facade)."
+  parameters: "`width`, `depth` · `layers`, `reference`, `elevation_offset` · `fall` · `thermal_break`, `thermal_break_depth`, `thermal_break_material` · `drip_edge`, `drip_thickness`, `drip_lip`, `drip_material` · `guard`, `guard_sides`, `guard_height`, `guard_infill`."
+  rules: "A fall above zero (warning) · the fall fits in the screed layer (error) · the parts fit in the projection (error)."
+  open_questions:
+    - "Width (3.0 m), projection (1.5 m), fall (2 %), thermal break depth (0.1 m), drip edge thickness (3 mm) and lip (0.03 m), guard height (1.0 m) and edge distance (0.05 m) are illustrative, to_verify."
+    - "The default build-up (tile, screed, concrete) is illustrative; the thermal break is one block of insulation material over the full slab thickness, not a product."
+  test_values: "Default 3.0 x 1.5 m, thermal break 0.1 m, drip 0.003 m, fall 0.02: slab body 3.0 x 1.397 m; top at the facade 0.0, at the outer face of the slab 0.0 - 0.02 x 1.497 = -0.02994; underside at -0.245."
+  lod: "Plan: outline, part lines, fall arrow, guard line · 3D: slab, thermal break, drip edge, guard · section: layer hatches."
+parameters:
+  predefined_type:
+    type: "choice"
+    default: "USERDEFINED"
+    label: "Predefined type"
+    group: "IFC"
+    options:
+      - "APPROACH_SLAB"
+      - "BASESLAB"
+      - "FLOOR"
+      - "LANDING"
+      - "PAVING"
+      - "ROOF"
+      - "SIDEWALK"
+      - "TRACKSLAB"
+      - "WEARING"
+      - "USERDEFINED"
+      - "NOTDEFINED"
+    description: "IFC 4.3 IfcSlabTypeEnum. IFC has no balcony type: the default is USERDEFINED with the object type BALCONY."
+  object_type:
+    type: "text"
+    default: "BALCONY"
+    label: "Object type (user-defined)"
+    group: "IFC"
+    visible: "predefined_type = \"USERDEFINED\""
+  width:
+    type: "length"
+    default: {value: 3.0, status: to_verify, note: "Illustrative width along the facade. Set it from the design."}
+    label: "Width along the facade"
+    group: "Size"
+    limits:
+      min: 0.6
+      max: 20
+  depth:
+    type: "length"
+    default: {value: 1.5, status: to_verify, note: "Illustrative projection from the facade, including the thermal break and the drip edge. Set it from the design."}
+    label: "Projection from the facade"
+    group: "Size"
+    limits:
+      min: 0.6
+      max: 6
+    description: "Distance from the facade face to the outside face of the drip edge (or of the slab without one), including the thermal break."
+  layers:
+    type: "layers"
+    default:
+      - material: "ceramic_tile"
+        thickness: 0.015
+        function: "finish"
+      - material: "cement_screed"
+        thickness: 0.05
+        function: "substrate"
+      - material: "reinforced_concrete"
+        thickness: 0.18
+        function: "structure"
+        core: true
+    label: "Layers (top to bottom)"
+    group: "Construction"
+    description: "Layer build-up from the top: list of {material, thickness, function, core}. Layers are drawn as hatches where the slab is cut, never as separate solids. The first layer with function substrate (the screed) takes up the fall (it is thinnest at the outer edge); with no substrate layer the first layer does; layers above it follow the sloping top, layers below are level. Thickness is measured upright. Illustrative defaults."
+    limits:
+      thickness:
+        min: 0.001
+        max: 3.0
+  reference:
+    type: "choice"
+    default: "top"
+    label: "Reference face at the offset (at the facade)"
+    group: "Construction"
+    options:
+      - "top"
+      - "core_top"
+      - "centre"
+      - "bottom"
+  elevation_offset:
+    type: "length"
+    default: 0.0
+    label: "Offset from storey"
+    group: "Construction"
+    description: "Height of the reference face at the facade above the storey level. A balcony is often a little lower than the room floor."
+    limits:
+      min: -20
+      max: 20
+  fall:
+    type: "number"
+    default: {value: 0.02, status: to_verify, note: "Illustrative fall of 2 % (1 in 50) away from the facade. The fall a norm or a maker needs is to be verified (EN 12056-3, maker data for the waterproofing); none is cited."}
+    label: "Fall (drop / run)"
+    group: "Drainage"
+    limits:
+      min: 0
+      max: 0.2
+    description: "Fall of the finished top surface, in metres of drop per metre of run away from the facade, in one plane to the outer edge. 0 = level (a warning)."
+  thermal_break:
+    type: "boolean"
+    default: true
+    label: "Thermal break"
+    group: "Thermal break"
+    description: "A strip of insulation between the facade and the slab, over the full slab thickness. It is a simple separate part, not a layer and not a product. Switch it off for a loggia or a slab cast with the floor."
+  thermal_break_depth:
+    type: "length"
+    default: {value: 0.1, status: to_verify, note: "Illustrative depth of the thermal break strip. Check the product or the design."}
+    label: "Thermal break depth"
+    group: "Thermal break"
+    limits:
+      min: 0.02
+      max: 0.5
+    visible: "thermal_break"
+  thermal_break_material:
+    type: "material"
+    default: {value: "rigid_insulation", status: illustrative, note: "Design choice; real products combine insulation and reinforcement."}
+    label: "Thermal break material"
+    group: "Materials"
+    options: "materials"
+    visible: "thermal_break"
+  drip_edge:
+    type: "boolean"
+    default: true
+    label: "Drip edge"
+    group: "Drip edge"
+    description: "A thin metal strip on the outer edge face that reaches below the underside so that water drips clear of the facade below. A simple separate part; the side edges have none."
+  drip_thickness:
+    type: "length"
+    default: {value: 0.003, status: to_verify, note: "Illustrative thickness of the strip. Check the product."}
+    label: "Drip edge thickness"
+    group: "Drip edge"
+    limits:
+      min: 0.0005
+      max: 0.05
+    visible: "drip_edge"
+  drip_lip:
+    type: "length"
+    default: {value: 0.03, status: to_verify, note: "Illustrative length of the strip below the underside of the slab. Check the project."}
+    label: "Drip edge lip below the slab"
+    group: "Drip edge"
+    limits:
+      min: 0.0
+      max: 0.2
+    visible: "drip_edge"
+  drip_material:
+    type: "material"
+    default: {value: "aluminium", status: illustrative, note: "Design choice; steel, stainless steel and copper strips exist."}
+    label: "Drip edge material"
+    group: "Materials"
+    options: "materials"
+    visible: "drip_edge"
+  guard:
+    type: "boolean"
+    default: true
+    label: "Guard"
+    group: "Guard"
+    description: "A nested railing-guard on the slab along the outer edge, and along the sides when guard_sides is on."
+  guard_sides:
+    type: "boolean"
+    default: true
+    label: "Guard on the sides"
+    group: "Guard"
+    description: "Switch off for a loggia, whose sides are walls."
+    visible: "guard"
+  guard_height:
+    type: "length"
+    default: {value: 1.0, status: to_verify, note: "Illustrative guard height above the finished top surface. The guards rule sets give the minimums; no norm value is taken."}
+    label: "Guard height"
+    group: "Guard"
+    limits:
+      min: 0.6
+      max: 2.5
+    visible: "guard"
+  guard_infill:
+    type: "choice"
+    default: "balusters"
+    label: "Guard infill"
+    group: "Guard"
+    options:
+      - "balusters"
+      - "rails"
+      - "glass"
+      - "mesh"
+    visible: "guard"
+  load_bearing:
+    type: "boolean"
+    default: true
+    label: "Load bearing"
+    group: "Data"
+  is_external:
+    type: "boolean"
+    default: true
+    label: "External"
+    group: "Data"
+  Pset_ConcreteElementGeneral:
+    type: "property_set"
+    default: {}
+    label: "Pset_ConcreteElementGeneral"
+    group: "IFC data"
+    properties:
+      - name: "AssemblyPlace"
+        measure: "IfcLabel"
+        enum:
+          - "FACTORY"
+          - "OFFSITE"
+          - "SITE"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "CastingMethod"
+        measure: "IfcLabel"
+        enum:
+          - "INSITU"
+          - "MIXED"
+          - "PRECAST"
+          - "PRINTED"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "StructuralClass"
+        measure: "IfcLabel"
+      - name: "StrengthClass"
+        measure: "IfcLabel"
+      - name: "ExposureClass"
+        measure: "IfcLabel"
+      - name: "ReinforcementVolumeRatio"
+        measure: "IfcMassDensityMeasure"
+      - name: "ReinforcementAreaRatio"
+        measure: "IfcAreaDensityMeasure"
+      - name: "DimensionalAccuracyClass"
+        measure: "IfcLabel"
+      - name: "ConstructionToleranceClass"
+        measure: "IfcLabel"
+      - name: "ConcreteCover"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ConcreteCoverAtMainBars"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ConcreteCoverAtLinks"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ReinforcementStrengthClass"
+        measure: "IfcLabel"
+    optional: true
+  Pset_PrecastConcreteElementFabrication:
+    type: "property_set"
+    default: {}
+    label: "Pset_PrecastConcreteElementFabrication"
+    group: "IFC data"
+    properties:
+      - name: "TypeDesignation"
+        measure: "IfcLabel"
+      - name: "ProductionLotId"
+        measure: "IfcIdentifier"
+      - name: "SerialNumber"
+        measure: "IfcIdentifier"
+      - name: "PieceMark"
+        measure: "IfcLabel"
+      - name: "AsBuiltLocationNumber"
+        measure: "IfcLabel"
+      - name: "ActualProductionDate"
+        measure: "IfcDateTime"
+      - name: "ActualErectionDate"
+        measure: "IfcDateTime"
+    optional: true
+  Pset_PrecastConcreteElementGeneral:
+    type: "property_set"
+    default: {}
+    label: "Pset_PrecastConcreteElementGeneral"
+    group: "IFC data"
+    properties:
+      - name: "TypeDesignation"
+        measure: "IfcLabel"
+      - name: "CornerChamfer"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ManufacturingToleranceClass"
+        measure: "IfcLabel"
+      - name: "FormStrippingStrength"
+        measure: "IfcPressureMeasure"
+      - name: "LiftingStrength"
+        measure: "IfcPressureMeasure"
+      - name: "ReleaseStrength"
+        measure: "IfcPressureMeasure"
+      - name: "MinimumAllowableSupportLength"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "InitialTension"
+        measure: "IfcPressureMeasure"
+      - name: "TendonRelaxation"
+        measure: "IfcPositiveRatioMeasure"
+      - name: "TransportationStrength"
+        measure: "IfcPressureMeasure"
+      - name: "SupportDuringTransportDescription"
+        measure: "IfcText"
+      - name: "SupportDuringTransportDocReference"
+        measure: "IfcExternalReference"
+      - name: "HollowCorePlugging"
+        measure: "IfcLabel"
+      - name: "CamberAtMidspan"
+        measure: "IfcRatioMeasure"
+      - name: "BatterAtStart"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "BatterAtEnd"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "Twisting"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "Shortening"
+        measure: "IfcRatioMeasure"
+      - name: "PieceMark"
+        measure: "IfcLabel"
+      - name: "DesignLocationNumber"
+        measure: "IfcLabel"
+    optional: true
+  Pset_PrecastSlab:
+    type: "property_set"
+    default: {}
+    label: "Pset_PrecastSlab"
+    group: "IFC data"
+    properties:
+      - name: "TypeDesignation"
+        measure: "IfcLabel"
+      - name: "ToppingType"
+        measure: "IfcLabel"
+      - name: "EdgeDistanceToFirstAxis"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "DistanceBetweenComponentAxes"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "AngleToFirstAxis"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "AngleBetweenComponentAxes"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "NominalThickness"
+        measure: "IfcNonNegativeLengthMeasure"
+      - name: "NominalToppingThickness"
+        measure: "IfcPositiveLengthMeasure"
+    optional: false
+  Pset_ReinforcementBarPitchOfSlab:
+    type: "property_set"
+    default: {}
+    label: "Pset_ReinforcementBarPitchOfSlab"
+    group: "IFC data"
+    properties:
+      - name: "Description"
+        measure: "IfcText"
+      - name: "Reference"
+        measure: "IfcLabel"
+      - name: "LongOutsideTopBarPitch"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "LongInsideCenterTopBarPitch"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "LongInsideEndTopBarPitch"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ShortOutsideTopBarPitch"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ShortInsideCenterTopBarPitch"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ShortInsideEndTopBarPitch"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "LongOutsideLowerBarPitch"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "LongInsideCenterLowerBarPitch"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "LongInsideEndLowerBarPitch"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ShortOutsideLowerBarPitch"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ShortInsideCenterLowerBarPitch"
+        measure: "IfcPositiveLengthMeasure"
+      - name: "ShortInsideEndLowerBarPitch"
+        measure: "IfcPositiveLengthMeasure"
+    optional: false
+  Pset_SlabCommon:
+    type: "property_set"
+    default: {}
+    label: "Pset_SlabCommon"
+    group: "IFC data"
+    properties:
+      - name: "Reference"
+        measure: "IfcIdentifier"
+      - name: "Status"
+        measure: "IfcLabel"
+        enum:
+          - "DEMOLISH"
+          - "EXISTING"
+          - "NEW"
+          - "TEMPORARY"
+          - "OTHER"
+          - "NOTKNOWN"
+          - "UNSET"
+      - name: "AcousticRating"
+        measure: "IfcLabel"
+      - name: "FireRating"
+        measure: "IfcLabel"
+      - name: "PitchAngle"
+        measure: "IfcPlaneAngleMeasure"
+      - name: "Combustible"
+        measure: "IfcBoolean"
+      - name: "SurfaceSpreadOfFlame"
+        measure: "IfcLabel"
+      - name: "Compartmentation"
+        measure: "IfcBoolean"
+      - name: "IsExternal"
+        measure: "IfcBoolean"
+        value: "is_external"
+      - name: "ThermalTransmittance"
+        measure: "IfcThermalTransmittanceMeasure"
+      - name: "LoadBearing"
+        measure: "IfcBoolean"
+        value: "load_bearing"
+    optional: false
+slots: {}
+values:
+  guard_inset: {value: 0.05, status: to_verify, note: "Distance of the guard line from the edge of the slab, so that posts stand on the slab. Illustrative; check the post fixing."}
+  arrow_fraction: {value: 0.4, status: illustrative, note: "Length of the fall arrow as a fraction of the shorter side. Drawing choice."}
+  arrow_head: {value: 0.15, status: illustrative, note: "Length of the arrow head as a fraction of the arrow. Drawing choice."}
+  arrow_wing: {value: 0.08, status: illustrative, note: "Half width of the arrow head as a fraction of the arrow. Drawing choice."}
+provenance:
+  "parameters.layers":
+    {status: to_verify, note: "Default thicknesses (tile 0.015, screed 0.05, concrete 0.18 m) are illustrative design values; check against the span, load, fall and EN 1992-1-1."}
+rules:
+  derived:
+    total_thickness: "sum(layers.thickness)"
+    layer_start:
+      expr: "for i in 1..count(layers) return sum(sublist(layers.thickness, 1, i)) - layers[i].thickness"
+      note: "Depth of each layer's top face below the top of the slab at the facade."
+    core_index: "if count(index_of(layers.core, true)) > 0 then index_of(layers.core, true)[1] else ceiling(count(layers) / 2)"
+    top_z:
+      expr: "if reference = \"top\" then elevation_offset else if reference = \"core_top\" then elevation_offset + layer_start[core_index] else if reference = \"centre\" then elevation_offset + total_thickness / 2 else elevation_offset + total_thickness"
+      note: "Height of the finished top surface at the facade, from the reference face and the offset."
+    bottom_z:
+      expr: "top_z - total_thickness"
+      note: "Level underside of the slab."
+    brk:
+      expr: "if thermal_break then thermal_break_depth else 0"
+      note: "Depth of the thermal break strip, 0 without it."
+    drip_t:
+      expr: "if drip_edge then drip_thickness else 0"
+      note: "Thickness of the drip edge strip, 0 without it."
+    y_in:
+      expr: "-brk"
+      note: "Plan position of the inner face of the slab (the facade is at y = 0, the balcony projects towards -y)."
+    y_out:
+      expr: "-depth + drip_t"
+      note: "Plan position of the outer face of the slab, where the drip edge strip starts."
+    y_edge:
+      expr: "-depth"
+      note: "Plan position of the outside face of the balcony."
+    slab_depth: "depth - brk - drip_t"
+    rise_slab:
+      expr: "fall * slab_depth"
+      note: "Drop of the finished top across the slab body."
+    taper_index:
+      expr: "if count(index_of(layers.function, \"substrate\")) > 0 then index_of(layers.function, \"substrate\")[1] else 1"
+      note: "The layer that takes up the fall."
+    taper_thickness: "layers[taper_index].thickness"
+    ring_slab: "[[0, y_in], [0, y_out], [width, y_out], [width, y_in]]"
+    ring_break: "[[0, 0], [0, y_in], [width, y_in], [width, 0]]"
+    ring_drip: "[[0, y_out], [0, y_edge], [width, y_edge], [width, y_out]]"
+    slab_area: "width * slab_depth"
+    slab_volume:
+      expr: "slab_area * (total_thickness - fall * (brk + slab_depth / 2))"
+      note: "Volume of the slab body: the top falls, so the mean thickness is less than the thickness at the facade."
+    break_volume: "if thermal_break then width * brk * (total_thickness - fall * brk / 2) else 0"
+    drip_volume: "if drip_edge then width * drip_t * (total_thickness + drip_lip - fall * (depth - drip_t)) else 0"
+    gross_area: "width * depth"
+    perimeter: "2 * (width + depth)"
+    surface_factor: "sqrt(1 + fall * fall)"
+    guard_y: "y_out + guard_inset"
+    guard_y_start: "y_in - guard_inset"
+    guard_plan:
+      expr: "if guard_sides then [[guard_inset, guard_y_start], [guard_inset, guard_y], [width - guard_inset, guard_y], [width - guard_inset, guard_y_start]] else [[guard_inset, guard_y], [width - guard_inset, guard_y]]"
+      note: "The guard line in plan: the outer edge, and the two sides with guard_sides."
+    arrow_len: "arrow_fraction * min(width, depth)"
+    arrow_tail: "[width / 2, y_edge / 2 + arrow_len / 2]"
+    arrow_tip: "[width / 2, y_edge / 2 - arrow_len / 2]"
+  checks:
+    has_layers:
+      expr: "count(layers) >= 1"
+      severity: "error"
+      message: "A slab needs at least one layer."
+    layer_thickness:
+      expr: "min(layers.thickness) > 0"
+      severity: "error"
+      message: "Every layer needs a thickness above zero."
+    has_fall:
+      expr: "fall > 0"
+      severity: "warning"
+      message: "The balcony has no fall: water would stand on it."
+    fall_fits:
+      expr: "taper_thickness > rise_slab"
+      severity: "error"
+      message: "The fall is too steep for the screed layer: its thickness would be zero or less at the outer edge. Make the layer thicker, the fall smaller or the balcony shallower."
+    parts_fit:
+      expr: "slab_depth > 0"
+      severity: "error"
+      message: "The thermal break and the drip edge leave no room for the slab in the projection."
+  rulesets: {}
+recipe:
+  body:
+    op: "loft"
+    args:
+      sections: "[for p in ring_slab return [p[1], p[2], top_z + fall * p[2]], for p in ring_slab return [p[1], p[2], bottom_z]]"
+    note: "The slab as one solid: a level underside and a top that falls away from the facade."
+  layer_solids:
+    op: "for_each"
+    args:
+      items: "layers"
+      as: "layer"
+      index: "i"
+      do: "loft([for p in ring_slab return [p[1], p[2], top_z - layer_start[i] + (if i <= taper_index then fall * p[2] else 0)], for p in ring_slab return [p[1], p[2], top_z - layer_start[i] - layer.thickness + (if i < taper_index then fall * p[2] else 0)]])"
+    note: "One solid for each layer, for hatches, cuts and quantities only (role layer_solid): layers above the screed follow the top, the screed is thinnest at the outer edge, layers below are level."
+  break_body:
+    op: "loft"
+    when: "thermal_break"
+    args:
+      sections: "[for p in ring_break return [p[1], p[2], top_z + fall * p[2]], for p in ring_break return [p[1], p[2], bottom_z]]"
+    note: "The thermal break: a strip between the facade and the slab, touching the inner face of the slab."
+  drip_body:
+    op: "extrude"
+    plane: "xy"
+    when: "drip_edge"
+    args:
+      profile: "polygon(ring_drip)"
+      from: "bottom_z - drip_lip"
+      to: "top_z + fall * y_out"
+    note: "The drip edge: a strip on the outer face of the slab, flush with its top and reaching below the underside."
+  guard_obj:
+    op: "instance"
+    when: "guard"
+    args:
+      object: "\"opo-format.org/library/objects/railing-guard\""
+      values: "{predefined_type: \"BALUSTRADE\", height: guard_height, mount: \"top\", infill: guard_infill}"
+      inputs: "{path: for p in guard_plan return [p[1], p[2], top_z + fall * p[2] + guard_height], ground: for p in guard_plan return [p[1], p[2], top_z + fall * p[2]]}"
+    note: "The guard stands on the slab along the outer edge (and the sides)."
+  outline:
+    op: "boundary_curves"
+    plane: "xy"
+    args:
+      region: "polygon([[0, 0], [0, y_edge], [width, y_edge], [width, 0]])"
+  part_lines:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if thermal_break then line([0, y_in], [width, y_in]) else null, if drip_edge then line([0, y_out], [width, y_out]) else null]"
+  guard_line:
+    op: "polyline"
+    plane: "xy"
+    when: "guard"
+    args:
+      points: "guard_plan"
+  fall_arrow:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[line(arrow_tail, arrow_tip), polyline([[arrow_tip[1] - arrow_wing * arrow_len, arrow_tip[2] + arrow_head * arrow_len], arrow_tip, [arrow_tip[1] + arrow_wing * arrow_len, arrow_tip[2] + arrow_head * arrow_len]])]"
+    note: "An arrow across the middle showing the direction the water runs."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "layers[core_index].material"
+      - geometry: "break_body"
+        material: "thermal_break_material"
+        part: "Thermal break"
+      - geometry: "drip_body"
+        material: "drip_material"
+        part: "Drip edge"
+      - geometry: "guard_obj"
+        part: "Railing"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "layers[core_index].material"
+      - geometry: "break_body"
+        material: "thermal_break_material"
+        part: "Thermal break"
+      - geometry: "drip_body"
+        material: "drip_material"
+        part: "Drip edge"
+      - geometry: "guard_obj"
+        part: "Railing"
+      - geometry: "layer_solids"
+        material: "each.material"
+        part: "Layer"
+        role: "layer_solid"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "layers[core_index].material"
+      - geometry: "break_body"
+        material: "thermal_break_material"
+        part: "Thermal break"
+      - geometry: "drip_body"
+        material: "drip_material"
+        part: "Drip edge"
+      - geometry: "guard_obj"
+        part: "Railing"
+      - geometry: "layer_solids"
+        material: "each.material"
+        part: "Layer"
+        role: "layer_solid"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "outline"
+        class: "projected"
+      - geometry: "part_lines"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "outline"
+        class: "projected"
+      - geometry: "part_lines"
+        class: "projected"
+      - geometry: "guard_line"
+        class: "projected"
+        role: "railing_line"
+      - geometry: "fall_arrow"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "outline"
+        class: "projected"
+      - geometry: "part_lines"
+        class: "projected"
+      - geometry: "guard_line"
+        class: "projected"
+        role: "railing_line"
+      - geometry: "fall_arrow"
+        class: "annotation"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+    note: "Each cut layer hatched with its material's cut hatch."
+host:
+  is_host: false
+  level: "Placed on a storey; z = 0 is the storey elevation. The facade face is at y = 0 and the balcony projects towards -y; the finished top at the facade is at the offset."
+  nested:
+    objects:
+      - "opo-format.org/library/objects/railing-guard"
+    note: "The guard is a nested railing-guard standing on the slab."
+materials:
+  - "aluminium"
+  - "cement_screed"
+  - "ceramic_tile"
+  - "reinforced_concrete"
+  - "rigid_insulation"
+ifc:
+  class: "IfcSlab"
+  predefinedType: "predefined_type"
+  objectType: "if predefined_type = \"USERDEFINED\" then object_type else null"
+  property_sets: "all parameters of type property_set, with the values set by `value` formulas"
+  properties:
+    Pset_SlabCommon.LoadBearing: "load_bearing"
+    Pset_SlabCommon.IsExternal: "is_external"
+  quantities:
+    Qto_SlabBaseQuantities:
+      values:
+        Width: "total_thickness"
+        Depth: "total_thickness"
+        Perimeter: "perimeter"
+        GrossArea: "gross_area * surface_factor"
+        NetArea: "gross_area * surface_factor"
+  parameter_pset: "OPO_Parameters"
+  decomposition: "IfcSlab with the thermal break and the drip edge as parts and the guard as a nested IfcRailing."
+  material_layer_set:
+    layers: "layers"
+    LayerSetDirection: "\"AXIS3\""
+    DirectionSense: "\"NEGATIVE\""
+    OffsetFromReferenceLine: "top_z"
+    note: "First layer = top."
