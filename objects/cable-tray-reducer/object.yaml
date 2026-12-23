@@ -1,0 +1,396 @@
+id: cable-tray-reducer
+name: Cable tray reducer
+version: 0.1.0
+status: draft
+priority: P3
+description: 'Open cable tray reducer: the width changes from the inlet width to the outlet width over its length, side height unchanged, open side up, with a cable carrier port at each end. Sizes, sheet thickness and length are illustrative, not maker or norm values; sizes are to_verify. Port 1 (start, inlet) is at the origin pointing along -x.'
+tags:
+- cable tray
+- cable carrier
+- reducer
+- electrical
+template: IfcCableCarrierFitting
+sheet:
+  scope: Symmetric reducer between two widths of a cable tray run, the axis kept. Made from the IfcCableCarrierFitting class (REDUCER).
+  not_in_scope:
+  - perforations, ladder rungs, lids, dividers and covers
+  - brackets and supports
+  - load tables and sizing
+  - routing (an application snaps fittings to tray ends; OPO does not route)
+  ifc: IfcCableCarrierFitting · REDUCER
+  based_on: — · IFC.
+  inputs: Port 1 position and direction · outlet width.
+  parameters: size · `width_2` · `reducer_length` · `elevation` · `material`.
+  rules: The outlet differs from the inlet (warning) · the sheet fits both ends (error).
+  open_questions:
+  - Widths and taper length are illustrative, to_verify against maker data.
+  lod: 'Plan: single line (low), double line (medium), double line and centre line (high); dashed above the cut, solid below it, cut where the cut passes through · 3D: open channel.'
+parameters:
+  predefined_type:
+    type: choice
+    default: REDUCER
+    label: Predefined type
+    group: IFC
+    options:
+    - REDUCER
+    - USERDEFINED
+    - NOTDEFINED
+    description: IFC 4.3 IfcCableCarrierFittingTypeEnum value. This object models one form; other values are for the data only.
+  object_type:
+    type: text
+    default: ''
+    label: Object type (user-defined)
+    group: IFC
+    visible: predefined_type = "USERDEFINED"
+  width:
+    type: length
+    default:
+      value: 0.3
+      status: to_verify
+      note: Illustrative outside width of the tray. Check against maker data.
+    label: Width
+    group: Section
+    limits:
+      min: 0.05
+      max: 1.5
+  height:
+    type: length
+    default:
+      value: 0.06
+      status: to_verify
+      note: Illustrative height of the sides. Check against maker data.
+    label: Side height
+    group: Section
+    limits:
+      min: 0.02
+      max: 0.3
+  wall_thickness:
+    type: length
+    default:
+      value: 0.0015
+      status: to_verify
+      note: Illustrative sheet thickness. Check against maker data.
+    label: Sheet thickness
+    group: Section
+    limits:
+      min: 0.0005
+      max: 0.01
+  elevation:
+    type: length
+    default: 2.6
+    label: Height of the axis
+    group: Placement
+    description: Height of the centre line above the storey level at port 1 (the start). Equal to the path height of the segment that meets it.
+    limits:
+      min: -3
+      max: 20
+  width_2:
+    type: length
+    default:
+      value: 0.2
+      status: to_verify
+      note: Illustrative outlet width. Check against maker data.
+    label: Outlet width
+    group: Outlet
+    limits:
+      min: 0.05
+      max: 1.5
+  reducer_length:
+    type: length
+    default:
+      value: 0.4
+      status: to_verify
+      note: Illustrative length of the taper. Check against maker data.
+    label: Length
+    group: Size
+    limits:
+      min: 0.02
+      max: 5
+  material:
+    type: material
+    default:
+      value: steel
+      status: illustrative
+      note: Design choice; steel, aluminium and plastic trays exist. Check against maker data.
+    label: Material
+    group: Materials
+    options: materials
+  Pset_CableCarrierFittingTypeCommon:
+    type: property_set
+    default: {}
+    label: Pset_CableCarrierFittingTypeCommon
+    group: IFC data
+    properties:
+    - name: Reference
+      measure: IfcIdentifier
+    - name: Status
+      measure: IfcLabel
+      enum:
+      - DEMOLISH
+      - EXISTING
+      - NEW
+      - TEMPORARY
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    optional: false
+slots: {}
+values:
+  over:
+    value: 0.001
+    status: illustrative
+    note: 'Cutter overshoot: the void cutter reaches this far past the outer faces so that no cut face coincides with an outer face.'
+rules:
+  derived:
+    size_h: height
+    wall: wall_thickness
+    axis_length: reducer_length
+    p_start: '[0, 0, elevation]'
+    p_end: '[reducer_length, 0, elevation]'
+    z_lo: elevation - height / 2
+    z_hi: elevation + height / 2
+    half_in:
+      expr: width / 2 - wall
+      note: Inner half width at the inlet.
+    half_out:
+      expr: width_2 / 2 - wall
+      note: Inner half width at the outlet.
+    slope:
+      expr: (half_out - half_in) / reducer_length
+      note: Change of the inner half width along the length.
+    above_cut:
+      expr: z_lo > view.cut_height
+      note: 'The whole piece is above the plan cut: drawn dashed (overhead).'
+    below_cut:
+      expr: z_hi < view.cut_height
+      note: 'The whole piece is below the plan cut: drawn as seen from above (projected).'
+    across_cut:
+      expr: not(above_cut) and not(below_cut)
+      note: 'The plan cut passes through the piece: drawn as cut.'
+  checks:
+    walls_fit:
+      expr: 2 * wall_thickness < width and 2 * wall_thickness < height
+      severity: error
+      message: The sheet thickness is too large for the tray.
+    sizes_differ:
+      expr: width != width_2
+      severity: warning
+      message: 'Inlet and outlet have the same width: this is a straight piece, not a reducer.'
+    outlet_walls:
+      expr: 2 * wall_thickness < width_2
+      severity: error
+      message: The sheet thickness is too large for the outlet.
+  rulesets: {}
+recipe:
+  outer:
+    op: extrude
+    plane: xy
+    args:
+      profile: polygon([[0, -width / 2], [reducer_length, -width_2 / 2], [reducer_length, width_2 / 2], [0, width / 2]])
+      from: elevation - height / 2
+      to: elevation + height / 2
+  void:
+    op: extrude
+    plane: xy
+    args:
+      profile: polygon([[-over, -(half_in - slope * over)], [reducer_length + over, -(half_out + slope * over)], [reducer_length + over, half_out + slope * over], [-over, half_in - slope * over]])
+      from: elevation - height / 2 + wall
+      to: elevation + height / 2 + over
+  body:
+    op: difference
+    args:
+      a: outer
+      b: void
+  axis:
+    op: path3
+    args:
+      points: '[[0, 0, elevation], p_end]'
+  plan_outline_o:
+    op: polygon
+    plane: xy
+    args:
+      points: '[[0, -width / 2], [reducer_length, -width_2 / 2], [reducer_length, width_2 / 2], [0, width / 2]]'
+    when: above_cut
+  plan_outline_c:
+    op: polygon
+    plane: xy
+    args:
+      points: '[[0, -width / 2], [reducer_length, -width_2 / 2], [reducer_length, width_2 / 2], [0, width / 2]]'
+    when: across_cut
+  plan_outline_p:
+    op: polygon
+    plane: xy
+    args:
+      points: '[[0, -width / 2], [reducer_length, -width_2 / 2], [reducer_length, width_2 / 2], [0, width / 2]]'
+    when: below_cut
+  plan_line_o:
+    op: line
+    plane: xy
+    args:
+      start: '[0, 0]'
+      end: '[reducer_length, 0]'
+    when: above_cut
+  plan_line_c:
+    op: line
+    plane: xy
+    args:
+      start: '[0, 0]'
+      end: '[reducer_length, 0]'
+    when: across_cut
+  plan_line_p:
+    op: line
+    plane: xy
+    args:
+      start: '[0, 0]'
+      end: '[reducer_length, 0]'
+    when: below_cut
+  plan_centre:
+    op: line
+    plane: xy
+    args:
+      start: '[0, 0]'
+      end: '[reducer_length, 0]'
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_line_o
+      class: overhead
+    - geometry: plan_line_c
+      class: cut
+    - geometry: plan_line_p
+      class: projected
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outline_o
+      class: overhead
+    - geometry: plan_outline_c
+      class: cut
+    - geometry: plan_outline_p
+      class: projected
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outline_o
+      class: overhead
+    - geometry: plan_outline_c
+      class: cut
+    - geometry: plan_outline_p
+      class: projected
+    - geometry: plan_centre
+      class: annotation
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+  axis:
+    context: axis
+    lod: all
+    source: authored
+    ifc:
+      context: Axis
+      targetView: GRAPH_VIEW
+    items:
+    - geometry: axis
+      class: annotation
+host:
+  is_host: false
+  level: Placed on a storey; heights are relative to the storey elevation.
+handles: []
+ports:
+- name: start
+  system_type: ELECTRICAL
+  flow_direction: SOURCEANDSINK
+  port_type: CABLECARRIER
+  nominal_size: width
+  position: p_start
+  direction: '[-1, 0, 0]'
+- name: end
+  system_type: ELECTRICAL
+  flow_direction: SOURCEANDSINK
+  port_type: CABLECARRIER
+  nominal_size: width_2
+  position: p_end
+  direction: '[1, 0, 0]'
+materials:
+- steel
+- aluminium
+- plastic
+ifc:
+  class: IfcCableCarrierFitting
+  predefinedType: predefined_type
+  objectType: if predefined_type = "USERDEFINED" then object_type else null
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties: {}
+  quantities:
+    Qto_CableCarrierFittingBaseQuantities:
+      values: {}
+      from_geometry:
+      - OuterSurfaceArea
+  parameter_pset: OPO_Parameters
