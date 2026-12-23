@@ -1,0 +1,269 @@
+id: heating-heat-pump
+name: Heat pump
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-12
+description: 'Heat pump in two kinds: an outdoor air-to-water unit (a casing on two feet with one or two round fan grilles on the front face and the heating flow and return underneath) and an indoor cabinet (floor-standing, flow and return on top). Plan symbol with the service clearance zones: in front (air discharge) and at the sides, and behind when set. Heat output is a data field only. All sizes and clearances are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify.'
+tags: [heating, heat pump, technical room]
+template: IfcUnitaryEquipment
+sheet:
+  scope: 'Outdoor air-to-water heat pump and indoor cabinet: casing, feet, fan grilles, flow and return stubs with ports, service clearance in the plan.'
+  not_in_scope: ['refrigerant circuit and split units (refrigerant lines, separate object later)', 'hot water cylinders, buffer tanks and pumps (separate objects)', noise and distance rules to the neighbour (project rules; not checked), 'maker catalogue sizes and clearances (to_verify: none cited)']
+  ifc: IfcUnitaryEquipment · USERDEFINED (`ObjectType` HEATPUMP; IFC 4.3 has no heat pump class or type)
+  based_on: — · IFC.
+  inputs: Point on the ground, a roof or a balcony (outdoor) or in a technical room (indoor).
+  parameters: '`kind` outdoor | indoor · `width`, `depth`, `height` (0 = typical for the kind) · `fans`, `fan_diameter` · `pipe_size` · `clearance_front`, `clearance_side`, `clearance_back` · `output` (data).'
+  rules: Fans fit on the front face (error) · reaches the storey height (warning).
+  sizes: Typical sizes by kind, to_verify against maker data.
+  lod: 'Plan: outline (low), plus clearance zones (medium), plus fan circles (high) · model: casing, then feet, then fan grilles and connections.'
+parameters:
+  kind:
+    type: choice
+    default: outdoor
+    label: Kind
+    group: Type
+    options: [outdoor, indoor]
+    option_labels: {outdoor: 'Outdoor unit (air-to-water monobloc), on feet', indoor: Indoor unit (hydraulic or ground-source cabinet)}
+    description: An outdoor unit stands on two feet with its fan on the front face and its water connections underneath; an indoor unit is a floor-standing cabinet with its connections on top.
+  width:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Width
+    group: Size
+    limits: {min: 0, max: 4}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  depth:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Depth
+    group: Size
+    limits: {min: 0, max: 4}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Height
+    group: Size
+    limits: {min: 0, max: 4}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  fans:
+    type: integer
+    default: {value: 1, status: to_verify, note: Illustrative value; the number of fans comes from the maker's data.}
+    label: Fans (outdoor unit)
+    group: Size
+    visible: kind = "outdoor"
+    limits: {min: 1, max: 2}
+    description: Round fan grilles on the front face of an outdoor unit, side by side.
+  fan_diameter:
+    type: length
+    default: {value: 0.5, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Fan grille diameter
+    group: Size
+    limits: {min: 0.2, max: 1.2}
+    visible: kind = "outdoor"
+  pipe_size:
+    type: length
+    default: {value: 0.028, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Heating flow and return outside diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.2}
+  clearance_front:
+    type: length
+    default: {value: 1.0, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance, front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only. Project or maker value.
+  clearance_side:
+    type: length
+    default: {value: 0.3, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance, sides
+    group: Clearance
+    limits: {min: 0, max: 2}
+    description: Plan annotation only. Project or maker value.
+  clearance_back:
+    type: length
+    default: {value: 0.3, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance, back
+    group: Clearance
+    limits: {min: 0, max: 2}
+    description: Plan annotation only. Project or maker value. 0 draws no zone.
+  output:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
+    label: Heat output (W)
+    group: Data
+    description: Data only, in W at the maker's rating conditions. 0 means not given.
+    limits: {min: 0, max: 2000000}
+  symbol_code: {type: text, default: HP, label: Plan symbol code, group: Drawing}
+  casing_material: {type: material, default: sheet_metal, label: Casing, group: Materials, options: materials}
+  connection_material: {type: material, default: copper, label: Connections, group: Materials, options: materials}
+values:
+  out_width: {value: 1.1, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  out_depth: {value: 0.45, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  out_height: {value: 0.85, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  in_width: {value: 0.6, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  in_depth: {value: 0.65, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  in_height: {value: 1.8, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  foot_height: {value: 0.1, status: to_verify, note: 'Height of the feet of an outdoor unit; typical, no maker table entered.'}
+  foot_width: {value: 0.06, status: illustrative, note: Width of a foot as drawn; drawing size.}
+  foot_inset: {value: 0.05, status: illustrative, note: Distance from the end of the unit to its foot; drawing size.}
+  grille_thickness: {value: 0.02, status: illustrative, note: How far the fan grille stands out from the front face as drawn; drawing size.}
+  stub_length: {value: 0.05, status: illustrative, note: Length of a connection stub as drawn; drawing size.}
+  flow_x: {value: -0.1, status: illustrative, note: 'Position of the flow connection along the width, as a fraction of the width from the middle; typical layout.'}
+  return_x: {value: 0.1, status: illustrative, note: 'Position of the return connection, as a fraction of the width; typical layout.'}
+  top_back: {value: 0.8, status: illustrative, note: 'Position of the connections of an indoor unit from front to back, as a fraction of the depth; typical layout.'}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_outdoor: kind = "outdoor"
+    w: if width > 0 then width else if is_outdoor then out_width else in_width
+    d: if depth > 0 then depth else if is_outdoor then out_depth else in_depth
+    h: if height > 0 then height else if is_outdoor then out_height else in_height
+    bottom: if is_outdoor then foot_height else 0
+    top: bottom + h
+    conn_z: if is_outdoor then bottom else top
+    conn_y: if is_outdoor then d / 2 else d * top_back
+    stub_vec: if is_outdoor then [0, 0, -stub_length] else [0, 0, stub_length]
+    pipe_dir: if is_outdoor then [0, 0, -1] else [0, 0, 1]
+    fan_xs: if fans = 1 then [0] else [-w / 4, w / 4]
+    fan_z: bottom + h / 2
+    foot_xs: '[-w / 2 + foot_inset, w / 2 - foot_inset - foot_width]'
+    connections: {expr: '[{from: [w * flow_x, conn_y, conn_z], to: [w * flow_x + stub_vec[1], conn_y + stub_vec[2], conn_z + stub_vec[3]], d: pipe_size}, {from: [w * return_x, conn_y, conn_z], to: [w * return_x + stub_vec[1], conn_y + stub_vec[2], conn_z + stub_vec[3]], d: pipe_size}]', note: 'Heating flow and return. Outdoor unit: two stubs down from the underside, between the feet. Indoor unit: two stubs up from the top near the back. Typical layout, to check against the maker''s data.'}
+  checks:
+    fan_fits: {expr: not(is_outdoor) or fans * fan_diameter + 0.1 <= w and fan_diameter + 0.1 <= h, severity: error, message: The fan grilles do not fit on the front face.}
+    feet_fit: {expr: not(is_outdoor) or d >= 0.2, severity: warning, message: The unit is too shallow for its feet.}
+    fits_storey: {expr: top <= level.height, severity: warning, message: The heat pump reaches above the storey height.}
+  rulesets: {}
+recipe:
+  body_box:
+    op: box
+    args: {min: '[-w / 2, 0, bottom]', max: '[w / 2, d, top]'}
+  feet:
+    op: for_each
+    when: is_outdoor
+    args: {items: foot_xs, as: c, do: 'box([c, 0, 0], [c + foot_width, d, bottom])'}
+  fans_grille:
+    op: for_each
+    when: is_outdoor
+    args: {items: fan_xs, as: c, do: 'cylinder([c, d, fan_z], [c, d + grille_thickness, fan_z], fan_diameter / 2)'}
+  stubs:
+    op: for_each
+    args: {items: connections, as: c, do: 'cylinder(c.from, c.to, c.d / 2)'}
+  plan_body:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, 0]', max: '[w / 2, d]'}
+  plan_fans:
+    op: for_each
+    when: is_outdoor
+    args: {items: fan_xs, as: c, do: 'rectangle([c - fan_diameter / 2, d], [c + fan_diameter / 2, d + grille_thickness])'}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2 - clearance_side, d]', max: '[w / 2 + clearance_side, d + clearance_front]'}
+  plan_clearance_back:
+    op: rectangle
+    plane: xy
+    when: clearance_back > 0
+    args: {min: '[-w / 2 - clearance_side, -clearance_back]', max: '[w / 2 + clearance_side, 0]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, d * 0.2]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body_box, material: casing_material, part: Body}
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body_box, material: casing_material, part: Body}
+    - {geometry: feet, material: casing_material, part: Feet}
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body_box, material: casing_material, part: Body}
+    - {geometry: feet, material: casing_material, part: Feet}
+    - {geometry: fans_grille, material: casing_material, part: Fan grille}
+    - {geometry: stubs, material: connection_material, part: Connections}
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_clearance, class: annotation}
+    - {geometry: plan_clearance_back, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_fans, class: projected}
+    - {geometry: plan_clearance, class: annotation}
+    - {geometry: plan_clearance_back, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {outdoor: 'free: stands on its feet on the ground, a roof or a balcony slab, back towards the wall', indoor: 'free: stands on the floor, back against the wall face'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the back of the casing, at floor level; y points away from the wall (the front, where the air leaves an outdoor unit).'}
+  clearance: plan_clearance and plan_clearance_back (annotation zones, used for clash checks; not exported as geometry)
+ports:
+- {name: heating_flow, system_type: HEATING, flow_direction: SOURCE, port_type: PIPE, nominal_size: pipe_size, position: 'connections[1].to', direction: pipe_dir}
+- {name: heating_return, system_type: HEATING, flow_direction: SINK, port_type: PIPE, nominal_size: pipe_size, position: 'connections[2].to', direction: pipe_dir}
+- {name: power, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: '0.02', position: '[w / 2, d / 2, bottom + h / 2]', direction: '[1, 0, 0]'}
+handles:
+- parameter: width
+  view: [plan, model]
+  at: '[w / 2, d / 2, top]'
+  axis: x
+  symmetric: true
+- parameter: height
+  view: [elevation, model]
+  at: '[0, d / 2, top]'
+  axis: z
+materials: [sheet_metal, copper]
+ifc: {class: IfcUnitaryEquipment, predefinedType: USERDEFINED, objectType: HEATPUMP, parameter_pset: OPO_Parameters}
