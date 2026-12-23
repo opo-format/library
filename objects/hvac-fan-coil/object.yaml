@@ -1,0 +1,309 @@
+id: hvac-fan-coil
+name: Fan coil unit
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-13
+description: 'Fan coil unit in four kinds: ceiling cassette (housing above the ceiling underside with a face panel just under it), high wall unit, floor console under a window, and concealed ducted unit above the ceiling with duct spigots at its two ends. Water flow and return and the condensate drain leave the end of the unit (left or right), shown as stubs with ports; a plan symbol with a service clearance zone (the cassette shows its diagonals). Output is a data field only. All sizes and clearances are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify. The reflected ceiling plan symbol is not drawn yet.'
+tags: [hvac, fan coil, cooling, heating]
+template: IfcUnitaryEquipment
+sheet:
+  scope: 'Fan coil unit, cassette, wall, console or ducted: casing, face or front panel, water and drain stubs, duct spigots, service clearance in the plan.'
+  not_in_scope: ['selection, airflow and capacity (output as data)', split units with refrigerant lines (separate object later), the ceiling opening for a cassette or an access hatch (the ceiling is another object), reflected ceiling plan symbol (later), 'maker catalogue sizes and clearances (to_verify: none cited)']
+  ifc: IfcUnitaryEquipment · USERDEFINED (`ObjectType` FANCOILUNIT; IFC 4.3 has no fan coil type)
+  based_on: — · IFC.
+  inputs: Point in a room, in a ceiling, or on a wall; a ceiling height.
+  parameters: '`kind` cassette | wall | console | ducted · `width`, `depth`, `height` (0 = typical for the kind) · `ceiling_height` · `connection_side` · `pipe_size`, `drain_size`, `duct_size` · `clearance_front`, `clearance_side` · `output` (data).'
+  rules: Spigot fits the unit (error) · reaches the storey height (warning).
+  sizes: Typical sizes by kind, to_verify against maker data.
+  lod: 'Plan: outline (low), plus panel and clearance zone (medium), plus front line and cassette diagonals (high) · model: envelope, casing and panels, connections.'
+parameters:
+  kind:
+    type: choice
+    default: cassette
+    label: Kind
+    group: Type
+    options: [cassette, wall, console, ducted]
+    option_labels: {cassette: Ceiling cassette (panel flush with the ceiling), wall: High wall unit, console: Floor console (under a window), ducted: Concealed ducted unit (above the ceiling)}
+    description: A cassette has its housing above the ceiling underside and a face panel just under it; a wall unit hangs near the ceiling; a console stands on the floor against the wall; a ducted unit hangs in the ceiling void with duct spigots at its two ends.
+  width:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Width
+    group: Size
+    limits: {min: 0, max: 3}
+    description: '0 = typical size for the kind (see the values below). Replace with the maker''s size. For a cassette: the housing.'
+  depth:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Depth
+    group: Size
+    limits: {min: 0, max: 3}
+    description: '0 = typical size for the kind (see the values below). Replace with the maker''s size. For a cassette: the housing.'
+  height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Height
+    group: Size
+    limits: {min: 0, max: 3}
+    description: '0 = typical size for the kind (see the values below). Replace with the maker''s size. For a cassette: the housing.'
+  ceiling_height:
+    type: length
+    default: 2.6
+    label: Ceiling underside above floor
+    group: Placement
+    limits: {min: 1.8, max: 6}
+    description: Used by the cassette (panel just under it), the wall unit (near it) and the ducted unit (above it). Not used by the console.
+  connection_side:
+    type: choice
+    default: right
+    label: Connection side
+    group: Connection
+    options: [left, right]
+    description: The end of the unit, seen from the front, where the water pipes and the condensate drain are.
+  pipe_size:
+    type: length
+    default: {value: 0.015, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Water flow and return outside diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.1}
+  drain_size:
+    type: length
+    default: {value: 0.032, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Condensate drain outside diameter
+    group: Connection
+    limits: {min: 0.01, max: 0.1}
+  duct_size:
+    type: length
+    default: {value: 0.2, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Duct spigot diameter (ducted)
+    group: Connection
+    limits: {min: 0.08, max: 0.5}
+    visible: kind = "ducted"
+  clearance_front:
+    type: length
+    default: {value: 0.6, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance, front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only. Project or maker value; for a cassette the zone around the panel.
+  clearance_side:
+    type: length
+    default: {value: 0.1, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance, sides
+    group: Clearance
+    limits: {min: 0, max: 2}
+    description: Plan annotation only. Project or maker value.
+  output:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
+    label: Heating and cooling output (W)
+    group: Data
+    description: Data only, in W at the maker's rating conditions. 0 means not given.
+    limits: {min: 0, max: 2000000}
+  symbol_code: {type: text, default: FCU, label: Plan symbol code, group: Drawing}
+  casing_material: {type: material, default: sheet_metal, label: Casing, group: Materials, options: materials}
+  connection_material: {type: material, default: copper, label: Connections and spigots, group: Materials, options: materials}
+values:
+  cass_width: {value: 0.57, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  cass_depth: {value: 0.57, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  cass_height: {value: 0.26, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_width: {value: 0.8, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_depth: {value: 0.21, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_height: {value: 0.29, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  cons_width: {value: 0.9, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  cons_depth: {value: 0.22, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  cons_height: {value: 0.6, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  duct_width: {value: 0.9, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  duct_depth: {value: 0.5, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  duct_height: {value: 0.25, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  panel_overhang: {value: 0.025, status: to_verify, note: 'How far the face panel of a cassette is larger than the housing on each side; typical, no maker table entered.'}
+  panel_thickness: {value: 0.03, status: illustrative, note: Thickness of the face panel of a cassette as drawn; drawing size.}
+  front_thickness: {value: 0.02, status: illustrative, note: Thickness of the front panel of a wall unit or console as drawn; drawing size.}
+  wall_top_gap: {value: 0.2, status: to_verify, note: 'Distance from the top of a wall unit to the ceiling underside; typical, check the maker''s installation instructions.'}
+  console_foot: {value: 0.1, status: to_verify, note: 'Height of the underside of a console above the floor; typical, no maker table entered.'}
+  void_offset: {value: 0.1, status: to_verify, note: 'Height of a ducted unit above the ceiling underside (ceiling build-up and hangers); illustrative, depends on the ceiling.'}
+  stub_length: {value: 0.05, status: illustrative, note: Length of a connection stub as drawn; drawing size.}
+  spigot_length: {value: 0.1, status: illustrative, note: Length of a duct spigot as drawn; drawing size.}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    w: if width > 0 then width else if kind = "cassette" then cass_width else if kind = "wall" then wall_width else if kind = "console" then cons_width else duct_width
+    d: if depth > 0 then depth else if kind = "cassette" then cass_depth else if kind = "wall" then wall_depth else if kind = "console" then cons_depth else duct_depth
+    h: if height > 0 then height else if kind = "cassette" then cass_height else if kind = "wall" then wall_height else if kind = "console" then cons_height else duct_height
+    is_cassette: kind = "cassette"
+    is_ducted: kind = "ducted"
+    has_front: kind = "wall" or kind = "console"
+    y0: if has_front then 0 else -d / 2
+    y1: y0 + d
+    ym: (y0 + y1) / 2
+    bottom: if kind = "cassette" then ceiling_height else if kind = "wall" then ceiling_height - wall_top_gap - h else if kind = "console" then console_foot else ceiling_height + void_offset
+    top: bottom + h
+    side_sign: if connection_side = "left" then -1 else 1
+    xe: side_sign * w / 2
+    connections: {expr: 'if is_ducted then [{from: [xe, ym, bottom + h * 0.75], to: [xe + side_sign * stub_length, ym, bottom + h * 0.75], d: pipe_size}, {from: [xe, ym, bottom + h * 0.5], to: [xe + side_sign * stub_length, ym, bottom + h * 0.5], d: pipe_size}, {from: [xe, ym, bottom + h * 0.25], to: [xe + side_sign * stub_length, ym, bottom + h * 0.25], d: drain_size}, {from: [0, y1, bottom + h / 2], to: [0, y1 + spigot_length, bottom + h / 2], d: duct_size}, {from: [0, y0, bottom + h / 2], to: [0, y0 - spigot_length, bottom + h / 2], d: duct_size}] else [{from: [xe, ym, bottom + h * 0.75], to: [xe + side_sign * stub_length, ym, bottom + h * 0.75], d: pipe_size}, {from: [xe, ym, bottom + h * 0.5], to: [xe + side_sign * stub_length, ym, bottom + h * 0.5], d: pipe_size}, {from: [xe, ym, bottom + h * 0.25], to: [xe + side_sign * stub_length, ym, bottom + h * 0.25], d: drain_size}]', note: 'Water flow, water return, condensate drain (stubs out of the end of the unit, one above the other), then supply and return duct spigots (ducted unit only). Typical layout, to check against the maker''s data.'}
+    overhang: panel_overhang
+  checks:
+    fits_storey: {expr: top <= level.height, severity: warning, message: The unit reaches above the storey height.}
+    ceiling_fit: {expr: kind = "console" or ceiling_height <= level.height, severity: warning, message: The ceiling underside is above the storey height.}
+    spigot_fits: {expr: not(is_ducted) or duct_size + 0.04 <= h, severity: error, message: The duct spigot is too large for the unit.}
+    console_room: {expr: kind != "console" or h + console_foot <= 1.2, severity: warning, message: A console this tall would reach above a typical window sill (illustrative limit 1.2 m).}
+  rulesets: {}
+recipe:
+  body_box:
+    op: box
+    when: not(has_front)
+    args: {min: '[-w / 2, y0, bottom]', max: '[w / 2, y1, top]'}
+  body_main:
+    op: box
+    when: has_front
+    args: {min: '[-w / 2, y0, bottom]', max: '[w / 2, y1 - front_thickness, top]'}
+  front_panel:
+    op: box
+    when: has_front
+    args: {min: '[-w / 2, y1 - front_thickness, bottom]', max: '[w / 2, y1, top]'}
+  face_panel:
+    op: box
+    when: is_cassette
+    args: {min: '[-w / 2 - overhang, y0 - overhang, bottom - panel_thickness]', max: '[w / 2 + overhang, y1 + overhang, bottom]'}
+  envelope_low:
+    op: box
+    args: {min: '[-w / 2 - (if is_cassette then overhang else 0), y0 - (if is_cassette then overhang else 0), bottom - (if is_cassette then panel_thickness else 0)]', max: '[w / 2 + (if is_cassette then overhang else 0), y1 + (if is_cassette then overhang else 0), top]'}
+  stubs:
+    op: for_each
+    args: {items: connections, as: c, do: 'cylinder(c.from, c.to, c.d / 2)'}
+  plan_body:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, y0]', max: '[w / 2, y1]'}
+  plan_panel:
+    op: rectangle
+    plane: xy
+    when: is_cassette
+    args: {min: '[-w / 2 - overhang, y0 - overhang]', max: '[w / 2 + overhang, y1 + overhang]'}
+  plan_front:
+    op: rectangle
+    plane: xy
+    when: has_front
+    args: {min: '[-w / 2, y1 - front_thickness]', max: '[w / 2, y1]'}
+  plan_diag_a:
+    op: line
+    plane: xy
+    when: is_cassette
+    args: {start: '[-w / 2, y0]', end: '[w / 2, y1]'}
+  plan_diag_b:
+    op: line
+    plane: xy
+    when: is_cassette
+    args: {start: '[-w / 2, y1]', end: '[w / 2, y0]'}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2 - clearance_side, y1 + (if is_cassette then overhang else 0)]', max: '[w / 2 + clearance_side, y1 + (if is_cassette then overhang else 0) + clearance_front]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, ym]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: envelope_low, material: casing_material, part: Body}
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body_box, material: casing_material, part: Body}
+    - {geometry: body_main, material: casing_material, part: Body}
+    - {geometry: front_panel, material: casing_material, part: Front panel}
+    - {geometry: face_panel, material: casing_material, part: Face panel}
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body_box, material: casing_material, part: Body}
+    - {geometry: body_main, material: casing_material, part: Body}
+    - {geometry: front_panel, material: casing_material, part: Front panel}
+    - {geometry: face_panel, material: casing_material, part: Face panel}
+    - {geometry: stubs, material: connection_material, part: Connections}
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_panel, class: projected}
+    - {geometry: plan_clearance, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_panel, class: projected}
+    - {geometry: plan_front, class: projected}
+    - {geometry: plan_diag_a, class: projected}
+    - {geometry: plan_diag_b, class: projected}
+    - {geometry: plan_clearance, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {cassette: 'recessed: housing above the ceiling underside, face panel just under it (the opening in the ceiling is not made by this object)', wall: 'on_face: back of the unit on the wall face, top at wall_top_gap under the ceiling', console: 'free: back against the wall face, underside at console_foot above the floor', ducted: 'free: hung in the ceiling void, void_offset above the ceiling underside'}
+  insertion: {point: '[0, 0, 0]', description: 'Wall unit and console: middle of the back on the wall face. Cassette and ducted unit: the centre in plan. Floor level; y points away from the wall.'}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: water_flow, system_type: NOTDEFINED, flow_direction: SINK, port_type: PIPE, nominal_size: pipe_size, position: 'connections[1].to', direction: '[side_sign, 0, 0]'}
+- {name: water_return, system_type: NOTDEFINED, flow_direction: SOURCE, port_type: PIPE, nominal_size: pipe_size, position: 'connections[2].to', direction: '[side_sign, 0, 0]'}
+- {name: condensate, system_type: DRAINAGE, flow_direction: SOURCE, port_type: PIPE, nominal_size: drain_size, position: 'connections[3].to', direction: '[side_sign, 0, 0]'}
+- {name: supply_air, system_type: AIRCONDITIONING, flow_direction: SOURCE, port_type: DUCT, nominal_size: duct_size, position: 'connections[4].to', direction: '[0, 1, 0]', when: is_ducted}
+- {name: return_air, system_type: AIRCONDITIONING, flow_direction: SINK, port_type: DUCT, nominal_size: duct_size, position: 'connections[5].to', direction: '[0, -1, 0]', when: is_ducted}
+- {name: power, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: '0.02', position: '[-side_sign * w / 2, ym, bottom + h / 2]', direction: '[-side_sign, 0, 0]'}
+handles:
+- parameter: width
+  view: [plan, model]
+  at: '[w / 2, ym, top]'
+  axis: x
+  symmetric: true
+- parameter: ceiling_height
+  view: [elevation, model]
+  at: '[0, ym, ceiling_height]'
+  axis: z
+materials: [sheet_metal, copper]
+ifc: {class: IfcUnitaryEquipment, predefinedType: USERDEFINED, objectType: FANCOILUNIT, parameter_pset: OPO_Parameters}
