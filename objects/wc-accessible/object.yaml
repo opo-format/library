@@ -1,6 +1,6 @@
 id: "wc-accessible"
 name: "Accessible WC set"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "F-16"
@@ -148,6 +148,32 @@ parameters:
     label: "Support rail at the transfer side"
     group: "Rails"
     description: "A horizontal rail from the back wall beside the pan on the transfer side, on a wall plate."
+  support_rail_type:
+    type: "choice"
+    default: "fixed"
+    label: "Support rail type"
+    group: "Rails"
+    visible: "support_rail"
+    options:
+      - "fixed"
+      - "fold_down"
+    option_labels:
+      fixed: "Fixed"
+      fold_down: "Fold-down"
+    description: "A fixed rail stays across the transfer space. A fold-down rail is fixed to the back wall and folds up out of the way, so a wheelchair can come alongside the WC. It is drawn in one position, set by fold_down_position, without hinge detail. The default is fixed, as before."
+  fold_down_position:
+    type: "choice"
+    default: "down"
+    label: "Fold-down rail position"
+    group: "Rails"
+    visible: "support_rail and support_rail_type = \"fold_down\""
+    options:
+      - "down"
+      - "up"
+    option_labels:
+      down: "Down (in use)"
+      up: "Up (folded against the wall)"
+    description: "Down: the rail lies level, out from the back wall, at the support height. Up: the rail stands upright against the back wall from the support height, its length unchanged. The plan shows the bar end-on when it is up."
   support_offset:
     type: "length"
     default: {value: 0.3, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
@@ -301,6 +327,7 @@ rules:
     grab_wall_side: "if ts = 1 then \"left\" else \"right\""
     grab_path: "[[near_wall_x, grab_start, 0], [near_wall_x, grab_start + grab_length, 0]]"
     support_x: "wc_x + ts * support_offset"
+    bar_down: "support_rail_type = \"fixed\" or fold_down_position = \"down\""
     transfer_free:
       expr: "room_width - wc_to_wall - pan_width / 2 - (basin_to_wall + basin_width / 2)"
       note: "Clear width on the transfer side between the pan edge and the basin."
@@ -425,10 +452,17 @@ recipe:
       max: "[support_x + support_plate_width / 2, support_plate_thickness, support_height + support_plate_height / 2]"
   support_bar:
     op: "cylinder"
-    when: "support_rail"
+    when: "support_rail and bar_down"
     args:
       start: "[support_x, support_plate_thickness, support_height]"
       end: "[support_x, support_length, support_height]"
+      radius: "support_radius"
+  support_bar_up:
+    op: "cylinder"
+    when: "support_rail and not(bar_down)"
+    args:
+      start: "[support_x, support_plate_thickness + support_radius, support_height]"
+      end: "[support_x, support_plate_thickness + support_radius, support_height + support_length]"
       radius: "support_radius"
   door_leaf:
     op: "box"
@@ -445,10 +479,17 @@ recipe:
   plan_support_bar:
     op: "rectangle"
     plane: "xy"
-    when: "support_rail"
+    when: "support_rail and bar_down"
     args:
       min: "[support_x - support_radius, support_plate_thickness]"
       max: "[support_x + support_radius, support_length]"
+  plan_support_bar_up:
+    op: "rectangle"
+    plane: "xy"
+    when: "support_rail and not(bar_down)"
+    args:
+      min: "[support_x - support_radius, support_plate_thickness]"
+      max: "[support_x + support_radius, support_plate_thickness + 2 * support_radius]"
   plan_door_leaf:
     op: "rectangle"
     plane: "xy"
@@ -506,6 +547,9 @@ representations:
       - geometry: "support_bar"
         material: "rail_material"
         part: "Support rail"
+      - geometry: "support_bar_up"
+        material: "rail_material"
+        part: "Support rail"
       - geometry: "door_leaf"
         material: "door_material"
         part: "Door"
@@ -530,6 +574,9 @@ representations:
         material: "rail_material"
         part: "Support rail"
       - geometry: "support_bar"
+        material: "rail_material"
+        part: "Support rail"
+      - geometry: "support_bar_up"
         material: "rail_material"
         part: "Support rail"
       - geometry: "door_leaf"
@@ -557,6 +604,9 @@ representations:
       - geometry: "support_bar"
         material: "rail_material"
         part: "Support rail"
+      - geometry: "support_bar_up"
+        material: "rail_material"
+        part: "Support rail"
       - geometry: "door_leaf"
         material: "door_material"
         part: "Door"
@@ -580,6 +630,8 @@ representations:
         class: "projected"
       - geometry: "plan_support_bar"
         class: "projected"
+      - geometry: "plan_support_bar_up"
+        class: "projected"
       - geometry: "plan_door_leaf"
         class: "projected"
   plan.medium:
@@ -602,6 +654,8 @@ representations:
       - geometry: "plan_support_plate"
         class: "projected"
       - geometry: "plan_support_bar"
+        class: "projected"
+      - geometry: "plan_support_bar_up"
         class: "projected"
       - geometry: "plan_door_leaf"
         class: "projected"
@@ -635,6 +689,8 @@ representations:
       - geometry: "plan_support_plate"
         class: "projected"
       - geometry: "plan_support_bar"
+        class: "projected"
+      - geometry: "plan_support_bar_up"
         class: "projected"
       - geometry: "plan_door_leaf"
         class: "projected"
