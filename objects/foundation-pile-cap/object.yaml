@@ -1,0 +1,240 @@
+id: "foundation-pile-cap"
+name: "Pile cap with piles"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+catalogue_id: "B-03"
+description: "Pile cap on one to four round piles: a concrete cap centred on the origin with its top at the origin level, and the piles under it, each a round concrete shaft down from the underside of the cap. One pile sits at the centre; two lie along x, three on a triangle and four on a square, at the given spacing. Plan draws the cap and the piles dashed. Sizes are illustrative design values, not norm or maker values: piles and caps are designed by the structural engineer for the ground and the load."
+tags:
+  - "foundation"
+  - "pile"
+  - "pile-cap"
+template: "IfcFooting"
+sheet:
+  scope: "Pile cap with one to four round piles as simple concrete solids. The cap is the IfcFooting (PILE_CAP) and the piles are drawn as its parts. Made from the IfcFooting class template."
+  not_in_scope:
+    - "reinforcement, pile heads and cut-off (not drawn)"
+    - "raked piles, steel and timber piles, pile groups of more than four, and piles of other sections"
+    - "separate IfcPile elements and pile testing (not built yet)"
+    - "design of any size for load or ground (the engineer's work)"
+  ifc: "IfcFooting · PILE_CAP (the piles are parts of the same element)"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the middle of the cap, at its top; rotation."
+  parameters: "`pile_count` (1 to 4) · `pile_diameter`, `pile_length`, `pile_spacing` · `cap_width`, `cap_depth`, `cap_thickness` · materials."
+  sizes: "Defaults one pile of 0.6 m diameter and 8 m length under a 1.2 × 1.2 × 0.8 m cap: illustrative, to_verify (no norm or table entered)."
+  lod: "Plan: dashed cap outline (low), with the pile circles (medium, high) · model: cap and piles."
+parameters:
+  pile_count:
+    type: "integer"
+    default: 1
+    label: "Piles"
+    group: "Piles"
+    limits:
+      min: 1
+      max: 4
+    description: "1: one pile at the centre. 2: along x. 3: on a triangle. 4: on a square."
+  pile_diameter:
+    type: "length"
+    default: 0.6
+    label: "Pile diameter"
+    group: "Piles"
+    limits:
+      min: 0.15
+      max: 2.5
+    description: "Illustrative default (the IfcPile template size), to_verify."
+  pile_length:
+    type: "length"
+    default: 8.0
+    label: "Pile length below the cap"
+    group: "Piles"
+    limits:
+      min: 1
+      max: 60
+    description: "Illustrative default, to_verify (set by the engineer from the ground)."
+  pile_spacing:
+    type: "length"
+    default: 1.8
+    label: "Pile spacing, centre to centre"
+    group: "Piles"
+    visible: "pile_count > 1"
+    limits:
+      min: 0.3
+      max: 10
+    description: "Illustrative default, to_verify: three times the pile diameter."
+  cap_width:
+    type: "length"
+    default: 1.2
+    label: "Cap width (x)"
+    group: "Cap"
+    limits:
+      min: 0.4
+      max: 15
+    description: "Illustrative default, to_verify."
+  cap_depth:
+    type: "length"
+    default: 1.2
+    label: "Cap depth (y)"
+    group: "Cap"
+    limits:
+      min: 0.4
+      max: 15
+    description: "Illustrative default, to_verify."
+  cap_thickness:
+    type: "length"
+    default: 0.8
+    label: "Cap thickness"
+    group: "Cap"
+    limits:
+      min: 0.2
+      max: 4
+    description: "Illustrative default, to_verify."
+  cap_material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Cap"
+    group: "Materials"
+    options: "materials"
+  pile_material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Piles"
+    group: "Materials"
+    options: "materials"
+values:
+  pile_edge_margin: {value: 0.15, status: illustrative, note: "Least distance from the side of a pile to the edge of the cap, as a drawing check only; illustrative, no norm value entered."}
+rules:
+  derived:
+    pile_radius: "pile_diameter / 2"
+    pile_points: "if pile_count = 1 then [[0, 0]] else if pile_count = 2 then [[-pile_spacing / 2, 0], [pile_spacing / 2, 0]] else if pile_count = 3 then [[-pile_spacing / 2, -pile_spacing * 0.288675134594813], [pile_spacing / 2, -pile_spacing * 0.288675134594813], [0, pile_spacing * 0.577350269189626]] else [[-pile_spacing / 2, -pile_spacing / 2], [pile_spacing / 2, -pile_spacing / 2], [pile_spacing / 2, pile_spacing / 2], [-pile_spacing / 2, pile_spacing / 2]]"
+    cap_bottom: "-cap_thickness"
+    pile_bottom: "-cap_thickness - pile_length"
+  checks:
+    piles_inside_cap:
+      expr: "max(for q in pile_points return max(abs(q[1]) + pile_radius + pile_edge_margin - cap_width / 2, abs(q[2]) + pile_radius + pile_edge_margin - cap_depth / 2)) <= 0"
+      severity: "error"
+      message: "A pile is too close to the edge of the cap, or outside it."
+    piles_apart:
+      expr: "pile_count = 1 or pile_spacing >= pile_diameter"
+      severity: "error"
+      message: "The piles overlap: the spacing is less than the pile diameter."
+recipe:
+  cap:
+    op: "box"
+    args:
+      min: "[-cap_width / 2, -cap_depth / 2, cap_bottom]"
+      max: "[cap_width / 2, cap_depth / 2, 0]"
+  piles:
+    op: "for_each"
+    args:
+      items: "pile_points"
+      as: "q"
+      do: "cylinder([q[1], q[2], cap_bottom], [q[1], q[2], pile_bottom], pile_radius)"
+  plan_cap:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-cap_width / 2, -cap_depth / 2]"
+      max: "[cap_width / 2, cap_depth / 2]"
+  plan_piles:
+    op: "for_each"
+    args:
+      items: "pile_points"
+      as: "q"
+      do: "circle([q[1], q[2]], pile_radius)"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "cap"
+        material: "cap_material"
+        part: "Cap"
+      - geometry: "piles"
+        material: "pile_material"
+        part: "Piles"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "cap"
+        material: "cap_material"
+        part: "Cap"
+      - geometry: "piles"
+        material: "pile_material"
+        part: "Piles"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "cap"
+        material: "cap_material"
+        part: "Cap"
+      - geometry: "piles"
+        material: "pile_material"
+        part: "Piles"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_cap"
+        class: "hidden"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_cap"
+        class: "hidden"
+      - geometry: "plan_piles"
+        class: "hidden"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_cap"
+        class: "hidden"
+      - geometry: "plan_piles"
+        class: "hidden"
+materials:
+  - "reinforced_concrete"
+ifc:
+  class: "IfcFooting"
+  predefinedType: "\"PILE_CAP\""
+  parameter_pset: "OPO_Parameters"
