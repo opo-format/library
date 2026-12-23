@@ -528,13 +528,22 @@ recipe:
       start: "[0, 0, 0]"
       end: "[0, 0, if floor_makes_last_riser then total_rise - riser else total_rise]"
       radius: "r_in"
-  rail_above_plan:
+  rail_solid_plan:
+    op: "for_each"
+    plane: "xy"
+    when: "handrail and min(j_cut, treads) > 0"
+    args:
+      items: "[1]"
+      as: "k"
+      do: "band({start: [rail_r * cos(sa), rail_r * sin(sa)], segments: [{arc: {through: [rail_r * cos((sa + sa + turn_sign * min(j_cut, treads) * ta) / 2), rail_r * sin((sa + sa + turn_sign * min(j_cut, treads) * ta) / 2)], to: [rail_r * cos(sa + turn_sign * min(j_cut, treads) * ta), rail_r * sin(sa + turn_sign * min(j_cut, treads) * ta)]}}]}, 0.02, -0.02)"
+    note: "The handrail as a thin outline (two lines) along the steps drawn solid, up to the break line."
+  rail_dash_plan:
     op: "polyline"
     plane: "xy"
-    when: "handrail"
+    when: "handrail and min(j_cut, treads) < treads"
     args:
-      points: "for i in 0..48 return [rail_r * cos(sa + turn_sign * turn * i / 48), rail_r * sin(sa + turn_sign * turn * i / 48)]"
-    note: "The handrail seen from above, for the plan: a circle arc round the column."
+      points: "for i in 0..24 return [rail_r * cos(sa + turn_sign * min(j_cut, treads) * ta + turn_sign * (turn - min(j_cut, treads) * ta) * i / 24), rail_r * sin(sa + turn_sign * min(j_cut, treads) * ta + turn_sign * (turn - min(j_cut, treads) * ta) * i / 24)]"
+    note: "The handrail past the break line, as one dashed line (detailed plan only)."
   rail_profile:
     op: "circle"
     plane: "xz"
@@ -769,9 +778,6 @@ representations:
         role: "walking_line"
       - geometry: "label"
         class: "annotation"
-      - geometry: "rail_above_plan"
-        class: "overhead"
-        role: "railing_line"
   plan.medium:
     context: "plan"
     lod: "medium"
@@ -804,8 +810,8 @@ representations:
       - geometry: "step_numbers"
         class: "annotation"
         role: "step_numbers"
-      - geometry: "rail_above_plan"
-        class: "overhead"
+      - geometry: "rail_solid_plan"
+        class: "projected"
         role: "railing_line"
   plan.high:
     context: "plan"
@@ -838,7 +844,10 @@ representations:
       - geometry: "step_numbers"
         class: "annotation"
         role: "step_numbers"
-      - geometry: "rail_above_plan"
+      - geometry: "rail_solid_plan"
+        class: "projected"
+        role: "railing_line"
+      - geometry: "rail_dash_plan"
         class: "overhead"
         role: "railing_line"
   section:

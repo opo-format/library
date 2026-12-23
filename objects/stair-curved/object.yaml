@@ -541,20 +541,29 @@ recipe:
       as: "q"
       do: "rotate(move(revolve(circle([q.r, q.z], handrail_radius), [0, 0, 0], [0, 0, 1], q.sweep, 48, q.rise), [q.cx, q.cy, 0]), [q.cx, q.cy, 0], q.a0)"
     note: "The curved pieces of the handrails: a round bar along a true helix about the centre of each arc."
-  rail_above_left:
+  rail_solid_plan:
+    op: "for_each"
+    plane: "xy"
+    when: "min(j_cut, treads) > 0 and going > 0.05"
+    args:
+      items: "concatenate(if handrail_left then [left_width - handrail_inset] else [], if handrail_right then [-(right_width - handrail_inset)] else [])"
+      as: "d"
+      do: "band(offset(sub_curve(walkline, first_tread_offset, first_tread_offset + min(j_cut, treads) * going), d), 0.02, -0.02)"
+    note: "The handrails as a thin outline (two lines each) along the steps drawn solid, up to the break line."
+  rail_dash_left:
     op: "polyline"
     plane: "xy"
-    when: "handrail_left"
+    when: "handrail_left and min(j_cut, treads) < treads"
     args:
-      points: "offset(sub_curve(walkline, first_tread_offset, first_tread_offset + treads * going), left_width - handrail_inset)"
-    note: "The left handrail seen from above, for the plan: its centre line."
-  rail_above_right:
+      points: "offset(sub_curve(walkline, first_tread_offset + min(j_cut, treads) * going, first_tread_offset + treads * going), left_width - handrail_inset)"
+    note: "The left handrail past the break line, as one dashed line (detailed plan only)."
+  rail_dash_right:
     op: "polyline"
     plane: "xy"
-    when: "handrail_right"
+    when: "handrail_right and min(j_cut, treads) < treads"
     args:
-      points: "offset(sub_curve(walkline, first_tread_offset, first_tread_offset + treads * going), -(right_width - handrail_inset))"
-    note: "The right handrail seen from above, for the plan: its centre line."
+      points: "offset(sub_curve(walkline, first_tread_offset + min(j_cut, treads) * going, first_tread_offset + treads * going), -(right_width - handrail_inset))"
+    note: "The right handrail past the break line, as one dashed line (detailed plan only)."
   rail_posts:
     op: "for_each"
     args:
@@ -712,12 +721,6 @@ representations:
         role: "walking_line"
       - geometry: "label"
         class: "annotation"
-      - geometry: "rail_above_left"
-        class: "overhead"
-        role: "railing_line"
-      - geometry: "rail_above_right"
-        class: "overhead"
-        role: "railing_line"
   plan.medium:
     context: "plan"
     lod: "medium"
@@ -751,11 +754,8 @@ representations:
       - geometry: "step_numbers"
         class: "annotation"
         role: "step_numbers"
-      - geometry: "rail_above_left"
-        class: "overhead"
-        role: "railing_line"
-      - geometry: "rail_above_right"
-        class: "overhead"
+      - geometry: "rail_solid_plan"
+        class: "projected"
         role: "railing_line"
   plan.high:
     context: "plan"
@@ -789,10 +789,13 @@ representations:
       - geometry: "step_numbers"
         class: "annotation"
         role: "step_numbers"
-      - geometry: "rail_above_left"
+      - geometry: "rail_solid_plan"
+        class: "projected"
+        role: "railing_line"
+      - geometry: "rail_dash_left"
         class: "overhead"
         role: "railing_line"
-      - geometry: "rail_above_right"
+      - geometry: "rail_dash_right"
         class: "overhead"
         role: "railing_line"
   section:

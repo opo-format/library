@@ -4,7 +4,7 @@ Changes that alter existing files or drawings, newest first. Options that are of
 
 ## 23 December
 
-- **All six stairs, plan:** the handrail is now drawn above the cut as a dashed overhead line along each side, like the treads. Before: only the part below the cut showed; the spiral, curved and winder stairs showed no handrail above the break line (straight, L and U showed it only in the low-detail plan). Stair plans look different; 3D is unchanged.
+- **All six stairs, plan:** the handrail is now drawn as a thin outline (two lines) along the steps up to the break line, also where the rail itself is above the 1.2 m cut, and in the detailed plan (1:50) as one dashed line past the break line. The medium plan shows nothing past the break line. Before: the handrail was missing above the cut on the spiral, curved and winder stairs, and on straight, L and U it showed only in the low-detail plan. Stair plans look different; 3D is unchanged.
 
 ## 22 December
 
