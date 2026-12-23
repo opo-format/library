@@ -1,6 +1,6 @@
 id: "wall-brick-cavity"
 name: "Brick cavity wall"
-version: "0.2.0"
+version: "0.3.0"
 status: "draft"
 priority: "P2"
 description: "External cavity wall: brick outer leaf, mineral wool in the cavity, concrete block inner leaf, plaster inside. A set of values for the IfcWall template. Thicknesses are illustrative design values, not norm or maker values; the cavity is drawn as its insulation."
@@ -266,6 +266,11 @@ slots:
     optional: true
     default: []
     description: "Optional underside of the wall as points (s, h), like top_line (proposal 0024). Heights may be negative (a footing below the base). Empty: flat bottom at the wall base."
+  solids:
+    type: "solid_list"
+    optional: true
+    default: []
+    description: "Solids added to and subtracted from the wall, in order (proposal 0047): a list of {op, solid} with op \"add\" or \"subtract\" and solid an exact solid in the form `opo exact` writes, in the object's coordinates. Each works on the result of the ones before it. An empty list gives the object without the slot. The result is one solid; layers stay hatches and follow the subtracts. An entry that cannot be used is reported with its position and left out."
 rules:
   derived:
     total_thickness: "sum(layers.thickness)"
