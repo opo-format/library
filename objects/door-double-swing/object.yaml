@@ -1,6 +1,6 @@
 id: "door-double-swing"
 name: "Double swing door"
-version: "0.5.2"
+version: "0.6.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-02"
@@ -398,6 +398,32 @@ parameters:
     limits:
       min: 0.05
       max: 0.1
+  fire_rating:
+    type: "text"
+    default: ""
+    label: "Fire rating"
+    group: "Fire door"
+    description: "Free text the user fills in, for example the rating on the maker's label. It is stored with the door's data only: the library enters no rating, no norm value and no test result, and nothing is drawn. Empty (the default) means none stated. It applies to the door as a whole, both leaves."
+  door_closer:
+    type: "choice"
+    default: "none"
+    label: "Door closer"
+    group: "Fire door"
+    options:
+      - "none"
+      - "back_face"
+      - "front_face"
+    option_labels:
+      none: "None"
+      back_face: "Surface closer on the face away from the swing"
+      front_face: "Surface closer on the swing-side face"
+    description: "A simple surface-mounted closer on each leaf that can swing (not on a fixed leaf): a body near the hinge side at the top of the leaf and an arm along the leaf. Each closer turns with its leaf. The standing leaf of an unequal pair gets one too, because it swings. None, the default, draws nothing. Sizes are illustrative (values.closer_*), not maker or norm values, and to_verify. The plan is unchanged."
+  deadbolt:
+    type: "boolean"
+    default: false
+    label: "Deadbolt plate and thumb turn"
+    group: "Fire door"
+    description: "On each leaf that has a lever: a plate on each face of the leaf above the lever, with a thumb turn on the swing-side one. Off by default. Sizes are illustrative (values.deadbolt_*), not maker or norm values, and to_verify."
   opening_angle:
     type: "angle"
     default: 90.0
@@ -477,6 +503,21 @@ parameters:
     label: "Hardware material"
     group: "Materials"
     options: "materials"
+values:
+  closer_body_width: {value: 0.22, status: to_verify, note: "Length of the closer body along the leaf. Illustrative, not from a norm or a maker."}
+  closer_body_height: {value: 0.06, status: to_verify, note: "Height of the closer body. Illustrative, not from a norm or a maker."}
+  closer_body_depth: {value: 0.05, status: to_verify, note: "How far the closer body stands off the leaf face. Illustrative, not from a norm or a maker."}
+  closer_arm_length: {value: 0.3, status: to_verify, note: "Length of the closer arm along the leaf, from the end of the body. Illustrative, not from a norm or a maker."}
+  closer_arm_height: {value: 0.02, status: to_verify, note: "Height of the closer arm. Illustrative, not from a norm or a maker."}
+  closer_arm_depth: {value: 0.015, status: to_verify, note: "How far the closer arm stands off the leaf face. Illustrative, not from a norm or a maker."}
+  closer_inset: {value: 0.03, status: to_verify, note: "Distance from the hinge edge of the leaf to the start of the closer body. Illustrative."}
+  closer_top_drop: {value: 0.08, status: to_verify, note: "Distance from the top of the leaf (or of the straight jamb in a shaped head) down to the top of the closer body. Illustrative."}
+  deadbolt_plate_width: {value: 0.04, status: to_verify, note: "Width of the deadbolt plate. Illustrative, not from a norm or a maker."}
+  deadbolt_plate_height: {value: 0.12, status: to_verify, note: "Height of the deadbolt plate. Illustrative, not from a norm or a maker."}
+  deadbolt_plate_thickness: {value: 0.008, status: to_verify, note: "Thickness of the deadbolt plate. Illustrative, not from a norm or a maker."}
+  deadbolt_above_handle: {value: 0.15, status: to_verify, note: "Height of the deadbolt plate centre above the handle centre. Illustrative."}
+  thumb_turn_radius: {value: 0.012, status: to_verify, note: "Radius of the thumb turn knob. Illustrative, not from a norm or a maker."}
+  thumb_turn_length: {value: 0.02, status: to_verify, note: "How far the thumb turn stands proud of its plate. Illustrative, not from a norm or a maker."}
 slots:
   lining_outline:
     type: "curve_loop"
@@ -782,6 +823,24 @@ rules:
     hinge_z:
       expr: "[bottom_gap + mm(250), bottom_gap + hinge_leaf_height - mm(250), bottom_gap + hinge_leaf_height / 2]"
       note: "Typical hinge positions (250 mm from leaf ends, third hinge centred). Not a norm value."
+    has_closer1: "door_closer != \"none\" and not(fixed1)"
+    has_closer2: "door_closer != \"none\" and not(fixed2)"
+    closer_on_front: "door_closer = \"front_face\""
+    closer_top1:
+      expr: "min(bottom_gap + leaf_height, bottom_gap + hinge_leaf_height, jamb_height) - closer_top_drop"
+      note: "Top of the closer body on the first leaf (hinge on the left)."
+    closer_top2:
+      expr: "min(bottom_gap + leaf_height, bottom_gap + hinge_leaf_height, jamb_height_right) - closer_top_drop"
+      note: "Top of the closer body on the second leaf (hinge on the right)."
+    closer_x0_1: "x1_min + closer_inset"
+    closer_x1_1: "closer_x0_1 + closer_body_width"
+    closer_x0_2: "x2_max - closer_inset"
+    closer_x1_2: "closer_x0_2 - closer_body_width"
+    closer_z_mid1: "closer_top1 - closer_body_height / 2"
+    closer_z_mid2: "closer_top2 - closer_body_height / 2"
+    has_deadbolt1: "deadbolt and has_handle1"
+    has_deadbolt2: "deadbolt and has_handle2"
+    deadbolt_z: "handle_height + deadbolt_above_handle"
   checks:
     frame_in_wall:
       expr: "(cut_depth > 0 and cut_depth < host.thickness) or (seat_y + lining_depth / 2 <= host.face_front + 0.001 and seat_y - lining_depth / 2 >= -host.face_back - 0.001)"
@@ -827,6 +886,14 @@ rules:
       expr: "handle_height + mm(30) < bottom_gap + leaf_height and (has_handle1 = false or backset < w1 / 2) and (has_handle2 = false or backset < w2 / 2)"
       severity: "error"
       message: "Handle lies outside the leaf."
+    closer_fits_leaf:
+      expr: "(not(has_closer1) or (closer_x1_1 + closer_arm_length <= x1_max - mm(30) and closer_top1 - closer_body_height >= bottom_gap + mm(1500))) and (not(has_closer2) or (closer_x1_2 - closer_arm_length >= x2_min + mm(30) and closer_top2 - closer_body_height >= bottom_gap + mm(1500)))"
+      severity: "warning"
+      message: "A door closer does not fit on its leaf: the body and arm are longer than the leaf, or the body is lower than 1.5 m above the leaf bottom."
+    deadbolt_on_leaf:
+      expr: "(not(has_deadbolt1) or (deadbolt_z + deadbolt_plate_height / 2 < bottom_gap + leaf_height - mm(30) and handle_x1 + deadbolt_plate_width / 2 < x1_max)) and (not(has_deadbolt2) or (deadbolt_z + deadbolt_plate_height / 2 < bottom_gap + leaf_height - mm(30) and handle_x2 - deadbolt_plate_width / 2 > x2_min))"
+      severity: "warning"
+      message: "A deadbolt plate lies outside its leaf."
     clear_width:
       expr: "rules.accessibility = null or (if rules.accessibility.measure = \"clear_passage\" then active_clear_width else usable_clear_width) >= rules.accessibility.min_clear_width"
       severity: "warning"
@@ -1583,6 +1650,136 @@ recipe:
       geometry: "handle_simple_closed_2"
       center: "[hinge2[1], hinge2[2], 0]"
       angle: "-la2"
+  closer_body_1:
+    op: "box"
+    when: "has_closer1"
+    args:
+      min: "[min(closer_x0_1, closer_x1_1), if closer_on_front then leaf_front else leaf_back - closer_body_depth, closer_top1 - closer_body_height]"
+      max: "[max(closer_x0_1, closer_x1_1), if closer_on_front then leaf_front + closer_body_depth else leaf_back, closer_top1]"
+  closer_arm_1:
+    op: "box"
+    when: "has_closer1"
+    args:
+      min: "[closer_x1_1, if closer_on_front then leaf_front else leaf_back - closer_arm_depth, closer_z_mid1 - closer_arm_height / 2]"
+      max: "[closer_x1_1 + closer_arm_length, if closer_on_front then leaf_front + closer_arm_depth else leaf_back, closer_z_mid1 + closer_arm_height / 2]"
+  deadbolt_plate_front_1:
+    op: "box"
+    when: "has_deadbolt1"
+    args:
+      min: "[handle_x1 - deadbolt_plate_width / 2, leaf_front, deadbolt_z - deadbolt_plate_height / 2]"
+      max: "[handle_x1 + deadbolt_plate_width / 2, leaf_front + deadbolt_plate_thickness, deadbolt_z + deadbolt_plate_height / 2]"
+  deadbolt_plate_back_1:
+    op: "box"
+    when: "has_deadbolt1"
+    args:
+      min: "[handle_x1 - deadbolt_plate_width / 2, leaf_back - deadbolt_plate_thickness, deadbolt_z - deadbolt_plate_height / 2]"
+      max: "[handle_x1 + deadbolt_plate_width / 2, leaf_back, deadbolt_z + deadbolt_plate_height / 2]"
+  thumb_turn_1:
+    op: "cylinder"
+    when: "has_deadbolt1"
+    args:
+      start: "[handle_x1, leaf_front + deadbolt_plate_thickness, deadbolt_z]"
+      end: "[handle_x1, leaf_front + deadbolt_plate_thickness + thumb_turn_length, deadbolt_z]"
+      radius: "thumb_turn_radius"
+  fittings_closed_1:
+    op: "union"
+    args:
+      items: "[closer_body_1, closer_arm_1, deadbolt_plate_front_1, deadbolt_plate_back_1, thumb_turn_1]"
+  fittings_1:
+    op: "rotate"
+    when: "has_closer1 or has_deadbolt1"
+    args:
+      geometry: "fittings_closed_1"
+      center: "[hinge1[1], hinge1[2], 0]"
+      angle: "la1"
+    note: "Closer and deadbolt of this leaf turn with it, like its handle."
+  closer_body_2:
+    op: "box"
+    when: "has_closer2"
+    args:
+      min: "[min(closer_x0_2, closer_x1_2), if closer_on_front then leaf_front else leaf_back - closer_body_depth, closer_top2 - closer_body_height]"
+      max: "[max(closer_x0_2, closer_x1_2), if closer_on_front then leaf_front + closer_body_depth else leaf_back, closer_top2]"
+  closer_arm_2:
+    op: "box"
+    when: "has_closer2"
+    args:
+      min: "[closer_x1_2 - closer_arm_length, if closer_on_front then leaf_front else leaf_back - closer_arm_depth, closer_z_mid2 - closer_arm_height / 2]"
+      max: "[closer_x1_2, if closer_on_front then leaf_front + closer_arm_depth else leaf_back, closer_z_mid2 + closer_arm_height / 2]"
+  deadbolt_plate_front_2:
+    op: "box"
+    when: "has_deadbolt2"
+    args:
+      min: "[handle_x2 - deadbolt_plate_width / 2, leaf_front, deadbolt_z - deadbolt_plate_height / 2]"
+      max: "[handle_x2 + deadbolt_plate_width / 2, leaf_front + deadbolt_plate_thickness, deadbolt_z + deadbolt_plate_height / 2]"
+  deadbolt_plate_back_2:
+    op: "box"
+    when: "has_deadbolt2"
+    args:
+      min: "[handle_x2 - deadbolt_plate_width / 2, leaf_back - deadbolt_plate_thickness, deadbolt_z - deadbolt_plate_height / 2]"
+      max: "[handle_x2 + deadbolt_plate_width / 2, leaf_back, deadbolt_z + deadbolt_plate_height / 2]"
+  thumb_turn_2:
+    op: "cylinder"
+    when: "has_deadbolt2"
+    args:
+      start: "[handle_x2, leaf_front + deadbolt_plate_thickness, deadbolt_z]"
+      end: "[handle_x2, leaf_front + deadbolt_plate_thickness + thumb_turn_length, deadbolt_z]"
+      radius: "thumb_turn_radius"
+  fittings_closed_2:
+    op: "union"
+    args:
+      items: "[closer_body_2, closer_arm_2, deadbolt_plate_front_2, deadbolt_plate_back_2, thumb_turn_2]"
+  fittings_2:
+    op: "rotate"
+    when: "has_closer2 or has_deadbolt2"
+    args:
+      geometry: "fittings_closed_2"
+      center: "[hinge2[1], hinge2[2], 0]"
+      angle: "-la2"
+    note: "Closer and deadbolt of this leaf turn with it, like its handle."
+  elev_closer_body_1:
+    op: "rectangle"
+    plane: "xz"
+    when: "door_closer = \"back_face\" and has_closer1"
+    args:
+      min: "[closer_x0_1, closer_top1 - closer_body_height]"
+      max: "[closer_x1_1, closer_top1]"
+    note: "The closer body in the elevation, seen from the face away from the swing (the elevation looks at that face). A closer on the swing-side face is behind the leaf and not drawn."
+  elev_closer_arm_1:
+    op: "rectangle"
+    plane: "xz"
+    when: "door_closer = \"back_face\" and has_closer1"
+    args:
+      min: "[closer_x1_1, closer_z_mid1 - closer_arm_height / 2]"
+      max: "[closer_x1_1 + closer_arm_length, closer_z_mid1 + closer_arm_height / 2]"
+  elev_closer_body_2:
+    op: "rectangle"
+    plane: "xz"
+    when: "door_closer = \"back_face\" and has_closer2"
+    args:
+      min: "[closer_x1_2, closer_top2 - closer_body_height]"
+      max: "[closer_x0_2, closer_top2]"
+  elev_closer_arm_2:
+    op: "rectangle"
+    plane: "xz"
+    when: "door_closer = \"back_face\" and has_closer2"
+    args:
+      min: "[closer_x1_2 - closer_arm_length, closer_z_mid2 - closer_arm_height / 2]"
+      max: "[closer_x1_2, closer_z_mid2 + closer_arm_height / 2]"
+  elev_deadbolt_1:
+    op: "rectangle"
+    plane: "xz"
+    when: "has_deadbolt1"
+    args:
+      min: "[handle_x1 - deadbolt_plate_width / 2, deadbolt_z - deadbolt_plate_height / 2]"
+      max: "[handle_x1 + deadbolt_plate_width / 2, deadbolt_z + deadbolt_plate_height / 2]"
+    note: "The deadbolt plate on the face the elevation looks at."
+  elev_deadbolt_2:
+    op: "rectangle"
+    plane: "xz"
+    when: "has_deadbolt2"
+    args:
+      min: "[handle_x2 - deadbolt_plate_width / 2, deadbolt_z - deadbolt_plate_height / 2]"
+      max: "[handle_x2 + deadbolt_plate_width / 2, deadbolt_z + deadbolt_plate_height / 2]"
   leaf_closed_plan_2:
     op: "rectangle"
     plane: "xy"
@@ -1727,6 +1924,14 @@ representations:
         material: "hardware_material"
         part: "Hardware"
         category: "hardware"
+      - geometry: "fittings_1"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "fittings_2"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
   model.high:
     context: "model"
     lod: "high"
@@ -1786,6 +1991,14 @@ representations:
         part: "Hardware"
         category: "hardware"
       - geometry: "handle_2"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "fittings_1"
+        material: "hardware_material"
+        part: "Hardware"
+        category: "hardware"
+      - geometry: "fittings_2"
         material: "hardware_material"
         part: "Hardware"
         category: "hardware"
@@ -1918,6 +2131,18 @@ representations:
       - geometry: "lever_simple_profile_1"
         class: "projected"
       - geometry: "lever_simple_profile_2"
+        class: "projected"
+      - geometry: "elev_closer_body_1"
+        class: "projected"
+      - geometry: "elev_closer_arm_1"
+        class: "projected"
+      - geometry: "elev_closer_body_2"
+        class: "projected"
+      - geometry: "elev_closer_arm_2"
+        class: "projected"
+      - geometry: "elev_deadbolt_1"
+        class: "projected"
+      - geometry: "elev_deadbolt_2"
         class: "projected"
       - geometry: "swing_indicator_1"
         class: "annotation"
