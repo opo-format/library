@@ -1,0 +1,515 @@
+id: "emergency-light"
+name: "Emergency light"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "M-08"
+description: "Emergency luminaire in two kinds: a surface bulkhead (a base and a lens, on a ceiling or on a wall) and a recessed downlight with a trim, a lens and a housing in the ceiling (it cuts its hole in the ceiling it is placed in). Operation (maintained or non-maintained) and the battery autonomy are stored as data only; lighting levels and escape route lighting are not checked. Sizes and values are illustrative defaults, not maker or norm values; none is cited."
+tags:
+  - "fire protection"
+  - "emergency lighting"
+  - "luminaire"
+template: "IfcLightFixture"
+sheet:
+  scope: "Emergency luminaire, surface (ceiling or wall) or recessed in a ceiling."
+  not_in_scope:
+    - "lighting calculation"
+    - "escape route design"
+  ifc: "IfcLightFixture · SECURITYLIGHTING"
+  based_on: "— · EN 1838 (emergency lighting) · EN 60598-2-22 (luminaires for emergency lighting) *(scope to verify; no value entered from them)*."
+  inputs: "Host ceiling (K-04) or slab soffit, or a wall."
+  parameters: "`kind` bulkhead | recessed · `mount` ceiling | wall (bulkhead) · `length`, `width`, `height` · `diameter`, `cut_out` · `operation` and `autonomy_minutes` (data)."
+  rules: "Recessed: trim larger than the hole (error) · housing depth against the ceiling is cut by the void."
+  sizes: "—"
+  lod: "Plan: outline + symbol code · model: base and lens, or trim, lens and housing."
+parameters:
+  kind:
+    type: "choice"
+    default: "bulkhead"
+    label: "Kind"
+    group: "Type"
+    options:
+      - "bulkhead"
+      - "recessed"
+    option_labels:
+      bulkhead: "Surface bulkhead"
+      recessed: "Recessed in the ceiling"
+    description: "A bulkhead is a box on the ceiling or on a wall; a recessed light is a round trim with a housing above the ceiling underside."
+  mount:
+    type: "choice"
+    default: "ceiling"
+    label: "Mounting (bulkhead)"
+    group: "Placement"
+    visible: "kind = \"bulkhead\""
+    options:
+      - "ceiling"
+      - "wall"
+    option_labels:
+      ceiling: "On the ceiling underside"
+      wall: "On the wall face"
+    description: "Bulkhead only. A recessed light is always in the ceiling."
+  length:
+    type: "length"
+    default: {value: 0.3, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Length"
+    group: "Size"
+    visible: "kind = \"bulkhead\""
+    limits:
+      min: 0.1
+      max: 1.5
+    description: "Bulkhead: length along the wall or ceiling."
+  width:
+    type: "length"
+    default: {value: 0.1, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Width"
+    group: "Size"
+    visible: "kind = \"bulkhead\""
+    limits:
+      min: 0.05
+      max: 0.5
+    description: "Bulkhead: width across (on a wall, the height of the box)."
+  height:
+    type: "length"
+    default: {value: 0.07, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Height (projection)"
+    group: "Size"
+    visible: "kind = \"bulkhead\""
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Bulkhead: how far it stands out from the ceiling or the wall, base and lens together."
+  diameter:
+    type: "length"
+    default: {value: 0.12, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Trim diameter"
+    group: "Size"
+    visible: "kind = \"recessed\""
+    limits:
+      min: 0.06
+      max: 0.3
+    description: "Recessed: the visible trim."
+  cut_out:
+    type: "length"
+    default: {value: 0.1, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Cut-out diameter"
+    group: "Placement"
+    visible: "kind = \"recessed\""
+    limits:
+      min: 0.04
+      max: 0.25
+    description: "Recessed: hole in the ceiling, equal to the housing diameter; to be taken from the maker. Smaller than the trim."
+  housing_depth:
+    type: "length"
+    default: {value: 0.06, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Housing depth"
+    group: "Size"
+    visible: "kind = \"recessed\""
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Recessed: the housing above the ceiling underside."
+  mount_height:
+    type: "length"
+    default: {value: 2.4, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Mounting height (wall)"
+    group: "Placement"
+    visible: "kind = \"bulkhead\" and mount = \"wall\""
+    limits:
+      min: 0.5
+      max: 4.0
+    description: "Floor to the centre of a wall bulkhead."
+  operation:
+    type: "choice"
+    default: "non_maintained"
+    label: "Operation"
+    group: "Data"
+    options:
+      - "non_maintained"
+      - "maintained"
+    option_labels:
+      non_maintained: "Non-maintained"
+      maintained: "Maintained"
+    description: "Data only: it does not change the geometry."
+  autonomy_minutes:
+    type: "integer"
+    default: {value: 60, status: to_verify, note: "Illustrative value, to verify against the project requirement and the maker."}
+    label: "Battery autonomy (minutes)"
+    group: "Data"
+    limits:
+      min: 10
+      max: 480
+    description: "Data only: it does not change the geometry and is not checked."
+  cable_size:
+    type: "length"
+    default: {value: 0.01, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Cable outside diameter"
+    group: "Connections"
+    limits:
+      min: 0.004
+      max: 0.03
+    description: "Power cable of the luminaire."
+  symbol_code:
+    type: "text"
+    default: "EL"
+    label: "Plan symbol code"
+    group: "Drawing"
+  body_material:
+    type: "material"
+    default: "plastic"
+    label: "Base, trim and housing"
+    group: "Materials"
+    options: "materials"
+  lens_material:
+    type: "material"
+    default: "glass"
+    label: "Lens"
+    group: "Materials"
+    options: "materials"
+slots: {}
+values:
+  base_height: {value: 0.03, status: to_verify, note: "Height of the bulkhead base next to the mounting face. Illustrative drawn size, no maker table or norm value entered."}
+  trim_depth: {value: 0.008, status: to_verify, note: "How far the trim of a recessed light shows below the ceiling. Illustrative drawn size, no maker table or norm value entered."}
+  lens_depth: {value: 0.004, status: to_verify, note: "How far the lens of a recessed light stands below the trim. Illustrative drawn size, no maker table or norm value entered."}
+  lens_margin: {value: 0.012, status: to_verify, note: "Width of the trim ring round the lens of a recessed light. Illustrative drawn size, no maker table or norm value entered."}
+  label_gap: {value: 0.04, status: to_verify, note: "Gap between the symbol and the plan text next to it. Illustrative drawn size, no maker table or norm value entered."}
+  code_text_height: {value: 0.0025, status: to_verify, note: "Height of the symbol code text in the plan. Illustrative drawn size, no maker table or norm value entered."}
+rules:
+  derived:
+    is_recessed: "kind = \"recessed\""
+    is_wall: "kind = \"bulkhead\" and mount = \"wall\""
+    underside:
+      expr: "if host.underside = null then level.height else host.underside"
+      note: "The lower face of the ceiling the light is placed in; with no ceiling host, the storey height."
+    ceil_z: "underside"
+    fy:
+      expr: "host.face_front"
+      note: "Front face of the host wall; a wall bulkhead sits on it. Only that mounting uses it."
+    cut_top:
+      expr: "if housing_depth >= host.host_thickness then max(housing_depth, host.host_thickness + 0.01) else housing_depth"
+      note: "How far above the underside the cut of a recessed light goes: the depth of the housing (a pocket in the ceiling), or, when the housing is as deep as the ceiling or deeper, through it and 0.01 m past its top so no skin is left."
+    lens_r: "diameter / 2 - lens_margin"
+    port_z: "if is_wall then mount_height else if is_recessed then ceil_z + housing_depth else ceil_z"
+  checks:
+    trim_covers_hole:
+      expr: "not(is_recessed) or diameter > cut_out"
+      severity: "error"
+      message: "The trim is not larger than the hole in the ceiling; the hole would show."
+    lens_in_trim:
+      expr: "not(is_recessed) or lens_r > 0"
+      severity: "error"
+      message: "The trim ring is wider than the trim: there is no room for the lens."
+    base_lower_than_light:
+      expr: "not(kind = \"bulkhead\") or base_height < height"
+      severity: "error"
+      message: "The base is as high as the whole bulkhead or higher."
+    above_floor:
+      expr: "if is_wall then mount_height - width / 2 > 0 else ceil_z - (if is_recessed then trim_depth + lens_depth else height) > 0"
+      severity: "error"
+      message: "The light is below the floor."
+  rulesets: {}
+recipe:
+  base_c:
+    op: "box"
+    when: "kind = \"bulkhead\" and not(is_wall)"
+    args:
+      min: "[-length / 2, -width / 2, ceil_z - base_height]"
+      max: "[length / 2, width / 2, ceil_z]"
+  lens_c:
+    op: "box"
+    when: "kind = \"bulkhead\" and not(is_wall)"
+    args:
+      min: "[-length / 2, -width / 2, ceil_z - height]"
+      max: "[length / 2, width / 2, ceil_z - base_height]"
+  base_w:
+    op: "box"
+    when: "is_wall"
+    args:
+      min: "[-length / 2, fy, mount_height - width / 2]"
+      max: "[length / 2, fy + base_height, mount_height + width / 2]"
+  lens_w:
+    op: "box"
+    when: "is_wall"
+    args:
+      min: "[-length / 2, fy + base_height, mount_height - width / 2]"
+      max: "[length / 2, fy + height, mount_height + width / 2]"
+  trim_r:
+    op: "cylinder"
+    when: "is_recessed"
+    args:
+      start: "[0, 0, ceil_z - trim_depth]"
+      end: "[0, 0, ceil_z]"
+      radius: "diameter / 2"
+  lens_r_c:
+    op: "cylinder"
+    when: "is_recessed"
+    args:
+      start: "[0, 0, ceil_z - trim_depth - lens_depth]"
+      end: "[0, 0, ceil_z - trim_depth]"
+      radius: "lens_r"
+  housing_r:
+    op: "cylinder"
+    when: "is_recessed"
+    args:
+      start: "[0, 0, ceil_z]"
+      end: "[0, 0, ceil_z + housing_depth]"
+      radius: "cut_out / 2"
+  void:
+    op: "cylinder"
+    when: "is_recessed"
+    args:
+      start: "[0, 0, ceil_z - 0.01]"
+      end: "[0, 0, ceil_z + cut_top]"
+      radius: "cut_out / 2"
+  plan_box:
+    op: "rectangle"
+    plane: "xy"
+    when: "kind = \"bulkhead\""
+    args:
+      min: "[-length / 2, if is_wall then fy else -width / 2]"
+      max: "[length / 2, if is_wall then fy + height else width / 2]"
+  plan_round:
+    op: "circle"
+    plane: "xy"
+    when: "is_recessed"
+    args:
+      center: "[0, 0]"
+      radius: "diameter / 2"
+  plan_cut_out:
+    op: "circle"
+    plane: "xy"
+    when: "is_recessed"
+    args:
+      center: "[0, 0]"
+      radius: "cut_out / 2"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, if is_wall then fy + height + label_gap else if is_recessed then diameter / 2 + label_gap else width / 2 + label_gap]"
+      value: "symbol_code"
+      height: "code_text_height"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_c"
+        material: "body_material"
+        part: "Base"
+      - geometry: "base_w"
+        material: "body_material"
+        part: "Base"
+      - geometry: "trim_r"
+        material: "body_material"
+        part: "Trim"
+      - geometry: "housing_r"
+        material: "body_material"
+        part: "Housing"
+      - geometry: "lens_c"
+        material: "lens_material"
+        part: "Lens"
+      - geometry: "lens_w"
+        material: "lens_material"
+        part: "Lens"
+      - geometry: "lens_r_c"
+        material: "lens_material"
+        part: "Lens"
+      - geometry: "void"
+        role: "void"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_c"
+        material: "body_material"
+        part: "Base"
+      - geometry: "base_w"
+        material: "body_material"
+        part: "Base"
+      - geometry: "trim_r"
+        material: "body_material"
+        part: "Trim"
+      - geometry: "housing_r"
+        material: "body_material"
+        part: "Housing"
+      - geometry: "lens_c"
+        material: "lens_material"
+        part: "Lens"
+      - geometry: "lens_w"
+        material: "lens_material"
+        part: "Lens"
+      - geometry: "lens_r_c"
+        material: "lens_material"
+        part: "Lens"
+      - geometry: "void"
+        role: "void"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_c"
+        material: "body_material"
+        part: "Base"
+      - geometry: "base_w"
+        material: "body_material"
+        part: "Base"
+      - geometry: "trim_r"
+        material: "body_material"
+        part: "Trim"
+      - geometry: "housing_r"
+        material: "body_material"
+        part: "Housing"
+      - geometry: "lens_c"
+        material: "lens_material"
+        part: "Lens"
+      - geometry: "lens_w"
+        material: "lens_material"
+        part: "Lens"
+      - geometry: "lens_r_c"
+        material: "lens_material"
+        part: "Lens"
+      - geometry: "void"
+        role: "void"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+      - geometry: "plan_round"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+      - geometry: "plan_round"
+        class: "projected"
+      - geometry: "plan_cut_out"
+        class: "hidden"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+      - geometry: "plan_round"
+        class: "projected"
+      - geometry: "plan_cut_out"
+        class: "hidden"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  hosts:
+    - "IfcSlab"
+    - "IfcCovering"
+    - "IfcWall"
+  inputs:
+    underside:
+      type: "length"
+      from: "bottom"
+      default: null
+    host_thickness:
+      type: "length"
+      from: "thickness"
+      default: 0.0
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to the ceiling it is placed in; not exported by opo-rs yet)"
+    note: "Recessed kind only: the cut-out circle (cut_out) from 0.01 m below the underside up by the depth of the housing. In a ceiling deeper than the housing this is a pocket; in one the housing is as deep as or deeper than, it goes through. Only an element named as the host is cut; with no host the light sits at the storey height and cuts nothing."
+  mounting:
+    bulkhead: "on_face: back of the base on the ceiling underside or on the wall face (centre at mount_height)"
+    recessed: "recessed: trim flush with the ceiling underside, housing in the ceiling (the ceiling it is placed in is cut by the cut-out circle as deep as the housing: a pocket, or through when the housing is as deep as the ceiling)"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the light in plan, at floor level; for a wall bulkhead the middle of the back edge on the wall face (y points away from the wall)."
+  clearance: "none"
+handles:
+  - parameter: "mount_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, mount_height]"
+    axis: "z"
+ports:
+  - name: "power"
+    system_type: "LIGHTING"
+    flow_direction: "SINK"
+    port_type: "CABLE"
+    nominal_size: "cable_size"
+    position: "[0, if is_wall then fy else 0, port_z]"
+    direction: "if is_wall then [0, -1, 0] else [0, 0, 1]"
+materials:
+  - "plastic"
+  - "glass"
+ifc:
+  class: "IfcLightFixture"
+  predefinedType: "SECURITYLIGHTING"
+  parameter_pset: "OPO_Parameters"
