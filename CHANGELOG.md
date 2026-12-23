@@ -4,6 +4,7 @@ Changes that alter existing files or drawings, newest first. Options that are of
 
 ## 23 December
 
+- **furniture-storage, 3D and section:** the cabinet is now a hollow carcase with 18 mm panels (new value carcass_panel, to_verify), not a solid block. Volume 490 L to 75 L.
 - **kitchen-tall-unit, 3D and section:** the compartments above and below the appliance niche are now hollow, not solid blocks. Volume 745 L to 135 L.
 - **window-casement, round outline (0.11.3):** the interior and exterior sill boards, and the notches in the wall for them, are no longer made when `outline_mode` is `round` (both boards were on by default). Before: a straight board as wide as the circle lay under it, almost entirely inside the wall (about 7,100 cm³ shared with the wall for a 1.2 m round window). Rectangle, arch and drawn outlines, and every other window, are unchanged; the sill options describe what they do with each outline.
 - **kitchen-wall-unit, 3D and section:** closed units are now hollow carcases like open ones, not solid blocks. Volume 155 L to 30 L.
