@@ -4,6 +4,7 @@ Changes that alter existing files or drawings, newest first. Options that are of
 
 ## 22 December
 
+- **All six stairs, plan:** each stair plan is now cut at its own break line (new plan setting `cut_height`), so the solid part ends where the break line is and nothing past it is solid. Before: the plan was cut at the drawing's height (1.2 m) while the break line was drawn elsewhere, which left black bits of the outer edges, posts and winder marks beyond the break line, and a dashed line through the step before it. The curved stair now has a break line, and the spiral stair now has the UP label (setting `arrow_label`), an arrowhead and step numbers like the others. Stair plans look different; 3D is unchanged.
 - **stair-walkline, plan (#621):** one cut line across the last straight step at the cut height; steps up to it are solid and all steps above are dashed. Before: the line could clip the corner of a winder, and step numbers sat on the walking line. Winder plans look different; 3D is unchanged.
 - **stair-curved, plan (#620):** treads above the cut height are dashed, like the other stairs. Before: solid. Curved plans look different; 3D is unchanged.
 - **stair-curved, 3D (#588):** a thin riser board now stands under each tread by default, so the treads are held up. Set `riser_type` to `open` for the old shape.

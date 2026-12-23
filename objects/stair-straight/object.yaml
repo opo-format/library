@@ -613,12 +613,19 @@ recipe:
       min: "[0, -hw]"
       max: "[x_cut, hw]"
   outline_above:
-    op: "rectangle"
+    op: "polyline"
     plane: "xy"
     when: "x_cut < run"
     args:
-      min: "[x_cut, -hw]"
-      max: "[run, hw]"
+      points: "[[x_cut, -hw], [run, -hw], [run, hw], [x_cut, hw]]"
+    note: "The stair above the break line, open at the break line, which is drawn by cut_line."
+  outline_cut_step:
+    op: "union"
+    plane: "xy"
+    when: "j_cut >= 1 and x_cut < run"
+    args:
+      items: "[line([tread_x[j_cut], -hw], [x_cut, -hw]), line([tread_x[j_cut], hw], [x_cut, hw])]"
+    note: "The sides of the step the break line crosses, up to the break line: the plan is projected up to the step before it, so this step is drawn here, solid up to the break line."
   treads_below:
     op: "for_each"
     plane: "xy"
@@ -773,6 +780,13 @@ recipe:
     args:
       geometry: "nosings"
       by: "[first_riser_offset, 0]"
+  outline_cut_step_placed:
+    op: "move"
+    plane: "xy"
+    when: "outline_cut_step != null"
+    args:
+      geometry: "outline_cut_step"
+      by: "[first_riser_offset, 0]"
   outline_above_placed:
     op: "move"
     plane: "xy"
@@ -924,9 +938,12 @@ representations:
     derive:
       from: "model.low"
       method: "project"
+      cut_height: "if j_cut >= treads then view.cut_height else max(0, j_cut - 1) * riser + 0.001"
       exclude_parts:
         - "Railing"
     overlay:
+      - geometry: "outline_cut_step_placed"
+        class: "projected"
       - geometry: "outline_above_placed"
         class: "overhead"
       - geometry: "treads_above_placed"
@@ -959,7 +976,10 @@ representations:
     derive:
       from: "model.medium"
       method: "project"
+      cut_height: "if j_cut >= treads then view.cut_height else max(0, j_cut - 1) * riser + 0.001"
     overlay:
+      - geometry: "outline_cut_step_placed"
+        class: "projected"
       - geometry: "outline_above_placed"
         class: "overhead"
       - geometry: "treads_above_placed"
@@ -990,7 +1010,10 @@ representations:
     derive:
       from: "model.high"
       method: "project"
+      cut_height: "if j_cut >= treads then view.cut_height else max(0, j_cut - 1) * riser + 0.001"
     overlay:
+      - geometry: "outline_cut_step_placed"
+        class: "projected"
       - geometry: "outline_above_placed"
         class: "overhead"
       - geometry: "treads_above_placed"
