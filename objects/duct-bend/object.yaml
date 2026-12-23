@@ -1,0 +1,447 @@
+id: duct-bend
+name: Duct bend
+version: 0.1.0
+status: draft
+priority: P3
+description: 'Hollow duct bend in plan: a section swept along a circular arc, with a duct port at each end. Sizes, wall thickness and the bend radius ratio are illustrative, not maker or norm values; each is to_verify. Port 1 (start) is at the origin pointing along -x; the bend turns left or right in plan.'
+tags:
+- duct
+- fitting
+- bend
+- duct
+template: IfcDuctFitting
+sheet:
+  scope: Plan bend of a duct run, any angle from 1 to 180 degrees, left or right turn. Made from the IfcDuctFitting class (BEND).
+  not_in_scope:
+  - insulation, flanges, sockets and gaskets
+  - 'maker catalogue shapes and sizes (to_verify: none cited)'
+  - flow and pressure drop
+  - routing (an application snaps fittings to segment ends; OPO does not route)
+  - the second size of a rectangular port (a port has one nominal size, the width; the depth is a parameter)
+  ifc: IfcDuctFitting · BEND
+  based_on: — · IFC.
+  inputs: Port 1 position and direction (the segment end it meets) · angle · turn.
+  parameters: '`bend_angle` · `turn` · `bend_radius_factor` · size and `wall_thickness` · `elevation` · `material`.'
+  rules: The bend radius must exceed half the width (error).
+  open_questions:
+  - Bend radius ratio and sizes are illustrative, to_verify against maker data.
+  lod: 'Plan: single line (low), double line (medium), double line and centre line (high); dashed above the cut, solid below it, cut where the cut passes through · 3D: hollow body.'
+parameters:
+  predefined_type:
+    type: choice
+    default: BEND
+    label: Predefined type
+    group: IFC
+    options:
+    - BEND
+    - USERDEFINED
+    - NOTDEFINED
+    description: IFC 4.3 IfcDuctFittingTypeEnum value. This object models one form; other values are for the data only.
+  object_type:
+    type: text
+    default: ''
+    label: Object type (user-defined)
+    group: IFC
+    visible: predefined_type = "USERDEFINED"
+  section:
+    type: choice
+    default: rect
+    label: Section
+    group: Section
+    options:
+    - round
+    - rect
+    option_labels:
+      round: Round
+      rect: Rectangular
+    description: Round duct (width is the diameter) or rectangular duct (width across, depth in height).
+  width:
+    type: length
+    default:
+      value: 0.3
+      status: to_verify
+      note: Illustrative duct width (or diameter). Check against maker data and the EN duct size series (EN 1505, EN 1506 named, no value taken).
+    label: Width / diameter
+    group: Section
+    limits:
+      min: 0.05
+      max: 2
+  depth:
+    type: length
+    default:
+      value: 0.2
+      status: to_verify
+      note: Illustrative duct height of a rectangular duct. Check against maker data.
+    label: Depth (rectangular)
+    group: Section
+    visible: section = "rect"
+    limits:
+      min: 0.05
+      max: 2
+  wall_thickness:
+    type: length
+    default:
+      value: 0.0008
+      status: to_verify
+      note: Illustrative sheet thickness. Check against maker data.
+    label: Wall thickness
+    group: Section
+    limits:
+      min: 0.0003
+      max: 0.01
+  elevation:
+    type: length
+    default: 2.6
+    label: Height of the axis
+    group: Placement
+    description: Height of the centre line above the storey level at port 1 (the start). Equal to the path height of the segment that meets it.
+    limits:
+      min: -3
+      max: 20
+  bend_angle:
+    type: angle
+    default: 90.0
+    label: Bend angle
+    group: Bend
+    limits:
+      min: 1
+      max: 180
+  turn:
+    type: choice
+    default: left
+    label: Turn
+    group: Bend
+    options:
+    - left
+    - right
+    option_labels:
+      left: Left (towards +y)
+      right: Right (towards -y)
+  bend_radius_factor:
+    type: number
+    default:
+      value: 1.5
+      status: to_verify
+      note: Illustrative centre-line radius as a multiple of the width (diameter). Check against maker data.
+    label: Bend radius ÷ width
+    group: Bend
+    limits:
+      min: 0.6
+      max: 10
+  material:
+    type: material
+    default:
+      value: sheet_metal
+      status: illustrative
+      note: Design choice; other materials exist. Check against maker data.
+    label: Material
+    group: Materials
+    options: materials
+  Pset_DuctFittingOccurrence:
+    type: property_set
+    default: {}
+    label: Pset_DuctFittingOccurrence
+    group: IFC data
+    properties:
+    - name: InteriorRoughnessCoefficient
+      measure: IfcPositiveLengthMeasure
+    - name: HasLiner
+      measure: IfcBoolean
+    - name: Colour
+      measure: IfcLabel
+    optional: false
+  Pset_DuctFittingPHistory:
+    type: property_set
+    default: {}
+    label: Pset_DuctFittingPHistory
+    group: IFC data
+    properties:
+    - name: LossCoefficient
+      measure: IfcTimeSeries
+    - name: AtmosphericPressure
+      measure: IfcTimeSeries
+    - name: AirFlowLeakage
+      measure: IfcTimeSeries
+    optional: false
+  Pset_DuctFittingTypeCommon:
+    type: property_set
+    default: {}
+    label: Pset_DuctFittingTypeCommon
+    group: IFC data
+    properties:
+    - name: Reference
+      measure: IfcIdentifier
+    - name: Status
+      measure: IfcLabel
+      enum:
+      - DEMOLISH
+      - EXISTING
+      - NEW
+      - TEMPORARY
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    - name: PressureClass
+      measure: IfcPressureMeasure
+    - name: PressureRange
+      measure: IfcPressureMeasure
+    - name: TemperatureRange
+      measure: IfcThermodynamicTemperatureMeasure
+    optional: false
+slots: {}
+values:
+  over:
+    value: 0.001
+    status: illustrative
+    note: 'Cutter overshoot: the void cutter reaches this far past the outer faces so that no cut face coincides with an outer face.'
+rules:
+  derived:
+    is_round: section = "round"
+    size_h:
+      expr: if is_round then width else depth
+      note: Height of the section (the diameter of a round one).
+    wall: wall_thickness
+    sg: if turn = "left" then 1 else -1
+    bend_radius: bend_radius_factor * width
+    bend_mid: '[bend_radius * sin(bend_angle / 2), sg * (bend_radius - bend_radius * cos(bend_angle / 2)), elevation]'
+    bend_end: '[bend_radius * sin(bend_angle), sg * (bend_radius - bend_radius * cos(bend_angle)), elevation]'
+    bend_dir: '[cos(bend_angle), sg * sin(bend_angle), 0]'
+    axis_length:
+      expr: 3.141592653589793 * bend_radius * bend_angle / 180
+      note: Length of the centre line.
+    p_start: '[0, 0, elevation]'
+    bend_path:
+      expr: '{start: [0, 0, elevation], segments: [{arc: {through: bend_mid, to: bend_end}}]}'
+      note: 'Centre line: one arc in the level plane.'
+    plan_path:
+      expr: '{start: [0, 0], segments: [{arc: {through: [bend_mid[1], bend_mid[2]], to: [bend_end[1], bend_end[2]]}}]}'
+      note: Centre line in plan.
+    z_lo: elevation - size_h / 2
+    z_hi: elevation + size_h / 2
+    above_cut:
+      expr: z_lo > view.cut_height
+      note: 'The whole piece is above the plan cut: drawn dashed (overhead).'
+    below_cut:
+      expr: z_hi < view.cut_height
+      note: 'The whole piece is below the plan cut: drawn as seen from above (projected).'
+    across_cut:
+      expr: not(above_cut) and not(below_cut)
+      note: 'The plan cut passes through the piece: drawn as cut.'
+  checks:
+    bend_radius_ok:
+      expr: bend_radius > width / 2
+      severity: error
+      message: The bend radius must be larger than half the width.
+    walls_fit:
+      expr: 2 * wall_thickness < size_h and 2 * wall_thickness < width
+      severity: error
+      message: The wall thickness is too large for the section.
+  rulesets: {}
+recipe:
+  profile:
+    op: difference
+    plane: profile
+    args:
+      a: if is_round then circle([0, 0], width / 2) else rectangle([-width / 2, -depth / 2], [width / 2, depth / 2])
+      b: if is_round then circle([0, 0], width / 2 - wall) else rectangle([-width / 2 + wall, -depth / 2 + wall], [width / 2 - wall, depth / 2 - wall])
+    note: Hollow section; the path is the axis.
+  body:
+    op: sweep
+    args:
+      profile: profile
+      path: bend_path
+  axis:
+    op: path3
+    args:
+      points: bend_path
+  plan_band_o:
+    op: band
+    plane: xy
+    args:
+      path: plan_path
+      left: width / 2
+      right: -width / 2
+    when: above_cut
+  plan_band_c:
+    op: band
+    plane: xy
+    args:
+      path: plan_path
+      left: width / 2
+      right: -width / 2
+    when: across_cut
+  plan_band_p:
+    op: band
+    plane: xy
+    args:
+      path: plan_path
+      left: width / 2
+      right: -width / 2
+    when: below_cut
+  plan_line_o:
+    op: polyline
+    plane: xy
+    args:
+      points: plan_path
+    when: above_cut
+  plan_line_c:
+    op: polyline
+    plane: xy
+    args:
+      points: plan_path
+    when: across_cut
+  plan_line_p:
+    op: polyline
+    plane: xy
+    args:
+      points: plan_path
+    when: below_cut
+  plan_centre:
+    op: polyline
+    plane: xy
+    args:
+      points: plan_path
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_line_o
+      class: overhead
+    - geometry: plan_line_c
+      class: cut
+    - geometry: plan_line_p
+      class: projected
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_band_o
+      class: overhead
+    - geometry: plan_band_c
+      class: cut
+    - geometry: plan_band_p
+      class: projected
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_band_o
+      class: overhead
+    - geometry: plan_band_c
+      class: cut
+    - geometry: plan_band_p
+      class: projected
+    - geometry: plan_centre
+      class: annotation
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+  axis:
+    context: axis
+    lod: all
+    source: authored
+    ifc:
+      context: Axis
+      targetView: GRAPH_VIEW
+    items:
+    - geometry: axis
+      class: annotation
+host:
+  is_host: false
+  level: Placed on a storey; heights are relative to the storey elevation.
+handles: []
+ports:
+- name: start
+  system_type: VENTILATION
+  flow_direction: SOURCEANDSINK
+  port_type: DUCT
+  nominal_size: width
+  position: p_start
+  direction: '[-1, 0, 0]'
+- name: end
+  system_type: VENTILATION
+  flow_direction: SOURCEANDSINK
+  port_type: DUCT
+  nominal_size: width
+  position: bend_end
+  direction: bend_dir
+materials:
+- sheet_metal
+- steel
+- aluminium
+ifc:
+  class: IfcDuctFitting
+  predefinedType: predefined_type
+  objectType: if predefined_type = "USERDEFINED" then object_type else null
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties: {}
+  quantities:
+    Qto_DuctFittingBaseQuantities:
+      values: {}
+      from_geometry:
+      - OuterSurfaceArea
+  parameter_pset: OPO_Parameters
