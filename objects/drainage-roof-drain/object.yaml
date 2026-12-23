@@ -1,0 +1,409 @@
+id: drainage-roof-drain
+name: Roof drain
+version: 0.1.0
+status: draft
+priority: P2
+description: 'Round roof drain (outlet) set in a roof: a flat flange lying on the roof surface, a grate in its middle, a sump under it and an outlet stub below. The top of the flange and grate is at z = 0, the roof surface at the drain; the sump and outlet go down through the roof. Every part touches the next exactly. The plan shows the flange, the grate and a cross with the symbol code. Sizes are illustrative defaults, not maker or norm values; none is cited.'
+tags:
+- roof drain
+- drainage
+- rainwater
+- roof
+- outlet
+template: IfcWasteTerminal
+references:
+- ref: ifc-4.3-add2-ifcwasteterminal
+  role: IFC parameters
+  used: Class, predefined type ROOFDRAIN, Pset_WasteTerminalTypeCommon property names.
+- ref: en-12056-3
+  role: rules
+  used: Named for checking roof outlet sizes; no value is taken from it (all sizes illustrative, status to_verify).
+sheet:
+  scope: 'Round roof drain for a flat roof: flange, grate, sump and outlet stub, with a rainwater port at the bottom of the outlet.'
+  not_in_scope:
+  - square drains, side outlets, outlets with a clamping ring or a leaf guard
+  - flow capacity and sizing
+  - the hole in the roof (the roof takes it as a hole in its holes slot)
+  ifc: IfcWasteTerminal · ROOFDRAIN
+  based_on: — · EN 12056-3 named for checking; no value is taken from it.
+  inputs: Insertion point on the roof surface · level.
+  parameters: '`flange_diameter`, `grate_diameter`, `flange_thickness`, `sump_depth`, `outlet_diameter`, `outlet_length` · `casing_material` · `symbol_code`.'
+  rules: The grate is smaller than the flange; the outlet is not wider than the sump (errors).
+  open_questions:
+  - All sizes are illustrative, to_verify against maker data and EN 12056-3.
+  lod: 'Plan: flange and grate circles with a cross and code · 3D: flange ring, grate, sump, outlet · section: cut.'
+parameters:
+  predefined_type:
+    type: choice
+    default: ROOFDRAIN
+    label: Predefined type
+    group: IFC
+    options:
+    - FLOORTRAP
+    - FLOORWASTE
+    - GULLYSUMP
+    - GULLYTRAP
+    - ROOFDRAIN
+    - WASTEDISPOSALUNIT
+    - WASTETRAP
+    - USERDEFINED
+    - NOTDEFINED
+    description: IFC 4.3 IfcWasteTerminalTypeEnum. Property sets that apply only to some types follow this choice.
+  object_type:
+    type: text
+    default: ''
+    label: Object type (user-defined)
+    group: IFC
+    visible: predefined_type = "USERDEFINED"
+  flange_diameter:
+    type: length
+    default:
+      value: 0.3
+      status: to_verify
+      note: Illustrative outside diameter of the flange that lies on the roof. Check maker data and EN 12056-3.
+    label: Flange diameter
+    group: Size
+    limits:
+      min: 0.1
+      max: 1.0
+    description: Outside diameter of the flat flange that lies on the roof; its top is at the roof surface (z = 0).
+  grate_diameter:
+    type: length
+    default:
+      value: 0.2
+      status: to_verify
+      note: Illustrative diameter of the grate. Check maker data.
+    label: Grate diameter
+    group: Size
+    limits:
+      min: 0.05
+      max: 0.9
+    description: Diameter of the grate in the middle of the flange.
+  flange_thickness:
+    type: length
+    default:
+      value: 0.004
+      status: to_verify
+      note: Illustrative plate thickness. Check maker data.
+    label: Flange and grate thickness
+    group: Size
+    limits:
+      min: 0.001
+      max: 0.03
+  sump_depth:
+    type: length
+    default:
+      value: 0.12
+      status: to_verify
+      note: Illustrative depth of the sump under the flange. Check maker data.
+    label: Sump depth
+    group: Size
+    limits:
+      min: 0.02
+      max: 0.6
+    description: Depth of the body below the underside of the flange.
+  outlet_diameter:
+    type: length
+    default:
+      value: 0.075
+      status: to_verify
+      note: Illustrative outside diameter of the outlet. Check maker data and EN 12056-3.
+    label: Outlet diameter
+    group: Connections
+    limits:
+      min: 0.03
+      max: 0.3
+    description: Outside diameter of the outlet stub under the body.
+  outlet_length:
+    type: length
+    default:
+      value: 0.1
+      status: to_verify
+      note: Illustrative length of the outlet stub. Check maker data.
+    label: Outlet length
+    group: Connections
+    limits:
+      min: 0.02
+      max: 1.0
+  symbol_code:
+    type: text
+    default: RD
+    label: Plan symbol code
+    group: Drawing
+  casing_material:
+    type: material
+    default:
+      value: stainless_steel
+      status: illustrative
+      note: Design choice; cast iron, aluminium and plastic roof drains exist. Check maker data.
+    label: Body and grate
+    group: Materials
+    options: materials
+  Pset_WasteTerminalTypeCommon:
+    type: property_set
+    default: {}
+    label: Pset_WasteTerminalTypeCommon
+    group: IFC data
+    properties:
+    - name: Reference
+      measure: IfcIdentifier
+    - name: Status
+      measure: IfcLabel
+      enum:
+      - DEMOLISH
+      - EXISTING
+      - NEW
+      - TEMPORARY
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    optional: false
+slots: {}
+values: {}
+rules:
+  derived:
+    sump_radius:
+      expr: grate_diameter / 2
+      note: The sump has the diameter of the grate, so the grate closes it exactly.
+    flange_bottom:
+      expr: -flange_thickness
+      note: Underside of the flange and grate.
+    sump_bottom: flange_bottom - sump_depth
+    outlet_bottom: sump_bottom - outlet_length
+    connections:
+      expr: '[{from: [0, 0, sump_bottom], to: [0, 0, outlet_bottom], d: outlet_diameter}]'
+      note: The outlet stub.
+  checks:
+    grate_in_flange:
+      expr: grate_diameter < flange_diameter
+      severity: error
+      message: The grate must be smaller than the flange.
+    outlet_in_sump:
+      expr: outlet_diameter <= grate_diameter
+      severity: error
+      message: The outlet must not be wider than the sump.
+  rulesets: {}
+recipe:
+  flange:
+    op: extrude
+    plane: xy
+    args:
+      profile: difference(circle([0, 0], flange_diameter / 2), circle([0, 0], grate_diameter / 2))
+      from: flange_bottom
+      to: '0'
+  grate:
+    op: extrude
+    plane: xy
+    args:
+      profile: circle([0, 0], grate_diameter / 2)
+      from: flange_bottom
+      to: '0'
+  sump:
+    op: extrude
+    plane: xy
+    args:
+      profile: circle([0, 0], sump_radius)
+      from: sump_bottom
+      to: flange_bottom
+  stub:
+    op: cylinder
+    args:
+      start: '[0, 0, outlet_bottom]'
+      end: '[0, 0, sump_bottom]'
+      radius: outlet_diameter / 2
+  plan_flange:
+    op: circle
+    plane: xy
+    args:
+      center: '[0, 0]'
+      radius: flange_diameter / 2
+  plan_grate:
+    op: circle
+    plane: xy
+    args:
+      center: '[0, 0]'
+      radius: grate_diameter / 2
+  plan_cross:
+    op: union
+    plane: xy
+    args:
+      items: '[polyline([[-grate_diameter / 2, 0], [grate_diameter / 2, 0]]), polyline([[0, -grate_diameter / 2], [0, grate_diameter / 2]])]'
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args:
+      at: '[0, flange_diameter / 2 + 0.02]'
+      value: symbol_code
+      height: '0.0025'
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: flange
+      material: casing_material
+      part: Flange
+    - geometry: grate
+      material: casing_material
+      part: Grate
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: flange
+      material: casing_material
+      part: Flange
+    - geometry: grate
+      material: casing_material
+      part: Grate
+    - geometry: sump
+      material: casing_material
+      part: Sump
+    - geometry: stub
+      material: casing_material
+      part: Outlet
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: flange
+      material: casing_material
+      part: Flange
+    - geometry: grate
+      material: casing_material
+      part: Grate
+    - geometry: sump
+      material: casing_material
+      part: Sump
+    - geometry: stub
+      material: casing_material
+      part: Outlet
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_flange
+      class: projected
+    - geometry: plan_grate
+      class: projected
+    - geometry: plan_cross
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_flange
+      class: projected
+    - geometry: plan_grate
+      class: projected
+    - geometry: plan_cross
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_flange
+      class: projected
+    - geometry: plan_grate
+      class: projected
+    - geometry: plan_cross
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    derive:
+      from: model.{lod}
+      method: project
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+host:
+  is_host: false
+  mounting:
+    floor: 'on the roof surface: the top of the flange at the surface, the sump and outlet below'
+  insertion:
+    point: '[0, 0, 0]'
+    description: Centre of the grate at the roof surface; the outlet goes down.
+handles: []
+ports:
+- name: outlet
+  system_type: RAINWATER
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: outlet_diameter
+  position: connections[1].to
+  direction: '[0, 0, -1]'
+materials:
+- stainless_steel
+- sheet_metal
+- aluminium
+- steel
+- plastic
+ifc:
+  class: IfcWasteTerminal
+  predefinedType: if predefined_type = "USERDEFINED" or predefined_type = "NOTDEFINED" then predefined_type else predefined_type
+  objectType: if predefined_type = "USERDEFINED" then object_type else null
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties: {}
+  quantities:
+    Qto_WasteTerminalBaseQuantities:
+      values: {}
+      from_geometry:
+      - GrossWeight
+  parameter_pset: OPO_Parameters
