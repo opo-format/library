@@ -80,6 +80,35 @@ jobs:
         run: test -x ~/.cargo/bin/opo || just install
       - run: just scenes
 
+  ifc:
+    name: "Objects as IFC"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: opo
+        run: echo "rev=$(cat opo-version)" >> "$GITHUB_OUTPUT"
+      - name: "Cache the opo command"
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/opo
+          key: opo-${{ steps.opo.outputs.rev }}
+      - name: "Cache the IFC sources"
+        uses: actions/cache@v4
+        with:
+          path: .cache/ifc
+          key: ifc-${{ hashFiles('ifc-version') }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: "Install opo at the pinned commit"
+        run: test -x ~/.cargo/bin/opo || just install
+      - run: just build
+      - name: "Write the changed objects as IFC 4.3 and IFC 4 and check them"
+        run: ci/ifc-check.sh "${{ github.event.pull_request.base.sha }}"
+
   reuse:
     name: "Licences (REUSE)"
     runs-on: ubuntu-latest

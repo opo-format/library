@@ -93,6 +93,11 @@ golden:
 install:
     cargo install --git https://github.com/opo-format/opo-rs --rev "$(cat opo-version)" opo-cli --locked
 
+# Write objects as IFC 4.3 and IFC 4 and check the files (outside checker: IfcOpenShell).
+# `just ifc-check` does every object; `just ifc-check BASE_SHA` only those changed since then.
+ifc-check base="":
+    OPO={{opo}} ci/ifc-check.sh {{base}}
+
 # Draw a plan and a 3D view of every built object into build/previews/ (not committed).
 previews: build
     #!/usr/bin/env bash
