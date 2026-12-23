@@ -1,6 +1,6 @@
 id: "kitchen-tall-unit"
 name: "Kitchen tall unit"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "F-10"
@@ -232,6 +232,8 @@ rules:
     lower_hz: "lower_top - handle_edge_offset"
     upper_hz: "if has_niche or fronts = \"split_2\" then upper_bottom + handle_edge_offset else handle_height_single"
     handle_h: "0.2"
+    lower_cav_top: "lower_top - (if has_niche then carcase_thickness else carcase_thickness / 2)"
+    upper_cav_bottom: "upper_bottom + (if has_niche then carcase_thickness else carcase_thickness / 2)"
   checks:
     carcase_has_height:
       expr: "height - plinth_height > min_carcase_height"
@@ -262,11 +264,25 @@ recipe:
       min: "[-width / 2 + carcase_thickness, -0.1, niche_z0]"
       max: "[width / 2 - carcase_thickness, depth - carcase_thickness, niche_z1]"
     note: "The niche for the appliance, open at the front, so the appliance stands in air and not in solid timber."
+  carcase_lower:
+    op: "box"
+    when: "has_lower"
+    args:
+      min: "[-width / 2 + carcase_thickness, -carcase_thickness, plinth_height + carcase_thickness]"
+      max: "[width / 2 - carcase_thickness, depth - carcase_thickness, lower_cav_top]"
+    note: "The inside of the lower compartment, open at the front and closed by its front, so that a section shows panels and not solid timber."
+  carcase_upper:
+    op: "box"
+    when: "has_upper"
+    args:
+      min: "[-width / 2 + carcase_thickness, -carcase_thickness, upper_cav_bottom]"
+      max: "[width / 2 - carcase_thickness, depth - carcase_thickness, height - carcase_thickness]"
+    note: "The inside of the upper compartment, open at the front and closed by its front."
   carcase_body:
     op: "difference"
     args:
       a: "carcase_box"
-      b: "if has_niche then carcase_niche else null"
+      b: "concatenate(if has_niche then [carcase_niche] else [], if has_lower then [carcase_lower] else [], if has_upper then [carcase_upper] else [])"
   plinth_body:
     op: "box"
     args:
