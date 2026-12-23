@@ -4,6 +4,7 @@ Changes that alter existing files or drawings, newest first. Options that are of
 
 ## 23 December
 
+- **window-casement, round outline (0.11.3):** the interior and exterior sill boards, and the notches in the wall for them, are no longer made when `outline_mode` is `round` (both boards were on by default). Before: a straight board as wide as the circle lay under it, almost entirely inside the wall (about 7,100 cm³ shared with the wall for a 1.2 m round window). Rectangle, arch and drawn outlines, and every other window, are unchanged; the sill options describe what they do with each outline.
 - **kitchen-wall-unit, 3D and section:** closed units are now hollow carcases like open ones, not solid blocks. Volume 155 L to 30 L.
 - **kitchen-base-unit, 3D and section:** the carcase is now hollow (18 mm panels, open at the front and closed by the fronts), not a solid block. Volume 290 L to 75 L. Kitchen runs change with it (3 m run: 2149 L to 621 L).
 - **sanitary-bidet, 3D and section:** the bidet now has a hollow basin and a rim ring, so a section shows china walls and not a solid block. Volume 75 L to 52 L. New sizes are to_verify.
