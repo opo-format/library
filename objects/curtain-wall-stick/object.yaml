@@ -1199,7 +1199,7 @@ recipe:
       join: "join"
       overrides: "overrides"
       holes: "holes"
-      hole_lines: "if lines_at_holes then {holes: holes, offset_u: if has_mullions then mw / 2 else 0, offset_v: if has_transoms then tw / 2 else 0, snap: 0.1} else null"
+      hole_lines: "if lines_at_holes then {holes: holes, offset_u: if has_mullions then mw / 2 else 0, offset_v: if has_transoms then tw / 2 else 0, snap: 0.1, keep_inside: has_transoms} else null"
       supports: "for d in support_defs return {direction: d.dir, layout: {pattern: [{size: if d.middle then d.spacing else 1000}], distribution: \"max_spacing\"}, ends: (if d.start and d.end then \"both\" else if d.start then \"start\" else if d.end then \"end\" else false), inset: (if d.dir = \"level\" then max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap + d.depth else 0), offset_along: d.along, offset_across: max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap, turn: d.turn}"
       classes:
         segment: "if segment.line_cls = \"corner\" then (if flatten(for t in corner_turns return if abs(t.x - segment.start[1]) + abs(t.y - segment.start[2]) < 0.001 then [t.left] else [])[1] = false then \"corner_inside\" else \"corner\") else if segment.line_cls = \"border\" then (if segment.direction = \"v\" then \"jamb\" else if segment.start[3] < surface.base + 0.001 then \"sill\" else \"head\") else if segment.direction = \"v\" then \"mullion\" else \"transom\""
