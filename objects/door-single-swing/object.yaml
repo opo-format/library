@@ -1,6 +1,6 @@
 id: "door-single-swing"
 name: "Single swing door"
-version: "0.11.2"
+version: "0.11.3"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-01"
@@ -1598,6 +1598,29 @@ recipe:
     args:
       min: "[handle_x - mm(130), handle_height - mm(10)]"
       max: "[handle_x + mm(10), handle_height + mm(10)]"
+  elev_closer_body:
+    op: "rectangle"
+    plane: "xz"
+    when: "door_closer = \"back_face\""
+    args:
+      min: "[closer_x0, closer_top - closer_body_height]"
+      max: "[closer_x1, closer_top]"
+    note: "The closer body in the elevation, seen from the face away from the swing (the elevation looks at that face). A closer on the swing-side face is behind the leaf and not drawn."
+  elev_closer_arm:
+    op: "rectangle"
+    plane: "xz"
+    when: "door_closer = \"back_face\""
+    args:
+      min: "[closer_x1, closer_z_mid - closer_arm_height / 2]"
+      max: "[closer_x1 + closer_arm_length, closer_z_mid + closer_arm_height / 2]"
+  elev_deadbolt:
+    op: "rectangle"
+    plane: "xz"
+    when: "deadbolt"
+    args:
+      min: "[handle_x - deadbolt_plate_width / 2, deadbolt_z - deadbolt_plate_height / 2]"
+      max: "[handle_x + deadbolt_plate_width / 2, deadbolt_z + deadbolt_plate_height / 2]"
+    note: "The deadbolt plate on the face the elevation looks at."
   handle_simple_closed:
     op: "union"
     args:
@@ -1946,6 +1969,12 @@ representations:
       - geometry: "leaf_outline"
         class: "projected"
       - geometry: "lever_simple_profile"
+        class: "projected"
+      - geometry: "elev_closer_body"
+        class: "projected"
+      - geometry: "elev_closer_arm"
+        class: "projected"
+      - geometry: "elev_deadbolt"
         class: "projected"
       - geometry: "swing_indicator"
         class: "annotation"
