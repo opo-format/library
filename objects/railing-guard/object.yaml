@@ -26,7 +26,7 @@ sheet:
   ifc: "IfcRailing · GUARDRAIL / BALUSTRADE · `Pset_RailingCommon` (Height, Diameter, IsExternal)"
   based_on: "Bonsai railing generator (reference: FRAMELESS_PANEL and other types) · IFC · `guards`, `handrails`."
   inputs: "Slot `path` (polyline / curve in plan; on stairs the host stair supplies the 3D pitch path) · host: slab edge, stair flight, ramp."
-  parameters: "`height` (default from rule set: 42\" IBC / 36\" IRC; EU no EN/ISO value, default 1.0 m (project value)) · `infill` balusters | rails | glass | mesh · `baluster_spacing` (max clear gap from rule set: 4\" US, 0.1 m UK where required; EU project value, default 0.1 m) · `post_spacing` (default 1.2 m / 4') · profiles: top rail, posts, balusters (preset sections) · `with_posts` · `post_place`, `infill_place`, `rail_place` (inside, centre or outside the path) with `*_distance` · `rail_lift`, `rail_stop_start`, `rail_stop_end` · `middle_rail` with `middle_rail_height` and `middle_rail_distance` · `baluster_spread`, `baluster_top_gap` · `post_turn`, `rail_shape` (round, square or drawn outline) and `infill_shape` (round or square) with `rail_turn` and `infill_turn` (degrees) · `mount` top | side (fascia) · `glass_thickness`, `clamp_type`."
+  parameters: "`height` (default from rule set: 42\" IBC / 36\" IRC; EU no EN/ISO value, default 1.0 m (project value)) · `infill` balusters | rails | glass | mesh · `with_infill` (off: rails and posts only) · `baluster_spacing` (max clear gap from rule set: 4\" US, 0.1 m UK where required; EU project value, default 0.1 m) · `post_spacing` (default 1.2 m / 4') · profiles: top rail, posts, balusters (preset sections) · `with_posts` · `post_place`, `infill_place`, `rail_place` (inside, centre or outside the path) with `*_distance` · `rail_lift`, `rail_stop_start`, `rail_stop_end` · `middle_rail` with `middle_rail_height` and `middle_rail_distance` · `baluster_spread`, `baluster_top_gap` · `post_turn`, `rail_shape` (round, square or drawn outline) and `infill_shape` (round or square) with `rail_turn` and `infill_turn` (degrees) · `mount` top | side (fascia) · `glass_thickness`, `clamp_type`."
   rules: "Height ≥ rule set (on stairs measured from the pitch line) · clear gap ≤ rule set (computed from spacing and baluster width) · if top rail is the handrail: height within handrail range."
   lod: "3D: low panel · medium posts, top rail, balusters/panel · high + fixings, end returns. Plan: line + posts (medium). Elevation: infill pattern."
 parameters:
@@ -176,6 +176,13 @@ parameters:
     group: "Posts"
     visible: "mount != \"wall\""
     description: "Off: no posts, in 3D and in plan. The rails and the infill stay."
+  with_infill:
+    type: "boolean"
+    default: true
+    label: "Infill"
+    group: "Infill"
+    visible: "mount != \"wall\""
+    description: "Off: no baluster, bar, panel or wire is made, whichever infill is chosen. The top rail and the posts stay as they are, and the opening under the top rail is then the whole height below it."
   post_place:
     type: "choice"
     default: "centre"
@@ -716,10 +723,10 @@ rules:
     post_bottom:
       expr: "if mount = \"side\" then -side_drop else if mount = \"embedded\" then -embed_depth else 0"
       note: "Post foot below the gpath."
-    has_posts: "mount != \"wall\" and with_posts and not(infill = \"glass\" and glass_fixing = \"base_channel\")"
+    has_posts: "mount != \"wall\" and with_posts and not(with_infill and infill = \"glass\" and glass_fixing = \"base_channel\")"
     has_infill:
-      expr: "mount != \"wall\""
-      note: "A wall handrail has no infill."
+      expr: "mount != \"wall\" and with_infill"
+      note: "A wall handrail has no infill; nor has a guard with the infill switched off."
     risers:
       expr: "if ground = null or count(ground) < 2 then [] else flatten(for k in 1..count(ground) - 1 return if (ground[k + 1][1] - ground[k][1]) ** 2 + (ground[k + 1][2] - ground[k][2]) ** 2 < 0.000001 and abs(ground[k + 1][3] - ground[k][3]) > 0.000001 then [{x: ground[k][1], y: ground[k][2]}] else [])"
       note: "The risers of the ground line: the places where it steps up or down without moving in plan."
@@ -782,7 +789,7 @@ rules:
       expr: "if mount != \"wall\" then [] else concatenate(flatten(for i in 1..n_seg return for m in 0..max(1, ceiling(seg_len[i] / post_spacing)) - 1 return {x: gpath[i][1] + (gpath[i + 1][1] - gpath[i][1]) * m / max(1, ceiling(seg_len[i] / post_spacing)), y: gpath[i][2] + (gpath[i + 1][2] - gpath[i][2]) * m / max(1, ceiling(seg_len[i] / post_spacing)), z: gpath[i][3] + (gpath[i + 1][3] - gpath[i][3]) * m / max(1, ceiling(seg_len[i] / post_spacing)), s: i}), [{x: gpath[n_seg + 1][1], y: gpath[n_seg + 1][2], z: gpath[n_seg + 1][3], s: n_seg}])"
       note: "Wall brackets at the corners and evenly between them, no further apart than the post spacing."
     rail_on:
-      expr: "mount = \"wall\" or (if top_rail = \"auto\" then infill != \"glass\" else top_rail = \"yes\")"
+      expr: "mount = \"wall\" or (if top_rail = \"auto\" then (infill != \"glass\" or not(with_infill)) else top_rail = \"yes\")"
       note: "Whether the guard has a top rail."
     infill_top: "if rail_on then height - rail_w else height"
     panel_pitch: "if has_posts then post_spacing else panel_width"
@@ -859,8 +866,8 @@ rules:
       expr: "flatten(for b in bays return flatten(for z in rail_levels return if b.b - b.a - 2 * rail_trim > 0.001 then [{p: [[ipath[b.i][1] + (b.a + rail_trim - free_u0[b.i]) * pd[b.i][1], ipath[b.i][2] + (b.a + rail_trim - free_u0[b.i]) * pd[b.i][2], ipath[b.i][3] + z + (b.a + rail_trim - free_u0[b.i]) * (ipath[b.i + 1][3] - ipath[b.i][3]) / max(free_u1[b.i] - free_u0[b.i], 1e-9)], [ipath[b.i][1] + (b.b - rail_trim - free_u0[b.i]) * pd[b.i][1], ipath[b.i][2] + (b.b - rail_trim - free_u0[b.i]) * pd[b.i][2], ipath[b.i][3] + z + (b.b - rail_trim - free_u0[b.i]) * (ipath[b.i + 1][3] - ipath[b.i][3]) / max(free_u1[b.i] - free_u0[b.i], 1e-9)]]}] else []))"
       note: "The bars, one piece per bay and level."
     gap:
-      expr: "if infill = \"balusters\" then (if has_posts then max(bay_o) else max(for i in 1..n_seg return (free_u1[i] - free_u0[i]) / free_n[i]) - infill_w) else if infill = \"rails\" then (if rail_count > 0 then (infill_top - bottom_gap) / rail_count - infill_w else clear_gap) else if infill = \"mesh\" then mesh_pitch - wire_diameter else 0"
-      note: "Largest clear opening of the infill (glass: none; mesh: the pitch less the wire)."
+      expr: "if mount != \"wall\" and not(with_infill) then infill_top - bottom_gap else if infill = \"balusters\" then (if has_posts then max(bay_o) else max(for i in 1..n_seg return (free_u1[i] - free_u0[i]) / free_n[i]) - infill_w) else if infill = \"rails\" then (if rail_count > 0 then (infill_top - bottom_gap) / rail_count - infill_w else clear_gap) else if infill = \"mesh\" then mesh_pitch - wire_diameter else 0"
+      note: "Largest clear opening of the infill (glass: none; mesh: the pitch less the wire; infill switched off: the whole height under the top rail)."
     rail_base:
       expr: "for i in 1..count(gpath) return [gpath[i][1] + vn[i][1] * rail_off, gpath[i][2] + vn[i][2] * rail_off, gpath[i][3] + height - rail_w / 2 + rail_lift]"
       note: "The line of the top rail centre: the guard line moved across by the place of the rail and up or down."
@@ -934,7 +941,7 @@ rules:
       severity: "error"
       message: "The top rail stops leave no rail on the first or last stretch."
     infill_fits:
-      expr: "mount = \"wall\" or infill_top - (if infill = \"balusters\" then baluster_top_gap else 0) > bottom_gap"
+      expr: "mount = \"wall\" or not(with_infill) or infill_top - (if infill = \"balusters\" then baluster_top_gap else 0) > bottom_gap"
       severity: "error"
       message: "The gap under the infill leaves no room for it."
   rulesets:
