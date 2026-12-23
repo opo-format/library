@@ -1,0 +1,417 @@
+id: drainage-downpipe
+name: Downpipe
+version: 0.1.0
+status: draft
+priority: P2
+description: Hollow rainwater downpipe, round or square, swept along a vertical path from the top (start) to the bottom (end), with a rainwater port at each end. Sizes and wall thickness are illustrative defaults, not maker or norm values; none is cited.
+tags:
+- downpipe
+- drainage
+- rainwater
+- roof
+- pipe
+template: IfcPipeSegment
+references:
+- ref: ifc-4.3-add2-ifcpipesegment
+  role: IFC parameters
+  used: Class, predefined types GUTTER and RIGIDSEGMENT, Pset_PipeSegmentTypeCommon property names.
+- ref: en-12056-3
+  role: rules
+  used: Named for checking downpipe sizes; no value is taken from it (all sizes illustrative, status to_verify).
+sheet:
+  scope: Rainwater downpipe, round or square, hollow, along a path that runs down from a gutter or roof outlet. Made from the IfcPipeSegment class (RIGIDSEGMENT).
+  not_in_scope:
+  - offsets, bends, shoes and gully connections (separate fittings or a path with bends)
+  - brackets and clips (spacing not entered)
+  - flow capacity and sizing
+  ifc: IfcPipeSegment · RIGIDSEGMENT
+  based_on: — · EN 12056-3 (roof drainage) and EN 607 named for checking sizes; no value is taken from them.
+  inputs: Path (start at the top, end at the bottom) · level.
+  parameters: '`section` (round, square) · `width` (outside diameter or side) · `wall_thickness` · `material` · the path.'
+  rules: The path must run down (warning).
+  open_questions:
+  - Outside size (0.08 m) and wall thickness (0.0015 m) are illustrative, to_verify against maker data and EN 12056-3.
+  - Brackets and their spacing are not drawn.
+  lod: 'Plan: circle or square at the top of the path (medium and high) · 3D: hollow tube.'
+parameters:
+  predefined_type:
+    type: choice
+    default: RIGIDSEGMENT
+    label: Predefined type
+    group: IFC
+    options:
+    - CULVERT
+    - FLEXIBLESEGMENT
+    - GUTTER
+    - RIGIDSEGMENT
+    - SPOOL
+    - USERDEFINED
+    - NOTDEFINED
+    description: IFC 4.3 IfcPipeSegmentTypeEnum. Property sets that apply only to some types follow this choice.
+  object_type:
+    type: text
+    default: ''
+    label: Object type (user-defined)
+    group: IFC
+    visible: predefined_type = "USERDEFINED"
+  section:
+    type: choice
+    default: round
+    label: Section
+    group: Section
+    options:
+    - round
+    - square
+    option_labels:
+      round: Round
+      square: Square
+  width:
+    type: length
+    default:
+      value: 0.08
+      status: to_verify
+      note: Illustrative outside diameter or side. Check against maker data and EN 607 / EN 12056-3 (roof drainage).
+    label: Outside diameter / width
+    group: Section
+    limits:
+      min: 0.03
+      max: 0.4
+  wall_thickness:
+    type: length
+    default:
+      value: 0.0015
+      status: to_verify
+      note: Illustrative wall thickness. Check against maker data.
+    label: Wall thickness
+    group: Section
+    limits:
+      min: 0.0005
+      max: 0.02
+  material:
+    type: material
+    default:
+      value: sheet_metal
+      status: illustrative
+      note: Design choice; zinc, aluminium, steel, cast iron and plastic downpipes all exist. Check against maker data.
+    label: Material
+    group: Materials
+    options: materials
+  load_bearing:
+    type: boolean
+    default: false
+    label: Load bearing
+    group: Data
+  Pset_PipeConnectionFlanged:
+    type: property_set
+    default: {}
+    label: Pset_PipeConnectionFlanged
+    group: IFC data
+    properties:
+    - name: FlangeTable
+      measure: IfcLabel
+    - name: FlangeStandard
+      measure: IfcLabel
+    - name: BoreSize
+      measure: IfcPositiveLengthMeasure
+    - name: FlangeDiameter
+      measure: IfcPositiveLengthMeasure
+    - name: FlangeThickness
+      measure: IfcPositiveLengthMeasure
+    - name: NumberOfBoltholes
+      measure: IfcCountMeasure
+    - name: BoltSize
+      measure: IfcPositiveLengthMeasure
+    - name: BoltholePitch
+      measure: IfcPositiveLengthMeasure
+    optional: false
+  Pset_PipeSegmentOccurrence:
+    type: property_set
+    default: {}
+    label: Pset_PipeSegmentOccurrence
+    group: IFC data
+    properties:
+    - name: InteriorRoughnessCoefficient
+      measure: IfcPositiveLengthMeasure
+    - name: Colour
+      measure: IfcLabel
+    - name: Gradient
+      measure: IfcPositiveRatioMeasure
+    - name: InvertElevation
+      measure: IfcLengthMeasure
+    optional: false
+  Pset_PipeSegmentPHistory:
+    type: property_set
+    default: {}
+    label: Pset_PipeSegmentPHistory
+    group: IFC data
+    properties:
+    - name: LeakageCurve
+      measure: IfcTimeSeries
+    - name: FluidFlowLeakage
+      measure: IfcTimeSeries
+    optional: false
+  Pset_PipeSegmentTypeCommon:
+    type: property_set
+    default: {}
+    label: Pset_PipeSegmentTypeCommon
+    group: IFC data
+    properties:
+    - name: Reference
+      measure: IfcIdentifier
+    - name: Status
+      measure: IfcLabel
+      enum:
+      - DEMOLISH
+      - EXISTING
+      - NEW
+      - TEMPORARY
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    - name: WorkingPressure
+      measure: IfcPressureMeasure
+    - name: PressureRange
+      measure: IfcPressureMeasure
+    - name: TemperatureRange
+      measure: IfcThermodynamicTemperatureMeasure
+    - name: NominalDiameter
+      measure: IfcPositiveLengthMeasure
+    - name: InnerDiameter
+      measure: IfcPositiveLengthMeasure
+    - name: OuterDiameter
+      measure: IfcPositiveLengthMeasure
+    - name: Length
+      measure: IfcPositiveLengthMeasure
+    optional: false
+slots:
+  path:
+    type: curve3
+    default:
+    - - 0.0
+      - 0.0
+      - 3.0
+    - - 0.0
+      - 0.0
+      - 0.0
+    rules:
+      open: true
+      min_segment_length: 0.01
+    description: 'Axis of the downpipe: a list of points or lines and arcs, from the top to the bottom. Dimensions in metres.'
+values: {}
+rules:
+  derived:
+    path_length:
+      expr: length(path)
+      note: Length of the true path (lines and arcs).
+    probe: min(0.001, path_length / 2)
+    seg_start:
+      expr: for k in 1..3 return point_at(path, probe)[k] - point_at(path, 0)[k]
+      note: 'A short step along the path from its start: its direction is that of the path at the start (the tangent, for an arc).'
+    seg_end:
+      expr: for k in 1..3 return point_at(path, path_length)[k] - point_at(path, path_length - probe)[k]
+      note: 'A short step along the path to its end: its direction is that of the path at the end.'
+    len_start: sqrt(seg_start[1] ** 2 + seg_start[2] ** 2 + seg_start[3] ** 2)
+    len_end: sqrt(seg_end[1] ** 2 + seg_end[2] ** 2 + seg_end[3] ** 2)
+    p_start: for k in 1..3 return point_at(path, 0)[k]
+    p_end: for k in 1..3 return point_at(path, path_length)[k]
+    length:
+      expr: length(path)
+      note: Length of the true path (lines and arcs).
+    path_is_list:
+      expr: path[1][1] != null
+      note: True for a path given as a list of points, false for a path of lines and arcs.
+    path_is_level:
+      expr: not(path_is_list) and sum(for s in path.segments return if s.line != null and s.line.to[3] = path.start[3] then 0 else if s.arc != null and s.arc.to[3] = path.start[3] and s.arc.through[3] = path.start[3] then 0 else 1) = 0
+      note: 'True for a path of lines and arcs at one height: its plan is the same lines and arcs.'
+    plan_path:
+      expr: 'if path_is_list then (for p in path return [p[1], p[2]]) else if path_is_level then {start: [path.start[1], path.start[2]], segments: for s in path.segments return if s.line != null then {line: {to: [s.line.to[1], s.line.to[2]]}} else {arc: {through: [s.arc.through[1], s.arc.through[2]], to: [s.arc.to[1], s.arc.to[2]]}}} else (for p in divide(path, 64) return [p[1], p[2]])'
+      note: 'The path in plan. A level path of lines and arcs keeps its arcs. A path that rises along an arc is drawn as 64 equal chords of its true length (an arc in a sloping plane is an ellipse in plan, and OPO has no ellipse): the derived plan at high detail is exact.'
+    plan_width: width
+    drop:
+      expr: p_start[3] - p_end[3]
+      note: How far the downpipe runs down, from its start to its end.
+  checks:
+    path_points:
+      expr: path_length > 0
+      severity: error
+      message: The path needs a length.
+    runs_down:
+      expr: drop > 0
+      severity: warning
+      message: 'The downpipe does not run down: its end is not lower than its start.'
+    walls_fit:
+      expr: 2 * wall_thickness < width
+      severity: error
+      message: The wall thickness is too large for the downpipe.
+  rulesets: {}
+recipe:
+  profile:
+    op: difference
+    plane: profile
+    args:
+      a: if section = "round" then circle([0, 0], width / 2) else rectangle([-width / 2, -width / 2], [width / 2, width / 2])
+      b: if section = "round" then circle([0, 0], width / 2 - wall_thickness) else rectangle([-width / 2 + wall_thickness, -width / 2 + wall_thickness], [width / 2 - wall_thickness, width / 2 - wall_thickness])
+    note: Hollow round or square section; the path is the axis.
+  body:
+    op: sweep
+    args:
+      profile: profile
+      path: path
+  axis:
+    op: path3
+    args:
+      points: path
+  plan_band:
+    op: band
+    plane: xy
+    args:
+      path: plan_path
+      left: width / 2
+      right: -width / 2
+  plan_axis:
+    op: polyline
+    plane: xy
+    args:
+      points: plan_path
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_axis
+      class: overhead
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_band
+      class: overhead
+    note: Drawn as overhead outline (members above the plan cut). Where the member is cut by the plan (columns), the derived cut applies.
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: derived
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    derive:
+      from: model.high
+      method: cut_or_project
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+  axis:
+    context: axis
+    lod: all
+    source: authored
+    ifc:
+      context: Axis
+      targetView: GRAPH_VIEW
+    items:
+    - geometry: axis
+      class: annotation
+host:
+  is_host: false
+  level: Placed on a storey; path z relative to the storey elevation.
+handles:
+- slot: path
+  kind: points
+  view:
+  - plan
+  - model
+ports:
+- name: start
+  system_type: RAINWATER
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: width
+  position: p_start
+  direction: for k in 1..3 return -seg_start[k] / len_start
+- name: end
+  system_type: RAINWATER
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: width
+  position: p_end
+  direction: for k in 1..3 return seg_end[k] / len_end
+materials:
+- sheet_metal
+- aluminium
+- steel
+- plastic
+ifc:
+  class: IfcPipeSegment
+  predefinedType: if predefined_type = "USERDEFINED" or predefined_type = "NOTDEFINED" then predefined_type else predefined_type
+  objectType: if predefined_type = "USERDEFINED" then object_type else null
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties: {}
+  quantities:
+    Qto_PipeSegmentBaseQuantities:
+      values:
+        Length: length
+      from_geometry:
+      - GrossCrossSectionArea
+      - NetCrossSectionArea
+      - OuterSurfaceArea
+      - NetWeight
+      - FootPrintArea
+  parameter_pset: OPO_Parameters
