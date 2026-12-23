@@ -1,0 +1,414 @@
+id: "electrical-distribution-board"
+name: "Distribution board"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "M-14"
+description: "Electrical distribution board (consumer unit) on a wall, surface mounted or flush in the wall. The width follows the number of modules in a row and the height the number of rows, so a board is described the way it is bought. A front door, hinged left or right or left out, closes the enclosure; the plan shows the door swing and a service clearance zone in front. Incoming supply leaves at the top and outgoing circuits at the bottom as cable ports. Circuits and devices are not modelled. All sizes are illustrative design values, not maker or norm values; none is cited, and the module width and row pitch are to_verify against the maker data and the module standard. Fire ratings of the enclosure and the wall are not entered. IFC class: IfcElectricDistributionBoard (type CONSUMERUNIT by default)."
+tags:
+  - "electrical"
+  - "distribution board"
+  - "consumer unit"
+template: "IfcElectricDistributionBoard"
+sheet:
+  scope: "Wall mounted distribution board sized by modules per row and rows: surface or flush, door hinged left or right, service clearance in front, cable ports at top and bottom."
+  not_in_scope:
+    - "circuits, devices on the rail, labelling and load calculation"
+    - "floor standing cabinets and switchboards (later)"
+    - "required clearance in front: a project value, no norm value is entered"
+  ifc: "IfcElectricDistributionBoard · CONSUMERUNIT / DISTRIBUTIONBOARD / SWITCHBOARD · IfcDistributionPort (cable)"
+  based_on: "— · IFC. Module width and row pitch are to_verify against maker data."
+  inputs: "Host wall (front face); insertion at the middle of the board on the wall face."
+  parameters: "`mount` surface | flush · `modules_per_row` · `rows` · `door` left | right | none · `mount_height` (underside) · `clearance_front`, `clearance_side` · `symbol_code` · materials of enclosure and door."
+  rules: "Flush board fits in the wall thickness (error) · top below the storey height (warning)."
+  sizes: "All sizes illustrative, to_verify."
+  lod: "Plan: outline (low); with door swing, clearance and code (medium, high) · model: enclosure (low); with trim, door and device cover (medium, high)."
+parameters:
+  mount:
+    type: "choice"
+    default: "surface"
+    label: "Mounting"
+    group: "Placement"
+    options:
+      - "surface"
+      - "flush"
+    option_labels:
+      surface: "On the wall face"
+      flush: "Flush in the wall"
+    description: "A surface board stands on the wall face; a flush board sits in the wall with a trim plate on the face."
+  modules_per_row:
+    type: "integer"
+    default: 12
+    label: "Modules per row"
+    group: "Size"
+    limits:
+      min: 4
+      max: 48
+    description: "Illustrative default, to_verify. The width follows from it and the module width."
+  rows:
+    type: "integer"
+    default: 2
+    label: "Rows"
+    group: "Size"
+    limits:
+      min: 1
+      max: 6
+    description: "Illustrative default, to_verify. The height follows from it and the row pitch."
+  door:
+    type: "choice"
+    default: "left"
+    label: "Door"
+    group: "Door"
+    options:
+      - "left"
+      - "right"
+      - "none"
+    option_labels:
+      left: "Hinged on the left"
+      right: "Hinged on the right"
+      none: "No door"
+    description: "Side of the hinge seen from the front."
+  mount_height:
+    type: "length"
+    default: {value: 1.0, status: to_verify, note: "Illustrative value, not from a norm or a maker; the class template uses the same figure. Check against the project and the accessibility rule set."}
+    label: "Underside above the floor"
+    group: "Placement"
+    limits:
+      min: 0.1
+      max: 2.5
+  clearance_front:
+    type: "length"
+    default: {value: 1.0, status: to_verify, note: "Service clearance in front, a drawing zone. Illustrative, not from a norm; check against the electrical installation rules of the project."}
+    label: "Clearance in front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 3
+    description: "Zone drawn in the plan; 0 switches it off."
+  clearance_side:
+    type: "length"
+    default: {value: 0.1, status: to_verify, note: "Illustrative drawing zone, not from a norm."}
+    label: "Clearance at the sides"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 1
+  cable_size:
+    type: "length"
+    default: {value: 0.02, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Cable connection size"
+    group: "Connections"
+    limits:
+      min: 0.005
+      max: 0.2
+  symbol_code:
+    type: "text"
+    default: "DB"
+    label: "Plan symbol code"
+    group: "Drawing"
+  casing_material:
+    type: "material"
+    default: "steel"
+    label: "Enclosure and trim"
+    group: "Materials"
+    options: "materials"
+  door_material:
+    type: "material"
+    default: "steel"
+    label: "Door and device cover"
+    group: "Materials"
+    options: "materials"
+slots: {}
+values:
+  module_width: {value: 0.0175, status: to_verify, note: "Width of one rail module (17.5 mm is the usual figure). No norm or maker table is entered; check against the maker data."}
+  row_pitch: {value: 0.125, status: to_verify, note: "Height of one row of devices including its cover strip. Illustrative, no maker table entered."}
+  side_margin: {value: 0.05, status: to_verify, note: "Enclosure wall and spare space at each side of the module row. Illustrative drawn size."}
+  top_margin: {value: 0.06, status: to_verify, note: "Space above the first row and below the last row. Illustrative drawn size."}
+  box_depth: {value: 0.1, status: to_verify, note: "Depth of the enclosure behind the door. Illustrative drawn size, no maker table entered."}
+  door_thickness: {value: 0.003, status: to_verify, note: "Thickness of the door leaf. Illustrative drawn size."}
+  trim_depth: {value: 0.005, status: to_verify, note: "Thickness of the trim plate of a flush board. Illustrative drawn size."}
+  trim_margin: {value: 0.02, status: to_verify, note: "How far the trim plate overlaps the enclosure on each side. Illustrative drawn size."}
+  cover_inset: {value: 0.01, status: to_verify, note: "Device cover strips are this much smaller than the module row on each side. Illustrative drawn size."}
+  cover_height: {value: 0.1, status: to_verify, note: "Height of one device cover strip. Illustrative drawn size."}
+  cover_depth: {value: 0.002, status: to_verify, note: "Thickness of the device cover strip behind the door. Illustrative drawn size."}
+  code_text_height: {value: 0.0025, status: to_verify, note: "Height of the symbol code text in the plan. Illustrative drawn size."}
+rules:
+  derived:
+    is_flush: "mount = \"flush\""
+    has_door: "door != \"none\""
+    width: "modules_per_row * module_width + 2 * side_margin"
+    height: "rows * row_pitch + 2 * top_margin"
+    fy:
+      expr: "host.face_front"
+      note: "Front face of the host wall."
+    wall_thickness: "2 * host.face_front"
+    box_y0: "if is_flush then fy - box_depth else fy"
+    box_y1: "if is_flush then fy else fy + box_depth"
+    trim_y1: "if is_flush then fy + trim_depth else box_y1"
+    door_y1: "trim_y1 + door_thickness"
+    z0: "mount_height"
+    z1: "mount_height + height"
+    front_y: "if has_door then door_y1 else trim_y1"
+    hinge_x: "if door = \"right\" then width / 2 else -width / 2"
+    swing_a0: "if door = \"right\" then 90 else 0"
+    swing_a1: "if door = \"right\" then 180 else 90"
+    leaf_tip: "[hinge_x + (if door = \"right\" then -width else width), trim_y1]"
+    open_tip: "[hinge_x, trim_y1 + width]"
+    port_in: "[0, (box_y0 + box_y1) / 2, z1]"
+    port_out: "[0, (box_y0 + box_y1) / 2, z0]"
+  checks:
+    flush_fits_wall:
+      expr: "not(is_flush) or box_depth < wall_thickness"
+      severity: "error"
+      message: "The flush board is deeper than the wall is thick."
+    under_ceiling:
+      expr: "z1 < level.height"
+      severity: "warning"
+      message: "The top of the board is above the storey height."
+    above_floor:
+      expr: "mount_height >= 0"
+      severity: "error"
+      message: "The board is below the floor."
+  rulesets: {}
+recipe:
+  enclosure:
+    op: "box"
+    args:
+      min: "[-width / 2, box_y0, z0]"
+      max: "[width / 2, box_y1, z1]"
+  trim:
+    op: "box"
+    when: "is_flush"
+    args:
+      min: "[-width / 2 - trim_margin, fy, z0 - trim_margin]"
+      max: "[width / 2 + trim_margin, fy + trim_depth, z1 + trim_margin]"
+  door:
+    op: "box"
+    when: "has_door"
+    args:
+      min: "[-width / 2, trim_y1, z0]"
+      max: "[width / 2, door_y1, z1]"
+  rail_covers:
+    op: "for_each"
+    when: "not(has_door)"
+    args:
+      items: "for i in 0..rows - 1 return i"
+      as: "i"
+      do: "box([-width / 2 + side_margin + cover_inset, trim_y1, z1 - top_margin - (i + 1) * row_pitch + (row_pitch - cover_height) / 2], [width / 2 - side_margin - cover_inset, trim_y1 + cover_depth, z1 - top_margin - (i + 1) * row_pitch + (row_pitch - cover_height) / 2 + cover_height])"
+  plan_body:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, box_y0]"
+      max: "[width / 2, front_y]"
+  plan_door_leaf:
+    op: "line"
+    plane: "xy"
+    when: "has_door"
+    args:
+      start: "[hinge_x, trim_y1]"
+      end: "open_tip"
+  plan_swing:
+    op: "arc"
+    plane: "xy"
+    when: "has_door"
+    args:
+      center: "[hinge_x, trim_y1]"
+      radius: "width"
+      start_angle: "swing_a0"
+      end_angle: "swing_a1"
+      segments: "64"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    when: "clearance_front > 0 or clearance_side > 0"
+    args:
+      min: "[-width / 2 - clearance_side, front_y]"
+      max: "[width / 2 + clearance_side, front_y + clearance_front]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, (box_y0 + front_y) / 2]"
+      value: "symbol_code"
+      height: "code_text_height"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "enclosure"
+        material: "casing_material"
+        part: "Enclosure"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "enclosure"
+        material: "casing_material"
+        part: "Enclosure"
+      - geometry: "trim"
+        material: "casing_material"
+        part: "Trim"
+      - geometry: "door"
+        material: "door_material"
+        part: "Door"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "enclosure"
+        material: "casing_material"
+        part: "Enclosure"
+      - geometry: "trim"
+        material: "casing_material"
+        part: "Trim"
+      - geometry: "door"
+        material: "door_material"
+        part: "Door"
+      - geometry: "rail_covers"
+        material: "door_material"
+        part: "Device cover"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_door_leaf"
+        class: "annotation"
+        role: "swing"
+      - geometry: "plan_swing"
+        class: "annotation"
+        role: "swing"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_door_leaf"
+        class: "annotation"
+        role: "swing"
+      - geometry: "plan_swing"
+        class: "annotation"
+        role: "swing"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  hosts:
+    - "IfcWall"
+  inputs:
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+  mounting:
+    surface: "on_face: back of the enclosure on the host wall face, underside at mount_height"
+    flush: "in the wall: enclosure behind the wall face, trim plate on it; the recess in the wall is another object's"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the board on the wall face at floor level; y points away from the wall."
+  clearance: "plan_clearance (annotation zone, used for clash checks; not exported as geometry)"
+handles:
+  - parameter: "mount_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, mount_height]"
+    axis: "z"
+ports:
+  - name: "incoming"
+    system_type: "ELECTRICAL"
+    flow_direction: "SINK"
+    port_type: "CABLE"
+    nominal_size: "cable_size"
+    position: "port_in"
+    direction: "[0, 0, 1]"
+  - name: "outgoing"
+    system_type: "ELECTRICAL"
+    flow_direction: "SOURCE"
+    port_type: "CABLE"
+    nominal_size: "cable_size"
+    position: "port_out"
+    direction: "[0, 0, -1]"
+materials:
+  - "steel"
+ifc:
+  class: "IfcElectricDistributionBoard"
+  predefinedType: "\"CONSUMERUNIT\""
+  parameter_pset: "OPO_Parameters"
