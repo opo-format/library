@@ -1,6 +1,6 @@
 id: "sanitary-wc"
 name: "WC"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "F-01"
@@ -217,12 +217,18 @@ values:
   plate_relief: {value: 0.005, status: illustrative, note: "How far the flush plate stands proud of the wall face; illustrative size."}
   seat_plan_inset: {value: 0.03, status: illustrative, note: "Inset of the drawn seat from the pan outline at the sides and the start; illustrative size."}
   seat_plan_front_inset: {value: 0.02, status: illustrative, note: "Inset of the drawn seat from the front of the pan; illustrative size."}
+  bowl_wall: {value: 0.025, status: to_verify, note: "Thickness of the vitreous china wall of the bowl and the cistern, drawn in section; an illustrative plausible size, to check against maker data."}
+  bowl_base: {value: 0.03, status: to_verify, note: "Least solid under the bowl floor; illustrative, to check against maker data."}
+  bowl_depth: {value: 0.2, status: to_verify, note: "Depth of the bowl below the top of the pan; illustrative, to check against EN 997 and maker data."}
+  outlet_radius: {value: 0.05, status: to_verify, note: "Radius of the outlet through the back of the pan (a 100 mm back outlet is typical); to check against EN 997 and maker data."}
+  seat_rim: {value: 0.04, status: to_verify, note: "Width of the seat ring around its opening; illustrative, to check against maker data."}
 rules:
   derived:
     pan_low: "if mounting = \"floor\" then 0 else pan_bottom"
     seat_start: "if cistern = \"close_coupled\" then cistern_depth else 0.05"
-    cistern_low: "if cistern = \"high_level\" then high_level_bottom else seat_height"
+    cistern_low: "if cistern = \"high_level\" then high_level_bottom else seat_height - seat_thickness"
     frame_top: "flush_plate_height + frame_height_above_plate"
+    bowl_floor: "max(pan_low + bowl_base, seat_height - seat_thickness - bowl_depth)"
   checks:
     pan_under_seat:
       expr: "pan_low < seat_height - seat_thickness"
@@ -237,27 +243,68 @@ rules:
       severity: "error"
       message: "The flush plate does not fit on the frame."
 recipe:
-  pan:
+  pan_solid:
     op: "box"
     args:
       min: "[-pan_width / 2, 0, pan_low]"
       max: "[pan_width / 2, projection, seat_height - seat_thickness]"
-  seat:
+  bowl_cavity:
+    op: "box"
+    args:
+      min: "[-pan_width / 2 + bowl_wall, seat_start, bowl_floor]"
+      max: "[pan_width / 2 - bowl_wall, projection - bowl_wall, seat_height]"
+    note: "The bowl, open at the top under the seat."
+  outlet:
+    op: "cylinder"
+    args:
+      start: "[0, seat_start, bowl_floor + outlet_radius + 0.005]"
+      end: "[0, -0.01, bowl_floor + outlet_radius + 0.005]"
+      radius: "outlet_radius"
+    note: "The outlet from the bowl through the back of the pan."
+  pan:
+    op: "difference"
+    args:
+      a: "[pan_solid]"
+      b: "[bowl_cavity, outlet]"
+  seat_solid:
     op: "box"
     args:
       min: "[-pan_width / 2, seat_start, seat_height - seat_thickness]"
       max: "[pan_width / 2, projection, seat_height]"
+  seat_opening:
+    op: "box"
+    args:
+      min: "[-pan_width / 2 + seat_rim, seat_start + seat_rim, seat_height - seat_thickness - 0.01]"
+      max: "[pan_width / 2 - seat_rim, projection - seat_rim, seat_height + 0.01]"
+  seat:
+    op: "difference"
+    args:
+      a: "[seat_solid]"
+      b: "[seat_opening]"
   lid:
     op: "box"
     args:
       min: "[-pan_width / 2, seat_start, seat_height]"
       max: "[pan_width / 2, projection, seat_height + lid_thickness]"
-  cistern_box:
+  cistern_solid:
     op: "box"
     when: "cistern != \"concealed\""
     args:
       min: "[-pan_width / 2, 0, cistern_low]"
       max: "[pan_width / 2, cistern_depth, cistern_low + cistern_height]"
+  cistern_tank:
+    op: "box"
+    when: "cistern != \"concealed\""
+    args:
+      min: "[-pan_width / 2 + bowl_wall, bowl_wall, cistern_low + bowl_wall]"
+      max: "[pan_width / 2 - bowl_wall, cistern_depth - bowl_wall, cistern_low + cistern_height - bowl_wall]"
+    note: "The water space inside the cistern, closed by the lid."
+  cistern_box:
+    op: "difference"
+    when: "cistern != \"concealed\""
+    args:
+      a: "[cistern_solid]"
+      b: "[cistern_tank]"
   flush_pipe:
     op: "cylinder"
     when: "cistern = \"high_level\""
