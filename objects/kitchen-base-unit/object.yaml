@@ -1,6 +1,6 @@
 id: "kitchen-base-unit"
 name: "Kitchen base unit"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "F-08"
@@ -198,11 +198,22 @@ rules:
       severity: "error"
       message: "The drawer front leaves less than 10 cm for the door below it."
 recipe:
-  carcase_body:
+  carcase_box:
     op: "box"
     args:
       min: "[-width / 2, 0, plinth_height]"
       max: "[width / 2, depth, plinth_height + carcase_height]"
+  carcase_inside:
+    op: "box"
+    args:
+      min: "[-width / 2 + carcase_thickness, -carcase_thickness, plinth_height + carcase_thickness]"
+      max: "[width / 2 - carcase_thickness, depth - carcase_thickness, plinth_height + carcase_height - carcase_thickness]"
+    note: "The inside of the carcase, open at the front and closed by the fronts, so that a section shows panels and not solid timber."
+  carcase_body:
+    op: "difference"
+    args:
+      a: "[carcase_box]"
+      b: "[carcase_inside]"
   plinth_body:
     op: "box"
     args:

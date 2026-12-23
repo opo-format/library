@@ -534,6 +534,22 @@ recipe:
       start: "[0, 0, 0]"
       end: "[0, 0, if floor_makes_last_riser then total_rise - riser else total_rise]"
       radius: "r_in"
+  rail_solid_plan:
+    op: "for_each"
+    plane: "xy"
+    when: "handrail and min(j_cut, treads) > 0"
+    args:
+      items: "[1]"
+      as: "k"
+      do: "band({start: [rail_r * cos(sa), rail_r * sin(sa)], segments: [{arc: {through: [rail_r * cos((sa + sa + turn_sign * min(j_cut, treads) * ta) / 2), rail_r * sin((sa + sa + turn_sign * min(j_cut, treads) * ta) / 2)], to: [rail_r * cos(sa + turn_sign * min(j_cut, treads) * ta), rail_r * sin(sa + turn_sign * min(j_cut, treads) * ta)]}}]}, 0.02, -0.02)"
+    note: "The handrail as a thin outline (two lines) along the steps drawn solid, up to the break line."
+  rail_dash_plan:
+    op: "polyline"
+    plane: "xy"
+    when: "handrail and min(j_cut, treads) < treads"
+    args:
+      points: "for i in 0..24 return [rail_r * cos(sa + turn_sign * min(j_cut, treads) * ta + turn_sign * (turn - min(j_cut, treads) * ta) * i / 24), rail_r * sin(sa + turn_sign * min(j_cut, treads) * ta + turn_sign * (turn - min(j_cut, treads) * ta) * i / 24)]"
+    note: "The handrail past the break line, as one dashed line (detailed plan only)."
   rail_profile:
     op: "circle"
     plane: "xz"
@@ -873,6 +889,8 @@ representations:
       from: "model.medium"
       method: "project"
       cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.001"
+      exclude_parts:
+        - "Handrail"
     overlay:
       - geometry: "treads_above_plan"
         class: "overhead"
@@ -891,6 +909,9 @@ representations:
       - geometry: "step_numbers"
         class: "annotation"
         role: "step_numbers"
+      - geometry: "rail_solid_plan"
+        class: "projected"
+        role: "railing_line"
   plan.high:
     context: "plan"
     lod: "high"
@@ -904,6 +925,8 @@ representations:
       from: "model.high"
       method: "project"
       cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.001"
+      exclude_parts:
+        - "Handrail"
     overlay:
       - geometry: "treads_above_plan"
         class: "overhead"
@@ -922,6 +945,12 @@ representations:
       - geometry: "step_numbers"
         class: "annotation"
         role: "step_numbers"
+      - geometry: "rail_solid_plan"
+        class: "projected"
+        role: "railing_line"
+      - geometry: "rail_dash_plan"
+        class: "overhead"
+        role: "railing_line"
   section:
     context: "section"
     lod: "all"
