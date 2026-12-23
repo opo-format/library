@@ -1,0 +1,249 @@
+id: "site-paving"
+name: "Paving"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "G-07"
+description: "Paved strip along a straight path: a path, a terrace or a drive of the given length and width, built up of a paving unit, a laying course and a sub-base. The paving is one solid with its top at the origin level and its axis along x. The three layers are not separate geometry: each is a hatch in section and a layer solid for quantities, as for slabs (decisions 0028, 0031). The joint pattern of the paving units is only a hatch on the top face in plan (running bond, drawn from the paving material), not geometry. Layer thicknesses and the unit module are illustrative design values, not norm or maker values, so each is to_verify; a paving is designed for the load and the ground."
+tags:
+  - "site"
+  - "paving"
+  - "path"
+  - "pavement"
+template: "IfcPavement"
+sheet:
+  scope: "Straight paved strip with a layer build-up (unit, laying course, sub-base) as one solid: length, width and three layer thicknesses. The joint pattern is a plan hatch only. Made from the IfcPavement class template."
+  not_in_scope:
+    - "paths with bends and curves (several straight objects, or a later boundary-based object)"
+    - "falls, crossfalls and drainage channels"
+    - "edge restraint (use site-kerb), steps and ramps (use stair and ramp objects)"
+    - "individual units, cuts and the setting-out of the joints (hatch only)"
+  ifc: "IfcPavement · RIGID (concrete or stone units) or FLEXIBLE"
+  based_on: "— · IFC. No norm value entered; every size is to_verify."
+  inputs: "Insertion point at the start of the axis, at the top surface; rotation. Path as input like the linear archetype: along x, centred on the axis."
+  parameters: "`length`, `width` · `unit_thickness`, `bedding_thickness`, `base_thickness` · `unit_material`, `bedding_material`, `base_material` · `predefined_type`."
+  sizes: "Defaults 5 m long, 2 m wide; unit 0.08 m, laying course 0.04 m, sub-base 0.15 m: illustrative, to_verify."
+  lod: "Plan: outline with the joint hatch (medium, high), outline (low) · model: one solid (all), layer solids for hatches and quantities (medium, high)."
+parameters:
+  predefined_type:
+    type: "choice"
+    default: "RIGID"
+    label: "Predefined type"
+    group: "IFC"
+    options:
+      - "FLEXIBLE"
+      - "RIGID"
+  length:
+    type: "length"
+    default: {value: 5.0, status: "to_verify", note: "Length of the strip. Illustrative design value, to_verify."}
+    label: "Length"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 200
+  width:
+    type: "length"
+    default: {value: 2.0, status: "to_verify", note: "Width of the strip, centred on the axis. Illustrative design value, to_verify."}
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 50
+  unit_thickness:
+    type: "length"
+    default: {value: 0.08, status: "to_verify", note: "Thickness of the paving units. Illustrative; unit sizes come from the maker or the unit standard, to_verify."}
+    label: "Paving unit thickness"
+    group: "Build-up"
+    limits:
+      min: 0.01
+      max: 0.4
+  bedding_thickness:
+    type: "length"
+    default: {value: 0.04, status: "to_verify", note: "Thickness of the laying course. Illustrative, to_verify."}
+    label: "Laying course thickness"
+    group: "Build-up"
+    limits:
+      min: 0.01
+      max: 0.2
+  base_thickness:
+    type: "length"
+    default: {value: 0.15, status: "to_verify", note: "Thickness of the sub-base. Illustrative; set by the ground and the load, to_verify."}
+    label: "Sub-base thickness"
+    group: "Build-up"
+    limits:
+      min: 0.05
+      max: 1
+  unit_material:
+    type: "material"
+    default: "paving_unit"
+    label: "Paving unit"
+    group: "Materials"
+    options: "materials"
+  bedding_material:
+    type: "material"
+    default: "gravel"
+    label: "Laying course"
+    group: "Materials"
+    options: "materials"
+  base_material:
+    type: "material"
+    default: "gravel"
+    label: "Sub-base"
+    group: "Materials"
+    options: "materials"
+  joint_pattern:
+    type: "material"
+    default: "paving_joint_pattern"
+    label: "Joint pattern (plan hatch only)"
+    group: "Materials"
+    options: "materials"
+    description: "A hatch drawn on the top face in plan: running bond joints of the paving units. It is a drawing pattern, not geometry and not a layer."
+values:
+  unit_module: {value: [0.2, 0.1], status: to_verify, note: "Length and width of one paving unit with its joint, as the running bond hatch of the material draws it; illustrative, set by the maker."}
+rules:
+  derived:
+    layers:
+      expr: "[{material: unit_material, thickness: unit_thickness, function: \"finish\", core: false}, {material: bedding_material, thickness: bedding_thickness, function: \"finish\", core: false}, {material: base_material, thickness: base_thickness, function: \"structure\", core: true}]"
+      note: "The build-up from the top down; layers are hatches and layer solids only."
+    total_thickness:
+      expr: "unit_thickness + bedding_thickness + base_thickness"
+    layer_start:
+      expr: "[0, unit_thickness, unit_thickness + bedding_thickness]"
+      note: "Depth of the top face of each layer below the top of the paving."
+    core_index:
+      expr: "3"
+    gross_area:
+      expr: "length * width"
+recipe:
+  region:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[0, -width / 2]"
+      max: "[length, width / 2]"
+  body:
+    op: "extrude"
+    plane: "xy"
+    args:
+      profile: "region"
+      from: "-total_thickness"
+      to: "0"
+  layer_solids:
+    op: "for_each"
+    plane: "xy"
+    args:
+      items: "layers"
+      as: "layer"
+      index: "i"
+      do: "extrude(region, -layer_start[i] - layer.thickness, -layer_start[i])"
+  edges:
+    op: "boundary_curves"
+    plane: "xy"
+    args:
+      region: "region"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "unit_material"
+        part: "Paving"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "unit_material"
+        part: "Paving"
+      - geometry: "layer_solids"
+        material: "each.material"
+        part: "Layer"
+        role: "layer_solid"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+        material: "unit_material"
+        part: "Paving"
+      - geometry: "layer_solids"
+        material: "each.material"
+        part: "Layer"
+        role: "layer_solid"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "edges"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "region"
+        class: "projected"
+        hatch: "joint_pattern"
+      - geometry: "edges"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "region"
+        class: "projected"
+        hatch: "joint_pattern"
+      - geometry: "edges"
+        class: "projected"
+materials:
+  - "paving_unit"
+  - "paving_joint_pattern"
+  - "gravel"
+ifc:
+  class: "IfcPavement"
+  predefinedType: "predefined_type"
+  parameter_pset: "OPO_Parameters"
+  material_layer_set:
+    layers: "layers"
+    LayerSetDirection: "\"AXIS3\""
+    DirectionSense: "\"NEGATIVE\""
+    OffsetFromReferenceLine: "0"
+    note: "First layer = top."
