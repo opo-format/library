@@ -1,0 +1,223 @@
+id: "site-parking-bay"
+name: "Parking bay"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "G-08"
+description: "Parking bay as a rectangular space (IfcSpace, PARKING) with the marking lines drawn in plan only. The space is a straight-edged box of the bay length and width and a clear height; it is not a solid object and carries no material. The marking lines (the two side lines and an optional end line) are plan annotation: thin strips on the inner edge of the bay with no thickness in 3D. Bays side by side share a side line by leaving the second line out. The bay lies along x with its open end at the start; the vehicle drives in along +x or -x. Every size is an illustrative design value, not a norm or maker value, so each is to_verify; parking dimensions come from national and local rules and from paid standards, none of which was read, and the accessible bay is not given its own sizes."
+tags:
+  - "site"
+  - "parking"
+  - "bay"
+  - "marking"
+template: "IfcSpace"
+sheet:
+  scope: "One parking bay with side and end marking lines (plan only): length, width, clear height and the lines to draw. Made from the IfcSpace class template, predefined type PARKING."
+  not_in_scope:
+    - "bay rows, aisles, turning circles and swept paths (several bays are several objects)"
+    - "accessible bays with a transfer zone (every accessible size comes from paid standards; to_verify, not built)"
+    - "symbols, numbers, wheel stops, charging points and bollards"
+    - "the pavement under the bay (use site-paving)"
+  ifc: "IfcSpace · PARKING"
+  based_on: "— · IFC. No norm value entered; every size is to_verify."
+  inputs: "Insertion point at the middle of the open end of the bay, at the ground; rotation."
+  parameters: "`length`, `width`, `clear_height` · `line_width` · `left_line`, `right_line`, `end_line` · `label`."
+  sizes: "Defaults 5.0 m long, 2.5 m wide, 2.2 m clear height, 0.1 m lines: illustrative, to_verify."
+  lod: "Plan: outline of the space (projected, low) and the outline with the marking lines (annotation, medium, high) · model: the space box."
+parameters:
+  length:
+    type: "length"
+    default: {value: 5.0, status: "to_verify", note: "Length of the bay from the open end to the end line. Illustrative; local rules and paid standards give the sizes, to_verify."}
+    label: "Length"
+    group: "Size"
+    limits:
+      min: 2
+      max: 12
+  width:
+    type: "length"
+    default: {value: 2.5, status: "to_verify", note: "Width of the bay between the centres of its side lines. Illustrative, to_verify."}
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 1.5
+      max: 6
+  clear_height:
+    type: "length"
+    default: {value: 2.2, status: "to_verify", note: "Clear height of the space above the bay. Illustrative, to_verify."}
+    label: "Clear height"
+    group: "Size"
+    limits:
+      min: 1.5
+      max: 6
+  line_width:
+    type: "length"
+    default: {value: 0.1, status: "to_verify", note: "Width of a marking line. Illustrative, to_verify."}
+    label: "Marking line width"
+    group: "Marking"
+    limits:
+      min: 0.02
+      max: 0.3
+  left_line:
+    type: "boolean"
+    default: true
+    label: "Line on the -y side"
+    group: "Marking"
+  right_line:
+    type: "boolean"
+    default: true
+    label: "Line on the +y side"
+    group: "Marking"
+  end_line:
+    type: "boolean"
+    default: true
+    label: "End line"
+    group: "Marking"
+  marking_material:
+    type: "material"
+    default: "road_marking"
+    label: "Marking paint (plan hatch only)"
+    group: "Marking"
+    options: "materials"
+  label:
+    type: "text"
+    default: ""
+    label: "Label"
+    group: "Data"
+    description: "Bay number or use, written to IFC LongName."
+values:
+  min_line_gap: {value: 0.5, status: illustrative, note: "Drawing check only: least width of clear space between the two side lines. No norm value."}
+rules:
+  checks:
+    lines_fit:
+      expr: "width - line_width >= min_line_gap"
+      severity: "error"
+      message: "The bay is too narrow for its marking lines."
+recipe:
+  body:
+    op: "box"
+    args:
+      min: "[0, -width / 2, 0]"
+      max: "[length, width / 2, clear_height]"
+  outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[0, -width / 2]"
+      max: "[length, width / 2]"
+  line_minus:
+    op: "rectangle"
+    plane: "xy"
+    when: "left_line"
+    args:
+      min: "[0, -width / 2 - line_width / 2]"
+      max: "[length + line_width / 2, -width / 2 + line_width / 2]"
+  line_plus:
+    op: "rectangle"
+    plane: "xy"
+    when: "right_line"
+    args:
+      min: "[0, width / 2 - line_width / 2]"
+      max: "[length + line_width / 2, width / 2 + line_width / 2]"
+  line_end:
+    op: "rectangle"
+    plane: "xy"
+    when: "end_line"
+    args:
+      min: "[length - line_width / 2, -width / 2 - line_width / 2]"
+      max: "[length + line_width / 2, width / 2 + line_width / 2]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "body"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "outline"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "outline"
+        class: "projected"
+      - geometry: "line_minus"
+        class: "annotation"
+        hatch: "marking_material"
+      - geometry: "line_plus"
+        class: "annotation"
+        hatch: "marking_material"
+      - geometry: "line_end"
+        class: "annotation"
+        hatch: "marking_material"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "outline"
+        class: "projected"
+      - geometry: "line_minus"
+        class: "annotation"
+        hatch: "marking_material"
+      - geometry: "line_plus"
+        class: "annotation"
+        hatch: "marking_material"
+      - geometry: "line_end"
+        class: "annotation"
+        hatch: "marking_material"
+materials:
+  - "road_marking"
+ifc:
+  class: "IfcSpace"
+  predefinedType: "\"PARKING\""
+  parameter_pset: "OPO_Parameters"
