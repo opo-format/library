@@ -2,6 +2,12 @@
 
 Changes that alter existing files or drawings, newest first. Options that are off by default and new objects are not listed here. Dates are 2026.
 
+## 23 December
+
+- **sanitary-bidet, 3D and section:** the bidet now has a hollow basin and a rim ring, so a section shows china walls and not a solid block. Volume 75 L to 52 L. New sizes are to_verify.
+- **sanitary-wc, 3D and section:** the WC now has a bowl open under the seat, an outlet through the back, a seat ring and a hollow cistern with a lid, so a section shows china walls and not solid blocks; a close-coupled cistern now sits on the pan (it floated 3 cm above it). Volume 104 L to 68 L. New sizes are to_verify.
+- **All six stairs, plan:** the handrail is now drawn as a thin outline (two lines) along the steps up to the break line, also where the rail itself is above the 1.2 m cut, and in the detailed plan (1:50) as one dashed line past the break line. The medium plan shows nothing past the break line. Before: the handrail was missing above the cut on the spiral, curved and winder stairs, and on straight, L and U it showed only in the low-detail plan. Stair plans look different; 3D is unchanged.
+
 ## 22 December
 
 - **All six stairs, plan:** each stair plan is now cut at its own break line (new plan setting `cut_height`), so the solid part ends where the break line is and nothing past it is solid. Before: the plan was cut at the drawing's height (1.2 m) while the break line was drawn elsewhere, which left black bits of the outer edges, posts and winder marks beyond the break line, and a dashed line through the step before it. The curved stair now has a break line, and the spiral stair now has the UP label (setting `arrow_label`), an arrowhead and step numbers like the others. Stair plans look different; 3D is unchanged.
