@@ -2,6 +2,10 @@
 
 Changes that alter existing files or drawings, newest first. Options that are off by default and new objects are not listed here. Dates are 2026.
 
+## 23 December
+
+- **window-casement, round and drawn outlines (0.11.3):** the interior and exterior sill boards, and the notches in the wall for them, are left out when `outline_mode` is `round` or `custom` (both boards were on by default), with a warning that says so. Before: a straight board as wide as the circle lay under it, almost entirely inside the wall (about 7,100 cm³ shared with the wall for a 1.2 m round window). Rectangle and arch windows, and every other window, are unchanged. Set both sill options off to remove the warning.
+
 ## 22 December
 
 - **All six stairs, plan:** each stair plan is now cut at its own break line (new plan setting `cut_height`), so the solid part ends where the break line is and nothing past it is solid. Before: the plan was cut at the drawing's height (1.2 m) while the break line was drawn elsewhere, which left black bits of the outer edges, posts and winder marks beyond the break line, and a dashed line through the step before it. The curved stair now has a break line, and the spiral stair now has the UP label (setting `arrow_label`), an arrowhead and step numbers like the others. Stair plans look different; 3D is unchanged.
