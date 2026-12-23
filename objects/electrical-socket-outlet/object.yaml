@@ -52,6 +52,20 @@ parameters:
       iec_60884: "IEC 60884 (plugs and socket-outlets)"
       data_rj45: "Data, RJ45"
     description: "Data only: it does not change the geometry, and no socket face is drawn. Europe uses EN and IEC standards only (decision 0009); national plug types are not entered. Which part of IEC 60884 applies, and the data connector standard, are to_verify."
+  face_insert:
+    type: "choice"
+    default: "none"
+    label: "Face insert (data and TV)"
+    group: "Type"
+    options:
+      - "none"
+      - "data_jack"
+      - "tv_coax"
+    option_labels:
+      none: "None (plate only)"
+      data_jack: "Data jack, one per gang"
+      tv_coax: "TV coaxial socket, one per gang"
+    description: "Draws a simple solid on the plate face for each gang: a rectangular data jack housing or a round TV (coaxial) connector. None, the default, draws the plate alone, as before. The jack and connector sizes are illustrative (values.jack_width and the other jack values), not maker or norm values, and to_verify."
   mount:
     type: "choice"
     default: "wall"
@@ -185,6 +199,10 @@ values:
   eu_plate_size: {value: 0.086, status: to_verify, note: "Side of the typical European 86 mm square plate (width and height). Check against the industry size or a maker table; none is entered."}
   us_plate_w: {value: 0.0699, status: to_verify, note: "Width of a US single gang plate, 2¾ in. Check against the US industry size; none is entered."}
   us_plate_h: {value: 0.1143, status: to_verify, note: "Height of a US single gang plate, 4½ in. Check against the US industry size; none is entered."}
+  jack_width: {value: 0.0145, status: to_verify, note: "Width of the data jack housing drawn on the plate. Illustrative, not from a norm or a maker; check against the maker's data."}
+  jack_height: {value: 0.0125, status: to_verify, note: "Height of the data jack housing drawn on the plate. Illustrative, not from a norm or a maker; check against the maker's data."}
+  jack_proud: {value: 0.006, status: to_verify, note: "How far the jack housing or the TV connector stands proud of the plate face. Illustrative, not from a norm or a maker."}
+  coax_radius: {value: 0.0075, status: to_verify, note: "Radius of the round TV (coaxial) connector drawn on the plate. Illustrative, not from a norm or a maker; check against the maker's data."}
 provenance:
   "parameters.plate_preset.options.eu_86":
     {status: to_verify, note: "Typical European 86 mm square plate; the size is the constant values.eu_plate_size. Check against the industry size."}
@@ -211,6 +229,11 @@ rules:
       expr: "if is_wall then [-total_w / 2 + 0.005, fy - depth, mount_height - plate_h / 2 + 0.005] else [-total_w / 2 + 0.005, -plate_h / 2 + 0.005, -depth]"
     box_max:
       expr: "if is_wall then [total_w / 2 - 0.005, fy, mount_height + plate_h / 2 - 0.005] else [total_w / 2 - 0.005, plate_h / 2 - 0.005, 0]"
+    gang_xs:
+      expr: "for i in 0..gangs - 1 return -total_w / 2 + plate_w / 2 + i * gang_pitch"
+      note: "Centre of each gang along the plate."
+    insert_z: "if is_wall then mount_height else 0"
+    face_y: "if is_wall then fy + plate_thickness else 0"
     plan_d: "if is_wall then plate_thickness else plate_h"
     plan_y0: "if is_wall then fy else -plate_h / 2"
     port_at:
@@ -250,6 +273,20 @@ recipe:
     args:
       min: "box_min"
       max: "box_max"
+  insert_data:
+    op: "for_each"
+    when: "face_insert = \"data_jack\""
+    args:
+      items: "gang_xs"
+      as: "c"
+      do: "if is_wall then box([c - jack_width / 2, face_y, mount_height - jack_height / 2], [c + jack_width / 2, face_y + jack_proud, mount_height + jack_height / 2]) else box([c - jack_width / 2, -jack_height / 2, plate_thickness], [c + jack_width / 2, jack_height / 2, plate_thickness + jack_proud])"
+  insert_tv:
+    op: "for_each"
+    when: "face_insert = \"tv_coax\""
+    args:
+      items: "gang_xs"
+      as: "c"
+      do: "if is_wall then cylinder([c, face_y, mount_height], [c, face_y + jack_proud, mount_height], coax_radius) else cylinder([c, 0, plate_thickness], [c, 0, plate_thickness + jack_proud], coax_radius)"
   plan_body:
     op: "rectangle"
     plane: "xy"
@@ -299,6 +336,12 @@ representations:
       - geometry: "plate"
         material: "casing_material"
         part: "Plate"
+      - geometry: "insert_data"
+        material: "casing_material"
+        part: "Insert"
+      - geometry: "insert_tv"
+        material: "casing_material"
+        part: "Insert"
   model.high:
     context: "model"
     lod: "high"
@@ -312,6 +355,12 @@ representations:
       - geometry: "plate"
         material: "casing_material"
         part: "Plate"
+      - geometry: "insert_data"
+        material: "casing_material"
+        part: "Insert"
+      - geometry: "insert_tv"
+        material: "casing_material"
+        part: "Insert"
       - geometry: "back_box"
         material: "casing_material"
         part: "Back box"
