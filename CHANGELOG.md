@@ -2,6 +2,9 @@
 
 Changes that alter existing files or drawings, newest first. Options that are off by default and new objects are not listed here. Dates are 2026.
 
+## 23 December
+
+- **sanitary-bidet, 3D and section:** the bidet now has a hollow basin and a rim ring, so a section shows china walls and not a solid block. Volume 75 L to 52 L. New sizes are to_verify.
 ## 22 December
 
 - **All six stairs, plan:** each stair plan is now cut at its own break line (new plan setting `cut_height`), so the solid part ends where the break line is and nothing past it is solid. Before: the plan was cut at the drawing's height (1.2 m) while the break line was drawn elsewhere, which left black bits of the outer edges, posts and winder marks beyond the break line, and a dashed line through the step before it. The curved stair now has a break line, and the spiral stair now has the UP label (setting `arrow_label`), an arrowhead and step numbers like the others. Stair plans look different; 3D is unchanged.
