@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P3"
 catalogue_id: "M-05"
-description: "Sprinkler head in four kinds: pendent, upright, sidewall and concealed. A short threaded body, glass bulb and deflector, with the water connection as a port; the plan shows the RCP symbol and an optional coverage circle. Coverage radius, K-factor and temperature rating are stored as data only; hydraulic design and spacing are not checked. Sizes and values are illustrative defaults, not maker or norm values; none is cited."
+description: "Sprinkler head in four kinds: pendent, upright, sidewall and concealed. A short threaded body, glass bulb and deflector, with the water connection as a port; the plan shows the RCP symbol and an optional coverage circle. Coverage radius, K-factor and temperature rating are stored as data only; hydraulic design and spacing are not checked. Sizes and values are illustrative defaults, not maker or norm values; none is cited. The reflected ceiling plan (`rcp`) draws a small circle with a cross for pendent, upright and concealed heads; a sidewall head is not in the ceiling and draws nothing there. The head is only a few centimetres across, so at scales smaller than 1:50 the symbol is drawn at least a nominal size (`rcp_min_size_low`, `rcp_min_size_medium`) to stay readable on paper; the detailed representation draws the true size. Reflected ceiling plan symbols follow common drawing practice and are not checked against a standard (EN ISO 7519 / office standard); to_verify."
 tags:
   - "fire protection"
   - "sprinkler"
@@ -173,6 +173,8 @@ values:
   bulb_radius: {value: 0.003, status: illustrative, note: "Radius of the glass bulb or fusible link between body and deflector; illustrative drawn size, no maker table entered."}
   label_gap: {value: 0.04, status: illustrative, note: "Gap between the symbol and the plan text above it; illustrative drawn size, no maker table entered."}
   code_text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code text in the plan; illustrative drawing size."}
+  rcp_min_size_low: {value: 0.7, status: to_verify, note: "Smallest drawn symbol size (diameter or side) in the reflected ceiling plan at 1:200 and smaller scales (about 3.5 mm on paper at 1:200); a drawing-practice choice, check against the office standard. Larger objects keep their true size."}
+  rcp_min_size_medium: {value: 0.3, status: to_verify, note: "Smallest drawn symbol size (diameter or side) in the reflected ceiling plan from 1:200 to 1:50 (about 3 mm on paper at 1:100); a drawing-practice choice, check against the office standard. Larger objects keep their true size."}
 rules:
   derived:
     underside:
@@ -347,6 +349,69 @@ recipe:
       at: "[0, if kind = \"sidewall\" then fy + s3 + label_gap else deflector_diameter / 2 + label_gap]"
       value: "symbol_code"
       height: "code_text_height"
+  rcp_low_outline:
+    op: "circle"
+    plane: "xy"
+    when: "kind != \"sidewall\""
+    args:
+      center: "[0, 0]"
+      radius: "(max(if kind = \"concealed\" then cover_diameter else deflector_diameter, rcp_min_size_low)) / 2"
+  rcp_low_cross_x:
+    op: "line"
+    plane: "xy"
+    when: "kind != \"sidewall\""
+    args:
+      start: "[-(max(if kind = \"concealed\" then cover_diameter else deflector_diameter, rcp_min_size_low)) / 2, 0]"
+      end: "[(max(if kind = \"concealed\" then cover_diameter else deflector_diameter, rcp_min_size_low)) / 2, 0]"
+  rcp_low_cross_y:
+    op: "line"
+    plane: "xy"
+    when: "kind != \"sidewall\""
+    args:
+      start: "[0, -(max(if kind = \"concealed\" then cover_diameter else deflector_diameter, rcp_min_size_low)) / 2]"
+      end: "[0, (max(if kind = \"concealed\" then cover_diameter else deflector_diameter, rcp_min_size_low)) / 2]"
+  rcp_medium_outline:
+    op: "circle"
+    plane: "xy"
+    when: "kind != \"sidewall\""
+    args:
+      center: "[0, 0]"
+      radius: "(max(if kind = \"concealed\" then cover_diameter else deflector_diameter, rcp_min_size_medium)) / 2"
+  rcp_medium_cross_x:
+    op: "line"
+    plane: "xy"
+    when: "kind != \"sidewall\""
+    args:
+      start: "[-(max(if kind = \"concealed\" then cover_diameter else deflector_diameter, rcp_min_size_medium)) / 2, 0]"
+      end: "[(max(if kind = \"concealed\" then cover_diameter else deflector_diameter, rcp_min_size_medium)) / 2, 0]"
+  rcp_medium_cross_y:
+    op: "line"
+    plane: "xy"
+    when: "kind != \"sidewall\""
+    args:
+      start: "[0, -(max(if kind = \"concealed\" then cover_diameter else deflector_diameter, rcp_min_size_medium)) / 2]"
+      end: "[0, (max(if kind = \"concealed\" then cover_diameter else deflector_diameter, rcp_min_size_medium)) / 2]"
+  rcp_high_outline:
+    op: "circle"
+    plane: "xy"
+    when: "kind != \"sidewall\""
+    args:
+      center: "[0, 0]"
+      radius: "(if kind = \"concealed\" then cover_diameter else deflector_diameter) / 2"
+  rcp_high_cross_x:
+    op: "line"
+    plane: "xy"
+    when: "kind != \"sidewall\""
+    args:
+      start: "[-(if kind = \"concealed\" then cover_diameter else deflector_diameter) / 2, 0]"
+      end: "[(if kind = \"concealed\" then cover_diameter else deflector_diameter) / 2, 0]"
+  rcp_high_cross_y:
+    op: "line"
+    plane: "xy"
+    when: "kind != \"sidewall\""
+    args:
+      start: "[0, -(if kind = \"concealed\" then cover_diameter else deflector_diameter) / 2]"
+      end: "[0, (if kind = \"concealed\" then cover_diameter else deflector_diameter) / 2]"
 representations:
   model.low:
     context: "model"
@@ -548,6 +613,55 @@ representations:
       - geometry: "plan_coverage"
         class: "annotation"
       - geometry: "plan_code"
+        class: "annotation"
+  rcp.low:
+    context: "rcp"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "rcp_low_outline"
+        class: "projected"
+      - geometry: "rcp_low_cross_x"
+        class: "annotation"
+      - geometry: "rcp_low_cross_y"
+        class: "annotation"
+  rcp.medium:
+    context: "rcp"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "rcp_medium_outline"
+        class: "projected"
+      - geometry: "rcp_medium_cross_x"
+        class: "annotation"
+      - geometry: "rcp_medium_cross_y"
+        class: "annotation"
+  rcp.high:
+    context: "rcp"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "rcp_high_outline"
+        class: "projected"
+      - geometry: "rcp_high_cross_x"
+        class: "annotation"
+      - geometry: "rcp_high_cross_y"
         class: "annotation"
   elevation:
     context: "elevation"
