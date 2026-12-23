@@ -1,6 +1,6 @@
 id: "site-parking-bay"
 name: "Parking bay"
-version: "0.1.0"
+version: "0.2.0"
 status: "draft"
 priority: "P3"
 catalogue_id: "G-08"
@@ -220,4 +220,15 @@ materials:
 ifc:
   class: "IfcSpace"
   predefinedType: "\"PARKING\""
+  quantities:
+    Qto_SpaceBaseQuantities:
+      values:
+        Height: "clear_height"
+        GrossFloorArea: "length * width"
+        NetFloorArea: "length * width"
+        GrossPerimeter: "2 * (length + width)"
+        NetPerimeter: "2 * (length + width)"
+      from_geometry:
+        - GrossVolume
+        - NetVolume
   parameter_pset: "OPO_Parameters"

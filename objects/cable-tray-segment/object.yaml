@@ -1,0 +1,457 @@
+id: cable-tray-segment
+name: Cable tray segment
+version: 0.1.0
+status: draft
+priority: P3
+description: 'Straight open cable tray, a channel with the open side up, swept along a path, with a cable carrier port at each end (start and end). The path is the middle of the width and of the side height. Sizes and sheet thickness are illustrative defaults, not maker or norm values; none is cited, so every size is to_verify. Fittings (bend, tee, reducer, riser) are separate objects that meet its ends: the port position and direction of one are the port position and the opposite direction of the other.'
+tags:
+- cable tray
+- cable carrier
+- segment
+- electrical
+template: IfcCableCarrierSegment
+sheet:
+  scope: 'Cable tray run piece between fittings: open channel along a path (horizontal, sloping or vertical), plan single line at small scales and double line with centre line at larger ones, dashed above the plan cut. Made from the IfcCableCarrierSegment class (CABLETRAYSEGMENT).'
+  not_in_scope:
+  - perforations, ladder rungs, lids, dividers and covers
+  - brackets and supports
+  - load tables and sizing
+  - routing (an application snaps fittings to tray ends; OPO does not route)
+  ifc: IfcCableCarrierSegment · CABLETRAYSEGMENT
+  based_on: — · IFC.
+  inputs: Path (start and end point, metres, heights relative to the storey).
+  parameters: '`width` · `height` · `wall_thickness` · `material` · the path.'
+  rules: The path needs a length (error) · the sheet fits the tray (error).
+  open_questions:
+  - Width, side height and sheet thickness are illustrative, to_verify against maker data.
+  lod: 'Plan: single line (low), double line (medium), double line and centre line (high); dashed above the cut, solid below it, cut where the cut passes through · 3D: open channel.'
+parameters:
+  predefined_type:
+    type: choice
+    default: CABLETRAYSEGMENT
+    label: Predefined type
+    group: IFC
+    options:
+    - CABLETRAYSEGMENT
+    - USERDEFINED
+    - NOTDEFINED
+    description: IFC 4.3 IfcCableCarrierSegmentTypeEnum value. This object models one form; other values are for the data only.
+  object_type:
+    type: text
+    default: ''
+    label: Object type (user-defined)
+    group: IFC
+    visible: predefined_type = "USERDEFINED"
+  width:
+    type: length
+    default:
+      value: 0.3
+      status: to_verify
+      note: Illustrative outside width of the tray. Check against maker data.
+    label: Width
+    group: Section
+    limits:
+      min: 0.05
+      max: 1.5
+  height:
+    type: length
+    default:
+      value: 0.06
+      status: to_verify
+      note: Illustrative height of the sides. Check against maker data.
+    label: Side height
+    group: Section
+    limits:
+      min: 0.02
+      max: 0.3
+  wall_thickness:
+    type: length
+    default:
+      value: 0.0015
+      status: to_verify
+      note: Illustrative sheet thickness. Check against maker data.
+    label: Sheet thickness
+    group: Section
+    limits:
+      min: 0.0005
+      max: 0.01
+  material:
+    type: material
+    default:
+      value: steel
+      status: illustrative
+      note: Design choice; steel, aluminium and plastic trays exist. Check against maker data.
+    label: Material
+    group: Materials
+    options: materials
+  roll:
+    type: angle
+    default: 0.0
+    label: Rotation about the axis
+    group: Placement
+    description: 'Turns the channel about the path. Zero keeps the open side up on a path that is not vertical. A vertical path that runs up from a cable tray riser (up) needs 180 to meet its open side; one that runs down from a riser (down) needs 0 (checked in IFC: the end faces coincide).'
+    limits:
+      min: -180
+      max: 180
+  Pset_CableCarrierSegmentTypeCommon:
+    type: property_set
+    default: {}
+    label: Pset_CableCarrierSegmentTypeCommon
+    group: IFC data
+    properties:
+    - name: Reference
+      measure: IfcIdentifier
+    - name: Status
+      measure: IfcLabel
+      enum:
+      - DEMOLISH
+      - EXISTING
+      - NEW
+      - TEMPORARY
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    optional: false
+  Pset_RailwayCableCarrier:
+    type: property_set
+    default: {}
+    label: Pset_RailwayCableCarrier
+    group: IFC data
+    properties:
+    - name: NumberOfCrossedTracks
+      measure: IfcCountMeasure
+    optional: false
+slots:
+  path:
+    type: curve3
+    default:
+    - - 0.0
+      - 0.0
+      - 2.6
+    - - 3.0
+      - 0.0
+      - 2.6
+    rules:
+      open: true
+      min_segment_length: 0.01
+    description: 'Axis of the segment: a list of points or lines and arcs, from its start to its end. Dimensions in metres, heights relative to the storey.'
+values:
+  plan_min:
+    value: 0.001
+    status: illustrative
+    note: A path shorter than this in plan counts as vertical (m).
+  over:
+    value: 0.001
+    status: illustrative
+    note: 'Cutter overshoot: the void cutter reaches this far past the outer faces so that no cut face coincides with an outer face.'
+rules:
+  derived:
+    size_h: height
+    wall: wall_thickness
+    path_length:
+      expr: length(path)
+      note: Length of the true path (lines and arcs).
+    probe: min(0.001, path_length / 2)
+    seg_start:
+      expr: for k in 1..3 return point_at(path, probe)[k] - point_at(path, 0)[k]
+      note: 'A short step along the path from its start: its direction there.'
+    seg_end:
+      expr: for k in 1..3 return point_at(path, path_length)[k] - point_at(path, path_length - probe)[k]
+      note: 'A short step along the path to its end: its direction there.'
+    len_start: sqrt(seg_start[1] ** 2 + seg_start[2] ** 2 + seg_start[3] ** 2)
+    len_end: sqrt(seg_end[1] ** 2 + seg_end[2] ** 2 + seg_end[3] ** 2)
+    p_start: for k in 1..3 return point_at(path, 0)[k]
+    p_end: for k in 1..3 return point_at(path, path_length)[k]
+    axis_length:
+      expr: length(path)
+      note: Length of the true path.
+    path_is_list:
+      expr: path[1][1] != null
+      note: True for a path given as a list of points, false for a path of lines and arcs.
+    path_is_level:
+      expr: not(path_is_list) and sum(for s in path.segments return if s.line != null and s.line.to[3] = path.start[3] then 0 else if s.arc != null and s.arc.to[3] = path.start[3] and s.arc.through[3] = path.start[3] then 0 else 1) = 0
+      note: True for a path of lines and arcs at one height.
+    plan_path:
+      expr: 'if path_is_list then (for p in path return [p[1], p[2]]) else if path_is_level then {start: [path.start[1], path.start[2]], segments: for s in path.segments return if s.line != null then {line: {to: [s.line.to[1], s.line.to[2]]}} else {arc: {through: [s.arc.through[1], s.arc.through[2]], to: [s.arc.to[1], s.arc.to[2]]}}} else (for p in divide(path, 64) return [p[1], p[2]])'
+      note: The path in plan; a path that rises along an arc is drawn as 64 equal chords of its true length.
+    plan_length:
+      expr: length(plan_path)
+      note: Length of the path in plan. Zero for a vertical segment.
+    is_vertical:
+      expr: plan_length < plan_min
+      note: 'The path runs straight up or down: plan shows the section instead of a line.'
+    z_lo: min(for p in divide(path, 16) return p[3]) - height / 2
+    z_hi: max(for p in divide(path, 16) return p[3]) + height / 2
+    above_cut:
+      expr: z_lo > view.cut_height
+      note: 'The whole segment is above the plan cut: drawn dashed (overhead).'
+    below_cut:
+      expr: z_hi < view.cut_height
+      note: 'The whole segment is below the plan cut: drawn as seen from above (projected).'
+    across_cut:
+      expr: not(above_cut) and not(below_cut)
+      note: 'The plan cut passes through the segment: drawn as cut.'
+  checks:
+    walls_fit:
+      expr: 2 * wall_thickness < width and 2 * wall_thickness < height
+      severity: error
+      message: The sheet thickness is too large for the tray.
+    path_points:
+      expr: path_length > 0
+      severity: error
+      message: The path needs a length.
+  rulesets: {}
+recipe:
+  profile:
+    op: difference
+    plane: profile
+    args:
+      a: rectangle([-width / 2, -height / 2], [width / 2, height / 2])
+      b: rectangle([-width / 2 + wall, -height / 2 + wall], [width / 2 - wall, height / 2 + over])
+    note: 'Open channel: floor and two sides; the open side is up. The path is the middle of the width and of the side height.'
+  body:
+    op: sweep
+    args:
+      profile: profile
+      path: path
+      roll: roll
+  axis:
+    op: path3
+    args:
+      points: path
+  plan_band_o:
+    op: band
+    plane: xy
+    args:
+      path: plan_path
+      left: width / 2
+      right: -width / 2
+    when: above_cut and not(is_vertical)
+  plan_band_c:
+    op: band
+    plane: xy
+    args:
+      path: plan_path
+      left: width / 2
+      right: -width / 2
+    when: across_cut and not(is_vertical)
+  plan_band_p:
+    op: band
+    plane: xy
+    args:
+      path: plan_path
+      left: width / 2
+      right: -width / 2
+    when: below_cut and not(is_vertical)
+  plan_axis_o:
+    op: polyline
+    plane: xy
+    args:
+      points: plan_path
+    when: above_cut and not(is_vertical)
+  plan_axis_c:
+    op: polyline
+    plane: xy
+    args:
+      points: plan_path
+    when: across_cut and not(is_vertical)
+  plan_axis_p:
+    op: polyline
+    plane: xy
+    args:
+      points: plan_path
+    when: below_cut and not(is_vertical)
+  plan_end_o:
+    op: difference
+    plane: xy
+    args:
+      a: rectangle([p_start[1] - width / 2, p_start[2] - height / 2], [p_start[1] + width / 2, p_start[2] + height / 2])
+      b: rectangle([p_start[1] - width / 2 + wall, p_start[2] - height / 2 + wall], [p_start[1] + width / 2 - wall, p_start[2] + height / 2])
+    when: above_cut and is_vertical
+  plan_end_c:
+    op: difference
+    plane: xy
+    args:
+      a: rectangle([p_start[1] - width / 2, p_start[2] - height / 2], [p_start[1] + width / 2, p_start[2] + height / 2])
+      b: rectangle([p_start[1] - width / 2 + wall, p_start[2] - height / 2 + wall], [p_start[1] + width / 2 - wall, p_start[2] + height / 2])
+    when: across_cut and is_vertical
+  plan_end_p:
+    op: difference
+    plane: xy
+    args:
+      a: rectangle([p_start[1] - width / 2, p_start[2] - height / 2], [p_start[1] + width / 2, p_start[2] + height / 2])
+      b: rectangle([p_start[1] - width / 2 + wall, p_start[2] - height / 2 + wall], [p_start[1] + width / 2 - wall, p_start[2] + height / 2])
+    when: below_cut and is_vertical
+  plan_centre:
+    op: polyline
+    plane: xy
+    when: not(is_vertical)
+    args:
+      points: plan_path
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_axis_o
+      class: overhead
+    - geometry: plan_axis_c
+      class: cut
+    - geometry: plan_axis_p
+      class: projected
+    - geometry: plan_end_o
+      class: overhead
+    - geometry: plan_end_c
+      class: cut
+    - geometry: plan_end_p
+      class: projected
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_band_o
+      class: overhead
+    - geometry: plan_band_c
+      class: cut
+    - geometry: plan_band_p
+      class: projected
+    - geometry: plan_end_o
+      class: overhead
+    - geometry: plan_end_c
+      class: cut
+    - geometry: plan_end_p
+      class: projected
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_band_o
+      class: overhead
+    - geometry: plan_band_c
+      class: cut
+    - geometry: plan_band_p
+      class: projected
+    - geometry: plan_end_o
+      class: overhead
+    - geometry: plan_end_c
+      class: cut
+    - geometry: plan_end_p
+      class: projected
+    - geometry: plan_centre
+      class: annotation
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+  axis:
+    context: axis
+    lod: all
+    source: authored
+    ifc:
+      context: Axis
+      targetView: GRAPH_VIEW
+    items:
+    - geometry: axis
+      class: annotation
+host:
+  is_host: false
+  level: Placed on a storey; heights are relative to the storey elevation.
+handles:
+- slot: path
+  kind: points
+  view:
+  - plan
+  - model
+ports:
+- name: start
+  system_type: ELECTRICAL
+  flow_direction: SOURCEANDSINK
+  port_type: CABLECARRIER
+  nominal_size: width
+  position: p_start
+  direction: for k in 1..3 return -seg_start[k] / len_start
+- name: end
+  system_type: ELECTRICAL
+  flow_direction: SOURCEANDSINK
+  port_type: CABLECARRIER
+  nominal_size: width
+  position: p_end
+  direction: for k in 1..3 return seg_end[k] / len_end
+materials:
+- steel
+- aluminium
+- plastic
+ifc:
+  class: IfcCableCarrierSegment
+  predefinedType: predefined_type
+  objectType: if predefined_type = "USERDEFINED" then object_type else null
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties: {}
+  quantities:
+    Qto_CableCarrierSegmentBaseQuantities:
+      values: {}
+      from_geometry:
+      - OuterSurfaceArea
+  parameter_pset: OPO_Parameters
