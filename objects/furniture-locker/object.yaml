@@ -1,0 +1,304 @@
+id: "furniture-locker"
+name: "Locker bank"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "E-09"
+description: "Bank of lockers: a number of columns side by side, each with one to six doors one above the other, on a plinth. The doors are drawn as thin leaves in front of the carcase with a gap between them; handles, locks, vents and the inside are not drawn. The plan shows the outline, the door fronts and a use zone in front (to open the doors and stand). Sizes are illustrative design values, not maker or norm values; none is cited, and the sizes are to_verify against maker data and the cloakroom and workplace rules of the project. IFC class: IfcFurniture with the predefined type USERDEFINED (object type LOCKER)."
+tags:
+  - "furniture"
+  - "locker"
+  - "storage"
+template: "IfcFurniture"
+sheet:
+  scope: "Straight bank of lockers: columns, doors per column, plinth, use zone in front."
+  not_in_scope:
+    - "benches, hooks, shelves and handles inside or on the lockers"
+    - "corner and sloping-top banks (later)"
+    - "required size of a locker or of the use zone: a project value, no norm value is entered"
+  ifc: "IfcFurniture · USERDEFINED (LOCKER)"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the middle of the front edge (the user side); rotation."
+  parameters: "`columns` · `tiers` (doors per column) · `column_width`, `depth`, `height` · `plinth_height` · `clearance_front` · materials of body and doors."
+  sizes: "Defaults 3 columns of 0.3 m, 0.5 m deep, 1.8 m high: illustrative, to_verify."
+  lod: "Plan: outline (low); with door fronts, use zone and code (medium, high) · model: carcase (low); with plinth and doors (medium, high)."
+parameters:
+  columns:
+    type: "integer"
+    default: 3
+    label: "Columns"
+    group: "Size"
+    limits:
+      min: 1
+      max: 12
+  tiers:
+    type: "integer"
+    default: 2
+    label: "Doors per column"
+    group: "Size"
+    limits:
+      min: 1
+      max: 6
+  column_width:
+    type: "length"
+    default: {value: 0.3, status: to_verify, note: "Illustrative default, not from a norm or a maker; check against maker data."}
+    label: "Width of a column"
+    group: "Size"
+    limits:
+      min: 0.2
+      max: 0.6
+  depth:
+    type: "length"
+    default: {value: 0.5, status: to_verify, note: "Illustrative default, not from a norm or a maker; check against maker data."}
+    label: "Depth"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 0.8
+  height:
+    type: "length"
+    default: {value: 1.8, status: to_verify, note: "Illustrative default, not from a norm or a maker; check against maker data."}
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.6
+      max: 2.4
+  plinth_height:
+    type: "length"
+    default: {value: 0.1, status: to_verify, note: "Illustrative default, not from a norm or a maker."}
+    label: "Plinth height"
+    group: "Size"
+    limits:
+      min: 0
+      max: 0.3
+    description: "0 puts the carcase on the floor."
+  clearance_front:
+    type: "length"
+    default: {value: 0.9, status: to_verify, note: "Use zone drawn in front of the doors. Illustrative, not from a norm; check against the project."}
+    label: "Use zone in front"
+    group: "Clearance"
+    limits:
+      min: 0
+      max: 3
+    description: "Drawn in the plan; 0 switches it off."
+  symbol_code:
+    type: "text"
+    default: "LK"
+    label: "Plan symbol code"
+    group: "Drawing"
+  body_material:
+    type: "material"
+    default: "steel"
+    label: "Carcase and plinth"
+    group: "Materials"
+    options: "materials"
+  door_material:
+    type: "material"
+    default: "steel"
+    label: "Doors"
+    group: "Materials"
+    options: "materials"
+slots: {}
+values:
+  door_thickness: {value: 0.02, status: to_verify, note: "Thickness of a door leaf drawn in front of the carcase. Illustrative drawn size."}
+  door_gap: {value: 0.003, status: to_verify, note: "Gap between neighbouring doors and to the carcase edge. Illustrative drawn size."}
+  plinth_setback: {value: 0.03, status: to_verify, note: "How far the plinth is set back from the front of the carcase. Illustrative drawn size."}
+  code_text_height: {value: 0.0025, status: to_verify, note: "Height of the symbol code text in the plan. Illustrative drawn size."}
+rules:
+  derived:
+    width: "columns * column_width"
+    body_y0: "door_thickness"
+    cell_h: "(height - plinth_height) / tiers"
+    cells: "for i in 0..columns * tiers - 1 return [floor(i / tiers), i - floor(i / tiers) * tiers]"
+  checks:
+    plinth_below_height:
+      expr: "plinth_height < height"
+      severity: "error"
+      message: "The plinth is as high as the lockers."
+    door_thicker_than_depth:
+      expr: "door_thickness < depth"
+      severity: "error"
+      message: "The doors are as thick as the lockers are deep."
+  rulesets: {}
+recipe:
+  carcase:
+    op: "box"
+    args:
+      min: "[-width / 2, body_y0, plinth_height]"
+      max: "[width / 2, depth, height]"
+  plinth:
+    op: "box"
+    when: "plinth_height > 0"
+    args:
+      min: "[-width / 2, body_y0 + plinth_setback, 0]"
+      max: "[width / 2, depth, plinth_height]"
+  doors:
+    op: "for_each"
+    args:
+      items: "cells"
+      as: "k"
+      do: "box([-width / 2 + k[1] * column_width + door_gap / 2, 0, plinth_height + k[2] * cell_h + door_gap / 2], [-width / 2 + (k[1] + 1) * column_width - door_gap / 2, door_thickness, plinth_height + (k[2] + 1) * cell_h - door_gap / 2])"
+  plan_body:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, 0]"
+      max: "[width / 2, depth]"
+  plan_doors:
+    op: "for_each"
+    args:
+      items: "for c in 0..columns - 1 return c"
+      as: "c"
+      do: "rectangle([-width / 2 + c * column_width + door_gap / 2, 0], [-width / 2 + (c + 1) * column_width - door_gap / 2, door_thickness])"
+  plan_clearance:
+    op: "rectangle"
+    plane: "xy"
+    when: "clearance_front > 0"
+    args:
+      min: "[-width / 2, -clearance_front]"
+      max: "[width / 2, 0]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, depth / 2]"
+      value: "symbol_code"
+      height: "code_text_height"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcase"
+        material: "body_material"
+        part: "Carcase"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcase"
+        material: "body_material"
+        part: "Carcase"
+      - geometry: "plinth"
+        material: "body_material"
+        part: "Plinth"
+      - geometry: "doors"
+        material: "door_material"
+        part: "Doors"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcase"
+        material: "body_material"
+        part: "Carcase"
+      - geometry: "plinth"
+        material: "body_material"
+        part: "Plinth"
+      - geometry: "doors"
+        material: "door_material"
+        part: "Doors"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_doors"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_doors"
+        class: "projected"
+      - geometry: "plan_clearance"
+        class: "annotation"
+        role: "clearance"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the front edge (the user side) at floor level; y points to the back."
+  clearance: "plan_clearance (annotation zone, used for clash checks; not exported as geometry)"
+materials:
+  - "steel"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "USERDEFINED"
+  objectType: "\"LOCKER\""
+  parameter_pset: "OPO_Parameters"
