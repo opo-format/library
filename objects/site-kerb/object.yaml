@@ -1,0 +1,252 @@
+id: "site-kerb"
+name: "Kerb"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "G-04"
+description: "Straight kerb along a path: a precast concrete unit of the given length, width and height, with its top at the reveal above the origin level and its foot in a concrete bed and, if wanted, a concrete haunch behind it. The kerb runs along x from the insertion point; a curved or bent kerb is several straight objects. Kerb, bed and haunch touch exactly where they meet. Plan draws the kerb as a projected outline and the bed dashed (it is below the cut). Every size is an illustrative design value, not a norm or maker value: kerb unit sizes are given by the kerb standard and the maker (EN 1340 is a paid standard and was not read), so each is to_verify."
+tags:
+  - "site"
+  - "kerb"
+  - "paving"
+  - "edge"
+template: "IfcKerb"
+sheet:
+  scope: "Straight kerb unit run with an optional concrete bed and haunch: length, width, height, reveal above the ground. Made from the IfcKerb class template."
+  not_in_scope:
+    - "curved, bent, dropped and flush kerbs and corner units (several straight objects, or later)"
+    - "channels, gullies and drainage falls"
+    - "the joint pattern between single units (one solid per run)"
+  ifc: "IfcKerb"
+  based_on: "— · IFC. Kerb unit sizes: EN 1340 (paid standard, not read; every size is to_verify)."
+  inputs: "Insertion point at the start of the run, on the outer top corner of the kerb at the ground; rotation. Path as input like the linear archetype: along x."
+  parameters: "`length`, `width`, `height`, `reveal` · `bed_thickness`, `bed_extra` · `haunch_height`, `haunch_width` (0 for none) · `material`."
+  sizes: "Defaults 5 m long, 0.15 m wide, 0.25 m high, 0.12 m reveal: illustrative, to_verify."
+  lod: "Plan: kerb outline, bed dashed (medium, high) · model: kerb (low), kerb, bed and haunch (medium, high)."
+parameters:
+  length:
+    type: "length"
+    default: {value: 5.0, status: "to_verify", note: "Run length. Illustrative design value, to_verify."}
+    label: "Length"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 100
+  width:
+    type: "length"
+    default: {value: 0.15, status: "to_verify", note: "Kerb unit width. Illustrative; the unit sizes come from EN 1340 (paid, not read) or the maker, to_verify."}
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.05
+      max: 0.5
+  height:
+    type: "length"
+    default: {value: 0.25, status: "to_verify", note: "Kerb unit height. Illustrative; check against EN 1340 or the maker, to_verify."}
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.1
+      max: 0.6
+  reveal:
+    type: "length"
+    default: {value: 0.12, status: "to_verify", note: "Height of the kerb top above the ground at the origin level. Illustrative; set by the project, to_verify."}
+    label: "Reveal above ground"
+    group: "Size"
+    limits:
+      min: 0
+      max: 0.3
+  bed_thickness:
+    type: "length"
+    default: {value: 0.1, status: "to_verify", note: "Concrete bed under the kerb; 0 for none. Illustrative, to_verify."}
+    label: "Bed thickness"
+    group: "Bed"
+    limits:
+      min: 0
+      max: 0.5
+  bed_extra:
+    type: "length"
+    default: {value: 0.1, status: "to_verify", note: "How far the bed reaches past each face of the kerb. Illustrative, to_verify."}
+    label: "Bed projection each side"
+    group: "Bed"
+    visible: "bed_thickness > 0"
+    limits:
+      min: 0
+      max: 0.5
+  haunch_height:
+    type: "length"
+    default: {value: 0.0, status: "to_verify", note: "Height of a concrete haunch against the back of the kerb, measured up from the underside of the kerb; 0 for none. Illustrative, to_verify."}
+    label: "Haunch height"
+    group: "Haunch"
+    limits:
+      min: 0
+      max: 0.5
+  haunch_width:
+    type: "length"
+    default: {value: 0.1, status: "to_verify", note: "Width of the haunch behind the kerb. Illustrative, to_verify."}
+    label: "Haunch width"
+    group: "Haunch"
+    visible: "haunch_height > 0"
+    limits:
+      min: 0.02
+      max: 0.5
+  material:
+    type: "material"
+    default: "precast_concrete"
+    label: "Kerb material"
+    group: "Materials"
+    options: "materials"
+  bed_material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Bed and haunch material"
+    group: "Materials"
+    options: "materials"
+values:
+  min_reveal_ratio: {value: 0.2, status: to_verify, note: "Least share of the kerb height that stands proud of the ground, as a drawing check only. Illustrative; no norm value entered."}
+rules:
+  checks:
+    reveal_within_height:
+      expr: "reveal <= height"
+      severity: "error"
+      message: "The reveal is higher than the kerb."
+    haunch_below_top:
+      expr: "haunch_height = 0 or haunch_height <= height"
+      severity: "error"
+      message: "The haunch is higher than the kerb."
+    reveal_share:
+      expr: "reveal >= min_reveal_ratio * height"
+      severity: "warning"
+      message: "The kerb stands very little proud of the ground."
+recipe:
+  kerb:
+    op: "box"
+    args:
+      min: "[0, 0, reveal - height]"
+      max: "[length, width, reveal]"
+  bed:
+    op: "box"
+    when: "bed_thickness > 0"
+    args:
+      min: "[0, -bed_extra, reveal - height - bed_thickness]"
+      max: "[length, width + bed_extra + (if haunch_height > 0 then haunch_width else 0), reveal - height]"
+  haunch:
+    op: "box"
+    when: "haunch_height > 0"
+    args:
+      min: "[0, width, reveal - height]"
+      max: "[length, width + haunch_width, reveal - height + haunch_height]"
+  plan_kerb:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[0, 0]"
+      max: "[length, width]"
+  plan_bed:
+    op: "rectangle"
+    plane: "xy"
+    when: "bed_thickness > 0"
+    args:
+      min: "[0, -bed_extra]"
+      max: "[length, width + bed_extra + (if haunch_height > 0 then haunch_width else 0)]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "kerb"
+        material: "material"
+        part: "Kerb"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "kerb"
+        material: "material"
+        part: "Kerb"
+      - geometry: "bed"
+        material: "bed_material"
+        part: "Bed"
+      - geometry: "haunch"
+        material: "bed_material"
+        part: "Haunch"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "kerb"
+        material: "material"
+        part: "Kerb"
+      - geometry: "bed"
+        material: "bed_material"
+        part: "Bed"
+      - geometry: "haunch"
+        material: "bed_material"
+        part: "Haunch"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_kerb"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_bed"
+        class: "hidden"
+      - geometry: "plan_kerb"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_bed"
+        class: "hidden"
+      - geometry: "plan_kerb"
+        class: "projected"
+materials:
+  - "precast_concrete"
+  - "reinforced_concrete"
+ifc:
+  class: "IfcKerb"
+  predefinedType: "\"NOTDEFINED\""
+  parameter_pset: "OPO_Parameters"
