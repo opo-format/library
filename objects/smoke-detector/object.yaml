@@ -1,0 +1,433 @@
+id: "smoke-detector"
+name: "Smoke detector"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "M-07"
+description: "Ceiling or wall mounted point detector: a round base, a domed head and an indicator light. Sensing is smoke, heat or both (data; it sets the IFC type). The plan shows the reflected ceiling plan symbol with an optional coverage circle. Coverage radius is stored as data only; spacing and siting rules are not checked. Sizes and values are illustrative defaults, not maker or norm values; none is cited."
+tags:
+  - "fire protection"
+  - "detector"
+  - "smoke"
+template: "IfcSensor"
+sheet:
+  scope: "Point-type smoke or heat detector on a ceiling or a wall, with its coverage shown as an annotation."
+  not_in_scope:
+    - "siting and spacing design"
+    - "detection zones"
+  ifc: "IfcSensor · SMOKESENSOR / HEATSENSOR / FIRESENSOR"
+  based_on: "— · EN 54 series (fire detection and alarm systems) *(scope to verify; no value entered from it)*."
+  inputs: "Host ceiling (K-04) or slab soffit, or a wall."
+  parameters: "`mount` ceiling | wall · `sensing` smoke | heat | smoke_heat · `diameter`, `height` · `coverage_radius` (data, annotation)."
+  rules: "Head clear of the host (error) · wall height above the floor (error)."
+  sizes: "—"
+  lod: "Plan: RCP symbol + optional coverage circle · model: base, dome, indicator."
+parameters:
+  mount:
+    type: "choice"
+    default: "ceiling"
+    label: "Mounting"
+    group: "Placement"
+    options:
+      - "ceiling"
+      - "wall"
+    option_labels:
+      ceiling: "On the ceiling underside"
+      wall: "On the wall face"
+    description: "A ceiling detector sits on the underside of the ceiling it is placed in, or at the storey height with no ceiling host; a wall detector sits on the host wall face at the mounting height."
+  sensing:
+    type: "choice"
+    default: "smoke"
+    label: "Sensing"
+    group: "Type"
+    options:
+      - "smoke"
+      - "heat"
+      - "smoke_heat"
+    option_labels:
+      smoke: "Smoke"
+      heat: "Heat"
+      smoke_heat: "Smoke and heat"
+    description: "Data only: it sets the IFC type (SMOKESENSOR, HEATSENSOR or FIRESENSOR) and does not change the geometry."
+  diameter:
+    type: "length"
+    default: {value: 0.1, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Diameter"
+    group: "Size"
+    limits:
+      min: 0.05
+      max: 0.2
+    description: "Diameter of the base."
+  height:
+    type: "length"
+    default: {value: 0.045, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.02
+      max: 0.12
+    description: "Total height from the mounting face, base and dome together."
+  mount_height:
+    type: "length"
+    default: {value: 2.2, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Mounting height (wall)"
+    group: "Placement"
+    visible: "mount = \"wall\""
+    limits:
+      min: 0.5
+      max: 4.0
+    description: "Floor to the centre of the detector on a wall."
+  coverage_radius:
+    type: "length"
+    default: {value: 5.0, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Coverage radius"
+    group: "Coverage"
+    limits:
+      min: 1.0
+      max: 15.0
+    description: "Data and annotation only, not checked: shown as a circle in the plan. Siting and spacing rules (EN 54 series and the national application rules) are not entered."
+  cable_size:
+    type: "length"
+    default: {value: 0.01, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Cable outside diameter"
+    group: "Connections"
+    limits:
+      min: 0.004
+      max: 0.03
+    description: "Signal cable of the detector."
+  symbol_code:
+    type: "text"
+    default: "SD"
+    label: "Plan symbol code"
+    group: "Drawing"
+  body_material:
+    type: "material"
+    default: "plastic"
+    label: "Base and dome"
+    group: "Materials"
+    options: "materials"
+  indicator_material:
+    type: "material"
+    default: "plastic"
+    label: "Indicator light"
+    group: "Materials"
+    options: "materials"
+slots: {}
+values:
+  base_height: {value: 0.012, status: to_verify, note: "Height of the round base next to the mounting face. Illustrative drawn size, no maker table or norm value entered."}
+  dome_inset: {value: 0.01, status: to_verify, note: "How much smaller the dome radius is than the base radius. Illustrative drawn size, no maker table or norm value entered."}
+  indicator_radius: {value: 0.003, status: to_verify, note: "Radius of the indicator light. Illustrative drawn size, no maker table or norm value entered."}
+  indicator_height: {value: 0.002, status: to_verify, note: "How far the indicator light stands out from the dome. Illustrative drawn size, no maker table or norm value entered."}
+  indicator_offset: {value: 0.02, status: to_verify, note: "Distance of the indicator light from the axis of the detector. Illustrative drawn size, no maker table or norm value entered."}
+  label_gap: {value: 0.04, status: to_verify, note: "Gap between the symbol and the plan text next to it. Illustrative drawn size, no maker table or norm value entered."}
+  code_text_height: {value: 0.0025, status: to_verify, note: "Height of the symbol code text in the plan. Illustrative drawn size, no maker table or norm value entered."}
+rules:
+  derived:
+    is_wall: "mount = \"wall\""
+    underside:
+      expr: "if host.underside = null then level.height else host.underside"
+      note: "The lower face of the ceiling the detector is placed in; with no ceiling host, the storey height."
+    ceil_z: "underside"
+    fy:
+      expr: "host.face_front"
+      note: "Front face of the host wall; a wall detector sits on it. Only the wall mounting uses it."
+    r: "diameter / 2"
+    r_dome: "r - dome_inset"
+    ax_z: "if is_wall then mount_height else ceil_z"
+    ax_y: "if is_wall then fy else 0"
+    port_z: "if is_wall then mount_height else ceil_z"
+    plan_d: "if is_wall then height else diameter"
+  checks:
+    dome_inside_base:
+      expr: "dome_inset >= 0 and r_dome > indicator_offset + indicator_radius"
+      severity: "error"
+      message: "The indicator light does not fit on the dome: widen the detector."
+    base_lower_than_head:
+      expr: "base_height < height"
+      severity: "error"
+      message: "The base is as high as the whole detector or higher."
+    above_floor:
+      expr: "if is_wall then mount_height - r > 0 else ceil_z - height > 0"
+      severity: "error"
+      message: "The detector is below the floor."
+  rulesets: {}
+recipe:
+  base_c:
+    op: "cylinder"
+    when: "not(is_wall)"
+    args:
+      start: "[0, 0, ceil_z - base_height]"
+      end: "[0, 0, ceil_z]"
+      radius: "r"
+  dome_c:
+    op: "cylinder"
+    when: "not(is_wall)"
+    args:
+      start: "[0, 0, ceil_z - height]"
+      end: "[0, 0, ceil_z - base_height]"
+      radius: "r_dome"
+  led_c:
+    op: "cylinder"
+    when: "not(is_wall)"
+    args:
+      start: "[indicator_offset, 0, ceil_z - height - indicator_height]"
+      end: "[indicator_offset, 0, ceil_z - height]"
+      radius: "indicator_radius"
+  base_w:
+    op: "cylinder"
+    when: "is_wall"
+    args:
+      start: "[0, fy, mount_height]"
+      end: "[0, fy + base_height, mount_height]"
+      radius: "r"
+  dome_w:
+    op: "cylinder"
+    when: "is_wall"
+    args:
+      start: "[0, fy + base_height, mount_height]"
+      end: "[0, fy + height, mount_height]"
+      radius: "r_dome"
+  led_w:
+    op: "cylinder"
+    when: "is_wall"
+    args:
+      start: "[indicator_offset, fy + height, mount_height]"
+      end: "[indicator_offset, fy + height + indicator_height, mount_height]"
+      radius: "indicator_radius"
+  plan_round:
+    op: "circle"
+    plane: "xy"
+    when: "not(is_wall)"
+    args:
+      center: "[0, 0]"
+      radius: "r"
+  plan_dome:
+    op: "circle"
+    plane: "xy"
+    when: "not(is_wall)"
+    args:
+      center: "[0, 0]"
+      radius: "r_dome"
+  plan_wall:
+    op: "rectangle"
+    plane: "xy"
+    when: "is_wall"
+    args:
+      min: "[-r, fy]"
+      max: "[r, fy + height]"
+  plan_coverage:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[0, if is_wall then fy + height else 0]"
+      radius: "coverage_radius"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, if is_wall then fy + height + label_gap else r + label_gap]"
+      value: "symbol_code"
+      height: "code_text_height"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_c"
+        material: "body_material"
+        part: "Base"
+      - geometry: "base_w"
+        material: "body_material"
+        part: "Base"
+      - geometry: "dome_c"
+        material: "body_material"
+        part: "Dome"
+      - geometry: "dome_w"
+        material: "body_material"
+        part: "Dome"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_c"
+        material: "body_material"
+        part: "Base"
+      - geometry: "base_w"
+        material: "body_material"
+        part: "Base"
+      - geometry: "dome_c"
+        material: "body_material"
+        part: "Dome"
+      - geometry: "dome_w"
+        material: "body_material"
+        part: "Dome"
+      - geometry: "led_c"
+        material: "indicator_material"
+        part: "Indicator"
+      - geometry: "led_w"
+        material: "indicator_material"
+        part: "Indicator"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "base_c"
+        material: "body_material"
+        part: "Base"
+      - geometry: "base_w"
+        material: "body_material"
+        part: "Base"
+      - geometry: "dome_c"
+        material: "body_material"
+        part: "Dome"
+      - geometry: "dome_w"
+        material: "body_material"
+        part: "Dome"
+      - geometry: "led_c"
+        material: "indicator_material"
+        part: "Indicator"
+      - geometry: "led_w"
+        material: "indicator_material"
+        part: "Indicator"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_round"
+        class: "projected"
+      - geometry: "plan_wall"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_round"
+        class: "projected"
+      - geometry: "plan_wall"
+        class: "projected"
+      - geometry: "plan_dome"
+        class: "projected"
+      - geometry: "plan_coverage"
+        class: "annotation"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_round"
+        class: "projected"
+      - geometry: "plan_wall"
+        class: "projected"
+      - geometry: "plan_dome"
+        class: "projected"
+      - geometry: "plan_coverage"
+        class: "annotation"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  hosts:
+    - "IfcSlab"
+    - "IfcCovering"
+    - "IfcWall"
+  inputs:
+    underside:
+      type: "length"
+      from: "bottom"
+      default: null
+    host_thickness:
+      type: "length"
+      from: "thickness"
+      default: 0.0
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+  mounting:
+    ceiling: "on_face: base on the ceiling underside, head hangs below"
+    wall: "on_face: base on the wall face, centre at mount_height"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Centre of the detector in plan, at floor level; for a wall detector the middle of the base on the wall face (y points away from the wall)."
+  clearance: "none"
+handles:
+  - parameter: "mount_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, mount_height]"
+    axis: "z"
+ports:
+  - name: "signal"
+    system_type: "FIREPROTECTION"
+    flow_direction: "SINK"
+    port_type: "CABLE"
+    nominal_size: "cable_size"
+    position: "[0, ax_y, port_z]"
+    direction: "if is_wall then [0, -1, 0] else [0, 0, 1]"
+materials:
+  - "plastic"
+ifc:
+  class: "IfcSensor"
+  predefinedType: "if sensing = \"smoke\" then \"SMOKESENSOR\" else if sensing = \"heat\" then \"HEATSENSOR\" else \"FIRESENSOR\""
+  parameter_pset: "OPO_Parameters"
