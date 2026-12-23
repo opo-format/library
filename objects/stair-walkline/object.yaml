@@ -407,6 +407,12 @@ parameters:
     label: "Riser boards"
     group: "Materials"
     description: "Material of the riser boards. Empty: the concrete or fill material."
+  arrow_label_down:
+    type: "text"
+    default: "DN"
+    label: "Walking line label on the floor above"
+    group: "Drawing"
+    description: "Written at the top step in the plan of the floor the stair arrives at (plan_above, proposal 0057)."
   arrow_label:
     type: "text"
     default: "UP"
@@ -1149,6 +1155,19 @@ recipe:
     args:
       start: "first_line[1]"
       end: "first_line[2]"
+  arrow_down:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "[[walkline[1][1] + 0.15 * sd[1][1] + 0.075 * sn[1][1], walkline[1][2] + 0.15 * sd[1][2] + 0.075 * sn[1][2]], [walkline[1][1], walkline[1][2]], [walkline[1][1] + 0.15 * sd[1][1] - 0.075 * sn[1][1], walkline[1][2] + 0.15 * sd[1][2] - 0.075 * sn[1][2]]]"
+    note: "Arrowhead at the bottom end of the walking line: the plan of the floor above shows the flight going down."
+  label_down:
+    op: "text"
+    plane: "xy"
+    args:
+      at: "[end_pt[1] - 0.12 * end_dir[1] + 0.2 * sn[nseg][1], end_pt[2] - 0.12 * end_dir[2] + 0.2 * sn[nseg][2]]"
+      value: "arrow_label_down"
+      height: "0.0025"
   walk_line:
     op: "polyline"
     plane: "xy"
@@ -1324,6 +1343,87 @@ representations:
         part: "Railing"
       - geometry: "railing_left_obj"
         part: "Railing"
+  plan_above.low:
+    context: "plan_above"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the stair arrives at (proposal 0057): the whole flight seen from above, walking line with the arrow pointing down, DN at the top, steps numbered as on the plan from below. The slab's opening and what lies under the slab are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "project"
+      cut_height: "total_rise + 1.5"
+      exclude_parts:
+        - "Railing"
+    overlay:
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "arrow_down"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label_down"
+        class: "annotation"
+      - geometry: "plan_rails"
+        class: "projected"
+        role: "railing_line"
+  plan_above.medium:
+    context: "plan_above"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the stair arrives at (proposal 0057): the whole flight seen from above, walking line with the arrow pointing down, DN at the top, steps numbered as on the plan from below. The slab's opening and what lies under the slab are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "project"
+      cut_height: "total_rise + 1.5"
+    overlay:
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "arrow_down"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label_down"
+        class: "annotation"
+      - geometry: "step_numbers"
+        class: "annotation"
+        role: "step_numbers"
+  plan_above.high:
+    context: "plan_above"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the stair arrives at (proposal 0057): the whole flight seen from above, walking line with the arrow pointing down, DN at the top, steps numbered as on the plan from below. The slab's opening and what lies under the slab are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "project"
+      cut_height: "total_rise + 1.5"
+    overlay:
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "arrow_down"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label_down"
+        class: "annotation"
+      - geometry: "step_numbers"
+        class: "annotation"
+        role: "step_numbers"
   plan.low:
     context: "plan"
     lod: "low"
