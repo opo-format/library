@@ -1,0 +1,393 @@
+id: "site-fence"
+name: "Fence"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "G-05"
+description: "Straight fence along a path: square posts at an even spacing, a top and a bottom rail between the posts, and an infill of pickets or one panel between the rails, or no infill (open rails). The fence runs along x from the insertion point; a fence that turns a corner is several straight objects. Posts, rails, pickets and panel touch exactly where they meet and nothing runs through anything else; the posts stand in the ground below the origin level. Every size is an illustrative design value, not a norm or maker value, so each is to_verify; the guard height and opening rules for fences against a drop are not applied (see railing-guard and the guards rule set for those)."
+tags:
+  - "site"
+  - "fence"
+  - "boundary"
+  - "enclosure"
+template: "IfcRailing"
+sheet:
+  scope: "Straight fence with posts, top and bottom rail and a picket, panel or open infill: length, height, post spacing and infill as parameters. Made from the IfcRailing class template, predefined type FENCE. Pairs with site-gate."
+  not_in_scope:
+    - "fences on a bent or sloping path and stepped panels (several straight objects)"
+    - "post footings and concrete (a pad footing object can be placed under a post)"
+    - "wire, mesh and woven infill detail (one panel stands for them)"
+    - "guards against a fall: use railing-guard"
+  ifc: "IfcRailing · FENCE"
+  based_on: "— · IFC. No norm value entered; every size is to_verify."
+  inputs: "Insertion point at the start of the fence at the ground, on its axis; rotation. Path as input like the linear archetype: along x."
+  parameters: "`length`, `height` · `post_size`, `max_post_spacing`, `post_depth` · `rail_height`, `rail_thickness` · `infill` pickets | panel | none · `picket_width`, `picket_gap` · `ground_gap` · `material`, `infill_material`."
+  sizes: "Defaults 6 m long, 1.8 m high, posts 0.1 m square about every 2.4 m: illustrative, to_verify."
+  lod: "Plan: posts and the infill line cut · model: posts and panel (low), posts, rails and infill (medium, high)."
+parameters:
+  length:
+    type: "length"
+    default: {value: 6.0, status: "to_verify", note: "Fence length from the centre of the first post to the centre of the last. Illustrative design value, to_verify."}
+    label: "Length"
+    group: "Size"
+    limits:
+      min: 0.5
+      max: 200
+  height:
+    type: "length"
+    default: {value: 1.8, status: "to_verify", note: "Top of the fence above the ground. Illustrative; set by the project or local rules, to_verify."}
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.4
+      max: 4
+  post_size:
+    type: "length"
+    default: {value: 0.1, status: "to_verify", note: "Side of the square post. Illustrative, to_verify."}
+    label: "Post size"
+    group: "Posts"
+    limits:
+      min: 0.03
+      max: 0.4
+  max_post_spacing:
+    type: "length"
+    default: {value: 2.4, status: "to_verify", note: "Posts are spread evenly, no further apart (centre to centre) than this. Illustrative, to_verify."}
+    label: "Greatest post spacing"
+    group: "Posts"
+    limits:
+      min: 0.5
+      max: 6
+  post_depth:
+    type: "length"
+    default: {value: 0.6, status: "to_verify", note: "How far the post goes below the origin level. Illustrative, to_verify."}
+    label: "Post depth in the ground"
+    group: "Posts"
+    limits:
+      min: 0
+      max: 2
+  rail_height:
+    type: "length"
+    default: {value: 0.1, status: "to_verify", note: "Height of the rail section. Illustrative, to_verify."}
+    label: "Rail height (section)"
+    group: "Rails"
+    limits:
+      min: 0.02
+      max: 0.3
+  rail_thickness:
+    type: "length"
+    default: {value: 0.05, status: "to_verify", note: "Thickness of the rail across the fence. Illustrative, to_verify."}
+    label: "Rail thickness"
+    group: "Rails"
+    limits:
+      min: 0.02
+      max: 0.2
+  ground_gap:
+    type: "length"
+    default: {value: 0.1, status: "to_verify", note: "Clear height between the ground and the underside of the bottom rail. Illustrative, to_verify."}
+    label: "Gap under the bottom rail"
+    group: "Rails"
+    limits:
+      min: 0
+      max: 0.5
+  infill:
+    type: "choice"
+    default: "pickets"
+    label: "Infill"
+    group: "Infill"
+    options:
+      - "pickets"
+      - "panel"
+      - "none"
+    option_labels:
+      pickets: "Vertical pickets"
+      panel: "One panel"
+      none: "Open (rails only)"
+  picket_width:
+    type: "length"
+    default: {value: 0.09, status: "to_verify", note: "Width of a picket along the fence. Illustrative, to_verify."}
+    label: "Picket width"
+    group: "Infill"
+    visible: "infill = \"pickets\""
+    limits:
+      min: 0.01
+      max: 0.3
+  picket_gap:
+    type: "length"
+    default: {value: 0.04, status: "to_verify", note: "Clear gap between pickets. Illustrative, to_verify."}
+    label: "Gap between pickets"
+    group: "Infill"
+    visible: "infill = \"pickets\""
+    limits:
+      min: 0.005
+      max: 0.3
+  infill_thickness:
+    type: "length"
+    default: {value: 0.02, status: "to_verify", note: "Thickness of a picket or the panel across the fence; at most the rail thickness. Illustrative, to_verify."}
+    label: "Infill thickness"
+    group: "Infill"
+    visible: "infill != \"none\""
+    limits:
+      min: 0.003
+      max: 0.1
+  material:
+    type: "material"
+    default: "timber"
+    label: "Posts and rails"
+    group: "Materials"
+    options: "materials"
+  infill_material:
+    type: "material"
+    default: "timber"
+    label: "Infill"
+    group: "Materials"
+    options: "materials"
+values:
+  min_bays: {value: 1, status: illustrative, note: "A fence has at least one bay, so at least two posts."}
+rules:
+  derived:
+    bays:
+      expr: "max(min_bays, ceiling((length - post_size) / max_post_spacing))"
+      note: "Number of bays between the posts."
+    step:
+      expr: "(length - post_size) / bays"
+      note: "Centre-to-centre post distance, equal in every bay. The first post spans 0 to post_size, the last post ends at length."
+    clear:
+      expr: "step - post_size"
+      note: "Clear width of a bay between two posts."
+    top_rail_z:
+      expr: "height - rail_height"
+      note: "Underside of the top rail, flush with the top of the posts."
+    infill_bottom:
+      expr: "ground_gap + rail_height"
+      note: "Underside of the infill: the top of the bottom rail."
+    n_per_bay:
+      expr: "if infill = \"pickets\" then max(1, floor((clear + picket_gap) / (picket_width + picket_gap))) else 0"
+      note: "Pickets in a bay."
+    picket_margin:
+      expr: "if n_per_bay > 0 then (clear - (n_per_bay * picket_width + (n_per_bay - 1) * picket_gap)) / 2 else 0"
+      note: "Space left at each end of the pickets in a bay, so that they are centred."
+    post_xs:
+      expr: "for i in 0..bays return i * step"
+      note: "Start of each post along the fence (the last post ends at length)."
+    bay_xs:
+      expr: "for i in 0..(bays - 1) return i * step + post_size"
+      note: "Start of the clear width of each bay."
+    picket_xs:
+      expr: "if n_per_bay > 0 then for j in 0..(bays * n_per_bay - 1) return floor(j / n_per_bay) * step + post_size + picket_margin + (j - floor(j / n_per_bay) * n_per_bay) * (picket_width + picket_gap) else []"
+      note: "Start of every picket along the fence."
+  checks:
+    post_in_rail:
+      expr: "rail_thickness <= post_size"
+      severity: "error"
+      message: "The rail is thicker than the post."
+    infill_in_rail:
+      expr: "infill_thickness <= rail_thickness"
+      severity: "error"
+      message: "The infill is thicker than the rail."
+    rails_fit:
+      expr: "ground_gap + 2 * rail_height < height"
+      severity: "error"
+      message: "The two rails and the gap under them do not fit in the height of the fence."
+    spacing_fits_post:
+      expr: "step > post_size"
+      severity: "error"
+      message: "The posts are closer than their own width: lengthen the fence or make the posts smaller."
+recipe:
+  posts:
+    op: "for_each"
+    args:
+      items: "post_xs"
+      as: "x"
+      do: "box([x, -post_size / 2, -post_depth], [x + post_size, post_size / 2, height])"
+  top_rails:
+    op: "for_each"
+    args:
+      items: "bay_xs"
+      as: "x"
+      do: "box([x, -rail_thickness / 2, top_rail_z], [x + clear, rail_thickness / 2, height])"
+  bottom_rails:
+    op: "for_each"
+    args:
+      items: "bay_xs"
+      as: "x"
+      do: "box([x, -rail_thickness / 2, ground_gap], [x + clear, rail_thickness / 2, infill_bottom])"
+  pickets:
+    op: "for_each"
+    when: "infill = \"pickets\""
+    args:
+      items: "picket_xs"
+      as: "x"
+      do: "box([x, -infill_thickness / 2, infill_bottom], [x + picket_width, infill_thickness / 2, top_rail_z])"
+  panels:
+    op: "for_each"
+    when: "infill = \"panel\""
+    args:
+      items: "bay_xs"
+      as: "x"
+      do: "box([x, -infill_thickness / 2, infill_bottom], [x + clear, infill_thickness / 2, top_rail_z])"
+  plan_posts:
+    op: "for_each"
+    args:
+      items: "post_xs"
+      as: "x"
+      do: "rectangle([x, -post_size / 2], [x + post_size, post_size / 2])"
+  plan_infill:
+    op: "for_each"
+    when: "infill = \"panel\""
+    args:
+      items: "bay_xs"
+      as: "x"
+      do: "rectangle([x, -infill_thickness / 2], [x + clear, infill_thickness / 2])"
+  plan_pickets:
+    op: "for_each"
+    when: "infill = \"pickets\""
+    args:
+      items: "picket_xs"
+      as: "x"
+      do: "rectangle([x, -infill_thickness / 2], [x + picket_width, infill_thickness / 2])"
+  plan_rails:
+    op: "for_each"
+    when: "infill = \"none\""
+    args:
+      items: "bay_xs"
+      as: "x"
+      do: "rectangle([x, -rail_thickness / 2], [x + clear, rail_thickness / 2])"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "posts"
+        material: "material"
+        part: "Post"
+      - geometry: "panels"
+        material: "infill_material"
+        part: "Infill"
+      - geometry: "pickets"
+        material: "infill_material"
+        part: "Infill"
+      - geometry: "top_rails"
+        material: "material"
+        part: "Rail"
+      - geometry: "bottom_rails"
+        material: "material"
+        part: "Rail"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "posts"
+        material: "material"
+        part: "Post"
+      - geometry: "panels"
+        material: "infill_material"
+        part: "Infill"
+      - geometry: "pickets"
+        material: "infill_material"
+        part: "Infill"
+      - geometry: "top_rails"
+        material: "material"
+        part: "Rail"
+      - geometry: "bottom_rails"
+        material: "material"
+        part: "Rail"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "posts"
+        material: "material"
+        part: "Post"
+      - geometry: "panels"
+        material: "infill_material"
+        part: "Infill"
+      - geometry: "pickets"
+        material: "infill_material"
+        part: "Infill"
+      - geometry: "top_rails"
+        material: "material"
+        part: "Rail"
+      - geometry: "bottom_rails"
+        material: "material"
+        part: "Rail"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_posts"
+        class: "cut"
+      - geometry: "plan_infill"
+        class: "cut"
+      - geometry: "plan_pickets"
+        class: "cut"
+      - geometry: "plan_rails"
+        class: "cut"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_posts"
+        class: "cut"
+      - geometry: "plan_infill"
+        class: "cut"
+      - geometry: "plan_pickets"
+        class: "cut"
+      - geometry: "plan_rails"
+        class: "cut"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_posts"
+        class: "cut"
+      - geometry: "plan_infill"
+        class: "cut"
+      - geometry: "plan_pickets"
+        class: "cut"
+      - geometry: "plan_rails"
+        class: "cut"
+materials:
+  - "timber"
+  - "steel"
+ifc:
+  class: "IfcRailing"
+  predefinedType: "\"FENCE\""
+  parameter_pset: "OPO_Parameters"
