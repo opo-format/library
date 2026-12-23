@@ -4,6 +4,8 @@ Changes that alter existing files or drawings, newest first. Options that are of
 
 ## 23 December
 
+- **stair-walkline, 3D:** a winder step whose outer corner falls inside it is now one solid with that corner; before, the corner was a separate block next to the step, which left a seam line across the flat tread in drawings. The tread top and the outer edges are unchanged. The corner's underside now follows the step's sloping underside instead of hanging flat one riser below it: up to about 9 cm higher at the corner point, 0.6 % less volume in total (4 litres per corner) with the corner steps at 7 and 13. No shared space, no gap. The IFC export still reads back (volume 1.3336 m3 in IFC against 1.3335 m3 in the engine).
+- **kitchen-tall-unit, 3D and section:** the plinth is now a front board (18 mm thick, same front position and height) instead of a solid block under the carcase. Volume 135 L to 101 L; weight falls with it.
 - **kitchen-base-unit, 3D and section:** the plinth is now a front board (18 mm thick, same front position and height) instead of a solid block under the carcase. Volume 75 L to 43 L; weight falls with it.
 - **furniture-storage, 3D and section:** the cabinet is now a hollow carcase with 18 mm panels (new value carcass_panel, to_verify), not a solid block. Volume 490 L to 75 L.
 - **kitchen-tall-unit, 3D and section:** the compartments above and below the appliance niche are now hollow, not solid blocks. Volume 745 L to 135 L.
