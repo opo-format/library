@@ -1,6 +1,6 @@
 id: "curtain-wall-mullion"
 name: "Curtain wall mullion or transom"
-version: "0.2.0"
+version: "0.3.0"
 status: "draft"
 priority: "P1"
 description: "A stick curtain wall member along one grid segment: a box profile behind the glass and, for captured glazing, a pressure plate and cap in front. Fills the frame interface; trims and the front come from the curtain wall. Defaults are illustrative design values."
@@ -193,6 +193,14 @@ slots:
     type: "point"
     default: [0.0, -1.0, 0.0]
     description: "Front of the façade (frame interface)."
+  start_cut_normal:
+    type: "point"
+    default: [0.0, 0.0, 0.0]
+    description: "Frame interface: the end of the member is cut by the plane with this normal (pointing out of the member) through the end of the path, as where a member runs into the sloping edge of a gable. [0, 0, 0] (the default) is a square cut."
+  end_cut_normal:
+    type: "point"
+    default: [0.0, 0.0, 0.0]
+    description: "As start_cut_normal, for the end of the member."
 interface:
   name: "frame"
   inputs:
@@ -200,6 +208,8 @@ interface:
     - "normal"
     - "trim_start"
     - "trim_end"
+    - "start_cut_normal"
+    - "end_cut_normal"
     - "left_cell"
     - "right_cell"
   reports:
@@ -249,6 +259,8 @@ rules:
       expr: "atan2(normal[1] * vert[1] + normal[2] * vert[2] + normal[3] * vert[3], normal[1] * across[1] + normal[2] * across[2] + normal[3] * across[3])"
       note: "Turns the profile so its u axis points to the front (the normal)."
     vertical: "abs(dir[3]) > 0.99"
+    start_cut: "if start_cut_normal[1] = 0 and start_cut_normal[2] = 0 and start_cut_normal[3] = 0 then \"square\" else \"plane\""
+    end_cut: "if end_cut_normal[1] = 0 and end_cut_normal[2] = 0 and end_cut_normal[3] = 0 then \"square\" else \"plane\""
     is_corner:
       expr: "shape != \"straight\" and vertical and left_cell != null and right_cell != null"
       note: "A corner post needs the cells on both sides."
@@ -333,6 +345,10 @@ recipe:
       profile: "body_profile"
       path: "[bp_start, bp_end]"
       roll: "roll + profile_turn"
+      start_cut: "start_cut"
+      end_cut: "end_cut"
+      start_cut_normal: "start_cut_normal"
+      end_cut_normal: "end_cut_normal"
   cap:
     op: "sweep"
     when: "joint = \"captured\" and not(is_corner)"
@@ -340,6 +356,10 @@ recipe:
       profile: "cap_profile"
       path: "[p_start, p_end]"
       roll: "roll"
+      start_cut: "start_cut"
+      end_cut: "end_cut"
+      start_cut_normal: "start_cut_normal"
+      end_cut_normal: "end_cut_normal"
   plan_cut:
     op: "polygon"
     plane: "xy"
