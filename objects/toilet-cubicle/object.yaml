@@ -1,0 +1,505 @@
+id: "toilet-cubicle"
+name: "Toilet cubicle partition"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+catalogue_id: "F-15"
+description: "One toilet cubicle with its back on a wall: two side panels, a front with a door, a gap between the panels and the floor, hinges and a latch. Each panel is one plain solid (no layers, no core). The door swings out or in and is hinged on the side of the fixed front panel; the plan draws the swing as a dashed arc. The panels stand on the floor gap and are not fixed to a ceiling. All sizes are illustrative design values, not maker or norm values; each is to_verify against the maker data and the norms the project follows (an accessible cubicle is the object wc-accessible)."
+tags:
+  - "sanitary"
+  - "partition"
+  - "toilet"
+  - "cubicle"
+template: "IfcFurniture"
+sheet:
+  scope: "One cubicle of a toilet block: side panels, a front panel with a door, floor gap, hinges and latch, as simple solids; the plan shows the panels, the door leaf and its swing."
+  not_in_scope:
+    - "fixing to floor, wall or ceiling (feet, brackets, head rail) and the bracket fittings in detail"
+    - "a row of cubicles sharing panels (place one object per cubicle, or later a row object)"
+    - "layers inside a panel: a panel is one solid, as for every layered element (decisions 0028 and 0031)"
+    - "sizes from a maker or a norm (to_verify: no source entered)"
+    - "an accessible cubicle with turning space and grab rails: see wc-accessible"
+  ifc: "IfcFurniture · USERDEFINED (objectType TOILET_CUBICLE)"
+  based_on: "— · IFC."
+  inputs: "Insertion point at the middle of the back (wall) side of the cubicle at floor level; the wall face is at y = 0; rotation."
+  parameters: "`width`, `depth` (clear inside) · `panel_height` · `floor_gap` · `panel_thickness` · `door_width` · `hinge_side` left | right · `swing` out | in · `latch_height` · materials."
+  rules: "The door and its gaps fit in the front; the panels stand clear of the floor; the latch is on the leaf."
+  sizes: "None entered from a source: all to_verify."
+  lod: "3D: low and medium panels, door, two hinges and the latch · high a third hinge. Plan: low outline · medium panels, leaf and swing · high the same with the hardware."
+parameters:
+  width:
+    type: "length"
+    default: {value: 0.9, status: "to_verify", note: "Illustrative clear width between the side panels; to verify against the maker data and the norm for the market."}
+    label: "Clear width"
+    group: "Size"
+    limits:
+      min: 0.7
+      max: 2.5
+  depth:
+    type: "length"
+    default: {value: 1.5, status: "to_verify", note: "Illustrative clear depth from the wall to the front panel; to verify against the maker data and the norm for the market."}
+    label: "Clear depth"
+    group: "Size"
+    limits:
+      min: 1.0
+      max: 3.0
+  panel_height:
+    type: "length"
+    default: {value: 2.0, status: "to_verify", note: "Illustrative height of the panel tops above the floor; to verify against the maker data."}
+    label: "Height of the panel tops"
+    group: "Size"
+    limits:
+      min: 1.5
+      max: 3.0
+  floor_gap:
+    type: "length"
+    default: {value: 0.15, status: "to_verify", note: "Illustrative gap between the floor and the underside of the panels and door; to verify against the maker data and the norm for the market."}
+    label: "Gap to the floor"
+    group: "Size"
+    limits:
+      min: 0.0
+      max: 0.4
+  panel_thickness:
+    type: "length"
+    default: {value: 0.025, status: "to_verify", note: "Illustrative panel thickness; to verify against the maker data."}
+    label: "Panel thickness"
+    group: "Size"
+    limits:
+      min: 0.01
+      max: 0.08
+  door_width:
+    type: "length"
+    default: {value: 0.6, status: "to_verify", note: "Illustrative width of the door opening; to verify against the maker data and the norm for the market."}
+    label: "Door opening width"
+    group: "Door"
+    limits:
+      min: 0.5
+      max: 1.2
+  hinge_side:
+    type: "choice"
+    default: "left"
+    label: "Hinge side"
+    group: "Door"
+    options:
+      - "left"
+      - "right"
+    option_labels:
+      left: "Hinged on the left (seen from the room)"
+      right: "Hinged on the right (seen from the room)"
+    description: "Seen from the room, standing in front of the cubicle and looking at its front. The fixed front panel is on the hinge side."
+  swing:
+    type: "choice"
+    default: "out"
+    label: "Swing"
+    group: "Door"
+    options:
+      - "out"
+      - "in"
+    option_labels:
+      out: "Opens out into the room"
+      in: "Opens into the cubicle"
+    description: "The hinges are on the face the door opens towards; the latch is on the other face."
+  latch_height:
+    type: "length"
+    default: {value: 1.0, status: "to_verify", note: "Illustrative height of the latch above the floor; to verify against the maker data and the accessibility rule set."}
+    label: "Latch height"
+    group: "Door"
+    limits:
+      min: 0.7
+      max: 1.4
+  panel_material:
+    type: "material"
+    default: "plastic"
+    label: "Panels and door"
+    group: "Materials"
+    options: "materials"
+  hardware_material:
+    type: "material"
+    default: "stainless_steel"
+    label: "Hinges and latch"
+    group: "Materials"
+    options: "materials"
+  symbol_code:
+    type: "text"
+    default: "WC"
+    label: "Plan symbol code"
+    group: "Drawing"
+values:
+  door_edge_gap: {value: 0.01, status: illustrative, note: "Gap between the door leaf and the opening on each side; illustrative size, to check against maker data."}
+  hinge_length: {value: 0.04, status: illustrative, note: "Length of a hinge plate along the door edge; illustrative size."}
+  hinge_height: {value: 0.08, status: illustrative, note: "Height of a hinge plate; illustrative size."}
+  hardware_overlap: {value: 0.02, status: illustrative, note: "How far a hinge plate reaches over the fixed front panel, so that it joins the door to the panel; illustrative size."}
+  hinge_relief: {value: 0.012, status: illustrative, note: "How far a hinge plate stands proud of the door face; illustrative size."}
+  hinge_from_ends: {value: 0.25, status: illustrative, note: "Distance from the bottom and from the top of the door to the middle of the hinge plates; illustrative size."}
+  latch_length: {value: 0.06, status: illustrative, note: "Length of the latch body along the door; illustrative size."}
+  latch_height_size: {value: 0.03, status: illustrative, note: "Height of the latch body; illustrative size."}
+  latch_relief: {value: 0.015, status: illustrative, note: "How far the latch body stands proud of the door face; illustrative size."}
+  latch_from_edge: {value: 0.02, status: illustrative, note: "Distance from the latch edge of the leaf to the latch body; illustrative size."}
+  plan_code_height: {value: 0.0025, status: illustrative, note: "Text height of the plan code at drawing scale; illustrative."}
+rules:
+  derived:
+    t: "panel_thickness"
+    half_w: "width / 2"
+    z0: "floor_gap"
+    z1: "panel_height"
+    hinge_neg: "hinge_side = \"right\""
+    is_out: "swing = \"out\""
+    open_a: "if hinge_neg then half_w - door_width else -half_w"
+    open_b: "if hinge_neg then half_w else -half_w + door_width"
+    leaf_a: "open_a + door_edge_gap"
+    leaf_b: "open_b - door_edge_gap"
+    leaf_width: "leaf_b - leaf_a"
+    hinge_x: "if hinge_neg then leaf_a else leaf_b"
+    hinge_x0: "if hinge_neg then open_a - hardware_overlap else leaf_b - hinge_length"
+    hinge_x1: "if hinge_neg then leaf_a + hinge_length else open_b + hardware_overlap"
+    latch_far: "if hinge_neg then (if is_out then open_b else open_b + t) else (if is_out then open_a else open_a - t)"
+    latch_x0: "if hinge_neg then leaf_b - latch_from_edge - latch_length else latch_far"
+    latch_x1: "if hinge_neg then latch_far else leaf_a + latch_from_edge + latch_length"
+    face_in: "depth"
+    face_out: "depth + t"
+    hinge_y0: "if is_out then face_out else face_in - hinge_relief"
+    hinge_y1: "if is_out then face_out + hinge_relief else face_in"
+    latch_y0: "if is_out then face_in - latch_relief else face_out"
+    latch_y1: "if is_out then face_in else face_out + latch_relief"
+    arc_start: "if is_out then (if hinge_neg then 0 else 90) else (if hinge_neg then -90 else 180)"
+    pin_y: "depth + t / 2"
+    return_a: "if hinge_neg then -half_w - t else open_b"
+    return_b: "if hinge_neg then open_a else half_w + t"
+    stub_a: "if hinge_neg then open_b else -half_w - t"
+    stub_b: "if hinge_neg then half_w + t else open_a"
+  checks:
+    floor_gap_clear:
+      expr: "floor_gap < panel_height - 1.0"
+      severity: "error"
+      message: "The gap to the floor leaves less than 1 m of panel."
+    door_fits:
+      expr: "door_width > 2 * door_edge_gap + 0.3 and door_width < width"
+      severity: "error"
+      message: "The door opening is too narrow for its gaps, or as wide as the cubicle."
+    latch_on_leaf:
+      expr: "latch_height > floor_gap + latch_height_size and latch_height < panel_height - latch_height_size"
+      severity: "error"
+      message: "The latch is not on the door leaf."
+    hinges_on_leaf:
+      expr: "floor_gap + hinge_from_ends + hinge_height / 2 < panel_height - hinge_from_ends - hinge_height / 2"
+      severity: "error"
+      message: "The two hinges do not fit on the door leaf."
+recipe:
+  side_left:
+    op: "box"
+    args:
+      min: "[-half_w - t, 0, z0]"
+      max: "[-half_w, depth, z1]"
+  side_right:
+    op: "box"
+    args:
+      min: "[half_w, 0, z0]"
+      max: "[half_w + t, depth, z1]"
+  front_return:
+    op: "box"
+    args:
+      min: "[return_a, depth, z0]"
+      max: "[return_b, depth + t, z1]"
+  front_stub:
+    op: "box"
+    args:
+      min: "[stub_a, depth, z0]"
+      max: "[stub_b, depth + t, z1]"
+  door_leaf:
+    op: "box"
+    args:
+      min: "[leaf_a, depth, z0]"
+      max: "[leaf_b, depth + t, z1]"
+  hinge_low:
+    op: "box"
+    args:
+      min: "[hinge_x0, hinge_y0, z0 + hinge_from_ends - hinge_height / 2]"
+      max: "[hinge_x1, hinge_y1, z0 + hinge_from_ends + hinge_height / 2]"
+  hinge_mid:
+    op: "box"
+    args:
+      min: "[hinge_x0, hinge_y0, (z0 + z1) / 2 - hinge_height / 2]"
+      max: "[hinge_x1, hinge_y1, (z0 + z1) / 2 + hinge_height / 2]"
+  hinge_high:
+    op: "box"
+    args:
+      min: "[hinge_x0, hinge_y0, z1 - hinge_from_ends - hinge_height / 2]"
+      max: "[hinge_x1, hinge_y1, z1 - hinge_from_ends + hinge_height / 2]"
+  latch:
+    op: "box"
+    args:
+      min: "[latch_x0, latch_y0, latch_height - latch_height_size / 2]"
+      max: "[latch_x1, latch_y1, latch_height + latch_height_size / 2]"
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-half_w - t, 0]"
+      max: "[half_w + t, depth + t]"
+  plan_side_left:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-half_w - t, 0]"
+      max: "[-half_w, depth]"
+  plan_side_right:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[half_w, 0]"
+      max: "[half_w + t, depth]"
+  plan_front_return:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[return_a, depth]"
+      max: "[return_b, depth + t]"
+  plan_front_stub:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[stub_a, depth]"
+      max: "[stub_b, depth + t]"
+  plan_leaf:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[leaf_a, depth]"
+      max: "[leaf_b, depth + t]"
+  plan_swing:
+    op: "arc"
+    plane: "xy"
+    args:
+      center: "[hinge_x, pin_y]"
+      radius: "leaf_width"
+      start_angle: "arc_start"
+      end_angle: "arc_start + 90"
+  plan_hinge_low:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[hinge_x0, hinge_y0]"
+      max: "[hinge_x1, hinge_y1]"
+  plan_latch:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[latch_x0, latch_y0]"
+      max: "[latch_x1, latch_y1]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, depth / 2]"
+      value: "symbol_code"
+      height: "plan_code_height"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "side_left"
+        material: "panel_material"
+        part: "Side panel"
+      - geometry: "side_right"
+        material: "panel_material"
+        part: "Side panel"
+      - geometry: "front_return"
+        material: "panel_material"
+        part: "Front panel"
+      - geometry: "front_stub"
+        material: "panel_material"
+        part: "Front panel"
+      - geometry: "door_leaf"
+        material: "panel_material"
+        part: "Door"
+      - geometry: "hinge_low"
+        material: "hardware_material"
+        part: "Hinge"
+      - geometry: "hinge_high"
+        material: "hardware_material"
+        part: "Hinge"
+      - geometry: "latch"
+        material: "hardware_material"
+        part: "Latch"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "side_left"
+        material: "panel_material"
+        part: "Side panel"
+      - geometry: "side_right"
+        material: "panel_material"
+        part: "Side panel"
+      - geometry: "front_return"
+        material: "panel_material"
+        part: "Front panel"
+      - geometry: "front_stub"
+        material: "panel_material"
+        part: "Front panel"
+      - geometry: "door_leaf"
+        material: "panel_material"
+        part: "Door"
+      - geometry: "hinge_low"
+        material: "hardware_material"
+        part: "Hinge"
+      - geometry: "hinge_high"
+        material: "hardware_material"
+        part: "Hinge"
+      - geometry: "latch"
+        material: "hardware_material"
+        part: "Latch"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "side_left"
+        material: "panel_material"
+        part: "Side panel"
+      - geometry: "side_right"
+        material: "panel_material"
+        part: "Side panel"
+      - geometry: "front_return"
+        material: "panel_material"
+        part: "Front panel"
+      - geometry: "front_stub"
+        material: "panel_material"
+        part: "Front panel"
+      - geometry: "door_leaf"
+        material: "panel_material"
+        part: "Door"
+      - geometry: "hinge_low"
+        material: "hardware_material"
+        part: "Hinge"
+      - geometry: "hinge_mid"
+        material: "hardware_material"
+        part: "Hinge"
+      - geometry: "hinge_high"
+        material: "hardware_material"
+        part: "Hinge"
+      - geometry: "latch"
+        material: "hardware_material"
+        part: "Latch"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_side_left"
+        class: "projected"
+      - geometry: "plan_side_right"
+        class: "projected"
+      - geometry: "plan_front_return"
+        class: "projected"
+      - geometry: "plan_front_stub"
+        class: "projected"
+      - geometry: "plan_leaf"
+        class: "projected"
+      - geometry: "plan_swing"
+        class: "annotation"
+        role: "swing"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_side_left"
+        class: "projected"
+      - geometry: "plan_side_right"
+        class: "projected"
+      - geometry: "plan_front_return"
+        class: "projected"
+      - geometry: "plan_front_stub"
+        class: "projected"
+      - geometry: "plan_leaf"
+        class: "projected"
+      - geometry: "plan_hinge_low"
+        class: "projected"
+      - geometry: "plan_latch"
+        class: "projected"
+      - geometry: "plan_swing"
+        class: "annotation"
+        role: "swing"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  mounting:
+    floor: "free: back of the side panels on the wall face, panels on the floor gap"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the back of the cubicle at the wall face, floor level; y points away from the wall, x along the wall."
+materials:
+  - "plastic"
+  - "stainless_steel"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "TOILET_CUBICLE"
+  parameter_pset: "OPO_Parameters"
