@@ -363,6 +363,12 @@ parameters:
       - name: "FireExit"
         measure: "IfcBoolean"
     optional: false
+  arrow_label_down:
+    type: "text"
+    default: "DN"
+    label: "Walking line label on the floor above"
+    group: "Drawing"
+    description: "Written at the top step in the plan of the floor the stair arrives at (plan_above, proposal 0057)."
   arrow_label:
     type: "text"
     default: "UP"
@@ -397,6 +403,9 @@ rules:
     arrow_dir:
       expr: "{x: (arrow_tip[1] - point_at(walkline, walkline_length - 0.2)[1]) / sqrt((arrow_tip[1] - point_at(walkline, walkline_length - 0.2)[1]) ** 2 + (arrow_tip[2] - point_at(walkline, walkline_length - 0.2)[2]) ** 2), y: (arrow_tip[2] - point_at(walkline, walkline_length - 0.2)[2]) / sqrt((arrow_tip[1] - point_at(walkline, walkline_length - 0.2)[1]) ** 2 + (arrow_tip[2] - point_at(walkline, walkline_length - 0.2)[2]) ** 2)}"
       note: "Unit direction of the walkline at its top end, for the arrow head in plan."
+    wd0:
+      expr: "{x: (point_at(walkline, 0.2)[1] - point_at(walkline, 0)[1]) / sqrt((point_at(walkline, 0.2)[1] - point_at(walkline, 0)[1]) ** 2 + (point_at(walkline, 0.2)[2] - point_at(walkline, 0)[2]) ** 2), y: (point_at(walkline, 0.2)[2] - point_at(walkline, 0)[2]) / sqrt((point_at(walkline, 0.2)[1] - point_at(walkline, 0)[1]) ** 2 + (point_at(walkline, 0.2)[2] - point_at(walkline, 0)[2]) ** 2)}"
+      note: "Unit direction of the walkline at its bottom end, for the arrow head on the plan of the floor above."
     going:
       expr: "(walkline_length - first_tread_offset) / treads"
       note: "Depth of a tread along the walkline; the treads share the rest of the walkline equally."
@@ -541,6 +550,29 @@ recipe:
       as: "q"
       do: "rotate(move(revolve(circle([q.r, q.z], handrail_radius), [0, 0, 0], [0, 0, 1], q.sweep, 48, q.rise), [q.cx, q.cy, 0]), [q.cx, q.cy, 0], q.a0)"
     note: "The curved pieces of the handrails: a round bar along a true helix about the centre of each arc."
+  rail_solid_plan:
+    op: "for_each"
+    plane: "xy"
+    when: "min(j_cut, treads) > 0 and going > 0.05"
+    args:
+      items: "concatenate(if handrail_left then [left_width - handrail_inset] else [], if handrail_right then [-(right_width - handrail_inset)] else [])"
+      as: "d"
+      do: "band(offset(sub_curve(walkline, first_tread_offset, first_tread_offset + min(j_cut, treads) * going), d), 0.02, -0.02)"
+    note: "The handrails as a thin outline (two lines each) along the steps drawn solid, up to the break line."
+  rail_dash_left:
+    op: "polyline"
+    plane: "xy"
+    when: "handrail_left and min(j_cut, treads) < treads"
+    args:
+      points: "offset(sub_curve(walkline, first_tread_offset + min(j_cut, treads) * going, first_tread_offset + treads * going), left_width - handrail_inset)"
+    note: "The left handrail past the break line, as one dashed line (detailed plan only)."
+  rail_dash_right:
+    op: "polyline"
+    plane: "xy"
+    when: "handrail_right and min(j_cut, treads) < treads"
+    args:
+      points: "offset(sub_curve(walkline, first_tread_offset + min(j_cut, treads) * going, first_tread_offset + treads * going), -(right_width - handrail_inset))"
+    note: "The right handrail past the break line, as one dashed line (detailed plan only)."
   rail_posts:
     op: "for_each"
     args:
@@ -571,6 +603,19 @@ recipe:
     args:
       points: "slash_pts"
     note: "Break line: a slash across the tread the plan cut passes through."
+  arrow_down:
+    op: "polyline"
+    plane: "xy"
+    args:
+      points: "[[point_at(walkline, 0)[1] + 0.15 * wd0.x - 0.075 * wd0.y, point_at(walkline, 0)[2] + 0.15 * wd0.y + 0.075 * wd0.x], [point_at(walkline, 0)[1], point_at(walkline, 0)[2]], [point_at(walkline, 0)[1] + 0.15 * wd0.x + 0.075 * wd0.y, point_at(walkline, 0)[2] + 0.15 * wd0.y - 0.075 * wd0.x]]"
+    note: "Arrowhead at the bottom end of the walking line: the plan of the floor above shows the flight going down."
+  label_down:
+    op: "text"
+    plane: "xy"
+    args:
+      at: "[arrow_tip[1] - 0.16 * arrow_dir.x - 0.2 * arrow_dir.y, arrow_tip[2] - 0.16 * arrow_dir.y + 0.2 * arrow_dir.x]"
+      value: "arrow_label_down"
+      height: "0.0025"
   walk_line:
     op: "polyline"
     plane: "xy"
@@ -669,6 +714,84 @@ representations:
       - geometry: "rail_posts"
         material: "tread_material"
         part: "Handrail"
+  plan_above.low:
+    context: "plan_above"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the stair arrives at (proposal 0057): the whole flight seen from above, walking line with the arrow pointing down, DN at the top, steps numbered as on the plan from below. The slab's opening and what lies under the slab are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "project"
+      cut_height: "total_rise + 1.5"
+      exclude_parts:
+        - "Railing"
+    overlay:
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "arrow_down"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label_down"
+        class: "annotation"
+  plan_above.medium:
+    context: "plan_above"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the stair arrives at (proposal 0057): the whole flight seen from above, walking line with the arrow pointing down, DN at the top, steps numbered as on the plan from below. The slab's opening and what lies under the slab are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "project"
+      cut_height: "total_rise + 1.5"
+    overlay:
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "arrow_down"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label_down"
+        class: "annotation"
+      - geometry: "step_numbers"
+        class: "annotation"
+        role: "step_numbers"
+  plan_above.high:
+    context: "plan_above"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the stair arrives at (proposal 0057): the whole flight seen from above, walking line with the arrow pointing down, DN at the top, steps numbered as on the plan from below. The slab's opening and what lies under the slab are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "project"
+      cut_height: "total_rise + 1.5"
+    overlay:
+      - geometry: "walk_line"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "arrow_down"
+        class: "annotation"
+        role: "walking_line"
+      - geometry: "label_down"
+        class: "annotation"
+      - geometry: "step_numbers"
+        class: "annotation"
+        role: "step_numbers"
   plan.low:
     context: "plan"
     lod: "low"
@@ -712,6 +835,8 @@ representations:
       from: "model.medium"
       method: "project"
       cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.001"
+      exclude_parts:
+        - "Handrail"
     overlay:
       - geometry: "tread_plans"
         class: "annotation"
@@ -731,6 +856,9 @@ representations:
       - geometry: "step_numbers"
         class: "annotation"
         role: "step_numbers"
+      - geometry: "rail_solid_plan"
+        class: "projected"
+        role: "railing_line"
   plan.high:
     context: "plan"
     lod: "high"
@@ -744,6 +872,8 @@ representations:
       from: "model.high"
       method: "project"
       cut_height: "if j_cut >= treads then view.cut_height else j_cut * riser + 0.001"
+      exclude_parts:
+        - "Handrail"
     overlay:
       - geometry: "tread_plans"
         class: "annotation"
@@ -763,6 +893,15 @@ representations:
       - geometry: "step_numbers"
         class: "annotation"
         role: "step_numbers"
+      - geometry: "rail_solid_plan"
+        class: "projected"
+        role: "railing_line"
+      - geometry: "rail_dash_left"
+        class: "overhead"
+        role: "railing_line"
+      - geometry: "rail_dash_right"
+        class: "overhead"
+        role: "railing_line"
   section:
     context: "section"
     lod: "all"
