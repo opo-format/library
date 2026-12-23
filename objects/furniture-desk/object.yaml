@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P3"
 catalogue_id: "E-05"
-description: "Straight desk: a top on four legs or two side panels, an optional modesty panel and an optional fixed pedestal of drawers. Plan shows the top outline with legs and pedestal dashed beneath. Sizes and heights are illustrative design values, not maker or norm values; the 0.74 m default height is a common figure and is to_verify against EN 527-1."
+description: "Straight desk: a top on four legs or two side panels, an optional modesty panel and an optional fixed pedestal of drawers. The option group puts a mirrored second desk behind the first (back to back, as in an open-plan bench), with an optional divider screen; the default is one desk, unchanged. Plan shows the top outline with legs and pedestal dashed beneath. Sizes and heights are illustrative design values, not maker or norm values; the 0.74 m default height is a common figure and is to_verify against EN 527-1."
 tags:
   - "furniture"
   - "desk"
@@ -12,13 +12,13 @@ template: "IfcFurniture"
 sheet:
   scope: "Straight desk with a top, four legs or side panels, an optional modesty panel and an optional fixed pedestal. Simple solids; the plan symbol is the top outline with the supports hidden."
   not_in_scope:
-    - "L-shaped and height-adjustable desks, monitor arms and workstation clusters (later)"
+    - "L-shaped and height-adjustable desks, monitor arms and clusters of more than two desks (later)"
     - "EN 527-1 legroom and height ranges (to_verify: the standard is not freely available, no value entered)"
     - "mobile pedestals"
   ifc: "IfcFurniture · DESK"
   based_on: "— · IFC."
   inputs: "Insertion point at the middle of the front edge (the user side); rotation."
-  parameters: "`width`, `depth`, `height` · `top_thickness` · `legs` four | panels · `leg_size`, `leg_inset` · `modesty_panel` · `pedestal` none | fixed · `pedestal_width` · materials of top, legs, pedestal."
+  parameters: "`width`, `depth`, `height` · `top_thickness` · `group` single | back_to_back · `group_gap` · `screen`, `screen_height` · `legs` four | panels · `leg_size`, `leg_inset` · `modesty_panel` · `pedestal` none | fixed · `pedestal_width` · materials of top, legs, pedestal."
   sizes: "Defaults 1.4 × 0.7 m, 0.74 m high: illustrative, to_verify against EN 527-1 and market sizes before the object is stable. Limits are design limits, not norm values."
   lod: "Plan: top outline (low); with hidden legs, panels and pedestal (medium, high) · model: top, supports, modesty panel, pedestal."
 parameters:
@@ -112,6 +112,43 @@ parameters:
       min: 0.25
       max: 0.7
     description: "Illustrative default, to_verify."
+  group:
+    type: "choice"
+    default: "single"
+    label: "Workstation group"
+    group: "Workstation group"
+    options:
+      - "single"
+      - "back_to_back"
+    option_labels:
+      single: "One desk"
+      back_to_back: "Two desks back to back"
+    description: "Back to back puts a mirrored second desk behind the first, as in an open-plan office bench. The insertion point stays at the front edge of the first desk."
+  group_gap:
+    type: "length"
+    default: {value: 0.0, status: illustrative, note: "Gap between the backs of the two desks; zero puts them against each other or against the screen. A drawing choice, not a norm value."}
+    label: "Gap between the two desks"
+    group: "Workstation group"
+    visible: "group = \"back_to_back\""
+    limits:
+      min: 0
+      max: 1
+  screen:
+    type: "boolean"
+    default: false
+    label: "Screen between the desks"
+    group: "Workstation group"
+    visible: "group = \"back_to_back\""
+    description: "A thin divider screen standing on the tops, along the middle of the gap."
+  screen_height:
+    type: "length"
+    default: {value: 0.4, status: to_verify, note: "Illustrative height of the divider screen above the top; not from a norm or a maker."}
+    label: "Screen height above the top"
+    group: "Workstation group"
+    visible: "group = \"back_to_back\" and screen"
+    limits:
+      min: 0.1
+      max: 1
   top_material:
     type: "material"
     default: "timber"
@@ -124,8 +161,14 @@ parameters:
     label: "Supports, panel and pedestal"
     group: "Materials"
     options: "materials"
+values:
+  screen_thickness: {value: 0.03, status: to_verify, note: "Thickness of the divider screen. Illustrative drawn size, no maker table entered."}
 rules:
   derived:
+    is_group: "group = \"back_to_back\""
+    has_screen: "group = \"back_to_back\" and screen"
+    mirror_by: "[0, 2 * depth + group_gap, 0]"
+    mirror_by_plan: "[0, 2 * depth + group_gap]"
     leg_height: "height - top_thickness"
     pedestal_x1: "width / 2 - 0.08"
     pedestal_x0: "pedestal_x1 - pedestal_width"
@@ -174,6 +217,42 @@ recipe:
     args:
       min: "[pedestal_x0, 0.05, 0.05]"
       max: "[pedestal_x1, depth - 0.05, leg_height]"
+  top_body_2:
+    op: "move"
+    when: "is_group"
+    args:
+      geometry: "mirror(top_body, \"y\")"
+      by: "mirror_by"
+  legs_four_2:
+    op: "move"
+    when: "is_group and legs = \"four\""
+    args:
+      geometry: "mirror(legs_four, \"y\")"
+      by: "mirror_by"
+  panels_two_2:
+    op: "move"
+    when: "is_group and legs = \"panels\""
+    args:
+      geometry: "mirror(panels_two, \"y\")"
+      by: "mirror_by"
+  modesty_body_2:
+    op: "move"
+    when: "is_group and modesty_panel"
+    args:
+      geometry: "mirror(modesty_body, \"y\")"
+      by: "mirror_by"
+  pedestal_body_2:
+    op: "move"
+    when: "is_group and pedestal = \"fixed\""
+    args:
+      geometry: "mirror(pedestal_body, \"y\")"
+      by: "mirror_by"
+  screen_body:
+    op: "box"
+    when: "has_screen"
+    args:
+      min: "[-width / 2, depth + group_gap / 2 - screen_thickness / 2, height]"
+      max: "[width / 2, depth + group_gap / 2 + screen_thickness / 2, height + screen_height]"
   plan_top:
     op: "rectangle"
     plane: "xy"
@@ -201,6 +280,30 @@ recipe:
     args:
       min: "[pedestal_x0, 0.05]"
       max: "[pedestal_x1, depth - 0.05]"
+  plan_top_2:
+    op: "move"
+    when: "is_group"
+    args:
+      geometry: "mirror(plan_top, \"y\")"
+      by: "mirror_by_plan"
+  plan_legs_four_2:
+    op: "move"
+    when: "is_group and legs = \"four\""
+    args:
+      geometry: "mirror(plan_legs_four, \"y\")"
+      by: "mirror_by_plan"
+  plan_panels_two_2:
+    op: "move"
+    when: "is_group and legs = \"panels\""
+    args:
+      geometry: "mirror(plan_panels_two, \"y\")"
+      by: "mirror_by_plan"
+  plan_pedestal_2:
+    op: "move"
+    when: "is_group and pedestal = \"fixed\""
+    args:
+      geometry: "mirror(plan_pedestal, \"y\")"
+      by: "mirror_by_plan"
 representations:
   model.low:
     context: "model"
@@ -227,6 +330,24 @@ representations:
       - geometry: "pedestal_body"
         material: "leg_material"
         part: "Pedestal"
+      - geometry: "top_body_2"
+        material: "top_material"
+        part: "Top (second desk)"
+      - geometry: "legs_four_2"
+        material: "leg_material"
+        part: "Legs (second desk)"
+      - geometry: "panels_two_2"
+        material: "leg_material"
+        part: "Panels (second desk)"
+      - geometry: "modesty_body_2"
+        material: "leg_material"
+        part: "Modesty panel (second desk)"
+      - geometry: "pedestal_body_2"
+        material: "leg_material"
+        part: "Pedestal (second desk)"
+      - geometry: "screen_body"
+        material: "leg_material"
+        part: "Screen"
   model.medium:
     context: "model"
     lod: "medium"
@@ -253,6 +374,24 @@ representations:
       - geometry: "pedestal_body"
         material: "leg_material"
         part: "Pedestal"
+      - geometry: "top_body_2"
+        material: "top_material"
+        part: "Top (second desk)"
+      - geometry: "legs_four_2"
+        material: "leg_material"
+        part: "Legs (second desk)"
+      - geometry: "panels_two_2"
+        material: "leg_material"
+        part: "Panels (second desk)"
+      - geometry: "modesty_body_2"
+        material: "leg_material"
+        part: "Modesty panel (second desk)"
+      - geometry: "pedestal_body_2"
+        material: "leg_material"
+        part: "Pedestal (second desk)"
+      - geometry: "screen_body"
+        material: "leg_material"
+        part: "Screen"
   model.high:
     context: "model"
     lod: "high"
@@ -278,6 +417,24 @@ representations:
       - geometry: "pedestal_body"
         material: "leg_material"
         part: "Pedestal"
+      - geometry: "top_body_2"
+        material: "top_material"
+        part: "Top (second desk)"
+      - geometry: "legs_four_2"
+        material: "leg_material"
+        part: "Legs (second desk)"
+      - geometry: "panels_two_2"
+        material: "leg_material"
+        part: "Panels (second desk)"
+      - geometry: "modesty_body_2"
+        material: "leg_material"
+        part: "Modesty panel (second desk)"
+      - geometry: "pedestal_body_2"
+        material: "leg_material"
+        part: "Pedestal (second desk)"
+      - geometry: "screen_body"
+        material: "leg_material"
+        part: "Screen"
   plan.low:
     context: "plan"
     lod: "low"
@@ -289,6 +446,8 @@ representations:
       targetView: "PLAN_VIEW"
     items:
       - geometry: "plan_top"
+        class: "projected"
+      - geometry: "plan_top_2"
         class: "projected"
   plan.medium:
     context: "plan"
@@ -309,6 +468,14 @@ representations:
         class: "hidden"
       - geometry: "plan_pedestal"
         class: "hidden"
+      - geometry: "plan_top_2"
+        class: "projected"
+      - geometry: "plan_legs_four_2"
+        class: "hidden"
+      - geometry: "plan_panels_two_2"
+        class: "hidden"
+      - geometry: "plan_pedestal_2"
+        class: "hidden"
   plan.high:
     context: "plan"
     lod: "high"
@@ -326,6 +493,14 @@ representations:
       - geometry: "plan_panels_two"
         class: "hidden"
       - geometry: "plan_pedestal"
+        class: "hidden"
+      - geometry: "plan_top_2"
+        class: "projected"
+      - geometry: "plan_legs_four_2"
+        class: "hidden"
+      - geometry: "plan_panels_two_2"
+        class: "hidden"
+      - geometry: "plan_pedestal_2"
         class: "hidden"
 materials:
   - "timber"
