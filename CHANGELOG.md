@@ -2,6 +2,10 @@
 
 Changes that alter existing files or drawings, newest first. Options that are off by default and new objects are not listed here. Dates are 2026.
 
+## 23 December
+
+- **All six stairs, plan:** the handrail is now drawn above the cut as a dashed overhead line along each side, like the treads. Before: only the part below the cut showed; the spiral, curved and winder stairs showed no handrail above the break line (straight, L and U showed it only in the low-detail plan). Stair plans look different; 3D is unchanged.
+
 ## 22 December
 
 - **All six stairs, plan:** each stair plan is now cut at its own break line (new plan setting `cut_height`), so the solid part ends where the break line is and nothing past it is solid. Before: the plan was cut at the drawing's height (1.2 m) while the break line was drawn elsewhere, which left black bits of the outer edges, posts and winder marks beyond the break line, and a dashed line through the step before it. The curved stair now has a break line, and the spiral stair now has the UP label (setting `arrow_label`), an arrowhead and step numbers like the others. Stair plans look different; 3D is unchanged.
