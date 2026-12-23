@@ -1,0 +1,370 @@
+id: "exit-sign"
+name: "Exit sign"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "M-09"
+description: "Escape route sign: a housing with a pictogram face, on a wall (above a door) or hung from the ceiling on a stem, with an optional second face. The sign code and the direction are stored as data only and the pictogram is not drawn; the plan shows the outline and the code. Sizes and values are illustrative defaults, not maker or norm values; none is cited."
+tags:
+  - "fire protection"
+  - "sign"
+  - "escape route"
+template: "IfcSign"
+sheet:
+  scope: "Escape route sign on a wall or hung from a ceiling."
+  not_in_scope:
+    - "pictogram graphics"
+    - "viewing distance and escape route design"
+  ifc: "IfcSign · PICTORAL"
+  based_on: "— · ISO 7010 (safety signs; the code is stored as data) *(scope to verify; no value entered from it)*."
+  inputs: "Host wall, or host ceiling (K-04) or slab soffit for a hanging sign."
+  parameters: "`mount` wall | hanging · `width`, `height`, `depth` · `mount_height` · `stem_drop` · `double_sided` · `code` and `direction` (data)."
+  rules: "Sign above the floor (error) · hanging sign has a stem (error)."
+  sizes: "—"
+  lod: "Plan: outline + code text · model: housing and face."
+parameters:
+  mount:
+    type: "choice"
+    default: "wall"
+    label: "Mounting"
+    group: "Placement"
+    options:
+      - "wall"
+      - "hanging"
+    option_labels:
+      wall: "On the wall face"
+      hanging: "Hung from the ceiling"
+    description: "A wall sign sits on the host wall face at the mounting height; a hanging sign hangs on a stem from the ceiling underside (or the storey height with no ceiling host)."
+  width:
+    type: "length"
+    default: {value: 0.4, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.15
+      max: 1.0
+    description: "Housing width."
+  height:
+    type: "length"
+    default: {value: 0.15, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.08
+      max: 0.6
+    description: "Housing height."
+  depth:
+    type: "length"
+    default: {value: 0.04, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Depth"
+    group: "Size"
+    limits:
+      min: 0.015
+      max: 0.15
+    description: "Housing depth, without the face."
+  mount_height:
+    type: "length"
+    default: {value: 2.4, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Mounting height (wall)"
+    group: "Placement"
+    visible: "mount = \"wall\""
+    limits:
+      min: 0.5
+      max: 4.0
+    description: "Floor to the centre of the sign on a wall."
+  stem_drop:
+    type: "length"
+    default: {value: 0.3, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
+    label: "Stem length (hanging)"
+    group: "Placement"
+    visible: "mount = \"hanging\""
+    limits:
+      min: 0.05
+      max: 2.0
+    description: "Ceiling underside to the top of the housing."
+  double_sided:
+    type: "boolean"
+    default: false
+    label: "Face on both sides"
+    group: "Type"
+    visible: "mount = \"hanging\""
+    description: "A hanging sign may show its face on both sides."
+  code:
+    type: "text"
+    default: "E001"
+    label: "Sign code (data)"
+    group: "Data"
+    description: "The sign code as data, for example the code of the pictogram in ISO 7010. Data only: the pictogram is not drawn and the code is not checked; to_verify."
+  direction:
+    type: "choice"
+    default: "right"
+    label: "Direction (data)"
+    group: "Data"
+    options:
+      - "left"
+      - "right"
+      - "up"
+      - "down"
+    option_labels:
+      left: "Left"
+      right: "Right"
+      up: "Straight on"
+      down: "Down"
+    description: "Data only: the arrow is not drawn."
+  symbol_code:
+    type: "text"
+    default: "EXIT"
+    label: "Plan symbol code"
+    group: "Drawing"
+  body_material:
+    type: "material"
+    default: "plastic"
+    label: "Housing and stem"
+    group: "Materials"
+    options: "materials"
+  face_material:
+    type: "material"
+    default: "plastic"
+    label: "Face"
+    group: "Materials"
+    options: "materials"
+slots: {}
+values:
+  face_thickness: {value: 0.003, status: to_verify, note: "Thickness of the face of the sign. Illustrative drawn size, no maker table or norm value entered."}
+  face_margin: {value: 0.01, status: to_verify, note: "Width of the housing rim round the face. Illustrative drawn size, no maker table or norm value entered."}
+  stem_radius: {value: 0.008, status: to_verify, note: "Radius of the stem of a hanging sign. Illustrative drawn size, no maker table or norm value entered."}
+  label_gap: {value: 0.03, status: to_verify, note: "Gap between the sign and the plan text next to it. Illustrative drawn size, no maker table or norm value entered."}
+  code_text_height: {value: 0.0025, status: to_verify, note: "Height of the symbol code text in the plan. Illustrative drawn size, no maker table or norm value entered."}
+rules:
+  derived:
+    is_wall: "mount = \"wall\""
+    underside:
+      expr: "if host.underside = null then level.height else host.underside"
+      note: "The lower face of the ceiling a hanging sign is placed in; with no ceiling host, the storey height."
+    ceil_z: "underside"
+    fy:
+      expr: "host.face_front"
+      note: "Front face of the host wall; a wall sign sits on it. Only the wall mounting uses it."
+    top_z: "if is_wall then mount_height + height / 2 else ceil_z - stem_drop"
+    bottom_z: "top_z - height"
+    face_x0: "-width / 2 + face_margin"
+    face_x1: "width / 2 - face_margin"
+    face_z0: "bottom_z + face_margin"
+    face_z1: "top_z - face_margin"
+    y0: "if is_wall then fy else -depth / 2"
+    y1: "y0 + depth"
+  checks:
+    face_fits:
+      expr: "face_x1 > face_x0 and face_z1 > face_z0"
+      severity: "error"
+      message: "The rim is wider than the sign: there is no room for the face."
+    sign_above_floor:
+      expr: "bottom_z > 0"
+      severity: "error"
+      message: "The sign is below the floor."
+    stem_has_length:
+      expr: "is_wall or stem_drop > 0"
+      severity: "error"
+      message: "The hanging sign has no stem."
+  rulesets: {}
+recipe:
+  housing:
+    op: "box"
+    args:
+      min: "[-width / 2, y0, bottom_z]"
+      max: "[width / 2, y1, top_z]"
+  face_front:
+    op: "box"
+    args:
+      min: "[face_x0, y1, face_z0]"
+      max: "[face_x1, y1 + face_thickness, face_z1]"
+  face_back:
+    op: "box"
+    when: "not(is_wall) and double_sided"
+    args:
+      min: "[face_x0, y0 - face_thickness, face_z0]"
+      max: "[face_x1, y0, face_z1]"
+  stem:
+    op: "cylinder"
+    when: "not(is_wall)"
+    args:
+      start: "[0, 0, top_z]"
+      end: "[0, 0, ceil_z]"
+      radius: "stem_radius"
+  plan_box:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, y0]"
+      max: "[width / 2, y1 + face_thickness]"
+  plan_code:
+    op: "text"
+    plane: "xy"
+    when: "symbol_code != \"\""
+    args:
+      at: "[0, y1 + face_thickness + label_gap]"
+      value: "symbol_code"
+      height: "code_text_height"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "housing"
+        material: "body_material"
+        part: "Housing"
+      - geometry: "face_front"
+        material: "face_material"
+        part: "Face"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "housing"
+        material: "body_material"
+        part: "Housing"
+      - geometry: "face_front"
+        material: "face_material"
+        part: "Face"
+      - geometry: "face_back"
+        material: "face_material"
+        part: "Face"
+      - geometry: "stem"
+        material: "body_material"
+        part: "Stem"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "housing"
+        material: "body_material"
+        part: "Housing"
+      - geometry: "face_front"
+        material: "face_material"
+        part: "Face"
+      - geometry: "face_back"
+        material: "face_material"
+        part: "Face"
+      - geometry: "stem"
+        material: "body_material"
+        part: "Stem"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_box"
+        class: "projected"
+      - geometry: "plan_code"
+        class: "annotation"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  hosts:
+    - "IfcWall"
+    - "IfcSlab"
+    - "IfcCovering"
+  inputs:
+    underside:
+      type: "length"
+      from: "bottom"
+      default: null
+    host_thickness:
+      type: "length"
+      from: "thickness"
+      default: 0.0
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+  mounting:
+    wall: "on_face: back of the housing on the wall face, centre at mount_height"
+    hanging: "free: on a stem from the ceiling underside"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the sign in plan, at floor level; for a wall sign the middle of the back on the wall face (y points away from the wall)."
+  clearance: "none. A sign cuts nothing in its host."
+handles:
+  - parameter: "mount_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, mount_height]"
+    axis: "z"
+ports: []
+materials:
+  - "plastic"
+ifc:
+  class: "IfcSign"
+  predefinedType: "PICTORAL"
+  parameter_pset: "OPO_Parameters"
