@@ -364,6 +364,9 @@ rules:
     through: "entrances = \"front_rear\""
     shaft_w: "if shaft_mode = \"derived\" then car_width + 2 * shaft_clear_side else shaft_width_in"
     door_clear: "door_gap + car_wall"
+    frame_ov:
+      expr: "min(frame_overlap, door_gap)"
+      note: "How far the landing door frame reaches past the door leaf: the chosen overlap, but never into the car wall, so no more than the gap between car and landing door."
     shaft_y0: "-(door_clear + panel_thickness + shaft_clear_front)"
     shaft_back: "if through then shaft_clear_front + door_clear + panel_thickness else shaft_clear_back"
     shaft_d: "if shaft_mode = \"derived\" then car_depth + (door_clear + panel_thickness + shaft_clear_front) + shaft_back else shaft_depth_in"
@@ -515,14 +518,14 @@ recipe:
     args:
       items: "for j in 1..stops return (j - 1) * level_height"
       as: "z"
-      do: "union(box([dx0 - frame_width, -door_clear - panel_thickness - frame_overlap, z], [dx0, -door_clear + frame_overlap, z + door_height + frame_width]), box([dx1, -door_clear - panel_thickness - frame_overlap, z], [dx1 + frame_width, -door_clear + frame_overlap, z + door_height + frame_width]), box([dx0, -door_clear - panel_thickness - frame_overlap, z + door_height], [dx1, -door_clear + frame_overlap, z + door_height + frame_width]))"
+      do: "union(box([dx0 - frame_width, -door_clear - panel_thickness - frame_ov, z], [dx0, -door_clear + frame_ov, z + door_height + frame_width]), box([dx1, -door_clear - panel_thickness - frame_ov, z], [dx1 + frame_width, -door_clear + frame_ov, z + door_height + frame_width]), box([dx0, -door_clear - panel_thickness - frame_ov, z + door_height], [dx1, -door_clear + frame_ov, z + door_height + frame_width]))"
   landing_frames_rear:
     op: "for_each"
     when: "through"
     args:
       items: "for j in 1..stops return (j - 1) * level_height"
       as: "z"
-      do: "union(box([dx0 - frame_width, car_depth + door_clear - frame_overlap, z], [dx0, car_depth + door_clear + panel_thickness + frame_overlap, z + door_height + frame_width]), box([dx1, car_depth + door_clear - frame_overlap, z], [dx1 + frame_width, car_depth + door_clear + panel_thickness + frame_overlap, z + door_height + frame_width]), box([dx0, car_depth + door_clear - frame_overlap, z + door_height], [dx1, car_depth + door_clear + panel_thickness + frame_overlap, z + door_height + frame_width]))"
+      do: "union(box([dx0 - frame_width, car_depth + door_clear - frame_ov, z], [dx0, car_depth + door_clear + panel_thickness + frame_ov, z + door_height + frame_width]), box([dx1, car_depth + door_clear - frame_ov, z], [dx1 + frame_width, car_depth + door_clear + panel_thickness + frame_ov, z + door_height + frame_width]), box([dx0, car_depth + door_clear - frame_ov, z + door_height], [dx1, car_depth + door_clear + panel_thickness + frame_ov, z + door_height + frame_width]))"
   shaft_wall_front:
     op: "difference"
     when: "shaft_walls = true"
@@ -632,28 +635,28 @@ recipe:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[dx0 - frame_width, -door_clear - panel_thickness - frame_overlap]"
-      max: "[dx0, -door_clear + frame_overlap]"
+      min: "[dx0 - frame_width, -door_clear - panel_thickness - frame_ov]"
+      max: "[dx0, -door_clear + frame_ov]"
   plan_frame_right:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[dx1, -door_clear - panel_thickness - frame_overlap]"
-      max: "[dx1 + frame_width, -door_clear + frame_overlap]"
+      min: "[dx1, -door_clear - panel_thickness - frame_ov]"
+      max: "[dx1 + frame_width, -door_clear + frame_ov]"
   plan_frame_left_rear:
     op: "rectangle"
     plane: "xy"
     when: "through"
     args:
-      min: "[dx0 - frame_width, car_depth + door_clear - frame_overlap]"
-      max: "[dx0, car_depth + door_clear + panel_thickness + frame_overlap]"
+      min: "[dx0 - frame_width, car_depth + door_clear - frame_ov]"
+      max: "[dx0, car_depth + door_clear + panel_thickness + frame_ov]"
   plan_frame_right_rear:
     op: "rectangle"
     plane: "xy"
     when: "through"
     args:
-      min: "[dx1, car_depth + door_clear - frame_overlap]"
-      max: "[dx1 + frame_width, car_depth + door_clear + panel_thickness + frame_overlap]"
+      min: "[dx1, car_depth + door_clear - frame_ov]"
+      max: "[dx1 + frame_width, car_depth + door_clear + panel_thickness + frame_ov]"
   plan_clearance:
     op: "rectangle"
     plane: "xy"

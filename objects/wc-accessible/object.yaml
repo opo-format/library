@@ -326,7 +326,9 @@ rules:
     far_wall_x: "ts * half_w"
     grab_wall_side: "if ts = 1 then \"left\" else \"right\""
     grab_path: "[[near_wall_x, grab_start, 0], [near_wall_x, grab_start + grab_length, 0]]"
-    support_x: "wc_x + ts * support_offset"
+    support_x:
+      expr: "wc_x + ts * max(support_offset, pan_width / 2 + support_plate_width / 2)"
+      note: "Centre of the support rail: the chosen distance from the WC centre, but never so near that the rail or its wall plate runs into the pan."
     bar_down: "support_rail_type = \"fixed\" or fold_down_position = \"down\""
     transfer_free:
       expr: "room_width - wc_to_wall - pan_width / 2 - (basin_to_wall + basin_width / 2)"
