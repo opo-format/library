@@ -4,7 +4,7 @@ version: 0.1.0
 status: draft
 priority: P3
 catalogue_id: K-13
-description: "Pergola: a grid of posts carrying beams along x, rafters from back to front over the beams and, as an option, slats along x on the rafters. The width, depth, height, the number of posts along x and of post rows, the rafter spacing and the slat pitch are options; the members are spread evenly at the largest spacing given. It stands free, or attached with its back beam on a wall face and no back posts. The plan draws the outline, beams (double line), rafters and slats (centre lines) as lines and the posts as filled squares. All sizes are illustrative design values, not norm or maker values; none is cited, so every size is to_verify. Structural design, adjustable louvres, climbing plants and fabric covers are not in scope."
+description: "Pergola: a grid of posts carrying beams along x, rafters from back to front over the beams and, as an option, slats along x on the rafters. The width, depth, height, the number of posts along x and of post rows, the rafter spacing and the slat pitch are options; the members are spread evenly at the largest spacing given. It stands free, or attached with its back beam on a wall face and no back posts. The plan draws the outline, beams (double line), rafters and slats (centre lines) as dashed lines, because the roof grid lies above the plan cut, and the posts as filled squares. All sizes are illustrative design values, not norm or maker values; none is cited, so every size is to_verify. Structural design, adjustable louvres, climbing plants and fabric covers are not in scope."
 tags:
 - structure
 - pergola
@@ -24,7 +24,7 @@ sheet:
   parameters: "`width`, `depth`, `height` · `placement` free | attached · `posts_x`, `posts_y`, `post_size` · `beam_width`, `beam_depth` · `rafter_spacing`, `rafter_width`, `rafter_depth` · `top` open | slats, `slat_pitch`, `slat_width`, `slat_thickness` · materials."
   rules: "Beam at least as wide as the post (error) · beams and posts fit (error) · slats do not touch (error)."
   sizes: "Illustrative: 4.0 × 3.0 m, 2.6 m high, rafters at 0.6 m, slats at 0.3 m; to_verify."
-  lod: "Plan: outline and posts as filled squares (low), plus beams (medium), plus rafters and slats as lines (high) · model: envelope (low), parts (medium and high)."
+  lod: "Plan: outline and posts as filled squares (low), plus beams, rafters and slats as dashed lines (medium and high) · model: envelope (low), parts (medium and high)."
 parameters:
   width:
     type: length
@@ -287,7 +287,7 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_outline, class: projected, role: outline}
+    - {geometry: plan_outline, class: overhead, role: outline}
     - {geometry: plan_posts, class: cut, hatch: post_material}
   plan.medium:
     context: plan
@@ -296,8 +296,10 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_outline, class: projected, role: outline}
-    - {geometry: plan_beams, class: projected}
+    - {geometry: plan_outline, class: overhead, role: outline}
+    - {geometry: plan_beams, class: overhead}
+    - {geometry: plan_rafters, class: overhead}
+    - {geometry: plan_slats, class: overhead}
     - {geometry: plan_posts, class: cut, hatch: post_material}
     - {geometry: plan_code, class: annotation}
   plan.high:
@@ -307,9 +309,9 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_outline, class: projected, role: outline}
-    - {geometry: plan_beams, class: projected}
-    - {geometry: plan_rafters, class: projected}
+    - {geometry: plan_outline, class: overhead, role: outline}
+    - {geometry: plan_beams, class: overhead}
+    - {geometry: plan_rafters, class: overhead}
     - {geometry: plan_slats, class: overhead}
     - {geometry: plan_posts, class: cut, hatch: post_material}
     - {geometry: plan_code, class: annotation}
