@@ -178,26 +178,56 @@ parameters:
       min: 0.0
       max: 0.15
     description: "IFC CasingThickness (dimension in the plane of the leaf)."
+  casing_side_left:
+    type: "choice"
+    default: "same"
+    label: "Casing, left side"
+    group: "Frame"
+    visible: "frame_type != \"block\""
+    options:
+      - "same"
+      - "own"
+      - "none"
+    option_labels:
+      same: "As the casing width"
+      own: "Own width"
+      none: "Does not stick out"
+    description: "The casing on the left jamb (the side of negative x, before any hinge flip), on both faces of the wall. Same: the casing width, as today. Own: the width below. None: the casing does not stick out beyond the frame on that side, for a door next to a wall or a room corner. Used with a straight or slanted head and a box casing only; arches and drawn casings keep the single width."
   casing_width_left:
     type: "length"
-    default: null
+    default: 0.03
     label: "Casing width, left side"
     group: "Frame"
-    visible: "frame_type != \"block\""
+    visible: "frame_type != \"block\" and casing_side_left = \"own\""
     limits:
       min: 0.0
       max: 0.15
-    description: "Width of the casing on the left jamb (the side of negative x, before any hinge flip), on both faces of the wall. Empty: the casing width. Zero: the casing does not stick out beyond the frame on that side, for a door next to a wall. Used with a straight or slanted head and a box casing only."
-  casing_width_right:
-    type: "length"
-    default: null
-    label: "Casing width, right side"
+    description: "Width of the casing on the left jamb when its side is set to Own width. Illustrative."
+  casing_side_right:
+    type: "choice"
+    default: "same"
+    label: "Casing, right side"
     group: "Frame"
     visible: "frame_type != \"block\""
+    options:
+      - "same"
+      - "own"
+      - "none"
+    option_labels:
+      same: "As the casing width"
+      own: "Own width"
+      none: "Does not stick out"
+    description: "The casing on the right jamb (the side of positive x, before any hinge flip), on both faces of the wall. Same: the casing width, as today. Own: the width below. None: the casing does not stick out beyond the frame on that side, for a door next to a wall or a room corner. Used with a straight or slanted head and a box casing only; arches and drawn casings keep the single width."
+  casing_width_right:
+    type: "length"
+    default: 0.03
+    label: "Casing width, right side"
+    group: "Frame"
+    visible: "frame_type != \"block\" and casing_side_right = \"own\""
     limits:
       min: 0.0
       max: 0.15
-    description: "Width of the casing on the right jamb (the side of positive x, before any hinge flip), on both faces of the wall. Empty: the casing width. Zero: the casing does not stick out beyond the frame on that side. Used with a straight head and a box casing only."
+    description: "Width of the casing on the right jamb when its side is set to Own width. Illustrative."
   casing_depth:
     type: "length"
     default: 0.01
@@ -697,11 +727,11 @@ rules:
       expr: "if casing_drawn then casing_box.size[2] else casing_width"
       note: "Width of the casing: the drawn section's v extent, or the casing width."
     cwl:
-      expr: "if casing_drawn or casing_width_left = null then cwd else casing_width_left"
-      note: "Width of the casing on the left jamb: its own value, else the casing width."
+      expr: "if casing_drawn or casing_side_left = \"same\" then cwd else if casing_side_left = \"none\" then 0 else casing_width_left"
+      note: "Width of the casing on the left jamb: as the casing width, its own value, or none."
     cwr:
-      expr: "if casing_drawn or casing_width_right = null then cwd else casing_width_right"
-      note: "Width of the casing on the right jamb: its own value, else the casing width."
+      expr: "if casing_drawn or casing_side_right = \"same\" then cwd else if casing_side_right = \"none\" then 0 else casing_width_right"
+      note: "Width of the casing on the right jamb: as the casing width, its own value, or none."
     cdd:
       expr: "if casing_drawn then casing_box.size[1] else casing_depth"
       note: "Depth of the casing: the drawn section's u extent, or the casing depth."
