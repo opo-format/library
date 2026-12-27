@@ -2,6 +2,10 @@
 
 Changes that alter existing files or drawings, newest first. Options that are off by default and new objects are not listed here. Dates are 2026.
 
+## 27 December
+
+- **air-terminal 0.1.1, 3D and section at medium detail:** the plenum box now also draws at medium detail (it was high only), so a duct that meets the neck has geometry to meet and does not end in the air above the ceiling. Sections drawn at the usual medium detail show the plenum; the plan and the reflected ceiling plan symbol are unchanged. Volume at medium grows by the plenum box.
+
 ## 23 December
 
 - **stair-spiral, 3D (new option):** `structure: blocks` makes the spiral stair in concrete: each step is a solid block of its whole tread, from the tread top down to `waist_thickness` (0.15 m, to verify) below the step under it, so the underside is stepped, as on the curved stair. The first block stands on the floor; the central column can be left out with `central_column` (on by default). The blocks are reinforced concrete (`block_material`); the default, `treads`, is unchanged: no existing file changes shape. A smooth helical underside is not possible yet: the engine refuses to cut a helical solid (a `revolve` with `rise`) flat at the tread tops.
