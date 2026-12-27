@@ -126,6 +126,7 @@ values:
   index_h: {value: 0.04, status: illustrative, note: Height of the index window of the gas meter as drawn; drawing size.}
   index_t: {value: 0.01, status: illustrative, note: Projection of the index window as drawn; drawing size.}
   stub_length: {value: 0.04, status: illustrative, note: Length of a water connection stub as drawn; drawing size.}
+  label_gap: {value: 0.2, status: illustrative, note: 'Distance from the front edge of the clearance zone to the middle of the symbol code in the plan; it is larger than half the height of the code at 1:100, so the code stands clear of the dashed line; drawing size.'}
   text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
 rules:
   derived:
@@ -266,7 +267,7 @@ recipe:
     op: text
     plane: xy
     args:
-      at: '[0, if is_gas then gd * 0.25 else g - br * 2.6]'
+      at: '[0, front_y + clearance_front + label_gap]'
       value: if symbol_code != "" then symbol_code else if is_gas then "GM" else "WM"
       height: text_height
 representations:
