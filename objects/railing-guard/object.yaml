@@ -837,6 +837,9 @@ rules:
     panel_end:
       expr: "if has_posts then post_w / 2 + 0.005 else panel_gap / 2"
       note: "How far each glass panel stops short of its division point."
+    panel_corner:
+      expr: "if has_posts then abs(infill_off - post_off) else 0"
+      note: "How far the infill line stands to the side of the posts. At a corner the two lines meet at different places along each stretch by about this much, so a panel that ends at a corner post stops this much further short."
     panel_n:
       expr: "for i in 1..n_seg return if has_posts then post_n[i] else max(1, ceiling(iseg_len[i] / panel_pitch))"
       note: "Glass panels on each stretch: one per bay between posts, or no wider than the panel pitch."
@@ -853,7 +856,7 @@ rules:
     mesh_nh: "if infill = \"mesh\" and mesh_h > 0 then ceiling(mesh_h / mesh_pitch) else 0"
     mesh_levels: "if mesh_nh < 1 then [] else for k in 0..mesh_nh - 1 return (k + 0.5) * mesh_h / mesh_nh"
     panel_boxes:
-      expr: "for q in panels return {pa: for c in 1..3 return ipath[q.i][c] + (ipath[q.i + 1][c] - ipath[q.i][c]) * (q.a + panel_end / iseg_len[q.i]), pb: for c in 1..3 return ipath[q.i][c] + (ipath[q.i + 1][c] - ipath[q.i][c]) * (q.b - panel_end / iseg_len[q.i]), n: [-pd[q.i][2], pd[q.i][1]]}"
+      expr: "for q in panels return {pa: for c in 1..3 return ipath[q.i][c] + (ipath[q.i + 1][c] - ipath[q.i][c]) * (q.a + (panel_end + (if q.i > 1 and q.a * iseg_len[q.i] < 0.0005 then panel_corner else 0)) / iseg_len[q.i]), pb: for c in 1..3 return ipath[q.i][c] + (ipath[q.i + 1][c] - ipath[q.i][c]) * (q.b - (panel_end + (if q.i < n_seg and (1 - q.b) * iseg_len[q.i] < 0.0005 then panel_corner else 0)) / iseg_len[q.i]), n: [-pd[q.i][2], pd[q.i][1]]}"
       note: "Bottom ends of each panel along the infill line, shortened by the gap, and its plan normal."
     bay_free:
       expr: "for b in bays return b.b - b.a - (if has_posts then post_w else 0)"
