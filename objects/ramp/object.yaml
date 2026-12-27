@@ -302,14 +302,14 @@ rules:
     k_turn:
       expr: "ceiling(flights / 2)"
       note: "The turn is on the landing after this flight."
-    dT:
+    d_turn:
       expr: "if turning then turn_t - landing_length else 0"
       note: "How much longer the turning landing is than the other landings."
     flight_x0:
-      expr: "for i in 1..flights return lb + (i - 1) * (flight_run + landing_length) + (if turning and i > k_turn then dT else 0)"
+      expr: "for i in 1..flights return lb + (i - 1) * (flight_run + landing_length) + (if turning and i > k_turn then d_turn else 0)"
       note: "Start of each flight along the ramp."
     run:
-      expr: "lb + flights * flight_run + (flights - 1) * landing_length + dT + lb"
+      expr: "lb + flights * flight_run + (flights - 1) * landing_length + d_turn + lb"
       note: "Overall length, bottom landing to top landing."
     top_pts:
       expr: "concatenate(if lb > 0 then [[0, 0]] else [], for j in 1..2 * flights return if modulo(j, 2) = 1 then [flight_x0[(j + 1) / 2], ((j + 1) / 2 - 1) * flight_rise] else [flight_x0[j / 2] + flight_run, j / 2 * flight_rise], if lb > 0 then [[run, total_rise]] else [])"
