@@ -276,14 +276,21 @@ recipe:
     op: "box"
     when: "opening != \"none\""
     args:
-      min: "[-ow / 2 - gap, -t - 0.2, z0 + sl - gap]"
-      max: "[ow / 2 + gap, 0.2, z0 + sl + oh]"
+      min: "[-ow / 2, -t - 0.2, z0 + sl]"
+      max: "[ow / 2, 0.2, z0 + sl + oh]"
+  sill_pocket:
+    op: "box"
+    when: "opening = \"window\""
+    args:
+      min: "[-ow / 2 - gap, -0.05, z0 + sl - gap]"
+      max: "[ow / 2 + gap, 0.2, z0 + sl]"
+    note: "Room for the inner sill board, which is a little wider than the frame and reaches below the opening."
   front_flat:
     op: "difference"
     when: "opening != \"none\""
     args:
       a: "front_solid"
-      b: "opening_box"
+      b: "if opening = \"window\" then [opening_box, sill_pocket] else opening_box"
   front_plain:
     op: "extrude"
     when: "opening = \"none\""
@@ -304,7 +311,7 @@ recipe:
     when: "opening = \"window\""
     args:
       geometry: "window_inst"
-      by: "[0, -t / 2, z0 + sl]"
+      by: "[0, -t / 2 - 0.01, z0 + sl]"
   glass_flat:
     op: "box"
     when: "opening = \"glazed\""
