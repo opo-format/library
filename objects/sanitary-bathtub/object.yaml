@@ -346,6 +346,13 @@ recipe:
       start: "tap_from"
       end: "tap_to"
       radius: "tap_size / 2"
+  supply:
+    op: "for_each"
+    args:
+      items: "[-1, 1]"
+      as: "k"
+      do: "cylinder([tap_x + k * port_spacing, 0, rim_height - port_drop], [tap_x + k * port_spacing, -port_stub, rim_height - port_drop], water_size / 2)"
+    note: "The cold and hot water stubs through the wall, so the two water connection points lie on drawn geometry."
   waste:
     op: "cylinder"
     args:
@@ -443,6 +450,12 @@ representations:
       - geometry: "tap"
         material: "tap_material"
         part: "Tap"
+      - geometry: "supply"
+        material: "connection_material"
+        part: "Supply"
+      - geometry: "waste"
+        material: "connection_material"
+        part: "Waste"
   model.high:
     context: "model"
     lod: "high"
@@ -468,6 +481,9 @@ representations:
       - geometry: "tap"
         material: "tap_material"
         part: "Tap"
+      - geometry: "supply"
+        material: "connection_material"
+        part: "Supply"
       - geometry: "waste"
         material: "connection_material"
         part: "Waste"
