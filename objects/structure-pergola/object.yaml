@@ -1,0 +1,342 @@
+id: structure-pergola
+name: "Pergola"
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: K-13
+description: "Pergola: a grid of posts carrying beams along x, rafters from back to front over the beams and, as an option, slats along x on the rafters. The width, depth, height, the number of posts along x and of post rows, the rafter spacing and the slat pitch are options; the members are spread evenly at the largest spacing given. It stands free, or attached with its back beam on a wall face and no back posts. The plan draws the outline, beams (double line), rafters and slats (centre lines) as lines and the posts as filled squares. All sizes are illustrative design values, not norm or maker values; none is cited, so every size is to_verify. Structural design, adjustable louvres, climbing plants and fabric covers are not in scope."
+tags:
+- structure
+- pergola
+- garden
+- shading
+template: IfcElementAssembly
+sheet:
+  scope: "Pergola: post grid, beams, evenly spread rafters, optional slats; free-standing or attached to a wall face."
+  not_in_scope:
+  - "structural design, loads and foundations (foundation objects, the engineer)"
+  - "adjustable louvre roofs, fabric covers and climbing plants"
+  - "lighting, screens and furniture under the pergola"
+  - "maker catalogue sizes (to_verify: none cited)"
+  ifc: "IfcElementAssembly · USERDEFINED PERGOLA"
+  based_on: "— · IFC · generic geometry (illustrative)."
+  inputs: "Point in the middle of the width on the back edge, at ground level; rotation. Attached: on the wall face (y points away from the wall)."
+  parameters: "`width`, `depth`, `height` · `placement` free | attached · `posts_x`, `posts_y`, `post_size` · `beam_width`, `beam_depth` · `rafter_spacing`, `rafter_width`, `rafter_depth` · `top` open | slats, `slat_pitch`, `slat_width`, `slat_thickness` · materials."
+  rules: "Beam at least as wide as the post (error) · beams and posts fit (error) · slats do not touch (error)."
+  sizes: "Illustrative: 4.0 × 3.0 m, 2.6 m high, rafters at 0.6 m, slats at 0.3 m; to_verify."
+  lod: "Plan: outline and posts as filled squares (low), plus beams (medium), plus rafters and slats as lines (high) · model: envelope (low), parts (medium and high)."
+parameters:
+  width:
+    type: length
+    default: {value: 4.0, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Width (along x)"
+    group: Size
+    limits: {min: 1, max: 12}
+  depth:
+    type: length
+    default: {value: 3.0, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Depth (back to front)"
+    group: Size
+    limits: {min: 1, max: 8}
+  height:
+    type: length
+    default: {value: 2.6, status: illustrative, note: "Design choice; the height depends on the project (to_verify: none cited)."}
+    label: "Underside of the beams above the ground"
+    group: Size
+    limits: {min: 2, max: 4}
+  placement:
+    type: choice
+    default: free
+    label: "Placement"
+    group: Placement
+    options:
+    - free
+    - attached
+    option_labels: {free: "Free-standing (post rows at the back and the front)", attached: "Attached (back beam on a wall face, no back posts)"}
+    description: "Attached: the back beam sits on the face of the wall with its back edge at y = 0 and the back posts are left out."
+  posts_x:
+    type: integer
+    default: 2
+    label: "Posts along x, in each row"
+    group: Posts
+    limits: {min: 2, max: 8}
+    description: "Posts in each row, spread evenly, the end posts flush with the ends."
+  posts_y:
+    type: integer
+    default: 2
+    label: "Post rows"
+    group: Posts
+    limits: {min: 2, max: 5}
+    description: "Rows of posts from the back to the front, spread evenly. An attached pergola has one row less of posts."
+  post_size:
+    type: length
+    default: {value: 0.12, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Post section (square)"
+    group: Posts
+    limits: {min: 0.06, max: 0.4}
+  beam_width:
+    type: length
+    default: {value: 0.14, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Beam width"
+    group: Beams
+    limits: {min: 0.06, max: 0.4}
+    description: "Width of a beam across its run; at least the post section."
+  beam_depth:
+    type: length
+    default: {value: 0.2, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Beam depth"
+    group: Beams
+    limits: {min: 0.08, max: 0.6}
+  rafter_spacing:
+    type: length
+    default: {value: 0.6, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Rafter spacing (largest)"
+    group: Rafters
+    limits: {min: 0.2, max: 2}
+    description: "Rafters run from back to front over the beams, spread evenly at a spacing of at most this."
+  rafter_width:
+    type: length
+    default: {value: 0.06, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Rafter width"
+    group: Rafters
+    limits: {min: 0.03, max: 0.3}
+  rafter_depth:
+    type: length
+    default: {value: 0.12, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Rafter depth"
+    group: Rafters
+    limits: {min: 0.05, max: 0.4}
+  top:
+    type: choice
+    default: slats
+    label: "Top"
+    group: Top
+    options:
+    - open
+    - slats
+    option_labels: {open: "Open (rafters only)", slats: "Slats across the rafters"}
+    description: "Slats run along x on the rafters."
+  slat_pitch:
+    type: length
+    default: {value: 0.3, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Slat spacing (largest, centre to centre)"
+    group: Top
+    visible: "top = \"slats\""
+    limits: {min: 0.05, max: 1}
+    description: "The slats are spread evenly at a pitch of at most this."
+  slat_width:
+    type: length
+    default: {value: 0.06, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Slat width"
+    group: Top
+    visible: "top = \"slats\""
+    limits: {min: 0.02, max: 0.3}
+  slat_thickness:
+    type: length
+    default: {value: 0.03, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Slat thickness"
+    group: Top
+    visible: "top = \"slats\""
+    limits: {min: 0.01, max: 0.1}
+  symbol_code: {type: text, default: "", label: "Plan symbol code", group: Drawing}
+  post_material: {type: material, default: timber, label: "Posts and beams", group: Materials, options: materials}
+  top_material: {type: material, default: timber, label: "Rafters and slats", group: Materials, options: materials}
+values:
+  text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code in the plan; drawing size."}
+rules:
+  derived:
+    free: "placement = \"free\""
+    zb:
+      expr: "height + beam_depth"
+      note: "Top of the beams."
+    zr:
+      expr: "zb + rafter_depth"
+      note: "Top of the rafters."
+    zs:
+      expr: "zr + slat_thickness"
+      note: "Top of the slats."
+    row_c:
+      expr: "for j in 1..posts_y return post_size / 2 + (j - 1) * (depth - post_size) / (posts_y - 1)"
+      note: "Centres of the post rows across y."
+    post_rows:
+      expr: "if free then row_c else sublist(row_c, 2)"
+      note: "Post rows that have posts."
+    post_xs: "for i in 1..posts_x return 0 - (width - post_size) / 2 + (i - 1) * (width - post_size) / (posts_x - 1)"
+    n_raf: "max(2, ceiling((width - rafter_width) / rafter_spacing) + 1)"
+    rafter_xs: "for i in 1..n_raf return 0 - (width - rafter_width) / 2 + (i - 1) * (width - rafter_width) / (n_raf - 1)"
+    n_slat: "max(2, ceiling((depth - slat_width) / slat_pitch) + 1)"
+    slat_ys: "for i in 1..n_slat return slat_width / 2 + (i - 1) * (depth - slat_width) / (n_slat - 1)"
+    beam_ys:
+      expr: "for c in row_c return min(max(c - beam_width / 2, 0), depth - beam_width)"
+      note: "Back edge of each beam."
+    post_pts: "flatten(for y in post_rows return (for x in post_xs return {x: x, y: y}))"
+  checks:
+    beam_fits:
+      expr: "beam_width >= post_size"
+      severity: error
+      message: "The beam is narrower than the post."
+    rows_fit:
+      expr: "posts_y * beam_width <= depth"
+      severity: error
+      message: "The beams do not fit the depth."
+    posts_fit:
+      expr: "posts_x * post_size <= width"
+      severity: error
+      message: "The posts do not fit the width."
+    slats_fit:
+      expr: "top != \"slats\" or slat_width < slat_pitch"
+      severity: error
+      message: "The slats touch each other."
+  rulesets: {}
+recipe:
+  posts_all:
+    op: for_each
+    args: {items: "post_pts", as: "p", do: "box([p.x - post_size / 2, p.y - post_size / 2, 0], [p.x + post_size / 2, p.y + post_size / 2, height])"}
+  beams_all:
+    op: for_each
+    args: {items: "beam_ys", as: "y", do: "box([0 - width / 2, y, height], [width / 2, y + beam_width, zb])"}
+  rafters_all:
+    op: for_each
+    args: {items: "rafter_xs", as: "x", do: "box([x - rafter_width / 2, 0, zb], [x + rafter_width / 2, depth, zr])"}
+  slats_all:
+    op: for_each
+    when: "top = \"slats\""
+    args: {items: "slat_ys", as: "y", do: "box([0 - width / 2, y - slat_width / 2, zr], [width / 2, y + slat_width / 2, zs])"}
+  envelope:
+    op: box
+    args: {min: "[-width / 2, 0, 0]", max: "[width / 2, depth, if top = \"slats\" then zs else zr]"}
+  plan_outline:
+    op: rectangle
+    plane: xy
+    args: {min: "[-width / 2, 0]", max: "[width / 2, depth]"}
+  plan_posts:
+    op: for_each
+    plane: xy
+    args: {items: "post_pts", as: "p", do: "rectangle([p.x - post_size / 2, p.y - post_size / 2], [p.x + post_size / 2, p.y + post_size / 2])"}
+  plan_beams:
+    op: for_each
+    plane: xy
+    args: {items: "beam_ys", as: "y", do: "rectangle([0 - width / 2, y], [width / 2, y + beam_width])"}
+  plan_rafters:
+    op: for_each
+    plane: xy
+    args: {items: "rafter_xs", as: "x", do: "line([x, 0], [x, depth])"}
+  plan_slats:
+    op: for_each
+    plane: xy
+    when: "top = \"slats\""
+    args: {items: "slat_ys", as: "y", do: "line([0 - width / 2, y], [width / 2, y])"}
+  plan_code:
+    op: text
+    plane: xy
+    when: "symbol_code != \"\""
+    args: {at: "[0, depth / 2]", value: "symbol_code", height: "text_height"}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: post_material
+      part: "Envelope"
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: posts_all
+      material: post_material
+      part: "Posts"
+    - geometry: beams_all
+      material: post_material
+      part: "Beams"
+    - geometry: rafters_all
+      material: top_material
+      part: "Rafters"
+    - geometry: slats_all
+      material: top_material
+      part: "Slats"
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: posts_all
+      material: post_material
+      part: "Posts"
+    - geometry: beams_all
+      material: post_material
+      part: "Beams"
+    - geometry: rafters_all
+      material: top_material
+      part: "Rafters"
+    - geometry: slats_all
+      material: top_material
+      part: "Slats"
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_outline, class: projected, role: outline}
+    - {geometry: plan_posts, class: cut, hatch: post_material}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_outline, class: projected, role: outline}
+    - {geometry: plan_beams, class: projected}
+    - {geometry: plan_posts, class: cut, hatch: post_material}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_outline, class: projected, role: outline}
+    - {geometry: plan_beams, class: projected}
+    - {geometry: plan_rafters, class: projected}
+    - {geometry: plan_slats, class: overhead}
+    - {geometry: plan_posts, class: cut, hatch: post_material}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  hosts:
+  - IfcWall
+  mounting: {free: 'free: stands on the ground on posts', attached: 'on_face: back beam on the wall face (y = 0), no back posts'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the width on the back edge at ground level; attached, on the wall face (y points away from the wall).'}
+  clearance: none
+ports: []
+materials:
+- timber
+ifc:
+  class: IfcElementAssembly
+  predefinedType: "\"USERDEFINED\""
+  objectType: "\"PERGOLA\""
+  parameter_pset: OPO_Parameters

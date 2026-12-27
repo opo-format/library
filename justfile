@@ -58,6 +58,8 @@ check: build
     just opo={{opo}} golden
     just layered-one-solid
     just opo={{opo}} spiral-waist
+    just opo={{opo}} rail-height
+    just opo={{opo}} sections
 
 # Hosted objects (windows, doors, openings) in walls of several kinds, with every head shape,
 # and a house storey under a pitched roof on a slab. Slow: the objects run side by side.
@@ -69,6 +71,11 @@ scenes: build
     echo "$ids" | xargs -P 4 -I{} sh -c '{{opo}} audit --scenes build {} > build/scenes/{}.txt 2>&1 || { grep -v "^warning" build/scenes/{}.txt | head -30; exit 255; }'
     {{opo}} audit --scenes build wall-brick-cavity roof-pitched
 
+# Every object cut along x and y at five places, hosted objects in three wall types, free objects
+# in a scene: a section that cannot be drawn, or a part left out of it, fails. About 2 minutes.
+sections:
+    python3 -I ci/section_check.py {{opo}} build
+
 # Every layered element is one solid in 3D; layer solids only with role layer_solid (decisions 0028, 0031).
 layered-one-solid:
     python3 ci/layered_one_solid.py
@@ -76,6 +83,10 @@ layered-one-solid:
 # The concrete spiral stair with a smooth underside keeps its waist_thickness at the far edge of each step.
 spiral-waist:
     OPO={{opo}} python3 ci/check_spiral_waist.py build
+
+# Every object that places a railing-guard stands the rail at the height set (not twice).
+rail-height:
+    OPO={{opo}} python3 ci/check_rail_height.py build
 
 # Regression guard: the generated templates equal the frozen fixtures of the conformance suite
 # in the standard repository (checked out at the commit in opo-spec-version into ./opo-spec).

@@ -1,6 +1,6 @@
 id: "balcony"
 name: "Balcony / loggia slab"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 description: "Balcony or loggia floor: one concrete slab projecting from a facade, with a fall to the outer edge for drainage, an optional thermal break between the slab and the building, an optional drip edge on the outer edge, and a nested guard (railing-guard) along the outer edge and the sides. The slab is one solid with a level underside and a top that falls away from the facade; its layers (finish, screed, concrete) are hatches where it is cut and layer solids for the engine only, never 3D geometry (decisions 0028, 0031). The thermal break and the drip edge are simple separate parts that touch the slab exactly (no overlap), not layers. A loggia is the same slab set between side walls: switch off the side guards and the thermal break. Sizes, the fall and the build-up are illustrative defaults, not maker or norm values; none is cited (to_verify). Structure, load, cantilever design and fire resistance are not checked."
@@ -557,7 +557,7 @@ recipe:
     args:
       object: "\"opo-format.org/library/objects/railing-guard\""
       values: "{predefined_type: \"BALUSTRADE\", height: guard_height, mount: \"top\", infill: guard_infill}"
-      inputs: "{path: for p in guard_plan return [p[1], p[2], top_z + fall * p[2] + guard_height], ground: for p in guard_plan return [p[1], p[2], top_z + fall * p[2]]}"
+      inputs: "{path: for p in guard_plan return [p[1], p[2], top_z + fall * p[2]], ground: for p in guard_plan return [p[1], p[2], top_z + fall * p[2]]}"
     note: "The guard stands on the slab along the outer edge (and the sides)."
   outline:
     op: "boundary_curves"

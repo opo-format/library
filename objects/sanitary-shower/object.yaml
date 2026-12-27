@@ -312,7 +312,10 @@ rules:
     drain_y: "dep / 2"
     head_x: "max(-width / 2 + head_edge_margin, min(head_offset, width / 2 - head_edge_margin))"
     head_from: "[head_x, 0, head_height]"
-    head_to: "[head_x, head_reach, head_height]"
+    head_y:
+      expr: "max(head_reach, head_size / 2 + pipe_radius)"
+      note: "How far the head stands from the wall: the chosen reach, but at least so far that the disc clears the wall and the head pipe."
+    head_to: "[head_x, head_y, head_height]"
     mixer_to: "[head_x, mixer_reach, mixer_height]"
     waste_from: "[if point_drain then drain_x else 0, if point_drain then drain_y else waste_linear_y, tray_from]"
     waste_to: "[waste_from[1], waste_from[2], tray_from - waste_drop]"
@@ -438,8 +441,8 @@ recipe:
   head:
     op: "cylinder"
     args:
-      start: "[head_x, head_reach, head_height - head_disc_bottom]"
-      end: "[head_x, head_reach, head_height - head_disc_top]"
+      start: "[head_x, head_y, head_height - head_disc_bottom]"
+      end: "[head_x, head_y, head_height - head_disc_top]"
       radius: "head_size / 2"
   mixer:
     op: "cylinder"
