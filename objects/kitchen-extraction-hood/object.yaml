@@ -4,7 +4,7 @@ version: 0.1.0
 status: draft
 priority: P3
 catalogue_id: F-36
-description: "Extraction hood for a commercial kitchen, in two kinds: a wall hood with its back on the wall face, and an island hood centred over a free island. A stainless steel canopy with a grease filter panel under it hangs at a height above the floor; a chimney rises from the canopy to the ceiling (the storey height) and ends in a round exhaust duct port at the ceiling. The plan draws the canopy and chimney as overhead (dashed) lines. An electrical port is at the top of the canopy. All sizes and heights are illustrative design values, not maker or norm values; none is cited, so every size is to_verify. Fire suppression, make-up air and slanted canopies come later."
+description: "Extraction hood for a commercial kitchen, in two kinds: a wall hood with its back on the wall face, and an island hood centred over a free island. A stainless steel canopy with a grease filter panel under it hangs at a height above the floor; a chimney rises from the canopy to the ceiling (the storey height) and ends in a round exhaust duct port at the ceiling. The plan draws the canopy outline solid, the chimney cut and hatched and the filter panel dashed. An electrical port is at the top of the canopy. All sizes and heights are illustrative design values, not maker or norm values; none is cited, so every size is to_verify. Fire suppression, make-up air and slanted canopies come later."
 tags:
 - kitchen
 - commercial
@@ -25,7 +25,7 @@ sheet:
   parameters: "`kind` wall | island · `width`, `depth`, `canopy_height` · `mount_height` · `chimney`, `chimney_width`, `chimney_depth` · `duct_size` · materials."
   rules: "Canopy below the ceiling (error) · chimney fits the canopy (error) · duct fits the chimney (error)."
   sizes: "Illustrative 1.0 × 0.7 m canopy, underside at 1.8 m; to_verify."
-  lod: "Plan: canopy (low), plus chimney (medium), plus filter panel (high), all overhead · model: envelope (low), canopy, filters and chimney."
+  lod: "Plan: canopy outline solid (low), plus chimney cut and hatched (medium), plus filter panel dashed (high) · model: envelope (low), canopy, filters and chimney."
 parameters:
   kind:
     type: choice
@@ -213,7 +213,7 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_canopy, class: overhead}
+    - {geometry: plan_canopy, class: projected, role: outline}
   plan.medium:
     context: plan
     lod: medium
@@ -221,8 +221,8 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_canopy, class: overhead}
-    - {geometry: plan_chimney, class: overhead}
+    - {geometry: plan_canopy, class: projected, role: outline}
+    - {geometry: plan_chimney, class: cut, hatch: body_material}
     - {geometry: plan_code, class: annotation}
   plan.high:
     context: plan
@@ -231,9 +231,9 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_canopy, class: overhead}
+    - {geometry: plan_canopy, class: projected, role: outline}
     - {geometry: plan_filters, class: overhead}
-    - {geometry: plan_chimney, class: overhead}
+    - {geometry: plan_chimney, class: cut, hatch: body_material}
     - {geometry: plan_code, class: annotation}
   elevation:
     context: elevation

@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P3"
 catalogue_id: "E-16"
-description: "Wall board for classrooms and meeting rooms in three kinds: a whiteboard or a blackboard (a writing surface in a frame with an optional tray) hung on the wall face, and a projector screen (a roller case with a fabric drop and a weighted bar), on the wall face or under a ceiling. Plan shows the frame or case outline with the tray; the model has surface, frame, tray, case and fabric with their own materials. Sizes and heights are illustrative design values, not maker or norm values; none is cited."
+description: "Wall board for classrooms and meeting rooms in three kinds: a whiteboard or a blackboard (a writing surface in a frame with an optional tray) hung on the wall face, and a projector screen (a roller case with a fabric drop and a weighted bar), on the wall face or under a ceiling. Plan shows the board frame cut and hatched (the full board thickness, solid), the tray ledge and, for a screen, the case and the fabric line; the model has surface, frame, tray, case and fabric with their own materials. Sizes and heights are illustrative design values, not maker or norm values; none is cited."
 tags:
   - "furniture"
   - "classroom"
@@ -26,7 +26,7 @@ sheet:
   parameters: "`kind` whiteboard | blackboard | projector_screen \u00b7 `mount` wall | ceiling (screen only) \u00b7 `width`, `height` \u00b7 `bottom_height` \u00b7 `tray` \u00b7 `drop_extra` \u00b7 materials."
   rules: "Board frame fits (error) \u00b7 under the storey height (error) \u00b7 extended screen clear of the floor (error)."
   sizes: "Defaults 2.4 \u00d7 1.2 m, lower edge 0.9 m above the floor: all to_verify against the school brief, maker sizes or norm before the object is stable. Limits are design limits."
-  lod: "Plan: outline (low); with the tray, the fabric line and the case (medium, high) \u00b7 model: surface, frame, tray, case, fabric and bar."
+  lod: "Plan: frame section hatched, tray and case (low); plus the fabric line (medium, high) \u00b7 model: surface, frame, tray, case, fabric and bar."
 parameters:
   kind:
     type: "choice"
@@ -380,6 +380,9 @@ representations:
       targetView: "PLAN_VIEW"
     items:
       - geometry: "plan_board"
+        class: "cut"
+        hatch: "frame_material"
+      - geometry: "plan_tray"
         class: "projected"
       - geometry: "plan_case"
         class: "projected"
@@ -397,7 +400,8 @@ representations:
       targetView: "PLAN_VIEW"
     items:
       - geometry: "plan_board"
-        class: "projected"
+        class: "cut"
+        hatch: "frame_material"
       - geometry: "plan_case"
         class: "projected"
       - geometry: "plan_case_overhead"
@@ -417,7 +421,8 @@ representations:
       targetView: "PLAN_VIEW"
     items:
       - geometry: "plan_board"
-        class: "projected"
+        class: "cut"
+        hatch: "frame_material"
       - geometry: "plan_case"
         class: "projected"
       - geometry: "plan_case_overhead"

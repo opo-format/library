@@ -4,7 +4,7 @@ version: 0.1.0
 status: draft
 priority: P3
 catalogue_id: M-43
-description: 'Ceiling fan hung from the ceiling: a canopy against the ceiling underside, a down rod (or none for a flush "hugger" fan, drop 0), a motor housing, and 3 to 5 blades spread evenly around the housing, with an optional light bowl under the motor. The fan hangs at the underside of the ceiling or slab it is placed in, or at the storey height when there is no host; it does not cut the ceiling (a surface mounted fan needs no hole). The plan shows the sweep of the blades as a dashed circle (it is above the plan cut). A power port sits on top of the canopy. The blade tilt, the remote and the reversing function are not drawn. Every size is an illustrative typical value, not a maker or norm value, and is to_verify.'
+description: 'Ceiling fan hung from the ceiling: a canopy against the ceiling underside, a down rod (or none for a flush "hugger" fan, drop 0), a motor housing, and 3 to 5 blades spread evenly around the housing, with an optional light bowl under the motor. The fan hangs at the underside of the ceiling or slab it is placed in, or at the storey height when there is no host; it does not cut the ceiling (a surface mounted fan needs no hole). The plan shows the sweep of the blades as a dashed circle and, from medium detail, the blades and the motor housing as solid outlines. A power port sits on top of the canopy. The blade tilt, the remote and the reversing function are not drawn. Every size is an illustrative typical value, not a maker or norm value, and is to_verify.'
 tags:
 - hvac
 - ceiling fan
@@ -26,7 +26,7 @@ sheet:
   parameters: '`diameter` (blade sweep) · `blades` 3 | 4 | 5 · `drop` (down rod length, 0 = flush) · `light` · `symbol_code` · materials.'
   rules: Blades clear of the floor at an illustrative height (warning) · drop not above the ceiling (error).
   sizes: Typical sizes, to_verify against maker data.
-  lod: 'Plan: blade circle (low), plus the hub (medium), plus the blades (high) · model: canopy, rod, motor (low), plus blades (medium), plus light (high).'
+  lod: 'Plan: blade circle dashed and the hub (low), plus the blades as solid outlines (medium and high) · model: canopy, rod, motor (low), plus blades (medium), plus light (high).'
 parameters:
   diameter:
     type: length
@@ -309,6 +309,8 @@ representations:
     items:
     - geometry: plan_sweep
       class: overhead
+    - geometry: plan_hub
+      class: projected
     - geometry: plan_code
       class: annotation
   plan.medium:
@@ -324,8 +326,11 @@ representations:
     items:
     - geometry: plan_sweep
       class: overhead
+    - geometry: plan_blades
+      class: projected
     - geometry: plan_hub
-      class: overhead
+      class: projected
+      role: outline
     - geometry: plan_code
       class: annotation
   plan.high:
@@ -340,10 +345,11 @@ representations:
     items:
     - geometry: plan_sweep
       class: overhead
-    - geometry: plan_hub
-      class: overhead
     - geometry: plan_blades
-      class: overhead
+      class: projected
+    - geometry: plan_hub
+      class: projected
+      role: outline
     - geometry: plan_code
       class: annotation
   elevation:
