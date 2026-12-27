@@ -483,6 +483,10 @@ ports:
   nominal_size: width
   position: p_start
   direction: '[-1, 0, 0]'
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
 - name: run_end
   system_type: VENTILATION
   flow_direction: SOURCEANDSINK
@@ -490,6 +494,10 @@ ports:
   nominal_size: width
   position: run_end
   direction: '[1, 0, 0]'
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
 - name: branch
   system_type: VENTILATION
   flow_direction: SOURCEANDSINK
@@ -497,6 +505,10 @@ ports:
   nominal_size: branch_width
   position: branch_end
   direction: '[0, 1, 0]'
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then branch_width else null
+  width: if is_round then null else branch_width
+  height: if is_round then null else branch_depth
 materials:
 - sheet_metal
 - steel
