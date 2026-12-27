@@ -1,6 +1,6 @@
 id: "stair-walkline"
 name: "Stair on a walkline"
-version: "0.2.1"
+version: "0.2.2"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-04"
@@ -1046,6 +1046,10 @@ rules:
       expr: "nc = 0 or min(for c in cidx return if clink[c] and carc[c] != carc[c + 1] then 0 else 1) = 1"
       severity: "error"
       message: "The two corners of a half landing must both have curved edges (equal widths): set the landing edges to straight, or make the widths equal."
+    riser_clash:
+      expr: "riser <= 0.25"
+      severity: "warning"
+      message: "A riser above 0.25 m is a very steep stair; its railing may clash with the stair (found by testing, not a norm value)."
     riser_range:
       expr: "rules.stairs = null or (riser >= rules.stairs.riser_min and riser <= rules.stairs.riser_max)"
       severity: "warning"

@@ -1,0 +1,268 @@
+id: kitchen-extraction-hood
+name: "Commercial extraction hood"
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: F-36
+description: "Extraction hood for a commercial kitchen, in two kinds: a wall hood with its back on the wall face, and an island hood centred over a free island. A stainless steel canopy with a grease filter panel under it hangs at a height above the floor; a chimney rises from the canopy to the ceiling (the storey height) and ends in a round exhaust duct port at the ceiling. The plan draws the canopy outline solid, the chimney cut and hatched and the filter panel dashed. An electrical port is at the top of the canopy. All sizes and heights are illustrative design values, not maker or norm values; none is cited, so every size is to_verify. Fire suppression, make-up air and slanted canopies come later."
+tags:
+- kitchen
+- commercial
+- hood
+- extraction
+- ventilation
+template: IfcElectricAppliance
+sheet:
+  scope: "Commercial extraction hood: wall or island kind, canopy with filters, chimney to the ceiling, exhaust duct and power ports."
+  not_in_scope:
+  - "fire suppression and the exhaust duct run above the ceiling (duct objects, fire objects)"
+  - "make-up air, lighting and slanted or tapered canopies (later)"
+  - "capture-rate and clearance rules of the country (to_verify: none cited)"
+  - "maker catalogue sizes (to_verify: none cited)"
+  ifc: "IfcElectricAppliance · USERDEFINED EXTRACTION_HOOD"
+  based_on: "— · IFC · generic geometry (illustrative)."
+  inputs: "Wall hood: insertion on the wall axis, back on the wall face at floor level. Island hood: insertion at the middle of the canopy in plan. Rotation."
+  parameters: "`kind` wall | island · `width`, `depth`, `canopy_height` · `mount_height` · `chimney`, `chimney_width`, `chimney_depth` · `duct_size` · materials."
+  rules: "Canopy below the ceiling (error) · chimney fits the canopy (error) · duct fits the chimney (error)."
+  sizes: "Illustrative 1.0 × 0.7 m canopy, underside at 1.8 m; to_verify."
+  lod: "Plan: canopy outline solid (low), plus chimney cut and hatched (medium), plus filter panel dashed (high) · model: envelope (low), canopy, filters and chimney."
+parameters:
+  kind:
+    type: choice
+    default: wall
+    label: "Kind"
+    group: Type
+    options:
+    - wall
+    - island
+    option_labels: {wall: "Wall hood (back on a wall)", island: "Island hood (free, hung from the ceiling)"}
+    description: "A wall hood has its back on the face of the host wall. An island hood is centred on the insertion point and its chimney carries it to the ceiling."
+  width:
+    type: length
+    default: {value: 1.0, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Canopy width"
+    group: Size
+    limits: {min: 0.4, max: 4}
+    description: "Along x."
+  depth:
+    type: length
+    default: {value: 0.7, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Canopy depth"
+    group: Size
+    limits: {min: 0.3, max: 2}
+    description: "Wall to front for a wall hood; the whole depth of an island hood."
+  canopy_height:
+    type: length
+    default: {value: 0.4, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Canopy height"
+    group: Size
+    limits: {min: 0.15, max: 1}
+  mount_height:
+    type: length
+    default: {value: 1.8, status: illustrative, note: "Design choice for the hood over a range; the clear height above the hob depends on the project and the maker's rules (to_verify: none cited)."}
+    label: "Underside above the floor"
+    group: Placement
+    limits: {min: 1, max: 2.6}
+    description: "Underside of the grease filters above the floor."
+  chimney_width:
+    type: length
+    default: {value: 0.4, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Chimney width"
+    group: Size
+    limits: {min: 0.15, max: 1.5}
+  chimney_depth:
+    type: length
+    default: {value: 0.4, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Chimney depth"
+    group: Size
+    limits: {min: 0.15, max: 1.5}
+  chimney:
+    type: boolean
+    default: true
+    label: "Chimney to the ceiling"
+    group: Size
+    description: "On: a chimney rises from the canopy to the ceiling (the height of the storey) and carries the exhaust port."
+  duct_size:
+    type: length
+    default: {value: 0.3, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Exhaust duct diameter"
+    group: Connections
+    limits: {min: 0.1, max: 0.8}
+  cable_size:
+    type: length
+    default: {value: 0.02, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Cable connection size"
+    group: Connections
+    limits: {min: 0.005, max: 0.2}
+  symbol_code: {type: text, default: "H", label: "Plan symbol code", group: Drawing}
+  body_material: {type: material, default: stainless_steel, label: "Canopy and chimney", group: Materials, options: materials}
+values:
+  filter_t: {value: 0.05, status: illustrative, note: "Thickness of the grease filter panel under the canopy as drawn; drawing size."}
+  filter_inset: {value: 0.03, status: illustrative, note: "Inset of the filter panel from the canopy edge as drawn; drawing size."}
+  text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code in the plan; drawing size."}
+rules:
+  derived:
+    is_island: "kind = \"island\""
+    fy:
+      expr: "if is_island then 0 - depth / 2 else host.face_front"
+      note: "Back of the canopy; on the wall face for a wall hood, centred for an island hood."
+    fyf: "fy + depth"
+    under:
+      expr: "mount_height"
+      note: "Underside of the canopy body; the filter panel hangs below it."
+    z0: "mount_height + filter_t"
+    z1: "z0 + canopy_height"
+    ceil: "level.height"
+    cy0: "if is_island then 0 - chimney_depth / 2 else fy"
+    cy1: "cy0 + chimney_depth"
+    cyc: "(cy0 + cy1) / 2"
+    has_chimney: "chimney and ceil > z1 + 0.01"
+  checks:
+    under_ceiling:
+      expr: "z1 <= level.height"
+      severity: error
+      message: "The canopy reaches above the storey height."
+    chimney_fits:
+      expr: "not(chimney) or (chimney_width <= width and chimney_depth <= depth)"
+      severity: error
+      message: "The chimney is larger than the canopy."
+    duct_fits:
+      expr: "duct_size <= min(chimney_width, chimney_depth)"
+      severity: error
+      message: "The exhaust duct is wider than the chimney."
+  rulesets: {}
+recipe:
+  canopy:
+    op: box
+    args: {min: "[-width / 2, fy, z0]", max: "[width / 2, fyf, z1]"}
+  filters:
+    op: box
+    args: {min: "[-width / 2 + filter_inset, fy + filter_inset, mount_height]", max: "[width / 2 - filter_inset, fyf - filter_inset, z0]"}
+  chimney_body:
+    op: box
+    when: "has_chimney"
+    args: {min: "[-chimney_width / 2, cy0, z1]", max: "[chimney_width / 2, cy1, ceil]"}
+  envelope:
+    op: box
+    args: {min: "[-width / 2, fy, mount_height]", max: "[width / 2, fyf, if has_chimney then ceil else z1]"}
+  plan_canopy:
+    op: rectangle
+    plane: xy
+    args: {min: "[-width / 2, fy]", max: "[width / 2, fyf]"}
+  plan_filters:
+    op: rectangle
+    plane: xy
+    args: {min: "[-width / 2 + filter_inset, fy + filter_inset]", max: "[width / 2 - filter_inset, fyf - filter_inset]"}
+  plan_chimney:
+    op: rectangle
+    plane: xy
+    when: "has_chimney"
+    args: {min: "[-chimney_width / 2, cy0]", max: "[chimney_width / 2, cy1]"}
+  plan_code:
+    op: text
+    plane: xy
+    when: "symbol_code != \"\""
+    args: {at: "[0, fyf - 0.06]", value: "symbol_code", height: "text_height"}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: body_material
+      part: "Envelope"
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: filters
+      material: body_material
+      part: "Grease filters"
+    - geometry: canopy
+      material: body_material
+      part: "Canopy"
+    - geometry: chimney_body
+      material: body_material
+      part: "Chimney"
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: filters
+      material: body_material
+      part: "Grease filters"
+    - geometry: canopy
+      material: body_material
+      part: "Canopy"
+    - geometry: chimney_body
+      material: body_material
+      part: "Chimney"
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_canopy, class: projected, role: outline}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_canopy, class: projected, role: outline}
+    - {geometry: plan_chimney, class: cut, hatch: body_material}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_canopy, class: projected, role: outline}
+    - {geometry: plan_filters, class: overhead}
+    - {geometry: plan_chimney, class: cut, hatch: body_material}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  hosts:
+  - IfcWall
+  inputs:
+    face_front: {type: length, from: face_front, default: 0.0575}
+  mounting: {wall: 'on_face: back of the canopy and chimney on the wall face; chimney to the ceiling', island: 'free: centred over the island; chimney to the ceiling'}
+  insertion: {point: '[0, 0, 0]', description: 'Wall hood: on the wall axis at floor level, back on the wall face (y points away from the wall). Island hood: middle of the canopy in plan, at floor level.'}
+  clearance: none
+ports:
+- {name: exhaust, system_type: EXHAUST, flow_direction: SOURCE, port_type: DUCT, nominal_size: duct_size, position: '[0, cyc, if has_chimney then ceil else z1]', direction: '[0, 0, 1]'}
+- {name: power, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: cable_size, position: '[width / 2, fyf - depth / 2, z0 + canopy_height / 2]', direction: '[1, 0, 0]'}
+materials:
+- stainless_steel
+ifc:
+  class: IfcElectricAppliance
+  predefinedType: USERDEFINED
+  objectType: "\"EXTRACTION_HOOD\""
+  parameter_pset: OPO_Parameters
