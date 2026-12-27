@@ -1,10 +1,10 @@
 id: "window-hung"
 name: "Hung window (single / double hung)"
-version: "0.2.3"
+version: "0.3.2"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-09"
-description: "Sash window in a wall opening: a frame with two tracks and two sashes that slide up and down, the lower in the room-side track and the upper in the outer track. Single hung (only the lower sash moves) or double hung (both move). The upper ratio sets the share of the upper sash, the meeting rails overlap where the sashes meet, and each sash has its own opening (0 closed, 1 fully open) shown in 3D, plan and elevation. Glazing bars, interior and exterior sills, lintel and surround as in window-casement. Defaults are illustrative design values, not maker or norm values."
+description: "Sash window in a wall opening: a frame with two tracks and two sashes that slide up and down, the lower in the room-side track and the upper in the outer track. Single hung (only the lower sash moves) or double hung (both move). The upper ratio sets the share of the upper sash, the meeting rails overlap where the sashes meet, and each sash has its own opening (0 closed, 1 fully open) shown in 3D, plan and elevation. Glazing bars, interior and exterior sills, lintel and surround as in window-casement. The head may be a round, segmental or pointed arch: the frame follows it and the upper sash takes its shape (fixed). Defaults are illustrative design values, not maker or norm values."
 tags:
   - "window"
   - "hung"
@@ -53,6 +53,30 @@ parameters:
     limits:
       min: 0.5
       max: 50
+  outline_mode:
+    type: "choice"
+    default: "rectangle"
+    label: "Head"
+    group: "Size"
+    options:
+      - "rectangle"
+      - "arch"
+      - "pointed"
+    option_labels:
+      rectangle: "Flat head"
+      arch: "Arched head (round or segmental)"
+      pointed: "Pointed arch head"
+    description: "The head of the opening. In an arched or pointed head the frame follows it the same width all round, as true lines and arcs, and the upper sash takes the shape of the head: it is fixed (an arched sash cannot slide down), the lower sash slides up under the springing line. The height is the height to the top of the head. Glazing bars are drawn in the lower sash only."
+  arch_rise:
+    type: "length"
+    default: 0.4
+    label: "Rise of the head"
+    group: "Size"
+    visible: "outline_mode = \"arch\" or outline_mode = \"pointed\""
+    limits:
+      min: 0.01
+      max: 25
+    description: "Arch: how high the curved head rises above the straight sides; half the width is a half circle (round arch), less is a segmental arch. Pointed: the height of the apex above the springing line; a pointed arch needs a rise of at least half the width (below that the head is drawn with half the width and a check warns). The lower sash must end under the springing line."
   sill_height:
     type: "length"
     default: 0.9
@@ -533,7 +557,7 @@ slots:
     description: 'Holes of the drawn frame section: closed outlines inside it, lines and arcs.'
 rules:
   derived:
-    frame_drawn: frame_profile_kind = "drawn"
+    frame_drawn: frame_profile_kind = "drawn" and outline_mode = "rectangle"
     frame_box:
       expr: bounds(frame_outline)
       note: 'The box around the true section (proposal 0016): arcs count by their curve.'
@@ -559,19 +583,44 @@ rules:
     z_to: "host.top + 0.01"
     depth: "host.thickness"
     profile_points: "[[-ow / 2, sill_height], [ow / 2, sill_height], [ow / 2, sill_height + oh], [-ow / 2, sill_height + oh]]"
+    rect: "outline_mode = \"rectangle\""
+    pointed_rise:
+      expr: "max(arch_rise, ow / 2)"
+      note: "Rise of a pointed arch as drawn: at least half the width, because below that the two arcs cross under their tops and leave a notch, not an apex."
+    pt_radius:
+      expr: "(ow ** 2 / 4 + pointed_rise ** 2) / ow"
+      note: "Pointed arch: the radius of each of its two arcs. Each starts at a springing point, has its centre on the springing line and they meet at the apex."
+    pt_zc:
+      expr: "sill_height + oh - pointed_rise"
+      note: "Height of the springing line of a pointed arch."
+    pt_dist: "sqrt((ow / 4 - pt_radius) ** 2 + (pointed_rise / 2) ** 2)"
+    pt_qx: "pt_radius * (pt_radius - ow / 4) / pt_dist"
+    pt_qy: "pt_radius * (pointed_rise / 2) / pt_dist"
+    spring_z:
+      expr: "if outline_mode = \"arch\" then sill_height + oh - arch_rise else if outline_mode = \"pointed\" then pt_zc else sill_height + oh"
+      note: "Height where the straight sides end and the curved head begins."
+    outline_curve:
+      expr: "if outline_mode = \"arch\" then {start: [-ow / 2, sill_height], segments: [{line: {to: [ow / 2, sill_height]}}, {line: {to: [ow / 2, sill_height + oh - arch_rise]}}, {arc: {through: [0, sill_height + oh], to: [-ow / 2, sill_height + oh - arch_rise]}}], closed: true} else if outline_mode = \"pointed\" then {start: [-ow / 2, sill_height], segments: [{line: {to: [ow / 2, sill_height]}}, {line: {to: [ow / 2, pt_zc]}}, {arc: {through: [ow / 2 - pt_radius + pt_qx, pt_zc + pt_qy], to: [0, sill_height + oh]}}, {arc: {through: [-ow / 2 + pt_radius - pt_qx, pt_zc + pt_qy], to: [-ow / 2, pt_zc]}}], closed: true} else profile_points"
+      note: "The outline of the opening as a curve value: the rectangle, or an arched or pointed head."
     open_width: "ow"
     open_height: "oh"
-    area: "ow * oh"
+    area: "if rect then ow * oh else area(outline_curve)"
+    inner_outline:
+      expr: "offset(outline_curve, -fw)"
+      note: "The inside of the frame: the outline moved in by the frame width, square to itself, so the frame is the same width all round."
+    upper_glass_outline:
+      expr: "offset(inner_outline, -sash_width)"
+      note: "The edge of the glass of an upper sash in a curved head."
     above_cut:
       expr: "sill_height > view.cut_height"
       note: "Opening starts above the plan cut: drawn dashed."
     top: "sill_height + oh"
     fy: "reveal_offset"
     fd2: "fdp / 2"
-    x0: "-ow / 2 + fitting_gap"
-    x1: "ow / 2 - fitting_gap"
-    z0: "sill_height + fitting_gap"
-    z1: "sill_height + oh - fitting_gap"
+    x0: "if rect then -ow / 2 + fitting_gap else -ow / 2"
+    x1: "if rect then ow / 2 - fitting_gap else ow / 2"
+    z0: "if rect then sill_height + fitting_gap else sill_height"
+    z1: "if rect then sill_height + oh - fitting_gap else sill_height + oh"
     xs0:
       expr: "x0 + fw"
       note: "Inner left edge of the frame: the sashes run between xs0 and xs1."
@@ -584,8 +633,8 @@ rules:
       note: "Top of the sash zone, under the frame's head."
     zh: "zt - zb"
     eff_upper_open:
-      expr: "if hung = \"double\" then upper_open else 0"
-      note: "A single hung window never opens its upper sash."
+      expr: "if hung = \"double\" and rect then upper_open else 0"
+      note: "A single hung window never opens its upper sash, and neither does one with an arched head (an arched sash cannot slide down)."
     hl:
       expr: "zh * (1 - upper_ratio) + meeting_rail_height / 2"
       note: "Height of the lower sash: its share plus half the meeting rail overlap."
@@ -593,8 +642,8 @@ rules:
       expr: "zh * upper_ratio + meeting_rail_height / 2"
       note: "Height of the upper sash."
     lower_travel:
-      expr: "zh - hl"
-      note: "How far the lower sash slides up: until its top meets the head."
+      expr: "if rect then zh - hl else max(0, min(zh - hl, spring_z - zb - hl))"
+      note: "How far the lower sash slides up: until its top meets the head, or the springing line of a curved head."
     upper_travel:
       expr: "zh - hu"
       note: "How far the upper sash slides down: until its bottom meets the sill rail."
@@ -647,6 +696,18 @@ rules:
       expr: "sum(for i in 1..count(profile_points) return profile_points[i][1] * profile_points[modulo(i, count(profile_points)) + 1][2] - profile_points[modulo(i, count(profile_points)) + 1][1] * profile_points[i][2]) > 0"
       note: "Counter-clockwise outlines have their inside on the left."
   checks:
+    lower_under_spring:
+      expr: "rect or zb + hl <= spring_z + 0.000001"
+      severity: "error"
+      message: "The lower sash reaches into the curve of the head: make the upper sash taller (upper ratio), the head lower or the window higher."
+    arch_fits:
+      expr: "outline_mode != \"arch\" or (arch_rise <= ow / 2 + 0.000001 and arch_rise < oh)"
+      severity: "error"
+      message: "The rise of the arch is more than half the width (a stilted arch) or more than the height."
+    pointed_fits:
+      expr: "outline_mode != \"pointed\" or (arch_rise >= ow / 2 - 0.000001 and pointed_rise < oh)"
+      severity: "warning"
+      message: "The rise of the pointed arch is less than half the width, or as much as the height: the head is drawn with half the width as its rise."
     frame_in_wall:
       expr: "is_recess or abs(fy) + fd2 <= host.thickness / 2 + 0.001"
       severity: "warning"
@@ -705,10 +766,10 @@ rules:
         height_min: "length"
 recipe:
   profile:
-    op: "polygon"
+    op: "region"
     plane: "xz"
     args:
-      points: "profile_points"
+      curve: "outline_curve"
   void_wall:
     op: "extrude"
     plane: "xz"
@@ -762,37 +823,120 @@ recipe:
     note: The four frame members as one sweep round the centre line of the frame; the corners are mitred.
   frame:
     op: union
-    when: not(frame_drawn)
+    when: rect and not(frame_drawn)
     args:
       items: "[box([x0, fy - fd2, z0], [xs0, fy + fd2, z1]), box([xs1, fy - fd2, z0], [x1, fy + fd2, z1]), box([xs0, fy - fd2, zt], [xs1, fy + fd2, z1]), box([xs0, fy - fd2, z0], [xs1, fy + fd2, zb])]"
     note: "Jambs, head and sill rail. The sashes run in two tracks inside."
   sashes:
     op: "for_each"
     args:
-      items: "[1, 2]"
+      items: "if rect then [1, 2] else [1]"
       as: "i"
       do: "union([box([xs0, sy[i] - sash_depth / 2, sbot[i]], [xs0 + sash_width, sy[i] + sash_depth / 2, stop[i]]), box([xs1 - sash_width, sy[i] - sash_depth / 2, sbot[i]], [xs1, sy[i] + sash_depth / 2, stop[i]]), box([xs0 + sash_width, sy[i] - sash_depth / 2, stop[i] - rail_top[i]], [xs1 - sash_width, sy[i] + sash_depth / 2, stop[i]]), box([xs0 + sash_width, sy[i] - sash_depth / 2, sbot[i]], [xs1 - sash_width, sy[i] + sash_depth / 2, sbot[i] + rail_bot[i]])])"
     note: "Lower sash first, then upper. Each is a stile, rail and meeting-rail frame at its own position: sbot and stop already include how far it is open."
   panes:
     op: "for_each"
     args:
-      items: "[1, 2]"
+      items: "if rect then [1, 2] else [1]"
       as: "i"
       do: "box([gx0, sy[i] - glass_thickness / 2, gz0[i]], [gx1, sy[i] + glass_thickness / 2, gz1[i]])"
   panes_low:
     op: "for_each"
     args:
-      items: "[1, 2]"
+      items: "if rect then [1, 2] else [1]"
       as: "i"
       do: "box([xs0, sy[i] - glass_thickness / 2, sbot[i]], [xs1, sy[i] + glass_thickness / 2, stop[i]])"
   bars:
     op: "for_each"
     when: "bar_rows > 0 or bar_columns > 0"
     args:
-      items: "[1, 2]"
+      items: "if rect then [1, 2] else [1]"
       as: "i"
       do: "union(concatenate(for r in 1..max(bar_rows, 1) return if bar_rows > 0 then box([gx0, sy[i] - glass_thickness, gz0[i] + r * (gz1[i] - gz0[i]) / (bar_rows + 1) - bar_width / 2], [gx1, sy[i] + glass_thickness, gz0[i] + r * (gz1[i] - gz0[i]) / (bar_rows + 1) + bar_width / 2]) else null, for c in 1..max(bar_columns, 1) return if bar_columns > 0 then box([gx0 + c * (gx1 - gx0) / (bar_columns + 1) - bar_width / 2, sy[i] - glass_thickness, gz0[i]], [gx0 + c * (gx1 - gx0) / (bar_columns + 1) + bar_width / 2, sy[i] + glass_thickness, gz1[i]]) else null))"
     note: "Glazing bars across the glass of each sash, over the glass on both faces; they stop at the glass edge."
+  pane_2d:
+    op: "region"
+    plane: "xz"
+    when: "not(rect)"
+    args:
+      curve: "inner_outline"
+    note: "The inside of the frame, as true lines and arcs."
+  frame_ring_2d:
+    op: "difference"
+    plane: "xz"
+    when: "not(rect)"
+    args:
+      a: "profile"
+      b: "pane_2d"
+    note: "The frame: the same width all round, measured square to the outline."
+  frame_custom:
+    op: "extrude"
+    plane: "xz"
+    when: "not(rect)"
+    args:
+      profile: "frame_ring_2d"
+      from: "fy - fd2"
+      to: "fy + fd2"
+  upper_outer_2d:
+    op: "difference"
+    plane: "xz"
+    when: "not(rect)"
+    args:
+      a: "pane_2d"
+      b: "rectangle([x0 - 1, zb - 1], [x1 + 1, ub])"
+    note: "The upper sash in a curved head: the inside of the frame above the bottom of the sash."
+  upper_glass_region:
+    op: "region"
+    plane: "xz"
+    when: "not(rect)"
+    args:
+      curve: "upper_glass_outline"
+  upper_glass_2d:
+    op: "difference"
+    plane: "xz"
+    when: "not(rect)"
+    args:
+      a: "upper_glass_region"
+      b: "rectangle([x0 - 1, zb - 1], [x1 + 1, ub + meeting_rail_height])"
+    note: "The glass of the upper sash: inside the sash members, above the meeting rail."
+  upper_ring_2d:
+    op: "difference"
+    plane: "xz"
+    when: "not(rect)"
+    args:
+      a: "upper_outer_2d"
+      b: "upper_glass_2d"
+  upper_sash:
+    op: "extrude"
+    plane: "xz"
+    when: "not(rect)"
+    args:
+      profile: "upper_ring_2d"
+      from: "sy[2] - sash_depth / 2"
+      to: "sy[2] + sash_depth / 2"
+  upper_pane:
+    op: "extrude"
+    plane: "xz"
+    when: "not(rect)"
+    args:
+      profile: "upper_glass_2d"
+      from: "sy[2] - glass_thickness / 2"
+      to: "sy[2] + glass_thickness / 2"
+  upper_pane_low:
+    op: "extrude"
+    plane: "xz"
+    when: "not(rect)"
+    args:
+      profile: "upper_outer_2d"
+      from: "sy[2] - glass_thickness / 2"
+      to: "sy[2] + glass_thickness / 2"
+  elev_upper:
+    op: "boundary_curves"
+    plane: "xz"
+    when: "not(rect)"
+    args:
+      region: "upper_outer_2d"
+    note: "Outline of the upper sash in a curved head."
   lift:
     op: "box"
     args:
@@ -830,6 +974,12 @@ recipe:
       as: "i"
       do: "line([xs0, sy[i]], [xs1, sy[i]])"
     note: "One sash line in each track."
+  plan_faces_low:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if interior_sill and min(abs(host.y_min - sill_projection - sy[1]), abs(host.y_min - sill_projection - sy[2])) >= 0.07 then line([x0 - 0.02, host.y_min - sill_projection], [x1 + 0.02, host.y_min - sill_projection]) else null, if exterior_sill and min(abs(host.y_max + sill_projection - sy[1]), abs(host.y_max + sill_projection - sy[2])) >= 0.07 then line([x0 - 0.03, host.y_max + sill_projection], [x1 + 0.03, host.y_max + sill_projection]) else null]"
+    note: "Only for the 1:100 plan: the sill edges on the outside and inside as thin lines (below the cut), left out where they would come closer than 0.07 m (0.7 mm on paper at 1:100) to the glass line."
   plan_sills:
     op: "union"
     plane: "xy"
@@ -839,7 +989,7 @@ recipe:
     op: "for_each"
     plane: "xz"
     args:
-      items: "[1, 2]"
+      items: "if rect then [1, 2] else [1]"
       as: "i"
       do: "polyline([[xs0, sbot[i]], [xs1, sbot[i]], [xs1, stop[i]], [xs0, stop[i]], [xs0, sbot[i]]])"
     note: "Outline of each sash at its open position; the two outlines overlap at the meeting rail."
@@ -852,7 +1002,7 @@ recipe:
   surround_2d:
     op: "band"
     plane: "xz"
-    when: "surround"
+    when: "surround and rect"
     args:
       path: "band_path"
       left: "if outline_ccw then 0 else surround_width"
@@ -860,7 +1010,7 @@ recipe:
   surround_outer_2d:
     op: "band"
     plane: "xz"
-    when: "surround and surround_profile = \"stepped\""
+    when: "surround and rect and surround_profile = \"stepped\""
     args:
       path: "band_path"
       left: "if outline_ccw then -surround_width / 2 else surround_width"
@@ -868,7 +1018,7 @@ recipe:
   surround_cut_2d:
     op: "difference"
     plane: "xz"
-    when: "surround and exterior_sill"
+    when: "surround and rect and exterior_sill"
     args:
       a: "surround_2d"
       b: "rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])"
@@ -876,16 +1026,56 @@ recipe:
   surround_outer_cut_2d:
     op: "difference"
     plane: "xz"
-    when: "surround and exterior_sill and surround_profile = \"stepped\""
+    when: "surround and rect and exterior_sill and surround_profile = \"stepped\""
     args:
       a: "surround_outer_2d"
+      b: "rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])"
+  surround_out_c:
+    op: "region"
+    plane: "xz"
+    when: "surround and not(rect)"
+    args:
+      curve: "offset(outline_curve, surround_width)"
+  surround_c_2d:
+    op: "difference"
+    plane: "xz"
+    when: "surround and not(rect)"
+    args:
+      a: "surround_out_c"
+      b: "profile"
+  surround_mid_c:
+    op: "region"
+    plane: "xz"
+    when: "surround and not(rect) and surround_profile = \"stepped\""
+    args:
+      curve: "offset(outline_curve, surround_width / 2)"
+  surround_outer_c_2d:
+    op: "difference"
+    plane: "xz"
+    when: "surround and not(rect) and surround_profile = \"stepped\""
+    args:
+      a: "surround_out_c"
+      b: "surround_mid_c"
+  surround_c_cut_2d:
+    op: "difference"
+    plane: "xz"
+    when: "surround and not(rect) and exterior_sill"
+    args:
+      a: "surround_c_2d"
+      b: "rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])"
+  surround_outer_c_cut_2d:
+    op: "difference"
+    plane: "xz"
+    when: "surround and not(rect) and exterior_sill and surround_profile = \"stepped\""
+    args:
+      a: "surround_outer_c_2d"
       b: "rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])"
   surround_body:
     op: "extrude"
     plane: "xz"
     when: "surround"
     args:
-      profile: "if exterior_sill then surround_cut_2d else surround_2d"
+      profile: "if rect then (if exterior_sill then surround_cut_2d else surround_2d) else (if exterior_sill then surround_c_cut_2d else surround_c_2d)"
       from: "host.y_max"
       to: "host.y_max + (if surround_profile = \"stepped\" then surround_depth / 2 else surround_depth)"
   surround_step:
@@ -893,7 +1083,7 @@ recipe:
     plane: "xz"
     when: "surround and surround_profile = \"stepped\""
     args:
-      profile: "if exterior_sill then surround_outer_cut_2d else surround_outer_2d"
+      profile: "if rect then (if exterior_sill then surround_outer_cut_2d else surround_outer_2d) else (if exterior_sill then surround_outer_c_cut_2d else surround_outer_c_2d)"
       from: "host.y_max + surround_depth / 2"
       to: "host.y_max + surround_depth"
   lintel_obj:
@@ -923,7 +1113,12 @@ representations:
       - geometry: "frame_swept"
         material: "frame_material"
         part: "Frame"
+      - geometry: "frame_custom"
+        material: "frame_material"
+        part: "Frame"
       - geometry: "panes_low"
+        material: "\"glass\""
+      - geometry: "upper_pane_low"
         material: "\"glass\""
     note: "The void is not drawn; it cuts the host."
   model.medium:
@@ -945,10 +1140,19 @@ representations:
       - geometry: "frame_swept"
         material: "frame_material"
         part: "Frame"
+      - geometry: "frame_custom"
+        material: "frame_material"
+        part: "Frame"
       - geometry: "sashes"
         material: "frame_material"
         part: "Sash"
+      - geometry: "upper_sash"
+        material: "frame_material"
+        part: "Sash"
       - geometry: "panes"
+        material: "\"glass\""
+        part: "Glazing"
+      - geometry: "upper_pane"
         material: "\"glass\""
         part: "Glazing"
       - geometry: "bars"
@@ -986,10 +1190,19 @@ representations:
       - geometry: "frame_swept"
         material: "frame_material"
         part: "Frame"
+      - geometry: "frame_custom"
+        material: "frame_material"
+        part: "Frame"
       - geometry: "sashes"
         material: "frame_material"
         part: "Sash"
+      - geometry: "upper_sash"
+        material: "frame_material"
+        part: "Sash"
       - geometry: "panes"
+        material: "\"glass\""
+        part: "Glazing"
+      - geometry: "upper_pane"
         material: "\"glass\""
         part: "Glazing"
       - geometry: "bars"
@@ -1028,6 +1241,8 @@ representations:
       from: "model.low"
       method: "cut"
     overlay:
+      - geometry: "plan_faces_low"
+        class: "projected"
       - geometry: "plan_sash_lines"
         class: "projected"
         role: "glass_line"
@@ -1075,7 +1290,10 @@ representations:
     items:
       - geometry: "elev_sashes"
         class: "annotation"
-        role: "opening"
+        role: "glass_line"
+      - geometry: "elev_upper"
+        class: "annotation"
+        role: "glass_line"
       - geometry: "elev_arrows"
         class: "annotation"
         role: "opening"
@@ -1153,6 +1371,8 @@ ifc:
     bsi::ifc::prop::OverallWidth: "open_width"
     bsi::ifc::prop::OverallHeight: "open_height"
     bsi::ifc::prop::PartitioningType: "\"DOUBLE_PANEL_HORIZONTAL\""
+    bsi::ifc::prop::OperationType: "\"SLIDINGVERTICAL\""
+    bsi::ifc::prop::PanelPosition: "\"MIDDLE\""
     Pset_WindowLiningProperties.LiningDepth: "fdp"
     Pset_WindowLiningProperties.LiningThickness: "fw"
   quantities:

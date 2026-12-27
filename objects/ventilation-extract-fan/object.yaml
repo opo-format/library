@@ -1,0 +1,280 @@
+id: ventilation-extract-fan
+name: Extract fan
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-16
+description: 'Extract fan for a bathroom, kitchen or toilet in two kinds: a wall fan (housing on the wall face with a grille on its front, the duct leaving through the wall behind or up from the top) and a ceiling fan (housing above the ceiling underside with a grille plate just under it, the duct leaving upwards). One round duct port. Airflow is a data field only. All sizes are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify. The opening in the wall or ceiling is not made by this object.'
+tags: [ventilation, extract fan, fan, bathroom, kitchen]
+template: IfcFan
+sheet:
+  scope: 'Extract fan on a wall or in a ceiling: housing, grille, round duct spigot (top) or rear port, plan symbol with the grille opening.'
+  not_in_scope: ['fan selection, airflow, pressure and noise (airflow is data only)', 'inline fans in a duct run and roof fans (separate objects later)', 'the hole through the wall or the ceiling, backdraught shutter and wall sleeve (the wall and the ceiling are other objects)', 'maker catalogue sizes (to_verify: none cited)', 'switch, timer and humidity controls (separate objects)']
+  ifc: IfcFan · NOTDEFINED
+  based_on: — · IFC.
+  inputs: 'Point on a wall face (wall kind) or in a ceiling (ceiling kind); a mount height or a ceiling height.'
+  parameters: '`kind` wall | ceiling · `width`, `depth`, `height` (0 = typical for the kind) · `mount_height` · `ceiling_height` · `duct_exit` rear | top · `duct_diameter` · `airflow` (data).'
+  rules: Spigot fits the housing (error) · reaches the storey height (warning).
+  sizes: Typical sizes by kind, to_verify against maker data.
+  lod: 'Plan: outline (low), plus grille opening (medium), plus spigot (high) · model: envelope (low), housing and grille (medium), plus spigot (high).'
+parameters:
+  kind:
+    type: choice
+    default: wall
+    label: Kind
+    group: Type
+    options: [wall, ceiling]
+    option_labels: {wall: Wall fan, ceiling: Ceiling fan}
+    description: A wall fan has its back on the wall face at `mount_height`. A ceiling fan has its housing above the ceiling underside and a grille plate just under it.
+  width:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Width
+    group: Size
+    limits: {min: 0, max: 1.5}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  depth:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Depth
+    group: Size
+    limits: {min: 0, max: 1.5}
+    description: '0 = typical size for the kind. For a wall fan: how far it stands out of the wall. For a ceiling fan: the housing across the room.'
+  height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Height
+    group: Size
+    limits: {min: 0, max: 1.5}
+    description: '0 = typical size for the kind. For a wall fan: the housing up the wall. For a ceiling fan: the housing above the ceiling.'
+  mount_height:
+    type: length
+    default: {value: 2.1, status: to_verify, note: 'Illustrative value; the height follows the maker''s installation instructions.'}
+    label: Underside above floor
+    group: Placement
+    limits: {min: 0, max: 5}
+    visible: kind = "wall"
+  ceiling_height:
+    type: length
+    default: 2.6
+    label: Ceiling underside above floor
+    group: Placement
+    limits: {min: 1.8, max: 6}
+    visible: kind = "ceiling"
+  duct_exit:
+    type: choice
+    default: rear
+    label: Duct leaves
+    group: Connection
+    options: [rear, top]
+    option_labels: {rear: 'Through the wall behind the fan', top: Up from the top}
+    visible: kind = "wall"
+    description: 'A ceiling fan always has its duct up from the housing. A rear port sits on the back of the housing and no spigot is drawn: the sleeve through the wall is not made by this object.'
+  duct_diameter:
+    type: length
+    default: {value: 0.1, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Duct diameter
+    group: Connection
+    limits: {min: 0.05, max: 0.5}
+  airflow:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
+    label: Airflow (m³/s)
+    group: Data
+    description: Data only, in m³/s at the maker's rating conditions. 0 means not given.
+    limits: {min: 0, max: 20}
+  symbol_code: {type: text, default: EF, label: Plan symbol code, group: Drawing}
+  housing_material: {type: material, default: plastic, label: Housing and grille, group: Materials, options: materials}
+  duct_material: {type: material, default: sheet_metal, label: Spigot, group: Materials, options: materials}
+values:
+  wall_width: {value: 0.25, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_depth: {value: 0.14, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_height: {value: 0.25, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  ceil_width: {value: 0.3, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  ceil_depth: {value: 0.3, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  ceil_height: {value: 0.2, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  grille_thickness: {value: 0.02, status: illustrative, note: Thickness of the grille or the grille plate as drawn; drawing size.}
+  plate_overhang: {value: 0.03, status: to_verify, note: 'How far the grille plate of a ceiling fan is larger than the housing on each side; typical, no maker table entered.'}
+  spigot_length: {value: 0.1, status: illustrative, note: Length of the duct spigot as drawn; drawing size.}
+  duct_margin: {value: 0.02, status: illustrative, note: Space kept between a spigot and the edge of the housing; drawing choice.}
+  opening_share: {value: 0.4, status: illustrative, note: 'Radius of the round grille opening as a share of the smaller face size, as drawn in the plan; drawing choice.'}
+  power_size: {value: 0.02, status: illustrative, note: Nominal size of the power cable port; drawing size.}
+  text_height: {value: 0.0015, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_wall: kind = "wall"
+    w: if width > 0 then width else if is_wall then wall_width else ceil_width
+    d: if depth > 0 then depth else if is_wall then wall_depth else ceil_depth
+    h: if height > 0 then height else if is_wall then wall_height else ceil_height
+    is_rear: is_wall and duct_exit = "rear"
+    bottom: if is_wall then mount_height else ceiling_height
+    top: bottom + h
+    y0: if is_wall then 0 else -d / 2
+    y1: if is_wall then d else d / 2
+    overhang: if is_wall then 0 else plate_overhang
+    gt: grille_thickness
+    sl: spigot_length
+    ym: (y0 + y1) / 2
+    zm: bottom + h / 2
+    open_r: opening_share * (if is_wall then min(w, h) else min(w, d))
+    spigot_from: '[0, ym, top]'
+    spigot_to: '[0, ym, top + sl]'
+    port_pos: if is_rear then [0, 0, zm] else spigot_to
+    port_dir: if is_rear then [0, -1, 0] else [0, 0, 1]
+  checks:
+    spigot_fits:
+      expr: 'is_rear or (duct_diameter + 2 * duct_margin <= w and duct_diameter + 2 * duct_margin <= d)'
+      severity: error
+      message: The duct spigot is too large for the top of the housing.
+    rear_fits:
+      expr: 'not(is_rear) or (duct_diameter + 2 * duct_margin <= w and duct_diameter + 2 * duct_margin <= h)'
+      severity: error
+      message: The duct is too large for the back of the housing.
+    fits_storey:
+      expr: 'top + (if is_rear then 0 else sl) <= level.height'
+      severity: warning
+      message: The fan or its spigot reaches above the storey height.
+  rulesets: {}
+recipe:
+  housing:
+    op: box
+    args: {min: '[-w / 2, y0, bottom]', max: '[w / 2, if is_wall then y1 - gt else y1, top]'}
+  wall_grille:
+    op: box
+    when: is_wall
+    args: {min: '[-w / 2, y1 - gt, bottom]', max: '[w / 2, y1, top]'}
+  ceiling_plate:
+    op: box
+    when: not(is_wall)
+    args: {min: '[-w / 2 - overhang, y0 - overhang, bottom - gt]', max: '[w / 2 + overhang, y1 + overhang, bottom]'}
+  spigot:
+    op: cylinder
+    when: not(is_rear)
+    args: {start: spigot_from, end: spigot_to, radius: duct_diameter / 2}
+  envelope:
+    op: box
+    args: {min: '[-w / 2 - overhang, y0 - overhang, bottom - (if is_wall then 0 else gt)]', max: '[w / 2 + overhang, y1 + overhang, top]'}
+  plan_body:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2 - overhang, y0 - overhang]', max: '[w / 2 + overhang, y1 + overhang]'}
+  plan_housing:
+    op: rectangle
+    plane: xy
+    when: not(is_wall)
+    args: {min: '[-w / 2, y0]', max: '[w / 2, y1]'}
+  plan_opening:
+    op: circle
+    plane: xy
+    when: not(is_wall)
+    args: {center: '[0, ym]', radius: open_r}
+  plan_grille:
+    op: rectangle
+    plane: xy
+    when: is_wall
+    args: {min: '[-w / 2, y1 - gt]', max: '[w / 2, y1]'}
+  plan_spigot:
+    op: circle
+    plane: xy
+    when: not(is_rear)
+    args: {center: '[0, ym]', radius: duct_diameter / 2}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, ym]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: envelope, material: housing_material, part: Body}
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: housing, material: housing_material, part: Housing}
+    - {geometry: wall_grille, material: housing_material, part: Grille}
+    - {geometry: ceiling_plate, material: housing_material, part: Grille}
+    - {geometry: spigot, material: duct_material, part: Duct spigot}
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: housing, material: housing_material, part: Housing}
+    - {geometry: wall_grille, material: housing_material, part: Grille}
+    - {geometry: ceiling_plate, material: housing_material, part: Grille}
+    - {geometry: spigot, material: duct_material, part: Duct spigot}
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_housing, class: overhead}
+    - {geometry: plan_opening, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_housing, class: overhead}
+    - {geometry: plan_grille, class: projected}
+    - {geometry: plan_opening, class: projected}
+    - {geometry: plan_spigot, class: overhead}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {wall: 'on_face: back of the housing on the wall face (y = 0), underside at mount_height', ceiling: 'recessed: housing above the ceiling underside, grille plate just under it (the opening in the ceiling is not made by this object)'}
+  insertion: {point: '[0, 0, 0]', description: 'Wall fan: middle of the back on the wall face. Ceiling fan: the centre in plan. Floor level; y points away from the wall.'}
+ports:
+- {name: extract_air, system_type: EXHAUST, flow_direction: SOURCE, port_type: DUCT, nominal_size: duct_diameter, position: port_pos, direction: port_dir}
+- {name: power, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: power_size, position: '[w / 2, ym, zm]', direction: '[1, 0, 0]'}
+handles:
+- parameter: width
+  view: [plan, model]
+  at: '[w / 2, ym, top]'
+  axis: x
+  symmetric: true
+- parameter: mount_height
+  view: [elevation, model]
+  at: '[0, ym, bottom]'
+  axis: z
+materials: [plastic, sheet_metal]
+ifc: {class: IfcFan, predefinedType: NOTDEFINED, parameter_pset: OPO_Parameters}

@@ -54,6 +54,7 @@ parameters:
     group: Placement
     limits: {min: 0, max: 3}
     visible: kind = "wall_hung"
+    description: Height of the underside of a wall-hung boiler above the finished floor, in metres. Used only for the wall-hung kind; a floor-standing boiler stands on the floor.
   flue_kind:
     type: choice
     default: top
@@ -68,24 +69,28 @@ parameters:
     label: Heating flow and return outside diameter
     group: Connection
     limits: {min: 0.008, max: 0.6}
+    description: Outside diameter of the heating flow and return pipe connections, in metres.
   gas_size:
     type: length
     default: {value: 0.015, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
     label: Gas connection outside diameter
     group: Connection
     limits: {min: 0.008, max: 0.6}
+    description: Outside diameter of the gas supply connection, in metres.
   drain_size:
     type: length
     default: {value: 0.032, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
     label: Condensate drain outside diameter
     group: Connection
     limits: {min: 0.008, max: 0.6}
+    description: Outside diameter of the condensate drain connection, in metres.
   flue_size:
     type: length
     default: {value: 0.1, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
     label: Flue diameter
     group: Connection
     limits: {min: 0.008, max: 0.6}
+    description: Outside diameter of the flue, in metres. The flue must fit within the width and height of the casing.
   clearance_front:
     type: length
     default: {value: 0.6, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
@@ -204,6 +209,7 @@ representations:
     items:
     - {geometry: body_box, material: casing_material, part: Body}
     - {geometry: front_panel, material: casing_material, part: Front panel}
+    - {geometry: stubs, material: connection_material, part: Connections}
   model.high:
     context: model
     lod: high

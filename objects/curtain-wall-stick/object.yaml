@@ -1,6 +1,6 @@
 id: "curtain-wall-stick"
 name: "Stick curtain wall"
-version: "0.11.0"
+version: "0.13.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-16"
@@ -200,7 +200,7 @@ parameters:
     group: "Profiles"
     visible: "mullion_profile_kind != \"drawn\""
     limits:
-      min: 0.02
+      min: 0.01
       max: 0.2
   mullion_depth:
     type: "length"
@@ -209,7 +209,7 @@ parameters:
     group: "Profiles"
     visible: "mullion_profile_kind != \"drawn\""
     limits:
-      min: 0.03
+      min: 0.025
       max: 0.6
   transom_profile_kind:
     type: "choice"
@@ -230,7 +230,7 @@ parameters:
     group: "Profiles"
     visible: "transom_profile_kind != \"drawn\""
     limits:
-      min: 0.02
+      min: 0.01
       max: 0.2
   transom_depth:
     type: "length"
@@ -239,7 +239,7 @@ parameters:
     group: "Profiles"
     visible: "transom_profile_kind != \"drawn\""
     limits:
-      min: 0.03
+      min: 0.025
       max: 0.6
   has_mullions:
     type: "boolean"
@@ -265,13 +265,52 @@ parameters:
     label: "Frame round the edge"
     group: "Members"
     description: "Off leaves the jambs, the head and the sill out. Corner posts stay."
+  frame_at_base:
+    type: "choice"
+    default: "centred"
+    label: "Frame at the base"
+    group: "Members"
+    visible: "has_edge_frame"
+    options:
+      - "centred"
+      - "inside"
+    option_labels:
+      centred: "Centred on the base line"
+      inside: "Inside the outline"
+    description: "Where the sill stands against the base line of the wall. Centred: half the sill is below the line (it reaches into the slab or floor the wall stands on). Inside: the outer face of the sill is on the line, so the wall is no lower than its base. The panes in between keep their size; only the panes at the edge lose half a frame width. Off (centred) is how the wall has always been drawn."
+  frame_at_top:
+    type: "choice"
+    default: "centred"
+    label: "Frame at the top"
+    group: "Members"
+    visible: "has_edge_frame"
+    options:
+      - "centred"
+      - "inside"
+    option_labels:
+      centred: "Centred on the top line"
+      inside: "Inside the outline"
+    description: "Where the head stands against the top line of the wall. Inside: the outer face of the head is on the line (or, on a face with a sloping top, on the sloping edge), so the frame does not reach into the ceiling or the roof over it. A door or window under a sloping top keeps the clear distance from the frame's real position."
+  frame_at_ends:
+    type: "choice"
+    default: "centred"
+    label: "Frame at the ends"
+    group: "Members"
+    visible: "has_edge_frame"
+    options:
+      - "centred"
+      - "inside"
+    option_labels:
+      centred: "Centred on the end lines"
+      inside: "Inside the outline"
+    description: "Where the jambs at the two ends stand against the end lines. Centred is right where two walls meet at a corner and share a post on the line; inside keeps the frame within the outline of a wall that stops at a column or a wall."
   edge_profile:
     type: "boolean"
     default: false
     label: "Own profile for the edge frame"
     group: "Members"
     visible: "has_edge_frame"
-    description: "On gives the jambs, the head and the sill their own width and depth. Off: the jambs have the mullion profile, the head and the sill the transom profile."
+    description: "On gives the jambs, the head and the sill their own width and depth (the jambs can have a profile of their own again with the side frame option). Off: the jambs have the mullion profile, the head and the sill the transom profile."
   edge_profile_kind:
     type: "choice"
     default: "box"
@@ -301,6 +340,46 @@ parameters:
     label: "Edge frame depth"
     group: "Members"
     visible: "has_edge_frame and edge_profile and edge_profile_kind != \"drawn\""
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Illustrative working default, not a maker or norm value."
+  edge_side_profile:
+    type: "boolean"
+    default: false
+    label: "Own profile for the side frame"
+    group: "Members"
+    visible: "has_edge_frame"
+    description: "On gives the jambs (the sides of the frame) their own profile, so the head and the sill keep the one above (the edge frame profile, or the transom profile when that is off). Off: the jambs follow the edge frame profile, or the mullion profile."
+  edge_side_profile_kind:
+    type: "choice"
+    default: "box"
+    label: "Side frame profile"
+    group: "Profiles"
+    visible: "has_edge_frame and edge_side_profile"
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (face width and depth)"
+      drawn: "Drawn outline"
+    description: "The jambs are a box or a drawn outline (slot edge_side_outline, lines and arcs, with holes edge_side_holes). The size of the members is the box around the true outline; the face width and depth are then not used."
+  edge_side_width:
+    type: "length"
+    default: 0.06
+    label: "Side frame face width"
+    group: "Members"
+    visible: "has_edge_frame and edge_side_profile and edge_side_profile_kind != \"drawn\""
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Illustrative working default, not a maker or norm value."
+  edge_side_depth:
+    type: "length"
+    default: 0.15
+    label: "Side frame depth"
+    group: "Members"
+    visible: "has_edge_frame and edge_side_profile and edge_side_profile_kind != \"drawn\""
     limits:
       min: 0.03
       max: 0.6
@@ -347,6 +426,19 @@ parameters:
     label: "Supports behind the panels"
     group: "Supports"
     description: "Upright members behind the glazing at their own spacing, not on the grid lines (proposal 0030). They run from the base to the top of each straight run."
+  support_lines:
+    type: "choice"
+    default: "spacing"
+    label: "Supports stand"
+    group: "Supports"
+    options:
+      - "spacing"
+      - "grid"
+    option_labels:
+      spacing: "At the spacing below, equal bays"
+      grid: "On the mullion and transom lines"
+    visible: "has_supports or support2_kind != \"none\" or support3_kind != \"none\""
+    description: "Where the middle supports stand along their run. Spacing: equal bays no wider than the support spacing (the default, and what walls made before this setting have). On the grid lines: upright supports behind each mullion line and level supports behind each transom line, following the wall's own layout, so a support never stands between two mullions. The ends of a run are still set by the setting for the ends."
   support_spacing:
     type: "length"
     default: 1.2
@@ -951,6 +1043,21 @@ slots:
     rules:
       inside: "edge_outline"
     description: "Holes of a drawn edge frame profile: closed outlines inside the outline, lines and arcs."
+  edge_side_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.075, -0.03], [0.075, -0.03], [0.075, 0.03], [-0.075, 0.03]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Closed outline of a drawn side frame profile (edge_side_profile on, edge_side_profile_kind drawn), in metres: lines and arcs, or a circle. u is the depth of the member (towards the front of the wall) and v its width. For the jambs; the centre of its box is at the centre of the member's axis."
+  edge_side_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "edge_side_outline"
+    description: "Holes of a drawn side frame profile: closed outlines inside the outline, lines and arcs."
   surface:
     type: "surface"
     default:
@@ -1019,13 +1126,34 @@ rules:
     ed:
       expr: "if drawn_e then e_box.size[1] else edge_depth"
       note: "Depth of the edge frame profile: the depth of the box around a drawn outline, else the depth."
+    drawn_j: "edge_side_profile and edge_side_profile_kind = \"drawn\""
+    j_box:
+      expr: "bounds(edge_side_outline)"
+      note: "The box around the true drawn side frame outline (arcs count by their curve)."
+    jw:
+      expr: "if drawn_j then j_box.size[2] else edge_side_width"
+      note: "Face width of the side frame profile: the width of the box around a drawn outline, else the face width."
+    jd:
+      expr: "if drawn_j then j_box.size[1] else edge_side_depth"
+      note: "Depth of the side frame profile: the depth of the box around a drawn outline, else the depth."
+    jamb_outline: "if edge_side_profile then edge_side_outline else if edge_profile then edge_outline else mullion_outline"
+    jamb_holes: "if edge_side_profile then edge_side_holes else if edge_profile then edge_holes else mullion_holes"
     head_kind: "if edge_profile then (if drawn_e then \"drawn\" else \"box\") else (if drawn_t then \"drawn\" else \"box\")"
-    jamb_kind: "if edge_profile then (if drawn_e then \"drawn\" else \"box\") else (if drawn_m then \"drawn\" else \"box\")"
+    jamb_kind: "if edge_side_profile then (if drawn_j then \"drawn\" else \"box\") else if edge_profile then (if drawn_e then \"drawn\" else \"box\") else (if drawn_m then \"drawn\" else \"box\")"
     mullion_w: "if has_mullions then mw else 0"
     transom_w: "if has_transoms then tw else 0"
-    edge_w_v: "if has_edge_frame then (if edge_profile then ew else mw) else 0"
+    edge_w_v: "if has_edge_frame then (if edge_side_profile then jw else if edge_profile then ew else mw) else 0"
     edge_w_h: "if has_edge_frame then (if edge_profile then ew else tw) else 0"
-    edge_d_v: "if edge_profile then ed else md"
+    inset_base:
+      expr: "if frame_at_base = \"inside\" then edge_w_h / 2 else 0"
+      note: "How far the border at the base moves in: half the sill's width, so its outer face is on the line (proposal 0065)."
+    inset_top:
+      expr: "if frame_at_top = \"inside\" then edge_w_h / 2 else 0"
+      note: "How far the border at the top moves in (half the head's width). Also on a sloping top edge of a face."
+    inset_ends:
+      expr: "if frame_at_ends = \"inside\" then edge_w_v / 2 else 0"
+      note: "How far the borders at the two ends move in (half the jamb's width)."
+    edge_d_v: "if edge_side_profile then jd else if edge_profile then ed else md"
     edge_d_h: "if edge_profile then ed else td"
     glass_t:
       expr: "if glass_thickness > 0 then glass_thickness else glass_pocket"
@@ -1113,13 +1241,39 @@ rules:
     v_pattern:
       expr: "if spandrel_height > 0 then [{size: spandrel_height, cls: \"spandrel\"}, {size: storey_height - spandrel_height, flexible: true, cls: \"vision\"}] else [{size: storey_height, flexible: true, cls: \"vision\"}]"
       note: "Per storey: a spandrel zone, then vision."
+    u_spec:
+      expr: "if columns_mode = \"count\" then {pattern: [{size: columns_count}], distribution: \"count\"} else if columns_mode = \"size\" then {pattern: [{size: column_size}], distribution: \"fixed\", origin: columns_anchor, infill: \"partial\"} else {pattern: [{size: module, flexible: true}], distribution: \"best_division\"}"
+      note: "The layout of the grid across (u): the columns."
+    v_spec:
+      expr: "if rows_mode = \"sections\" then {sections: [{length: lower_height, pattern: lower_pattern, distribution: \"fixed\"}, {length: height - lower_height, pattern: upper_pattern, distribution: \"fixed\"}]} else if rows_mode = \"count\" then {pattern: [{size: rows_count, cls: \"vision\"}], distribution: \"count\"} else if rows_mode = \"size\" then {pattern: [{size: row_size, cls: \"vision\"}], distribution: \"fixed\", origin: rows_anchor, infill: \"partial\"} else {pattern: v_pattern, distribution: \"best_division\", within: flatten(for f in levels_within return if f = null then [] else [f])}"
+      note: "The layout of the grid up (v): the rows."
     support_sets:
       expr: "concatenate(if has_supports then [{set: 1, dir: support_direction, spacing: support_spacing, middle: support_middle, start: support_ends and support_ends_side != \"end\", end: support_ends and support_ends_side != \"start\", along: support_offset_along, gap: support_offset, width: support_width, depth: support_depth, turn: support_turn, profile: support_profile, outline: support_outline, holes: support_holes}] else [], if support2_kind != \"none\" then [{set: 2, dir: support2_kind, spacing: support2_spacing, middle: support2_middle, start: support2_ends = \"both\" or support2_ends = \"start\", end: support2_ends = \"both\" or support2_ends = \"end\", along: support2_offset_along, gap: support2_offset, width: support2_width, depth: support2_depth, turn: support2_turn, profile: support2_profile, outline: support2_outline, holes: support2_holes}] else [], if support3_kind != \"none\" then [{set: 3, dir: support3_kind, spacing: support3_spacing, middle: support3_middle, start: support3_ends = \"both\" or support3_ends = \"start\", end: support3_ends = \"both\" or support3_ends = \"end\", along: support3_offset_along, gap: support3_offset, width: support3_width, depth: support3_depth, turn: support3_turn, profile: support3_profile, outline: support3_outline, holes: support3_holes}] else [])"
       note: "The support sets that are on, in order: the first set (has_supports), then sets 2 and 3."
     support_defs:
       expr: "for i in index_of(for st in support_sets return st.middle or st.start or st.end, true) return support_sets[i]"
       note: "The sets that place something: one grid rule each, in this order (the rule number of a support is its place in this list, from 0)."
+    support_depth_from:
+      expr: "for d in support_defs return d.gap"
+      note: "How far behind the frame each support set starts."
+    support_depth_to:
+      expr: "for d in support_defs return d.gap + d.width * abs(sin(d.turn)) + d.depth * abs(cos(d.turn))"
+      note: "How far behind the frame each support set reaches (the box of its profile)."
+    support_sets_coinciding:
+      expr: "if count(support_defs) < 2 then 0 else sum(for i in 1..count(support_defs) return sum(for j in 1..count(support_defs) return if j > i and support_defs[i].dir = support_defs[j].dir and support_defs[i].spacing = support_defs[j].spacing and support_defs[i].along = support_defs[j].along and support_depth_from[i] < support_depth_to[j] - 0.0001 and support_depth_from[j] < support_depth_to[i] - 0.0001 then 1 else 0))"
+      note: "The pairs of support sets that stand at the same depth behind the frame on the same lines (the same direction, spacing and shift), so they coincide."
+    support_sets_crossing:
+      expr: "if count(support_defs) < 2 then 0 else sum(for i in 1..count(support_defs) return sum(for j in 1..count(support_defs) return if j > i and support_defs[i].dir != support_defs[j].dir and support_depth_from[i] < support_depth_to[j] - 0.0001 and support_depth_from[j] < support_depth_to[i] - 0.0001 then 1 else 0))"
+      note: "The pairs of support sets that run in different directions (upright and level) and stand at the same depth behind the frame, so they cross each other."
   checks:
+    support_sets_do_not_coincide:
+      expr: "support_sets_coinciding = 0"
+      severity: "warning"
+      message: "Two support sets stand on the same lines at the same depth behind the frame, so they are one on top of the other. Give the later set a gap behind the frame of at least the gap plus the depth of the earlier set (0.30 m for set 3 behind set 2 at the default sizes), or a different spacing."
+    support_sets_cross:
+      expr: "support_sets_crossing = 0"
+      severity: "warning"
+      message: "Note: an upright and a level support set stand at the same depth behind the frame and pass through each other where they cross. That is right when the two are welded together as one steel frame. To keep them apart, give the later set a gap behind the frame of at least the gap plus the depth of the earlier set (0.30 m at the default sizes)."
     fire_stop_at_hole:
       expr: "not(fire_stops and slab_edge_gap > 0 and not(is_face)) or count(flatten(for f in floors return if f > 0 then (for h in holes return if min(for q in h.outline return q[2]) < f + fire_stop_depth and max(for q in h.outline return q[2]) > f then [1] else []) else [])) = 0"
       severity: "warning"
@@ -1194,23 +1348,24 @@ recipe:
     op: "grid"
     args:
       surface: "surface"
-      u: "if columns_mode = \"count\" then {pattern: [{size: columns_count}], distribution: \"count\"} else if columns_mode = \"size\" then {pattern: [{size: column_size}], distribution: \"fixed\", origin: columns_anchor, infill: \"partial\"} else {pattern: [{size: module, flexible: true}], distribution: \"best_division\"}"
-      v: "if rows_mode = \"sections\" then {sections: [{length: lower_height, pattern: lower_pattern, distribution: \"fixed\"}, {length: height - lower_height, pattern: upper_pattern, distribution: \"fixed\"}]} else if rows_mode = \"count\" then {pattern: [{size: rows_count, cls: \"vision\"}], distribution: \"count\"} else if rows_mode = \"size\" then {pattern: [{size: row_size, cls: \"vision\"}], distribution: \"fixed\", origin: rows_anchor, infill: \"partial\"} else {pattern: v_pattern, distribution: \"best_division\", within: flatten(for f in levels_within return if f = null then [] else [f])}"
+      u: "u_spec"
+      v: "v_spec"
       join: "join"
       overrides: "overrides"
       holes: "holes"
+      inset: "if inset_base + inset_top + inset_ends > 0 then {base: inset_base, top: inset_top, start: inset_ends, end: inset_ends, member: max(mw, tw)} else null"
       hole_lines: "if lines_at_holes then {holes: holes, offset_u: if has_mullions then mw / 2 else 0, offset_v: if has_transoms then tw / 2 else 0, snap: 0.1, keep_inside: has_transoms} else null"
-      supports: "for d in support_defs return {direction: d.dir, layout: {pattern: [{size: if d.middle then d.spacing else 1000}], distribution: \"max_spacing\"}, ends: (if d.start and d.end then \"both\" else if d.start then \"start\" else if d.end then \"end\" else false), inset: (if d.dir = \"level\" then max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap + d.depth else 0), offset_along: d.along, offset_across: max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap, turn: d.turn}"
+      supports: "for d in support_defs return {direction: d.dir, layout: (if support_lines = \"grid\" and d.middle then (if d.dir = \"upright\" then u_spec else v_spec) else {pattern: [{size: if d.middle then d.spacing else 1000}], distribution: \"max_spacing\"}), ends: (if d.start and d.end then \"both\" else if d.start then \"start\" else if d.end then \"end\" else false), inset: (if d.dir = \"level\" then max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap + d.depth else 0), offset_along: d.along, offset_across: max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap, turn: d.turn}"
       classes:
         segment: "if segment.line_cls = \"corner\" then (if flatten(for t in corner_turns return if abs(t.x - segment.start[1]) + abs(t.y - segment.start[2]) < 0.001 then [t.left] else [])[1] = false then \"corner_inside\" else \"corner\") else if segment.line_cls = \"border\" then (if segment.direction = \"v\" then \"jamb\" else if segment.start[3] < surface.base + 0.001 then \"sill\" else \"head\") else if segment.direction = \"v\" then \"mullion\" else \"transom\""
-      widths: "{mullion: if has_mullions then reported(component_for(frame_classes, \"mullion\"), \"face_width\", {profile_width: mw, profile_depth: md, profile_turn: mullion_turn, profile_kind: m_kind}, {outline: mullion_outline, holes: mullion_holes}) else 0, jamb: if has_edge_frame then reported(component_for(frame_classes, \"jamb\"), \"face_width\", {profile_width: edge_w_v, profile_depth: edge_d_v, profile_turn: mullion_turn, profile_kind: jamb_kind}, {outline: (if edge_profile then edge_outline else mullion_outline), holes: (if edge_profile then edge_holes else mullion_holes)}) else 0, head: if has_edge_frame then reported(component_for(frame_classes, \"head\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn, profile_kind: head_kind}, {outline: (if edge_profile then edge_outline else transom_outline), holes: (if edge_profile then edge_holes else transom_holes)}) else 0, sill: if has_edge_frame then reported(component_for(frame_classes, \"sill\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn, profile_kind: head_kind}, {outline: (if edge_profile then edge_outline else transom_outline), holes: (if edge_profile then edge_holes else transom_holes)}) else 0, bar: reported(component_for(frame_classes, \"bar\"), \"face_width\", {profile_width: mw, profile_depth: md, profile_turn: mullion_turn, profile_kind: m_kind}, {outline: mullion_outline, holes: mullion_holes}), corner: corner_out_width, corner_inside: corner_in_width, transom: if has_transoms then reported(component_for(frame_classes, \"transom\"), \"face_width\", {profile_width: tw, profile_depth: td, profile_turn: transom_turn, profile_kind: t_kind}, {outline: transom_outline, holes: transom_holes}) else 0}"
+      widths: "{mullion: if has_mullions then reported(component_for(frame_classes, \"mullion\"), \"face_width\", {profile_width: mw, profile_depth: md, profile_turn: mullion_turn, profile_kind: m_kind}, {outline: mullion_outline, holes: mullion_holes}) else 0, jamb: if has_edge_frame then reported(component_for(frame_classes, \"jamb\"), \"face_width\", {profile_width: edge_w_v, profile_depth: edge_d_v, profile_turn: mullion_turn, profile_kind: jamb_kind}, {outline: jamb_outline, holes: jamb_holes}) else 0, head: if has_edge_frame then reported(component_for(frame_classes, \"head\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn, profile_kind: head_kind}, {outline: (if edge_profile then edge_outline else transom_outline), holes: (if edge_profile then edge_holes else transom_holes)}) else 0, sill: if has_edge_frame then reported(component_for(frame_classes, \"sill\"), \"face_width\", {profile_width: edge_w_h, profile_depth: edge_d_h, profile_turn: transom_turn, profile_kind: head_kind}, {outline: (if edge_profile then edge_outline else transom_outline), holes: (if edge_profile then edge_holes else transom_holes)}) else 0, bar: reported(component_for(frame_classes, \"bar\"), \"face_width\", {profile_width: mw, profile_depth: md, profile_turn: mullion_turn, profile_kind: m_kind}, {outline: mullion_outline, holes: mullion_holes}), corner: corner_out_width, corner_inside: corner_in_width, transom: if has_transoms then reported(component_for(frame_classes, \"transom\"), \"face_width\", {profile_width: tw, profile_depth: td, profile_turn: transom_turn, profile_kind: t_kind}, {outline: transom_outline, holes: transom_holes}) else 0}"
     note: "Mullions on the module, a spandrel and a vision zone in every storey."
   frames:
     op: "for_each"
     args:
       items: "for s in runs(g) return if (s.cls = \"mullion\" and not(has_mullions)) or (s.cls = \"transom\" and not(has_transoms)) or ((s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") and not(has_edge_frame)) then null else s"
       as: "s"
-      do: "if s = null then null else instance(if s.component != null then s.component else component_for(frame_classes, s.cls), if s.values != null then s.values else {profile_width: if s.cls = \"jamb\" then edge_w_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_w_h else if s.direction = \"v\" then mw else tw, profile_depth: if s.cls = \"jamb\" then edge_d_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_d_h else if s.direction = \"v\" then md else td, profile_kind: (if s.cls = \"jamb\" then jamb_kind else if s.cls = \"head\" or s.cls = \"sill\" then head_kind else if s.direction = \"v\" then m_kind else t_kind), material: frame_material, joint: if s.direction = \"v\" then joint_vertical else joint_horizontal, cap_depth: cap_depth, glass_thickness: glass_t, glass_offset: glass_offset, shape: if s.cls = \"corner\" then \"corner_outside\" else if s.cls = \"corner_inside\" then \"corner_inside\" else \"straight\", glass_shift: glass_shift, corner_turn: outside_turn, profile_turn: if s.direction = \"v\" then mullion_turn else transom_turn, cap_on_frame: panel_place != \"front\"}, {outline: (if edge_profile and (s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") then edge_outline else if s.cls = \"head\" or s.cls = \"sill\" or (s.cls != \"jamb\" and s.direction != \"v\") then transom_outline else mullion_outline), holes: (if edge_profile and (s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") then edge_holes else if s.cls = \"head\" or s.cls = \"sill\" or (s.cls != \"jamb\" and s.direction != \"v\") then transom_holes else mullion_holes), path: s.path, normal: s.normal, start_cut_normal: (if s.start_cut_normal != null and abs(sum(for k in 1..3 return s.start_cut_normal[k] * (s.path[2][k] - s.path[1][k]))) < sqrt(sum(for k in 1..3 return s.start_cut_normal[k] * s.start_cut_normal[k])) * sqrt(sum(for k in 1..3 return (s.path[2][k] - s.path[1][k]) * (s.path[2][k] - s.path[1][k]))) - 0.000001 then s.start_cut_normal else [0, 0, 0]), end_cut_normal: (if s.end_cut_normal != null and abs(sum(for k in 1..3 return s.end_cut_normal[k] * (s.path[2][k] - s.path[1][k]))) < sqrt(sum(for k in 1..3 return s.end_cut_normal[k] * s.end_cut_normal[k])) * sqrt(sum(for k in 1..3 return (s.path[2][k] - s.path[1][k]) * (s.path[2][k] - s.path[1][k]))) - 0.000001 then s.end_cut_normal else [0, 0, 0]), trim_start: s.trim_start + (if join = \"v_continuous\" and s.direction = \"u\" then sum(append(flatten(for t in corner_turns return if abs(t.x - s.start[1]) + abs(t.y - s.start[2]) < 0.001 then [(if t.left then corner_out_width else corner_in_width) / 2] else []), 0)) else 0), trim_end: s.trim_end + (if join = \"v_continuous\" and s.direction = \"u\" then sum(append(flatten(for t in corner_turns return if abs(t.x - s.end[1]) + abs(t.y - s.end[2]) < 0.001 then [(if t.left then corner_out_width else corner_in_width) / 2] else []), 0)) else 0), left_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[1] then [c] else [])[1] else null), right_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[2] then [c] else [])[1] else null)})"
+      do: "if s = null then null else instance(if s.component != null then s.component else component_for(frame_classes, s.cls), if s.values != null then s.values else {profile_width: if s.cls = \"jamb\" then edge_w_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_w_h else if s.direction = \"v\" then mw else tw, profile_depth: if s.cls = \"jamb\" then edge_d_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_d_h else if s.direction = \"v\" then md else td, profile_kind: (if s.cls = \"jamb\" then jamb_kind else if s.cls = \"head\" or s.cls = \"sill\" then head_kind else if s.direction = \"v\" then m_kind else t_kind), material: frame_material, joint: if s.direction = \"v\" then joint_vertical else joint_horizontal, cap_depth: cap_depth, glass_thickness: glass_t, glass_offset: glass_offset, shape: if s.cls = \"corner\" then \"corner_outside\" else if s.cls = \"corner_inside\" then \"corner_inside\" else \"straight\", glass_shift: glass_shift, corner_turn: outside_turn, profile_turn: if s.direction = \"v\" then mullion_turn else transom_turn, cap_on_frame: panel_place != \"front\"}, {outline: (if s.cls = \"jamb\" then jamb_outline else if edge_profile and (s.cls = \"head\" or s.cls = \"sill\") then edge_outline else if s.cls = \"head\" or s.cls = \"sill\" or (s.cls != \"jamb\" and s.direction != \"v\") then transom_outline else mullion_outline), holes: (if s.cls = \"jamb\" then jamb_holes else if edge_profile and (s.cls = \"head\" or s.cls = \"sill\") then edge_holes else if s.cls = \"head\" or s.cls = \"sill\" or (s.cls != \"jamb\" and s.direction != \"v\") then transom_holes else mullion_holes), path: s.path, normal: s.normal, start_cut_normal: (if s.start_cut_normal != null and abs(sum(for k in 1..3 return s.start_cut_normal[k] * (s.path[2][k] - s.path[1][k]))) < sqrt(sum(for k in 1..3 return s.start_cut_normal[k] * s.start_cut_normal[k])) * sqrt(sum(for k in 1..3 return (s.path[2][k] - s.path[1][k]) * (s.path[2][k] - s.path[1][k]))) - 0.000001 then s.start_cut_normal else [0, 0, 0]), end_cut_normal: (if s.end_cut_normal != null and abs(sum(for k in 1..3 return s.end_cut_normal[k] * (s.path[2][k] - s.path[1][k]))) < sqrt(sum(for k in 1..3 return s.end_cut_normal[k] * s.end_cut_normal[k])) * sqrt(sum(for k in 1..3 return (s.path[2][k] - s.path[1][k]) * (s.path[2][k] - s.path[1][k]))) - 0.000001 then s.end_cut_normal else [0, 0, 0]), trim_start: s.trim_start + (if join = \"v_continuous\" and s.direction = \"u\" then sum(append(flatten(for t in corner_turns return if abs(t.x - s.start[1]) + abs(t.y - s.start[2]) < 0.001 then [(if t.left then corner_out_width else corner_in_width) / 2] else []), 0)) else 0), trim_end: s.trim_end + (if join = \"v_continuous\" and s.direction = \"u\" then sum(append(flatten(for t in corner_turns return if abs(t.x - s.end[1]) + abs(t.y - s.end[2]) < 0.001 then [(if t.left then corner_out_width else corner_in_width) / 2] else []), 0)) else 0), left_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[1] then [c] else [])[1] else null), right_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[2] then [c] else [])[1] else null)})"
   supports:
     op: "for_each"
     args:
@@ -1239,7 +1394,7 @@ recipe:
     args:
       items: "for s in runs(g) return if s.direction = \"v\" and s.start[3] < base + 0.001 and not((s.cls = \"mullion\" and not(has_mullions)) or (s.cls = \"transom\" and not(has_transoms)) or ((s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") and not(has_edge_frame))) then s else null"
       as: "s"
-      do: "if s = null then null else instance(component_for(frame_classes, s.cls), {profile_width: if s.cls = \"jamb\" then edge_w_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_w_h else if s.direction = \"v\" then mw else tw, profile_depth: if s.cls = \"jamb\" then edge_d_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_d_h else if s.direction = \"v\" then md else td, profile_kind: (if s.cls = \"jamb\" then jamb_kind else if s.cls = \"head\" or s.cls = \"sill\" then head_kind else if s.direction = \"v\" then m_kind else t_kind), material: frame_material, joint: if s.direction = \"v\" then joint_vertical else joint_horizontal, cap_depth: cap_depth, glass_thickness: glass_t, glass_offset: glass_offset, shape: if s.cls = \"corner\" then \"corner_outside\" else if s.cls = \"corner_inside\" then \"corner_inside\" else \"straight\", glass_shift: glass_shift, corner_turn: outside_turn, profile_turn: if s.direction = \"v\" then mullion_turn else transom_turn, cap_on_frame: panel_place != \"front\"}, {outline: (if edge_profile and (s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") then edge_outline else if s.cls = \"head\" or s.cls = \"sill\" or (s.cls != \"jamb\" and s.direction != \"v\") then transom_outline else mullion_outline), holes: (if edge_profile and (s.cls = \"jamb\" or s.cls = \"head\" or s.cls = \"sill\") then edge_holes else if s.cls = \"head\" or s.cls = \"sill\" or (s.cls != \"jamb\" and s.direction != \"v\") then transom_holes else mullion_holes), path: s.path, normal: s.normal, trim_start: 0, trim_end: 0, start_cut_normal: [0, 0, 0], end_cut_normal: [0, 0, 0], left_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[1] then [c] else [])[1] else null), right_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[2] then [c] else [])[1] else null)}, \"plan.medium\")"
+      do: "if s = null then null else instance(component_for(frame_classes, s.cls), {profile_width: if s.cls = \"jamb\" then edge_w_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_w_h else if s.direction = \"v\" then mw else tw, profile_depth: if s.cls = \"jamb\" then edge_d_v else if s.cls = \"head\" or s.cls = \"sill\" then edge_d_h else if s.direction = \"v\" then md else td, profile_kind: (if s.cls = \"jamb\" then jamb_kind else if s.cls = \"head\" or s.cls = \"sill\" then head_kind else if s.direction = \"v\" then m_kind else t_kind), material: frame_material, joint: if s.direction = \"v\" then joint_vertical else joint_horizontal, cap_depth: cap_depth, glass_thickness: glass_t, glass_offset: glass_offset, shape: if s.cls = \"corner\" then \"corner_outside\" else if s.cls = \"corner_inside\" then \"corner_inside\" else \"straight\", glass_shift: glass_shift, corner_turn: outside_turn, profile_turn: if s.direction = \"v\" then mullion_turn else transom_turn, cap_on_frame: panel_place != \"front\"}, {outline: (if s.cls = \"jamb\" then jamb_outline else if edge_profile and (s.cls = \"head\" or s.cls = \"sill\") then edge_outline else if s.cls = \"head\" or s.cls = \"sill\" or (s.cls != \"jamb\" and s.direction != \"v\") then transom_outline else mullion_outline), holes: (if s.cls = \"jamb\" then jamb_holes else if edge_profile and (s.cls = \"head\" or s.cls = \"sill\") then edge_holes else if s.cls = \"head\" or s.cls = \"sill\" or (s.cls != \"jamb\" and s.direction != \"v\") then transom_holes else mullion_holes), path: s.path, normal: s.normal, trim_start: 0, trim_end: 0, start_cut_normal: [0, 0, 0], end_cut_normal: [0, 0, 0], left_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[1] then [c] else [])[1] else null), right_cell: (if s.cls = \"corner\" or s.cls = \"corner_inside\" then flatten(for c in g.cells return if c.id = s.cells[2] then [c] else [])[1] else null)}, \"plan.medium\")"
   plan_glass:
     op: "for_each"
     plane: "xy"

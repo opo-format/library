@@ -1,0 +1,541 @@
+id: "furniture-media-unit"
+name: "TV / media unit"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "E-15"
+description: "Low media unit under a television: a long cabinet with a row of bays that are open, closed by doors or by drawers, on legs, on a plinth or hung on the wall. An optional flat television stands on the unit or hangs on the wall above it. It stands free, with its back on a wall face, or hung on the wall face. Plan shows the outline with the base hidden beneath. Sizes and heights are illustrative design values, not maker or norm values; none is cited."
+tags:
+  - "furniture"
+  - "media unit"
+  - "tv unit"
+  - "living room"
+template: "IfcFurniture"
+sheet:
+  scope: "Low cabinet with equal bays (open, doors or drawers); legs, plinth or wall hung; optional television on the unit or on the wall. Simple solids; the plan symbol is the outline."
+  not_in_scope:
+    - "cable routes, handles, shelves inside bays and speakers"
+    - "television mount brackets and cable"
+    - "maker catalogue sizes (to_verify: no source entered)"
+  ifc: "IfcFurniture \u00b7 USERDEFINED (MEDIAUNIT); IFC has no predefined type for it. The television is part of the same element."
+  based_on: "\u2014 \u00b7 IFC."
+  inputs: "Insertion point at the middle of the back edge of the carcass; the front is towards +y. Against or hung on a wall, or with a wall-hung television, the back is on the wall face of the host wall (y points away from the wall); rotation."
+  parameters: "`width`, `depth`, `height` (with the base) \u00b7 `bays` \u00b7 `front` open | doors | drawers \u00b7 `base` legs | plinth | wall_hung \u00b7 `base_height` \u00b7 `against_wall` \u00b7 `tv` none | on_unit | on_wall, `tv_width`, `tv_bottom` \u00b7 materials."
+  rules: "Base leaves room for the carcass (error) \u00b7 television on the wall clears the unit (error) \u00b7 under the storey height (error)."
+  sizes: "Defaults 1.8 \u00d7 0.4 m, 0.5 m high with a 0.12 m base, 3 bays, television 1.2 m wide: to_verify against market sizes before the object is stable. Limits are design limits."
+  lod: "Plan: outline (low); with the hidden base and the television (medium, high) \u00b7 model: carcass, dividers, fronts, base and television."
+parameters:
+  width:
+    type: "length"
+    default: {value: 1.8, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.6
+      max: 3.5
+    description: "Overall width of the unit from one side to the other, in metres."
+  depth:
+    type: "length"
+    default: {value: 0.4, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Depth"
+    group: "Size"
+    limits:
+      min: 0.25
+      max: 0.7
+    description: "Depth of the carcass; fronts stand proud of it."
+  height:
+    type: "length"
+    default: {value: 0.5, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.25
+      max: 0.9
+    description: "Overall, from the floor to the top of the carcass."
+  bays:
+    type: "integer"
+    default: 3
+    label: "Bays"
+    group: "Fronts"
+    limits:
+      min: 1
+      max: 6
+    description: "Equal bays in a row."
+  front:
+    type: "choice"
+    default: "open"
+    label: "Fronts"
+    group: "Fronts"
+    options:
+      - "open"
+      - "doors"
+      - "drawers"
+    option_labels:
+      open: "Open bays"
+      doors: "One door per bay"
+      drawers: "One drawer per bay"
+    description: "What closes each bay: nothing (open), a door, or a drawer. Doors and drawers add the front thickness and gap settings."
+  base:
+    type: "choice"
+    default: "legs"
+    label: "Base"
+    group: "Base"
+    options:
+      - "legs"
+      - "plinth"
+      - "wall_hung"
+    option_labels:
+      legs: "On legs"
+      plinth: "On a plinth"
+      wall_hung: "Hung on the wall"
+    description: "What carries the carcass: legs, a plinth, or the wall (hung on the wall face). The base height sets how high it lifts the carcass."
+  base_height:
+    type: "length"
+    default: {value: 0.12, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Base height"
+    group: "Base"
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Height of the legs or plinth, or of the underside above the floor when wall hung."
+  against_wall:
+    type: "boolean"
+    default: false
+    label: "Back on the wall face"
+    group: "Placement"
+    visible: "base != \"wall_hung\""
+    description: "The back of the carcass sits on the host wall face. A wall-hung unit always does."
+  tv:
+    type: "choice"
+    default: "none"
+    label: "Television"
+    group: "Television"
+    options:
+      - "none"
+      - "on_unit"
+      - "on_wall"
+    option_labels:
+      none: "None"
+      on_unit: "On the unit, on a stand"
+      on_wall: "On the wall above the unit"
+    description: "Whether a television is shown, and where: standing on the unit on a foot, or hung on the wall above it."
+  tv_width:
+    type: "length"
+    default: {value: 1.2, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Television width"
+    group: "Television"
+    visible: "tv != \"none\""
+    limits:
+      min: 0.5
+      max: 2.5
+    description: "Width of the panel; the height follows the ratio in the values."
+  tv_bottom:
+    type: "length"
+    default: {value: 0.9, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Panel underside above the floor (on the wall)"
+    group: "Television"
+    visible: "tv = \"on_wall\""
+    limits:
+      min: 0.3
+      max: 2.0
+    description: "Height of the underside of the television panel above the floor, in metres. Used when the television hangs on the wall."
+  front_thickness:
+    type: "length"
+    default: {value: 0.02, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Front thickness"
+    group: "Fronts"
+    visible: "front != \"open\""
+    limits:
+      min: 0.01
+      max: 0.05
+    description: "Thickness of each door or drawer front, in metres. The fronts stand proud of the carcass by this amount."
+  front_gap:
+    type: "length"
+    default: {value: 0.004, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Gap around fronts"
+    group: "Fronts"
+    visible: "front != \"open\""
+    limits:
+      min: 0.001
+      max: 0.02
+    description: "Gap left around each door or drawer front, in metres, so neighbouring fronts do not touch."
+  carcass_material:
+    type: "material"
+    default: "timber"
+    label: "Carcass and dividers"
+    group: "Materials"
+    options: "materials"
+    description: "Material of the carcass panels and the dividers between bays."
+  front_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Fronts"
+    group: "Materials"
+    options: "materials"
+    description: "Material of the doors or drawer fronts."
+  leg_material:
+    type: "material"
+    default: "timber"
+    label: "Legs and plinth"
+    group: "Materials"
+    options: "materials"
+    description: "Material of the legs, or of the plinth when the unit stands on one."
+  tv_material:
+    type: "material"
+    default: "plastic"
+    label: "Television"
+    group: "Materials"
+    options: "materials"
+    description: "Material of the television."
+slots: {}
+values:
+  panel: {value: 0.018, status: illustrative, note: "Thickness of the carcass panels and dividers, drawn in section. Illustrative drawn size."}
+  leg_size: {value: 0.04, status: illustrative, note: "Side of a square leg. Illustrative drawn size."}
+  leg_inset: {value: 0.03, status: illustrative, note: "Leg inset from the carcass edge. Illustrative drawn size."}
+  plinth_inset: {value: 0.03, status: illustrative, note: "Plinth set back from the carcass edge on all sides. Illustrative drawn size."}
+  tv_ratio: {value: 0.5625, status: illustrative, note: "Television height as a fraction of its width (16:9). Illustrative drawn size."}
+  tv_thickness: {value: 0.04, status: illustrative, note: "Thickness of the television panel. Illustrative drawn size."}
+  tv_foot_width: {value: 0.4, status: illustrative, note: "Width of the television foot plate. Illustrative drawn size."}
+  tv_foot_depth: {value: 0.2, status: illustrative, note: "Depth of the television foot plate. Illustrative drawn size."}
+  tv_foot_thickness: {value: 0.015, status: illustrative, note: "Thickness of the television foot plate. Illustrative drawn size."}
+  tv_neck_height: {value: 0.05, status: illustrative, note: "Height of the neck between the foot plate and the panel. Illustrative drawn size."}
+  tv_neck_width: {value: 0.1, status: illustrative, note: "Width of the neck. Illustrative drawn size."}
+  tv_neck_depth: {value: 0.03, status: illustrative, note: "Depth of the neck. Illustrative drawn size."}
+rules:
+  derived:
+    wall: "against_wall or base = \"wall_hung\" or tv = \"on_wall\""
+    fy:
+      expr: "if wall then host.face_front else 0"
+      note: "Front face of the host wall; the back of the carcass and of a wall television sit on it."
+    carcass_height: "height - base_height"
+    bay_w: "(width - (bays + 1) * panel) / bays"
+    bay_xs:
+      expr: "for i in 1..bays return -width / 2 + panel + (i - 1) * (bay_w + panel)"
+      note: "Left edge of each bay."
+    divider_xs:
+      expr: "for i in 1..(bays - 1) return -width / 2 + panel + i * bay_w + (i - 1) * panel"
+      note: "Left edge of each divider between bays."
+    tv_height: "tv_width * tv_ratio"
+    has_tv: "tv != \"none\""
+    tv_z0:
+      expr: "if tv = \"on_wall\" then tv_bottom else height + tv_foot_thickness + tv_neck_height"
+      note: "Underside of the panel."
+    tv_y:
+      expr: "if tv = \"on_wall\" then fy else fy + depth / 2 - tv_thickness / 2"
+      note: "Back of the panel."
+    lx: "width / 2 - leg_inset"
+    ly0: "fy + leg_inset"
+    ly1: "fy + depth - leg_inset"
+    front_t: "if front = \"open\" then 0 else front_thickness"
+  checks:
+    base_lower_than_unit:
+      expr: "base_height < height - 0.15"
+      severity: "error"
+      message: "The base leaves less than 15 cm for the carcass."
+    bays_wide_enough:
+      expr: "bay_w >= 0.1"
+      severity: "error"
+      message: "The bays are narrower than 10 cm."
+    tv_clears_unit:
+      expr: "tv != \"on_wall\" or tv_bottom >= height"
+      severity: "error"
+      message: "The television on the wall hangs lower than the top of the unit."
+    tv_fits_on_unit:
+      expr: "tv != \"on_unit\" or tv_foot_width <= width"
+      severity: "error"
+      message: "The television foot is wider than the unit."
+    under_ceiling:
+      expr: "tv_z0 + (if has_tv then tv_height else 0) + (if tv = \"none\" then height else 0) < level.height"
+      severity: "error"
+      message: "The unit or the television is as tall as the storey or taller."
+  rulesets: {}
+recipe:
+  carcass_box:
+    op: "box"
+    args:
+      min: "[-width / 2, fy, base_height]"
+      max: "[width / 2, fy + depth, height]"
+  carcass_inside:
+    op: "box"
+    args:
+      min: "[-width / 2 + panel, fy + panel, base_height + panel]"
+      max: "[width / 2 - panel, fy + depth + panel, height - panel]"
+    note: "The inside, open at the front, so a section shows panels and not solid timber."
+  carcass_body:
+    op: "difference"
+    args:
+      a: "[carcass_box]"
+      b: "[carcass_inside]"
+  dividers:
+    op: "for_each"
+    when: "bays > 1"
+    args:
+      items: "divider_xs"
+      as: "c"
+      do: "box([c, fy + panel, base_height + panel], [c + panel, fy + depth, height - panel])"
+  fronts:
+    op: "for_each"
+    when: "front != \"open\""
+    args:
+      items: "bay_xs"
+      as: "c"
+      do: "box([c - panel / 2 + front_gap / 2, fy + depth, base_height + front_gap / 2], [c + bay_w + panel / 2 - front_gap / 2, fy + depth + front_thickness, height - front_gap / 2])"
+  legs_four:
+    op: "for_each"
+    when: "base = \"legs\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "box([if c[1] < 0 then -lx else lx - leg_size, if c[2] < 0 then ly0 else ly1 - leg_size, 0], [if c[1] < 0 then -lx + leg_size else lx, if c[2] < 0 then ly0 + leg_size else ly1, base_height])"
+  plinth_body:
+    op: "box"
+    when: "base = \"plinth\""
+    args:
+      min: "[-width / 2 + plinth_inset, fy + plinth_inset, 0]"
+      max: "[width / 2 - plinth_inset, fy + depth - plinth_inset, base_height]"
+  tv_foot:
+    op: "box"
+    when: "tv = \"on_unit\""
+    args:
+      min: "[-tv_foot_width / 2, fy + depth / 2 - tv_foot_depth / 2, height]"
+      max: "[tv_foot_width / 2, fy + depth / 2 + tv_foot_depth / 2, height + tv_foot_thickness]"
+  tv_neck:
+    op: "box"
+    when: "tv = \"on_unit\""
+    args:
+      min: "[-tv_neck_width / 2, fy + depth / 2 - tv_neck_depth / 2, height + tv_foot_thickness]"
+      max: "[tv_neck_width / 2, fy + depth / 2 + tv_neck_depth / 2, height + tv_foot_thickness + tv_neck_height]"
+  tv_panel:
+    op: "box"
+    when: "has_tv"
+    args:
+      min: "[-tv_width / 2, tv_y, tv_z0]"
+      max: "[tv_width / 2, tv_y + tv_thickness, tv_z0 + tv_height]"
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, fy]"
+      max: "[width / 2, fy + depth + front_t]"
+  plan_legs_four:
+    op: "for_each"
+    when: "base = \"legs\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "rectangle([if c[1] < 0 then -lx else lx - leg_size, if c[2] < 0 then ly0 else ly1 - leg_size], [if c[1] < 0 then -lx + leg_size else lx, if c[2] < 0 then ly0 + leg_size else ly1])"
+  plan_plinth:
+    op: "rectangle"
+    when: "base = \"plinth\""
+    plane: "xy"
+    args:
+      min: "[-width / 2 + plinth_inset, fy + plinth_inset]"
+      max: "[width / 2 - plinth_inset, fy + depth - plinth_inset]"
+  plan_tv:
+    op: "rectangle"
+    when: "has_tv"
+    plane: "xy"
+    args:
+      min: "[-tv_width / 2, tv_y]"
+      max: "[tv_width / 2, tv_y + tv_thickness]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcass_body"
+        material: "carcass_material"
+        part: "Carcass"
+      - geometry: "dividers"
+        material: "carcass_material"
+        part: "Dividers"
+      - geometry: "fronts"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "legs_four"
+        material: "leg_material"
+        part: "Legs"
+      - geometry: "plinth_body"
+        material: "leg_material"
+        part: "Plinth"
+      - geometry: "tv_foot"
+        material: "tv_material"
+        part: "Television"
+      - geometry: "tv_neck"
+        material: "tv_material"
+        part: "Television"
+      - geometry: "tv_panel"
+        material: "tv_material"
+        part: "Television"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcass_body"
+        material: "carcass_material"
+        part: "Carcass"
+      - geometry: "dividers"
+        material: "carcass_material"
+        part: "Dividers"
+      - geometry: "fronts"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "legs_four"
+        material: "leg_material"
+        part: "Legs"
+      - geometry: "plinth_body"
+        material: "leg_material"
+        part: "Plinth"
+      - geometry: "tv_foot"
+        material: "tv_material"
+        part: "Television"
+      - geometry: "tv_neck"
+        material: "tv_material"
+        part: "Television"
+      - geometry: "tv_panel"
+        material: "tv_material"
+        part: "Television"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcass_body"
+        material: "carcass_material"
+        part: "Carcass"
+      - geometry: "dividers"
+        material: "carcass_material"
+        part: "Dividers"
+      - geometry: "fronts"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "legs_four"
+        material: "leg_material"
+        part: "Legs"
+      - geometry: "plinth_body"
+        material: "leg_material"
+        part: "Plinth"
+      - geometry: "tv_foot"
+        material: "tv_material"
+        part: "Television"
+      - geometry: "tv_neck"
+        material: "tv_material"
+        part: "Television"
+      - geometry: "tv_panel"
+        material: "tv_material"
+        part: "Television"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+      - geometry: "plan_plinth"
+        class: "hidden"
+      - geometry: "plan_tv"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+      - geometry: "plan_plinth"
+        class: "hidden"
+      - geometry: "plan_tv"
+        class: "projected"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  hosts:
+    - "IfcWall"
+  inputs:
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+  mounting:
+    free: "free: stands on the floor"
+    against_wall: "on_face: the back of the carcass on the wall face"
+    wall_hung: "on_face: hung on the wall face, underside at base_height"
+    tv_on_wall: "on_face: the back of the television panel on the wall face, underside at tv_bottom"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the back edge of the carcass at floor level; against or hung on a wall, on the wall axis with the back on the wall face (y points away from the wall)."
+  clearance: "none"
+ports: []
+materials:
+  - "timber"
+  - "painted_timber"
+  - "plastic"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "USERDEFINED"
+  objectType: "\"MEDIAUNIT\""
+  parameter_pset: "OPO_Parameters"

@@ -1,6 +1,6 @@
 id: "balcony"
 name: "Balcony / loggia slab"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 description: "Balcony or loggia floor: one concrete slab projecting from a facade, with a fall to the outer edge for drainage, an optional thermal break between the slab and the building, an optional drip edge on the outer edge, and a nested guard (railing-guard) along the outer edge and the sides. The slab is one solid with a level underside and a top that falls away from the facade; its layers (finish, screed, concrete) are hatches where it is cut and layer solids for the engine only, never 3D geometry (decisions 0028, 0031). The thermal break and the drip edge are simple separate parts that touch the slab exactly (no overlap), not layers. A loggia is the same slab set between side walls: switch off the side guards and the thermal break. Sizes, the fall and the build-up are illustrative defaults, not maker or norm values; none is cited (to_verify). Structure, load, cantilever design and fire resistance are not checked."
@@ -61,6 +61,7 @@ parameters:
     label: "Object type (user-defined)"
     group: "IFC"
     visible: "predefined_type = \"USERDEFINED\""
+    description: "Name recorded as the user-defined object type in the IFC data. It does not change the geometry."
   width:
     type: "length"
     default: {value: 3.0, status: to_verify, note: "Illustrative width along the facade. Set it from the design."}
@@ -69,6 +70,7 @@ parameters:
     limits:
       min: 0.6
       max: 20
+    description: "Length of the balcony along the facade, in metres, measured from one side edge to the other."
   depth:
     type: "length"
     default: {value: 1.5, status: to_verify, note: "Illustrative projection from the facade, including the thermal break and the drip edge. Set it from the design."}
@@ -108,6 +110,7 @@ parameters:
       - "core_top"
       - "centre"
       - "bottom"
+    description: "Which face of the slab the offset from the storey is measured to, at the facade: the top of the finished surface, the top of the core layer, the middle of the whole build-up, or the underside."
   elevation_offset:
     type: "length"
     default: 0.0
@@ -141,6 +144,7 @@ parameters:
       min: 0.02
       max: 0.5
     visible: "thermal_break"
+    description: "Depth of the thermal break strip, in metres, measured out from the facade. It is part of the projection from the facade, so the slab itself is shorter by this amount."
   thermal_break_material:
     type: "material"
     default: {value: "rigid_insulation", status: illustrative, note: "Design choice; real products combine insulation and reinforcement."}
@@ -148,6 +152,7 @@ parameters:
     group: "Materials"
     options: "materials"
     visible: "thermal_break"
+    description: "Material of the thermal break strip."
   drip_edge:
     type: "boolean"
     default: true
@@ -163,6 +168,7 @@ parameters:
       min: 0.0005
       max: 0.05
     visible: "drip_edge"
+    description: "Thickness of the drip edge strip, in metres, measured out from the slab. It is part of the projection from the facade, so the slab itself is shorter by this amount."
   drip_lip:
     type: "length"
     default: {value: 0.03, status: to_verify, note: "Illustrative length of the strip below the underside of the slab. Check the project."}
@@ -172,6 +178,7 @@ parameters:
       min: 0.0
       max: 0.2
     visible: "drip_edge"
+    description: "How far the drip edge strip reaches below the underside of the slab, in metres."
   drip_material:
     type: "material"
     default: {value: "aluminium", status: illustrative, note: "Design choice; steel, stainless steel and copper strips exist."}
@@ -179,6 +186,7 @@ parameters:
     group: "Materials"
     options: "materials"
     visible: "drip_edge"
+    description: "Material of the drip edge strip."
   guard:
     type: "boolean"
     default: true
@@ -201,6 +209,7 @@ parameters:
       min: 0.6
       max: 2.5
     visible: "guard"
+    description: "Height of the top of the guard above the finished top surface of the slab, in metres."
   guard_infill:
     type: "choice"
     default: "balusters"
@@ -212,16 +221,19 @@ parameters:
       - "glass"
       - "mesh"
     visible: "guard"
+    description: "What fills the guard between the posts and the top rail: vertical balusters, horizontal rails, glass panels, or mesh."
   load_bearing:
     type: "boolean"
     default: true
     label: "Load bearing"
     group: "Data"
+    description: "On records the balcony as load bearing in the IFC data. It does not change the geometry."
   is_external:
     type: "boolean"
     default: true
     label: "External"
     group: "Data"
+    description: "On records the balcony as external (outdoors) in the IFC data. It does not change the geometry."
   Pset_ConcreteElementGeneral:
     type: "property_set"
     default: {}
@@ -557,7 +569,7 @@ recipe:
     args:
       object: "\"opo-format.org/library/objects/railing-guard\""
       values: "{predefined_type: \"BALUSTRADE\", height: guard_height, mount: \"top\", infill: guard_infill}"
-      inputs: "{path: for p in guard_plan return [p[1], p[2], top_z + fall * p[2] + guard_height], ground: for p in guard_plan return [p[1], p[2], top_z + fall * p[2]]}"
+      inputs: "{path: for p in guard_plan return [p[1], p[2], top_z + fall * p[2]], ground: for p in guard_plan return [p[1], p[2], top_z + fall * p[2]]}"
     note: "The guard stands on the slab along the outer edge (and the sides)."
   outline:
     op: "boundary_curves"
