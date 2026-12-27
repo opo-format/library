@@ -1,6 +1,6 @@
 id: "curtain-wall-stick"
 name: "Stick curtain wall"
-version: "0.12.1"
+version: "0.12.2"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-16"
@@ -1234,7 +1234,20 @@ rules:
     support_defs:
       expr: "for i in index_of(for st in support_sets return st.middle or st.start or st.end, true) return support_sets[i]"
       note: "The sets that place something: one grid rule each, in this order (the rule number of a support is its place in this list, from 0)."
+    support_depth_from:
+      expr: "for d in support_defs return d.gap"
+      note: "How far behind the frame each support set starts."
+    support_depth_to:
+      expr: "for d in support_defs return d.gap + d.width * abs(sin(d.turn)) + d.depth * abs(cos(d.turn))"
+      note: "How far behind the frame each support set reaches (the box of its profile)."
+    support_sets_crossing:
+      expr: "if count(support_defs) < 2 then 0 else sum(for i in 1..count(support_defs) return sum(for j in 1..count(support_defs) return if j > i and (support_defs[i].dir != support_defs[j].dir or (support_defs[i].spacing = support_defs[j].spacing and support_defs[i].along = support_defs[j].along)) and support_depth_from[i] < support_depth_to[j] - 0.0001 and support_depth_from[j] < support_depth_to[i] - 0.0001 then 1 else 0))"
+      note: "The pairs of support sets that stand at the same depth behind the frame and either cross (upright and level) or fall on the same lines (the same direction, spacing and shift)."
   checks:
+    support_sets_do_not_cross:
+      expr: "support_sets_crossing = 0"
+      severity: "warning"
+      message: "Two support sets stand at the same depth behind the frame and share space: they cross (upright and level) or fall on the same lines (same direction, spacing and shift). Give the later set a larger gap behind the frame (at least the depth of the first), or a different spacing."
     fire_stop_at_hole:
       expr: "not(fire_stops and slab_edge_gap > 0 and not(is_face)) or count(flatten(for f in floors return if f > 0 then (for h in holes return if min(for q in h.outline return q[2]) < f + fire_stop_depth and max(for q in h.outline return q[2]) > f then [1] else []) else [])) = 0"
       severity: "warning"
