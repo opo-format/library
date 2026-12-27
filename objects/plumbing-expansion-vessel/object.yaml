@@ -77,7 +77,7 @@ parameters:
     group: Data
     limits: {min: 0, max: 100}
     description: Data only, in m³ (0.024 is 24 litres). 0 means not given.
-  symbol_code: {type: text, default: EV, label: Plan symbol code, group: Drawing}
+  symbol_code: {type: text, default: EXP, label: Plan symbol code, group: Drawing}
   vessel_material: {type: material, default: steel, label: Vessel, group: Materials, options: materials}
   connection_material: {type: material, default: copper, label: Connection, group: Materials, options: materials}
 values:
@@ -96,6 +96,7 @@ values:
   boss_margin: {value: 0.01, status: illustrative, note: Radius of the connection boss beyond the pipe radius as drawn; drawing size.}
   back_gap: {value: 0.02, status: illustrative, note: Distance of a floor-standing vessel from the wall face; drawing choice.}
   stub_length: {value: 0.06, status: illustrative, note: Length of the connection stub as drawn; drawing size.}
+  label_gap: {value: 0.2, status: illustrative, note: 'Distance from the front edge of the clearance zone to the middle of the symbol code in the plan; it is larger than half the height of the code at 1:100, so the code stands clear of the dashed line; drawing size.'}
   text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
 rules:
   derived:
@@ -199,7 +200,7 @@ recipe:
     op: text
     plane: xy
     when: symbol_code != ""
-    args: {at: '[0, yc + r * 0.5]', value: symbol_code, height: text_height}
+    args: {at: '[0, yc + r + clearance_front + label_gap]', value: symbol_code, height: text_height}
 representations:
   model.low:
     context: model
