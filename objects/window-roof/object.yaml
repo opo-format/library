@@ -432,8 +432,8 @@ rules:
       note: 'A roof window is above the plan cut: drawn as an overhead outline.'
     top: sill_height + oh
     fy:
-      expr: '0'
-      note: The frame is centred on the roof plane.
+      expr: (host.y_min + host.y_max) / 2
+      note: The frame is centred in the thickness of the host (in a roof, between the top face at y = 0 and the underside).
     x0: -ow / 2 + fitting_gap
     x1: ow / 2 - fitting_gap
     z0: sill_height + fitting_gap
@@ -758,6 +758,8 @@ representations:
       class: annotation
       role: opening
 host:
+  direction: normal
+  frame: wall
   hosts:
   - IfcWall
   - IfcSlab
@@ -792,7 +794,7 @@ host:
     ifc: this element (IfcRelVoidsElement to the host)
   insertion:
     point: '[0, 0, 0]'
-    description: 'Roof: the centre of the width on the roof plane, at the bottom edge of the frame when sill_height is 0, measured up the slope. The application orients the object along the slope; host.pitch is the slope angle.'
+    description: 'Roof: the centre of the width on the top face of the roof, at the bottom edge of the frame when sill_height is 0. The application names the face and gives the distances up the slope and along the eaves (proposal 0061); y runs out of the roof, z up the slope, and host.pitch is the slope angle.'
 handles:
 - parameter: width
   view:
