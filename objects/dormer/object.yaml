@@ -1,6 +1,6 @@
 id: "dormer"
 name: "Dormer"
-version: "0.1.0"
+version: "0.2.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-21"
@@ -106,9 +106,10 @@ parameters:
     group: "Opening"
     options:
       - "glazed"
+      - "window"
       - "empty"
       - "none"
-    description: "Glazed: an opening with a pane. Empty: an opening left open for a window placed by the application. None: a solid front."
+    description: "Glazed: an opening with a pane. Window: an opening with an ordinary casement window (window-casement) in it, as a part of the dormer (proposal 0067). Empty: an opening left open for a window placed by the application. None: a solid front."
   opening_width:
     type: "length"
     default: 0.8
@@ -220,6 +221,9 @@ rules:
     oh:
       expr: "min(opening_height, front_height - sl - 0.1)"
       note: "The opening height, kept 0.1 m under the top of the wall."
+    gap:
+      expr: "if opening = \"window\" then 0.035 else 0"
+      note: "Extra room round a window's own frame, casing and sill boards, which reach a little past the clear opening."
     ow:
       expr: "min(opening_width, width - 0.2)"
       note: "The opening width, kept 0.1 m from each cheek."
@@ -272,14 +276,21 @@ recipe:
     op: "box"
     when: "opening != \"none\""
     args:
-      min: "[-ow / 2, -t - 0.02, z0 + sl]"
-      max: "[ow / 2, 0.02, z0 + sl + oh]"
+      min: "[-ow / 2, -t - 0.2, z0 + sl]"
+      max: "[ow / 2, 0.2, z0 + sl + oh]"
+  sill_pocket:
+    op: "box"
+    when: "opening = \"window\""
+    args:
+      min: "[-ow / 2 - gap, -0.05, z0 + sl - gap]"
+      max: "[ow / 2 + gap, 0.2, z0 + sl]"
+    note: "Room for the inner sill board, which is a little wider than the frame and reaches below the opening."
   front_flat:
     op: "difference"
     when: "opening != \"none\""
     args:
       a: "front_solid"
-      b: "opening_box"
+      b: "if opening = \"window\" then [opening_box, sill_pocket] else opening_box"
   front_plain:
     op: "extrude"
     when: "opening = \"none\""
@@ -288,6 +299,19 @@ recipe:
       profile: "front_profile"
       from: "-width / 2"
       to: "width / 2"
+  window_inst:
+    op: "instance"
+    when: "opening = \"window\""
+    args:
+      object: "\"opo-format.org/library/objects/window-casement\""
+      values: "{width: ow, height: oh, sill_height: 0}"
+    note: "An ordinary window in the front opening (proposal 0067: the window's own void is left out, the dormer cuts its own opening)."
+  window_flat:
+    op: "move"
+    when: "opening = \"window\""
+    args:
+      geometry: "window_inst"
+      by: "[0, -t / 2 - 0.01, z0 + sl]"
   glass_flat:
     op: "box"
     when: "opening = \"glazed\""
@@ -409,6 +433,14 @@ recipe:
       center: "[0, 0, 0]"
       angle: "az"
       axis: "[0, 0, 1]"
+  window_obj:
+    op: "rotate"
+    when: "opening = \"window\""
+    args:
+      geometry: "window_flat"
+      center: "[0, 0, 0]"
+      angle: "az"
+      axis: "[0, 0, 1]"
   gable_end:
     op: "rotate"
     when: "roof_type = \"gable\""
@@ -481,6 +513,8 @@ representations:
       - geometry: "glass"
         material: "glass_material"
         part: "Pane"
+      - geometry: "window_obj"
+        part: "Window"
       - geometry: "roof_gable"
         material: "roof_material"
         part: "Roof"
@@ -516,6 +550,8 @@ representations:
       - geometry: "glass"
         material: "glass_material"
         part: "Pane"
+      - geometry: "window_obj"
+        part: "Window"
       - geometry: "roof_gable"
         material: "roof_material"
         part: "Roof"
@@ -550,6 +586,8 @@ representations:
       - geometry: "glass"
         material: "glass_material"
         part: "Pane"
+      - geometry: "window_obj"
+        part: "Window"
       - geometry: "roof_gable"
         material: "roof_material"
         part: "Roof"
@@ -628,6 +666,10 @@ host:
   insertion:
     point: "[0, 0, 0]"
     description: "The middle of the inside front face, on the roof top; y points up the slope. In a roof face the application gives the face and the distances up the slope and along the eaves (proposal 0061); the dormer turns itself to the eaves. Free, it stands on a 30 degree slope with its eaves along x."
+nested:
+  objects:
+    - "opo-format.org/library/objects/window-casement"
+  note: "The option opening = window nests an ordinary casement window in the front opening (proposal 0067)."
 materials:
   - "timber"
   - "bituminous_membrane"
