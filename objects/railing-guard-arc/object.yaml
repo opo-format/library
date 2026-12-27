@@ -4,7 +4,7 @@ version: "0.1.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "C-07"
-description: "Guard along a level path of lines and arcs (a curved balcony edge or landing): round or square posts at both ends, at every place where a line meets an arc and evenly between, one exact round top rail swept along the true lines and arcs, and round or square balusters. The clear gap between balusters is kept at the outer face of the curve, where it is widest. Level paths only; for a straight path of points use railing-guard."
+description: "Guard along a level path of lines and arcs (a curved balcony edge or landing): round or square posts at both ends, at every place where a line meets an arc and evenly between, one exact round top rail swept along the true lines and arcs, and round or square balusters. The clear gap between balusters is kept at the outer face of the curve, where it is widest. Level paths only. For a sloping path or a stair use railing-guard, which has more settings; the settings the two share have the same names, units and defaults."
 tags:
   - "railing"
   - "guard"
@@ -46,13 +46,13 @@ parameters:
     description: "Top of the top rail above the path. Illustrative default."
   clear_gap:
     type: "length"
-    default: 0.11
+    default: 0.1
     label: "Largest opening"
     group: "Infill"
     limits:
-      min: 0.02
-      max: 0.5
-    description: "Largest clear opening between two balusters, measured at the outer face of the curve (the side away from the centre of each arc), where it is widest. Illustrative default (110 mm); check the rule set that applies."
+      min: 0.03
+      max: 0.3
+    description: "Largest clear opening between two balusters, measured at the outer face of the curve (the side away from the centre of each arc), where it is widest. Illustrative default (100 mm, as in railing-guard); check the rule set that applies."
   bottom_gap:
     type: "length"
     default: 0.05
@@ -60,16 +60,16 @@ parameters:
     group: "Infill"
     limits:
       min: 0.0
-      max: 0.3
+      max: 0.2
     description: "Space between the path and the foot of the balusters."
   post_spacing:
     type: "length"
-    default: 1.5
+    default: 1.2
     label: "Largest bay between posts"
     group: "Posts"
     limits:
       min: 0.3
-      max: 4.0
+      max: 3.0
     description: "Posts stand at both ends and at every place where a line meets an arc; each piece of the path gets as few equal bays as keep them no longer than this, measured along the path."
   post_shape:
     type: "choice"
@@ -87,7 +87,7 @@ parameters:
     group: "Posts"
     limits:
       min: 0.02
-      max: 0.2
+      max: 0.15
     description: "Side of a square post or diameter of a round one. Illustrative default."
   top_rail_diameter:
     type: "length"
@@ -96,7 +96,7 @@ parameters:
     group: "Rail"
     limits:
       min: 0.02
-      max: 0.15
+      max: 0.1
     description: "Diameter of the round top rail, which sits on the posts with its top at the height."
   infill_shape:
     type: "choice"
@@ -114,7 +114,7 @@ parameters:
     group: "Infill"
     limits:
       min: 0.008
-      max: 0.06
+      max: 0.05
     description: "Diameter or side of a baluster. Illustrative default."
   with_infill:
     type: "boolean"
