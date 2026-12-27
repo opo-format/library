@@ -346,7 +346,7 @@ recipe:
     plane: "xy"
     when: "symbol_code != \"\""
     args:
-      at: "[0, if kind = \"sidewall\" then fy + s3 + label_gap else deflector_diameter / 2 + label_gap]"
+      at: "[(0) + (0), (if kind = \"sidewall\" then fy + s3 + label_gap else deflector_diameter / 2 + label_gap) + (0.17)]"
       value: "symbol_code"
       height: "code_text_height"
   rcp_low_outline:
@@ -590,6 +590,8 @@ representations:
         class: "hidden"
       - geometry: "plan_coverage"
         class: "annotation"
+      - geometry: "plan_code"
+        class: "annotation"
   plan.high:
     context: "plan"
     lod: "high"
@@ -609,6 +611,8 @@ representations:
       - geometry: "plan_cut_out"
         class: "hidden"
       - geometry: "plan_coverage"
+        class: "annotation"
+      - geometry: "plan_code"
         class: "annotation"
   rcp.low:
     context: "rcp"
