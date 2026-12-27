@@ -82,6 +82,7 @@ parameters:
     group: Placement
     limits: {min: 0, max: 4}
     visible: kind = "water"
+    description: Height of the centre line of the pipe above the finished floor, in metres. Only for a water meter.
   wall_gap:
     type: length
     default: {value: 0.1, status: to_verify, note: 'Typical distance of a pipe from the wall; illustrative, set by the pipe support, not a norm.'}
@@ -89,6 +90,7 @@ parameters:
     group: Placement
     limits: {min: 0.02, max: 1}
     visible: kind = "water"
+    description: Distance from the wall face to the centre line of the pipe, in metres. The meter body must clear the wall. Only for a water meter.
   mount_height:
     type: length
     default: {value: 0.5, status: to_verify, note: Illustrative value; the height follows the gas supplier's rules.}
@@ -96,6 +98,7 @@ parameters:
     group: Placement
     limits: {min: 0, max: 3}
     visible: kind = "gas"
+    description: Height of the underside of the gas meter box above the finished floor, in metres. Only for a gas meter.
   clearance_front:
     type: length
     default: {value: 0.6, status: to_verify, note: 'Reading and service clearance depends on the supplier''s rules; this default is illustrative, to verify.'}
@@ -103,10 +106,10 @@ parameters:
     group: Clearance
     limits: {min: 0, max: 3}
     description: Plan annotation only. Project or supplier value.
-  symbol_code: {type: text, default: '', label: Plan symbol code (empty = WM or GM), group: Drawing}
-  body_material: {type: material, default: copper, label: Body, group: Materials, options: materials}
-  casing_material: {type: material, default: sheet_metal, label: Casing, group: Materials, options: materials}
-  glass_material: {type: material, default: glass, label: Dial and index window, group: Materials, options: materials}
+  symbol_code: {type: text, default: '', label: Plan symbol code (empty = WM or GM), group: Drawing, description: "Letters drawn in the plan symbol. Leave empty to use WM for a water meter or GM for a gas meter."}
+  body_material: {type: material, default: copper, label: Body, group: Materials, options: materials, description: "Material of the water meter body, register and union nuts, and of the connection stubs of both kinds."}
+  casing_material: {type: material, default: sheet_metal, label: Casing, group: Materials, options: materials, description: "Material of the casing of the gas meter."}
+  glass_material: {type: material, default: glass, label: Dial and index window, group: Materials, options: materials, description: "Material of the dial glass of the water meter and of the index window of the gas meter."}
 values:
   water_pipe: {value: 0.022, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
   gas_pipe: {value: 0.033, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
