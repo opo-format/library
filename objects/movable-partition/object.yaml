@@ -183,9 +183,9 @@ values:
     status: illustrative
     note: Width of the track of a folding partition as drawn; drawing size.
   label_gap:
-    value: 0.05
+    value: 0.15
     status: illustrative
-    note: Gap between the plan symbol code and the partition; drawing size.
+    note: Distance from the lowest drawn line of the partition (the track, or the hinge corners of the folded panels) to the middle of the plan symbol code, so the code stands clear at 1:50 and 1:100; drawing size.
   text_height:
     value: 0.0025
     status: illustrative
@@ -268,7 +268,7 @@ recipe:
     plane: xy
     when: symbol_code != ""
     args:
-      at: '[0, -track_w / 2 - label_gap]'
+      at: '[0, -max(track_w / 2, if is_fold then th / (2 * fc) else 0) - label_gap]'
       value: symbol_code
       height: text_height
 representations:
