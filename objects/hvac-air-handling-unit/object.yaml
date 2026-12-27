@@ -31,6 +31,7 @@ parameters:
     label: Depth
     group: Size
     limits: {min: 0.4, max: 4}
+    description: "Depth of the box across the unit (the y direction), in metres. The front is the +y side."
   height:
     type: length
     default: {value: 1.6, status: to_verify, note: 'Illustrative height of the casing, not from a maker or a norm; replace with the maker''s size.'}
@@ -44,6 +45,7 @@ parameters:
     label: Base frame height
     group: Size
     limits: {min: 0, max: 0.6}
+    description: "Height of the base frame under the casing, in metres. The underside of the casing is this far above the floor. 0 removes the base frame."
   layout:
     type: choice
     default: ends
@@ -59,6 +61,7 @@ parameters:
     group: Connection
     options: [two, four]
     option_labels: {two: 'Two (supply, return)', four: 'Four (supply, return, outdoor air, exhaust air)'}
+    description: "Number of duct connections: two (supply and return), or four, which adds outdoor air and exhaust air on the faces the main pair does not use."
   duct_width:
     type: length
     default: {value: 0.6, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
@@ -112,10 +115,10 @@ parameters:
     group: Data
     description: Data only, in m³/s at the maker's rating conditions. 0 means not given.
     limits: {min: 0, max: 100}
-  symbol_code: {type: text, default: AHU, label: Plan symbol code, group: Drawing}
-  casing_material: {type: material, default: sheet_metal, label: Casing and doors, group: Materials, options: materials}
-  base_material: {type: material, default: steel, label: Base frame, group: Materials, options: materials}
-  duct_material: {type: material, default: sheet_metal, label: Spigots, group: Materials, options: materials}
+  symbol_code: {type: text, default: AHU, label: Plan symbol code, group: Drawing, description: "Short text written in the middle of the unit in plan. Leave empty for no text."}
+  casing_material: {type: material, default: sheet_metal, label: Casing and doors, group: Materials, options: materials, description: "Material of the casing box and of its access doors."}
+  base_material: {type: material, default: steel, label: Base frame, group: Materials, options: materials, description: "Material of the base frame under the casing."}
+  duct_material: {type: material, default: sheet_metal, label: Spigots, group: Materials, options: materials, description: "Material of the rectangular duct spigots."}
 values:
   door_thickness: {value: 0.04, status: to_verify, note: 'How far a door stands out of the casing face as drawn; typical, no maker table entered.'}
   door_gap: {value: 0.02, status: illustrative, note: Gap between two doors as drawn; drawing size.}
