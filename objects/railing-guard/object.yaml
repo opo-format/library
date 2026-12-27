@@ -1,10 +1,10 @@
 id: "railing-guard"
 name: "Railing / guard"
-version: "0.9.1"
+version: "0.9.3"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-07"
-description: "Guard or balustrade along a 3D path (a balcony edge, a landing or a stair pitch line): posts at the corners and evenly between them, a round top rail, and an infill of balusters, horizontal rails, a glass panel or a mesh panel; or a handrail alone on wall brackets. Defaults are illustrative design values, not norm values; the shared guards and handrails rule sets check height and infill openings."
+description: "Guard or balustrade along a 3D path (a balcony edge, a landing or a stair pitch line): posts at the corners and evenly between them, a round top rail, and an infill of balusters, horizontal rails, a glass panel or a mesh panel; or a handrail alone on wall brackets. Defaults are illustrative design values, not norm values; the shared guards and handrails rule sets check height and infill openings. Straight pieces only: for a level path with arcs use railing-guard-arc, which shares the main settings (names, units, defaults)."
 tags:
   - "railing"
   - "guard"
@@ -415,6 +415,16 @@ parameters:
       min: 0.0
       max: 0.3
     description: "The balusters stop this far under the top rail (or under the guard height, without a rail)."
+  baluster_top_from:
+    type: "choice"
+    default: "rail_underside"
+    label: "Gap above the balusters measured from"
+    group: "Infill"
+    visible: "infill = \"balusters\""
+    options:
+      - "rail_underside"
+      - "railing_top"
+    description: "Where the gap above the balusters is measured from: the underside of the top rail (or the guard height, without a rail), or the top of the railing, as VisualARQ measures its baluster margin. A margin smaller than the top rail leaves the balusters ending at the underside of the rail (they do not enter it, so no part shares space with another); a larger one leaves the difference under the rail. Without a top rail both give the same."
   glass_fixing:
     type: "choice"
     default: "posts"
@@ -820,6 +830,9 @@ rules:
       expr: "mount = \"wall\" or (if top_rail = \"auto\" then (infill != \"glass\" or not(with_infill)) else top_rail = \"yes\")"
       note: "Whether the guard has a top rail."
     infill_top: "if rail_on then height - rail_w else height"
+    top_gap_eff:
+      expr: "if baluster_top_from = \"railing_top\" then max(0, baluster_top_gap - (height - infill_top)) else baluster_top_gap"
+      note: "The gap above the balusters, as measured down from the underside of the top rail (never negative: a margin smaller than the rail leaves the balusters ending at its underside, so they never share space with the rail)."
     panel_pitch: "if has_posts then post_spacing else panel_width"
     panel_end:
       expr: "if has_posts then post_w / 2 + 0.005 else panel_gap / 2"
@@ -969,7 +982,7 @@ rules:
       severity: "error"
       message: "The top rail stops leave no rail on the first or last stretch."
     infill_fits:
-      expr: "mount = \"wall\" or not(with_infill) or infill_top - (if infill = \"balusters\" then baluster_top_gap else 0) > bottom_gap"
+      expr: "mount = \"wall\" or not(with_infill) or infill_top - (if infill = \"balusters\" then top_gap_eff else 0) > bottom_gap"
       severity: "error"
       message: "The gap under the infill leaves no room for it."
   rulesets:
@@ -1087,14 +1100,14 @@ recipe:
       items: "balusters_g"
       as: "q"
       index: "n"
-      do: "if infill_shape = \"square\" then extrude(polygon([[q.x + (bal_e1[n][1] - bal_e1[n][2]) * infill_diameter / 2, q.y + (bal_e1[n][2] + bal_e1[n][1]) * infill_diameter / 2], [q.x + (-bal_e1[n][1] - bal_e1[n][2]) * infill_diameter / 2, q.y + (-bal_e1[n][2] + bal_e1[n][1]) * infill_diameter / 2], [q.x + (-bal_e1[n][1] + bal_e1[n][2]) * infill_diameter / 2, q.y + (-bal_e1[n][2] - bal_e1[n][1]) * infill_diameter / 2], [q.x + (bal_e1[n][1] + bal_e1[n][2]) * infill_diameter / 2, q.y + (bal_e1[n][2] - bal_e1[n][1]) * infill_diameter / 2]]), q.g, q.z + infill_top - baluster_top_gap) else cylinder([q.x, q.y, q.g], [q.x, q.y, q.z + infill_top - baluster_top_gap], infill_diameter / 2)"
+      do: "if infill_shape = \"square\" then extrude(polygon([[q.x + (bal_e1[n][1] - bal_e1[n][2]) * infill_diameter / 2, q.y + (bal_e1[n][2] + bal_e1[n][1]) * infill_diameter / 2], [q.x + (-bal_e1[n][1] - bal_e1[n][2]) * infill_diameter / 2, q.y + (-bal_e1[n][2] + bal_e1[n][1]) * infill_diameter / 2], [q.x + (-bal_e1[n][1] + bal_e1[n][2]) * infill_diameter / 2, q.y + (-bal_e1[n][2] - bal_e1[n][1]) * infill_diameter / 2], [q.x + (bal_e1[n][1] + bal_e1[n][2]) * infill_diameter / 2, q.y + (bal_e1[n][2] - bal_e1[n][1]) * infill_diameter / 2]]), q.g, q.z + infill_top - top_gap_eff) else cylinder([q.x, q.y, q.g], [q.x, q.y, q.z + infill_top - top_gap_eff], infill_diameter / 2)"
   balusters_drawn:
     op: "for_each"
     when: "infill = \"balusters\" and has_infill and infill_shape = \"drawn\""
     args:
       items: "balusters_g"
       as: "q"
-      do: "extrude(move(rotate(move(difference(region(infill_outline), for h in infill_holes return region(h)), infill_outline_shift), [0, 0], atan2(pd[q.s][2], pd[q.s][1])), [q.x, q.y]), q.g, q.z + infill_top - baluster_top_gap)"
+      do: "extrude(move(rotate(move(difference(region(infill_outline), for h in infill_holes return region(h)), infill_outline_shift), [0, 0], atan2(pd[q.s][2], pd[q.s][1])), [q.x, q.y]), q.g, q.z + infill_top - top_gap_eff)"
     note: "Drawn balusters: the outline turned square to its stretch."
   infill_profile_drawn:
     op: "union"
