@@ -1,6 +1,6 @@
 id: "stair-spiral"
 name: "Spiral stair"
-version: "0.2.0"
+version: "0.3.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "C-05"
@@ -107,6 +107,34 @@ parameters:
     limits:
       min: 5
       max: 180
+  structure:
+    type: "choice"
+    default: "treads"
+    label: "Structure"
+    group: "Structure"
+    options:
+      - "treads"
+      - "blocks"
+    option_labels:
+      treads: "Treads on a column"
+      blocks: "Concrete: a solid block under each step"
+    description: "Treads: separate treads on the central column (timber or steel). Blocks: each step is a solid block of the whole tread, from the tread top down below the step under it, so the underside is stepped (the same as the curved stair). The engine cannot yet cut a helical slab flat at the tread tops, so there is no smooth underside."
+  waist_thickness:
+    type: "length"
+    default: 0.15
+    label: "Thickness below the steps (blocks)"
+    group: "Structure"
+    visible: "structure = \"blocks\""
+    limits:
+      min: 0.06
+      max: 0.4
+    description: "Measured below the nosing line of the step under it; the underside of the blocks is stepped. Same meaning as on the curved stair. A typical value, not from a norm (to_verify)."
+  central_column:
+    type: "boolean"
+    default: true
+    label: "Central column"
+    group: "Structure"
+    description: "Off: no column; the slab is held by its ends and walls (the hole stays the column diameter)."
   tread_thickness:
     type: "length"
     default: 0.04
@@ -120,6 +148,13 @@ parameters:
     default: "timber"
     label: "Treads and landing"
     group: "Materials"
+    options: "materials"
+  block_material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Blocks and landing (concrete)"
+    group: "Materials"
+    visible: "structure = \"blocks\""
     options: "materials"
   column_material:
     type: "material"
@@ -455,6 +490,7 @@ rules:
     landing_a0: "sa + turn_sign * turn"
     landing_a1: "sa + turn_sign * (turn + landing_angle)"
     rail_r: "r_out - handrail_inset"
+    slab_on: "structure = \"blocks\""
     j_cut:
       expr: "floor(view.cut_height / riser + 0.001)"
       note: "Number of treads whose top is at or below the plan cut height; the others are drawn dashed (overhead)."
@@ -501,6 +537,7 @@ rules:
 recipe:
   treads_body:
     op: "for_each"
+    when: "not(slab_on)"
     args:
       items: "for j in 1..treads return j"
       as: "j"
@@ -508,12 +545,28 @@ recipe:
     note: "One exact extrusion of a sector with true arcs per tread."
   risers_body:
     op: "for_each"
-    when: "riser_type = \"closed\""
+    when: "not(slab_on) and (riser_type = \"closed\")"
     args:
       items: "for j in 1..treads return j"
       as: "j"
       do: "extrude(polygon([[r_in * cos(a0[j]), r_in * sin(a0[j])], [r_out * cos(a0[j]), r_out * sin(a0[j])], [r_out * cos(a0[j]) - turn_sign * riser_thickness * sin(a0[j]), r_out * sin(a0[j]) + turn_sign * riser_thickness * cos(a0[j])], [r_in * cos(a0[j]) - turn_sign * riser_thickness * sin(a0[j]), r_in * sin(a0[j]) + turn_sign * riser_thickness * cos(a0[j])]]), (j - 1) * riser - tread_thickness, j * riser - tread_thickness)"
     note: "A riser board under the front edge of each tread, radial from the column to the outer edge: it stands against the end of the tread below and carries the tread above."
+  slab_blocks:
+    op: "for_each"
+    plane: "xy"
+    when: "slab_on"
+    args:
+      items: "for j in 1..treads return j"
+      as: "j"
+      do: "extrude(region({start: [r_out * cos(a0[j]), r_out * sin(a0[j])], segments: [{arc: {through: [r_out * cos((a0[j] + a1[j]) / 2), r_out * sin((a0[j] + a1[j]) / 2)], to: [r_out * cos(a1[j]), r_out * sin(a1[j])]}}, {line: {to: [r_in * cos(a1[j]), r_in * sin(a1[j])]}}, {arc: {through: [r_in * cos((a0[j] + a1[j]) / 2), r_in * sin((a0[j] + a1[j]) / 2)], to: [r_in * cos(a0[j]), r_in * sin(a0[j])]}}], closed: true}), max(0, (j - 1) * riser - waist_thickness), j * riser)"
+    note: "One solid block for each step: the sector of the tread from its top down to waist_thickness below the tread under it. Each block touches the next along a radial face, so the stair is one concrete body with a stepped underside; the first block stands on the floor."
+  slab_landing:
+    op: "extrude"
+    when: "slab_on and not(floor_makes_last_riser)"
+    args:
+      profile: "region({start: [r_out * cos(landing_a0), r_out * sin(landing_a0)], segments: [{arc: {through: [r_out * cos((landing_a0 + landing_a1) / 2), r_out * sin((landing_a0 + landing_a1) / 2)], to: [r_out * cos(landing_a1), r_out * sin(landing_a1)]}}, {line: {to: [r_in * cos(landing_a1), r_in * sin(landing_a1)]}}, {arc: {through: [r_in * cos((landing_a0 + landing_a1) / 2), r_in * sin((landing_a0 + landing_a1) / 2)], to: [r_in * cos(landing_a0), r_in * sin(landing_a0)]}}], closed: true})"
+      from: "max(0, treads * riser - waist_thickness)"
+      to: "total_rise"
   tread_plans:
     op: "for_each"
     plane: "xy"
@@ -523,13 +576,14 @@ recipe:
       do: "region({start: [r_out * cos(a0[j]), r_out * sin(a0[j])], segments: [{arc: {through: [r_out * cos((a0[j] + a1[j]) / 2), r_out * sin((a0[j] + a1[j]) / 2)], to: [r_out * cos(a1[j]), r_out * sin(a1[j])]}}, {line: {to: [r_in * cos(a1[j]), r_in * sin(a1[j])]}}, {arc: {through: [r_in * cos((a0[j] + a1[j]) / 2), r_in * sin((a0[j] + a1[j]) / 2)], to: [r_in * cos(a0[j]), r_in * sin(a0[j])]}}], closed: true})"
   landing_body:
     op: "extrude"
-    when: "not(floor_makes_last_riser)"
+    when: "not(slab_on) and (not(floor_makes_last_riser))"
     args:
       profile: "region({start: [r_out * cos(landing_a0), r_out * sin(landing_a0)], segments: [{arc: {through: [r_out * cos((landing_a0 + landing_a1) / 2), r_out * sin((landing_a0 + landing_a1) / 2)], to: [r_out * cos(landing_a1), r_out * sin(landing_a1)]}}, {line: {to: [r_in * cos(landing_a1), r_in * sin(landing_a1)]}}, {arc: {through: [r_in * cos((landing_a0 + landing_a1) / 2), r_in * sin((landing_a0 + landing_a1) / 2)], to: [r_in * cos(landing_a0), r_in * sin(landing_a0)]}}], closed: true})"
       from: "total_rise - tread_thickness"
       to: "total_rise"
   column:
     op: "cylinder"
+    when: "central_column"
     args:
       start: "[0, 0, 0]"
       end: "[0, 0, if floor_makes_last_riser then total_rise - riser else total_rise]"
@@ -688,6 +742,12 @@ representations:
       context: "Body"
       targetView: "MODEL_VIEW"
     items:
+      - geometry: "slab_blocks"
+        material: "block_material"
+        part: "Slab"
+      - geometry: "slab_landing"
+        material: "block_material"
+        part: "Slab"
       - geometry: "treads_body"
         material: "tread_material"
       - geometry: "risers_body"
@@ -707,6 +767,12 @@ representations:
       context: "Body"
       targetView: "MODEL_VIEW"
     items:
+      - geometry: "slab_blocks"
+        material: "block_material"
+        part: "Slab"
+      - geometry: "slab_landing"
+        material: "block_material"
+        part: "Slab"
       - geometry: "treads_body"
         material: "tread_material"
         part: "Treads"
@@ -743,6 +809,12 @@ representations:
       context: "Body"
       targetView: "MODEL_VIEW"
     items:
+      - geometry: "slab_blocks"
+        material: "block_material"
+        part: "Slab"
+      - geometry: "slab_landing"
+        material: "block_material"
+        part: "Slab"
       - geometry: "treads_body"
         material: "tread_material"
         part: "Treads"

@@ -1,0 +1,400 @@
+id: pipe-reducer
+name: Pipe reducer
+version: 0.1.0
+status: draft
+priority: P3
+description: 'Hollow concentric pipe reducer: the section changes from the inlet size to the outlet size over its length, with a pipe port at each end. Sizes, wall thickness and length are illustrative, not maker or norm values; sizes are to_verify. Port 1 (start, inlet) is at the origin pointing along -x.'
+tags:
+- pipe
+- fitting
+- reducer
+- pipe
+template: IfcPipeFitting
+sheet:
+  scope: Concentric reducer (transition) between two sizes of a pipe run. Eccentric reducers are not covered. Made from the IfcPipeFitting class (TRANSITION).
+  not_in_scope:
+  - insulation, flanges, sockets and gaskets
+  - 'maker catalogue shapes and sizes (to_verify: none cited)'
+  - flow and pressure drop
+  - routing (an application snaps fittings to segment ends; OPO does not route)
+  ifc: IfcPipeFitting · TRANSITION
+  based_on: — · IFC.
+  inputs: Port 1 position and direction · outlet size.
+  parameters: size and `wall_thickness` · `width_2` · `depth_2` · `reducer_length` · `elevation` · `material`.
+  rules: The outlet differs from the inlet (warning) · walls fit both ends (error).
+  open_questions:
+  - Sizes and taper length are illustrative, to_verify against maker data.
+  lod: 'Plan: single line (low), double line (medium), double line and centre line (high); dashed above the cut, solid below it, cut where the cut passes through · 3D: hollow body.'
+parameters:
+  predefined_type:
+    type: choice
+    default: TRANSITION
+    label: Predefined type
+    group: IFC
+    options:
+    - TRANSITION
+    - USERDEFINED
+    - NOTDEFINED
+    description: IFC 4.3 IfcPipeFittingTypeEnum value. This object models one form; other values are for the data only.
+  object_type:
+    type: text
+    default: ''
+    label: Object type (user-defined)
+    group: IFC
+    visible: predefined_type = "USERDEFINED"
+  outer_diameter:
+    type: length
+    default:
+      value: 0.028
+      status: to_verify
+      note: 'Illustrative outside diameter. Check against the maker series and the EN tube standard of the material (e.g. EN 1057 for copper: named, no value taken).'
+    label: Outside diameter
+    group: Section
+    limits:
+      min: 0.008
+      max: 0.6
+  wall_thickness:
+    type: length
+    default:
+      value: 0.0012
+      status: to_verify
+      note: Illustrative wall thickness. Check against maker data.
+    label: Wall thickness
+    group: Section
+    limits:
+      min: 0.0005
+      max: 0.05
+  elevation:
+    type: length
+    default: 2.5
+    label: Height of the axis
+    group: Placement
+    description: Height of the centre line above the storey level at port 1 (the start). Equal to the path height of the segment that meets it.
+    limits:
+      min: -3
+      max: 20
+  width_2:
+    type: length
+    default:
+      value: 0.022
+      status: to_verify
+      note: Illustrative outlet diameter. Check against maker data.
+    label: Outlet outside diameter
+    group: Outlet
+    limits:
+      min: 0.008
+      max: 0.6
+  reducer_length:
+    type: length
+    default:
+      value: 0.1
+      status: to_verify
+      note: Illustrative length of the taper. Check against maker data.
+    label: Length
+    group: Size
+    limits:
+      min: 0.02
+      max: 5
+  material:
+    type: material
+    default:
+      value: copper
+      status: illustrative
+      note: Design choice; other materials exist. Check against maker data.
+    label: Material
+    group: Materials
+    options: materials
+  Pset_PipeFittingOccurrence:
+    type: property_set
+    default: {}
+    label: Pset_PipeFittingOccurrence
+    group: IFC data
+    properties:
+    - name: InteriorRoughnessCoefficient
+      measure: IfcPositiveLengthMeasure
+    - name: Colour
+      measure: IfcLabel
+    optional: false
+  Pset_PipeFittingPHistory:
+    type: property_set
+    default: {}
+    label: Pset_PipeFittingPHistory
+    group: IFC data
+    properties:
+    - name: LossCoefficient
+      measure: IfcTimeSeries
+    - name: FlowrateLeakage
+      measure: IfcTimeSeries
+    optional: false
+  Pset_PipeFittingTypeCommon:
+    type: property_set
+    default: {}
+    label: Pset_PipeFittingTypeCommon
+    group: IFC data
+    properties:
+    - name: Reference
+      measure: IfcIdentifier
+    - name: Status
+      measure: IfcLabel
+      enum:
+      - DEMOLISH
+      - EXISTING
+      - NEW
+      - TEMPORARY
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    - name: PressureClass
+      measure: IfcPressureMeasure
+    - name: PressureRange
+      measure: IfcPressureMeasure
+    - name: TemperatureRange
+      measure: IfcThermodynamicTemperatureMeasure
+    - name: FittingLossFactor
+      measure: IfcReal
+    optional: false
+slots: {}
+values:
+  over:
+    value: 0.001
+    status: illustrative
+    note: 'Cutter overshoot: the void cutter reaches this far past the outer faces so that no cut face coincides with an outer face.'
+rules:
+  derived:
+    is_round: 'true'
+    size_h: outer_diameter
+    wall: wall_thickness
+    size_h2: width_2
+    axis_length:
+      expr: reducer_length
+      note: Length of the centre line.
+    p_start: '[0, 0, elevation]'
+    p_end: '[reducer_length, 0, elevation]'
+    z_lo: elevation - max(size_h, size_h2) / 2
+    z_hi: elevation + max(size_h, size_h2) / 2
+    above_cut:
+      expr: z_lo > view.cut_height
+      note: 'The whole piece is above the plan cut: drawn dashed (overhead).'
+    below_cut:
+      expr: z_hi < view.cut_height
+      note: 'The whole piece is below the plan cut: drawn as seen from above (projected).'
+    across_cut:
+      expr: not(above_cut) and not(below_cut)
+      note: 'The plan cut passes through the piece: drawn as cut.'
+  checks:
+    sizes_differ:
+      expr: outer_diameter != width_2 or size_h != size_h2
+      severity: warning
+      message: 'Inlet and outlet have the same size: this is a straight piece, not a reducer.'
+    walls_fit:
+      expr: 2 * wall_thickness < size_h and 2 * wall_thickness < size_h2 and 2 * wall_thickness < outer_diameter and 2 * wall_thickness < width_2
+      severity: error
+      message: The wall thickness is too large for one end.
+  rulesets: {}
+recipe:
+  body_raw:
+    op: revolve
+    plane: xy
+    args:
+      profile: polygon([[0, outer_diameter / 2 - wall], [0, outer_diameter / 2], [reducer_length, width_2 / 2], [reducer_length, width_2 / 2 - wall]])
+      center: '[0, 0, 0]'
+      axis: '[1, 0, 0]'
+      angle: '360'
+  body:
+    op: move
+    args:
+      geometry: body_raw
+      by: '[0, 0, elevation]'
+  axis:
+    op: path3
+    args:
+      points: '[[0, 0, elevation], p_end]'
+  plan_outline_o:
+    op: polygon
+    plane: xy
+    args:
+      points: '[[0, -outer_diameter / 2], [reducer_length, -width_2 / 2], [reducer_length, width_2 / 2], [0, outer_diameter / 2]]'
+    when: above_cut
+  plan_outline_c:
+    op: polygon
+    plane: xy
+    args:
+      points: '[[0, -outer_diameter / 2], [reducer_length, -width_2 / 2], [reducer_length, width_2 / 2], [0, outer_diameter / 2]]'
+    when: across_cut
+  plan_outline_p:
+    op: polygon
+    plane: xy
+    args:
+      points: '[[0, -outer_diameter / 2], [reducer_length, -width_2 / 2], [reducer_length, width_2 / 2], [0, outer_diameter / 2]]'
+    when: below_cut
+  plan_line_o:
+    op: line
+    plane: xy
+    args:
+      start: '[0, 0]'
+      end: '[reducer_length, 0]'
+    when: above_cut
+  plan_line_c:
+    op: line
+    plane: xy
+    args:
+      start: '[0, 0]'
+      end: '[reducer_length, 0]'
+    when: across_cut
+  plan_line_p:
+    op: line
+    plane: xy
+    args:
+      start: '[0, 0]'
+      end: '[reducer_length, 0]'
+    when: below_cut
+  plan_centre:
+    op: line
+    plane: xy
+    args:
+      start: '[0, 0]'
+      end: '[reducer_length, 0]'
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_line_o
+      class: overhead
+    - geometry: plan_line_c
+      class: cut
+    - geometry: plan_line_p
+      class: projected
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outline_o
+      class: overhead
+    - geometry: plan_outline_c
+      class: cut
+    - geometry: plan_outline_p
+      class: projected
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outline_o
+      class: overhead
+    - geometry: plan_outline_c
+      class: cut
+    - geometry: plan_outline_p
+      class: projected
+    - geometry: plan_centre
+      class: annotation
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+  axis:
+    context: axis
+    lod: all
+    source: authored
+    ifc:
+      context: Axis
+      targetView: GRAPH_VIEW
+    items:
+    - geometry: axis
+      class: annotation
+host:
+  is_host: false
+  level: Placed on a storey; heights are relative to the storey elevation.
+handles: []
+ports:
+- name: start
+  system_type: NOTDEFINED
+  flow_direction: SOURCEANDSINK
+  port_type: PIPE
+  nominal_size: outer_diameter
+  position: p_start
+  direction: '[-1, 0, 0]'
+- name: end
+  system_type: NOTDEFINED
+  flow_direction: SOURCEANDSINK
+  port_type: PIPE
+  nominal_size: width_2
+  position: p_end
+  direction: '[1, 0, 0]'
+materials:
+- copper
+- steel
+- plastic
+ifc:
+  class: IfcPipeFitting
+  predefinedType: predefined_type
+  objectType: if predefined_type = "USERDEFINED" then object_type else null
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties: {}
+  quantities:
+    Qto_PipeFittingBaseQuantities:
+      values: {}
+      from_geometry:
+      - OuterSurfaceArea
+  parameter_pset: OPO_Parameters

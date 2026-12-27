@@ -1,0 +1,393 @@
+id: cable-tray-riser
+name: Cable tray riser
+version: 0.1.0
+status: draft
+priority: P3
+description: 'Open cable tray riser: a horizontal inlet turns through a right angle, up or down, into a straight vertical leg, with a cable carrier port at each end. The open side faces the inside of the bend going up and the outside going down (the channel keeps its orientation along the path). Sizes, the bend radius ratio and the leg length are illustrative, not maker or norm values; sizes are to_verify. Port 1 (start) is at the origin pointing along -x; port 2 points up or down.'
+tags:
+- cable tray
+- cable carrier
+- riser
+- electrical
+template: IfcCableCarrierFitting
+sheet:
+  scope: 'Vertical bend (riser or drop) of a cable tray run: a 90 degree bend in a vertical plane and a vertical leg. Made from the IfcCableCarrierFitting class (BEND).'
+  not_in_scope:
+  - perforations, ladder rungs, lids, dividers and covers
+  - brackets and supports
+  - load tables and sizing
+  - routing (an application snaps fittings to tray ends; OPO does not route)
+  ifc: IfcCableCarrierFitting · BEND
+  based_on: — · IFC.
+  inputs: Port 1 position and direction · direction up or down · leg length.
+  parameters: '`rise_direction` · `bend_radius_factor` · `leg_length` · size · `elevation` · `material`.'
+  rules: The bend radius must exceed half the side height (error).
+  open_questions:
+  - Bend radius ratio and sizes are illustrative, to_verify against maker data.
+  lod: 'Plan: single line (low), double line (medium), double line and centre line (high); dashed above the cut, solid below it, cut where the cut passes through · 3D: open channel.'
+parameters:
+  predefined_type:
+    type: choice
+    default: BEND
+    label: Predefined type
+    group: IFC
+    options:
+    - BEND
+    - USERDEFINED
+    - NOTDEFINED
+    description: IFC 4.3 IfcCableCarrierFittingTypeEnum value. This object models one form; other values are for the data only.
+  object_type:
+    type: text
+    default: ''
+    label: Object type (user-defined)
+    group: IFC
+    visible: predefined_type = "USERDEFINED"
+  width:
+    type: length
+    default:
+      value: 0.3
+      status: to_verify
+      note: Illustrative outside width of the tray. Check against maker data.
+    label: Width
+    group: Section
+    limits:
+      min: 0.05
+      max: 1.5
+  height:
+    type: length
+    default:
+      value: 0.06
+      status: to_verify
+      note: Illustrative height of the sides. Check against maker data.
+    label: Side height
+    group: Section
+    limits:
+      min: 0.02
+      max: 0.3
+  wall_thickness:
+    type: length
+    default:
+      value: 0.0015
+      status: to_verify
+      note: Illustrative sheet thickness. Check against maker data.
+    label: Sheet thickness
+    group: Section
+    limits:
+      min: 0.0005
+      max: 0.01
+  elevation:
+    type: length
+    default: 2.6
+    label: Height of the axis
+    group: Placement
+    description: Height of the centre line above the storey level at port 1 (the start). Equal to the path height of the segment that meets it.
+    limits:
+      min: -3
+      max: 20
+  rise_direction:
+    type: choice
+    default: up
+    label: Direction
+    group: Riser
+    options:
+    - up
+    - down
+    option_labels:
+      up: Up
+      down: Down
+  bend_radius_factor:
+    type: number
+    default:
+      value: 3.0
+      status: to_verify
+      note: Illustrative centre-line radius as a multiple of the side height. Check against maker data.
+    label: Bend radius ÷ side height
+    group: Riser
+    limits:
+      min: 0.6
+      max: 20
+  leg_length:
+    type: length
+    default: 0.5
+    label: Vertical leg length
+    group: Riser
+    description: Length of the straight vertical leg after the bend (design choice for the drawing).
+    limits:
+      min: 0.02
+      max: 20
+  material:
+    type: material
+    default:
+      value: steel
+      status: illustrative
+      note: Design choice; steel, aluminium and plastic trays exist. Check against maker data.
+    label: Material
+    group: Materials
+    options: materials
+  Pset_CableCarrierFittingTypeCommon:
+    type: property_set
+    default: {}
+    label: Pset_CableCarrierFittingTypeCommon
+    group: IFC data
+    properties:
+    - name: Reference
+      measure: IfcIdentifier
+    - name: Status
+      measure: IfcLabel
+      enum:
+      - DEMOLISH
+      - EXISTING
+      - NEW
+      - TEMPORARY
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    optional: false
+slots: {}
+values:
+  over:
+    value: 0.001
+    status: illustrative
+    note: 'Cutter overshoot: the void cutter reaches this far past the outer faces so that no cut face coincides with an outer face.'
+rules:
+  derived:
+    size_h: height
+    wall: wall_thickness
+    s: if rise_direction = "up" then 1 else -1
+    bend_radius: bend_radius_factor * height
+    bend_mid: '[bend_radius * sqrt(0.5), 0, elevation + s * (bend_radius - bend_radius * sqrt(0.5))]'
+    bend_end: '[bend_radius, 0, elevation + s * bend_radius]'
+    p_start: '[0, 0, elevation]'
+    p_end: '[bend_radius, 0, elevation + s * (bend_radius + leg_length)]'
+    axis_length: 3.141592653589793 * bend_radius / 2 + leg_length
+    riser_path:
+      expr: '{start: [0, 0, elevation], segments: [{arc: {through: bend_mid, to: bend_end}}, {line: {to: p_end}}]}'
+      note: 'Centre line: a quarter circle in the vertical plane and the vertical leg.'
+    x_far: bend_radius + height / 2
+    z_lo: if s = 1 then elevation - height / 2 else elevation - bend_radius - leg_length
+    z_hi: if s = 1 then elevation + bend_radius + leg_length else elevation + height / 2
+    above_cut:
+      expr: z_lo > view.cut_height
+      note: 'The whole piece is above the plan cut: drawn dashed (overhead).'
+    below_cut:
+      expr: z_hi < view.cut_height
+      note: 'The whole piece is below the plan cut: drawn as seen from above (projected).'
+    across_cut:
+      expr: not(above_cut) and not(below_cut)
+      note: 'The plan cut passes through the piece: drawn as cut.'
+  checks:
+    walls_fit:
+      expr: 2 * wall_thickness < width and 2 * wall_thickness < height
+      severity: error
+      message: The sheet thickness is too large for the tray.
+    bend_radius_ok:
+      expr: bend_radius > height / 2
+      severity: error
+      message: The bend radius must be larger than half the side height.
+  rulesets: {}
+recipe:
+  profile:
+    op: difference
+    plane: profile
+    args:
+      a: rectangle([-width / 2, -height / 2], [width / 2, height / 2])
+      b: rectangle([-width / 2 + wall, -height / 2 + wall], [width / 2 - wall, height / 2 + over])
+    note: 'Open channel: floor and two sides; the open side is up. The path is the middle of the width and of the side height.'
+  body:
+    op: sweep
+    args:
+      profile: profile
+      path: riser_path
+  axis:
+    op: path3
+    args:
+      points: riser_path
+  plan_outline_o:
+    op: rectangle
+    plane: xy
+    args:
+      min: '[0, -width / 2]'
+      max: '[x_far, width / 2]'
+    when: above_cut
+  plan_outline_c:
+    op: rectangle
+    plane: xy
+    args:
+      min: '[0, -width / 2]'
+      max: '[x_far, width / 2]'
+    when: across_cut
+  plan_outline_p:
+    op: rectangle
+    plane: xy
+    args:
+      min: '[0, -width / 2]'
+      max: '[x_far, width / 2]'
+    when: below_cut
+  plan_line_o:
+    op: union
+    plane: xy
+    args:
+      items: '[line([0, 0], [bend_radius, 0]), rectangle([bend_radius - height / 2, -width / 2], [x_far, width / 2])]'
+    when: above_cut
+  plan_line_c:
+    op: union
+    plane: xy
+    args:
+      items: '[line([0, 0], [bend_radius, 0]), rectangle([bend_radius - height / 2, -width / 2], [x_far, width / 2])]'
+    when: across_cut
+  plan_line_p:
+    op: union
+    plane: xy
+    args:
+      items: '[line([0, 0], [bend_radius, 0]), rectangle([bend_radius - height / 2, -width / 2], [x_far, width / 2])]'
+    when: below_cut
+  plan_centre:
+    op: line
+    plane: xy
+    args:
+      start: '[0, 0]'
+      end: '[bend_radius, 0]'
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_line_o
+      class: overhead
+    - geometry: plan_line_c
+      class: cut
+    - geometry: plan_line_p
+      class: projected
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outline_o
+      class: overhead
+    - geometry: plan_outline_c
+      class: cut
+    - geometry: plan_outline_p
+      class: projected
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outline_o
+      class: overhead
+    - geometry: plan_outline_c
+      class: cut
+    - geometry: plan_outline_p
+      class: projected
+    - geometry: plan_centre
+      class: annotation
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+  axis:
+    context: axis
+    lod: all
+    source: authored
+    ifc:
+      context: Axis
+      targetView: GRAPH_VIEW
+    items:
+    - geometry: axis
+      class: annotation
+host:
+  is_host: false
+  level: Placed on a storey; heights are relative to the storey elevation.
+handles: []
+ports:
+- name: start
+  system_type: ELECTRICAL
+  flow_direction: SOURCEANDSINK
+  port_type: CABLECARRIER
+  nominal_size: width
+  position: p_start
+  direction: '[-1, 0, 0]'
+- name: end
+  system_type: ELECTRICAL
+  flow_direction: SOURCEANDSINK
+  port_type: CABLECARRIER
+  nominal_size: width
+  position: p_end
+  direction: '[0, 0, s]'
+materials:
+- steel
+- aluminium
+- plastic
+ifc:
+  class: IfcCableCarrierFitting
+  predefinedType: predefined_type
+  objectType: if predefined_type = "USERDEFINED" then object_type else null
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties: {}
+  quantities:
+    Qto_CableCarrierFittingBaseQuantities:
+      values: {}
+      from_geometry:
+      - OuterSurfaceArea
+  parameter_pset: OPO_Parameters

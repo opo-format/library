@@ -1,0 +1,432 @@
+id: pipe-tee
+name: Pipe tee
+version: 0.1.0
+status: draft
+priority: P3
+description: 'Hollow pipe tee: a straight run with a branch standing out to the left (+y) from its middle, with a pipe port at each of the three ends. Sizes, wall thickness and stub lengths are illustrative, not maker or norm values; sizes are to_verify. Port 1 (run start) is at the origin pointing along -x. The tee is a closed solid, its bore is not modelled (the engine cannot yet cut one round bore from another exactly).'
+tags:
+- pipe
+- fitting
+- tee
+- pipe
+template: IfcPipeFitting
+sheet:
+  scope: Tee of a pipe run with a branch at 90 degrees to the left, branch size set apart from the run. Made from the IfcPipeFitting class (JUNCTION).
+  not_in_scope:
+  - insulation, flanges, sockets and gaskets
+  - 'maker catalogue shapes and sizes (to_verify: none cited)'
+  - flow and pressure drop
+  - routing (an application snaps fittings to segment ends; OPO does not route)
+  ifc: IfcPipeFitting · JUNCTION
+  based_on: — · IFC.
+  inputs: Port 1 position and direction · run and branch sizes.
+  parameters: size and `wall_thickness` · `branch_width` · `branch_depth` · `run_length` · `branch_length` · `elevation` · `material`.
+  rules: The branch fits along the run (error) · a branch wider than the run (warning).
+  open_questions:
+  - Sizes and stub lengths are illustrative, to_verify against maker data.
+  - 'The bore of a round tee is not modelled: the exact engine has no cut between two round bores yet.'
+  lod: 'Plan: single line (low), double line (medium), double line and centre line (high); dashed above the cut, solid below it, cut where the cut passes through · 3D: hollow body.'
+parameters:
+  predefined_type:
+    type: choice
+    default: JUNCTION
+    label: Predefined type
+    group: IFC
+    options:
+    - JUNCTION
+    - USERDEFINED
+    - NOTDEFINED
+    description: IFC 4.3 IfcPipeFittingTypeEnum value. This object models one form; other values are for the data only.
+  object_type:
+    type: text
+    default: ''
+    label: Object type (user-defined)
+    group: IFC
+    visible: predefined_type = "USERDEFINED"
+  outer_diameter:
+    type: length
+    default:
+      value: 0.028
+      status: to_verify
+      note: 'Illustrative outside diameter. Check against the maker series and the EN tube standard of the material (e.g. EN 1057 for copper: named, no value taken).'
+    label: Outside diameter
+    group: Section
+    limits:
+      min: 0.008
+      max: 0.6
+  wall_thickness:
+    type: length
+    default:
+      value: 0.0012
+      status: to_verify
+      note: Illustrative wall thickness. Check against maker data.
+    label: Wall thickness
+    group: Section
+    limits:
+      min: 0.0005
+      max: 0.05
+  elevation:
+    type: length
+    default: 2.5
+    label: Height of the axis
+    group: Placement
+    description: Height of the centre line above the storey level at port 1 (the start). Equal to the path height of the segment that meets it.
+    limits:
+      min: -3
+      max: 20
+  branch_width:
+    type: length
+    default:
+      value: 0.022
+      status: to_verify
+      note: Illustrative branch diameter. Check against maker data.
+    label: Branch outside diameter
+    group: Branch
+    limits:
+      min: 0.008
+      max: 0.6
+  run_length:
+    type: length
+    default: 0.2
+    label: Run length
+    group: Size
+    description: Length of the straight run, port 1 to port 2 (design choice for the drawing).
+    limits:
+      min: 0.02
+      max: 5
+  branch_length:
+    type: length
+    default: 0.1
+    label: Branch length
+    group: Size
+    description: Distance from the run centre line to the branch port (design choice for the drawing).
+    limits:
+      min: 0.02
+      max: 5
+  material:
+    type: material
+    default:
+      value: copper
+      status: illustrative
+      note: Design choice; other materials exist. Check against maker data.
+    label: Material
+    group: Materials
+    options: materials
+  Pset_PipeFittingOccurrence:
+    type: property_set
+    default: {}
+    label: Pset_PipeFittingOccurrence
+    group: IFC data
+    properties:
+    - name: InteriorRoughnessCoefficient
+      measure: IfcPositiveLengthMeasure
+    - name: Colour
+      measure: IfcLabel
+    optional: false
+  Pset_PipeFittingPHistory:
+    type: property_set
+    default: {}
+    label: Pset_PipeFittingPHistory
+    group: IFC data
+    properties:
+    - name: LossCoefficient
+      measure: IfcTimeSeries
+    - name: FlowrateLeakage
+      measure: IfcTimeSeries
+    optional: false
+  Pset_PipeFittingTypeCommon:
+    type: property_set
+    default: {}
+    label: Pset_PipeFittingTypeCommon
+    group: IFC data
+    properties:
+    - name: Reference
+      measure: IfcIdentifier
+    - name: Status
+      measure: IfcLabel
+      enum:
+      - DEMOLISH
+      - EXISTING
+      - NEW
+      - TEMPORARY
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    - name: PressureClass
+      measure: IfcPressureMeasure
+    - name: PressureRange
+      measure: IfcPressureMeasure
+    - name: TemperatureRange
+      measure: IfcThermodynamicTemperatureMeasure
+    - name: FittingLossFactor
+      measure: IfcReal
+    optional: false
+slots: {}
+values:
+  over:
+    value: 0.001
+    status: illustrative
+    note: 'Cutter overshoot: the void cutter reaches this far past the outer faces so that no cut face coincides with an outer face.'
+rules:
+  derived:
+    is_round: 'true'
+    size_h: outer_diameter
+    wall: wall_thickness
+    branch_h: branch_width
+    axis_length:
+      expr: run_length
+      note: Length of the run centre line.
+    p_start: '[0, 0, elevation]'
+    run_end: '[run_length, 0, elevation]'
+    branch_end: '[run_length / 2, branch_length, elevation]'
+    run_mid: run_length / 2
+    z_lo: elevation - max(size_h, branch_h) / 2
+    z_hi: elevation + max(size_h, branch_h) / 2
+    above_cut:
+      expr: z_lo > view.cut_height
+      note: 'The whole piece is above the plan cut: drawn dashed (overhead).'
+    below_cut:
+      expr: z_hi < view.cut_height
+      note: 'The whole piece is below the plan cut: drawn as seen from above (projected).'
+    across_cut:
+      expr: not(above_cut) and not(below_cut)
+      note: 'The plan cut passes through the piece: drawn as cut.'
+  checks:
+    branch_fits:
+      expr: run_length >= branch_width + 2 * wall_thickness
+      severity: error
+      message: The branch does not fit along the run.
+    branch_reaches:
+      expr: branch_length > outer_diameter / 2
+      severity: error
+      message: The branch port must lie outside the run.
+    branch_ok:
+      expr: branch_width <= outer_diameter
+      severity: warning
+      message: A branch wider than the run is unusual; check the sizes.
+    walls_fit:
+      expr: 2 * wall_thickness < size_h and 2 * wall_thickness < outer_diameter and 2 * wall_thickness < branch_width and 2 * wall_thickness < branch_h
+      severity: error
+      message: The wall thickness is too large for the section.
+  rulesets: {}
+recipe:
+  outer_run:
+    op: cylinder
+    args:
+      start: '[0, 0, elevation]'
+      end: '[run_length, 0, elevation]'
+      radius: outer_diameter / 2
+  outer_branch:
+    op: cylinder
+    args:
+      start: '[run_mid, 0, elevation]'
+      end: branch_end
+      radius: branch_width / 2
+  body:
+    op: union
+    args:
+      items: '[outer_run, outer_branch]'
+  axis_run:
+    op: path3
+    args:
+      points: '[[0, 0, elevation], run_end]'
+  axis_branch:
+    op: path3
+    args:
+      points: '[[run_mid, 0, elevation], branch_end]'
+  axis:
+    op: union
+    args:
+      items: '[axis_run, axis_branch]'
+  plan_outline_o:
+    op: union
+    plane: xy
+    args:
+      items: '[rectangle([0, -outer_diameter / 2], [run_length, outer_diameter / 2]), rectangle([run_mid - branch_width / 2, 0], [run_mid + branch_width / 2, branch_length])]'
+    when: above_cut
+  plan_outline_c:
+    op: union
+    plane: xy
+    args:
+      items: '[rectangle([0, -outer_diameter / 2], [run_length, outer_diameter / 2]), rectangle([run_mid - branch_width / 2, 0], [run_mid + branch_width / 2, branch_length])]'
+    when: across_cut
+  plan_outline_p:
+    op: union
+    plane: xy
+    args:
+      items: '[rectangle([0, -outer_diameter / 2], [run_length, outer_diameter / 2]), rectangle([run_mid - branch_width / 2, 0], [run_mid + branch_width / 2, branch_length])]'
+    when: below_cut
+  plan_line_o:
+    op: union
+    plane: xy
+    args:
+      items: '[line([0, 0], [run_length, 0]), line([run_mid, 0], [run_mid, branch_length])]'
+    when: above_cut
+  plan_line_c:
+    op: union
+    plane: xy
+    args:
+      items: '[line([0, 0], [run_length, 0]), line([run_mid, 0], [run_mid, branch_length])]'
+    when: across_cut
+  plan_line_p:
+    op: union
+    plane: xy
+    args:
+      items: '[line([0, 0], [run_length, 0]), line([run_mid, 0], [run_mid, branch_length])]'
+    when: below_cut
+  plan_centre:
+    op: union
+    plane: xy
+    args:
+      items: '[line([0, 0], [run_length, 0]), line([run_mid, 0], [run_mid, branch_length])]'
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body
+      material: material
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_line_o
+      class: overhead
+    - geometry: plan_line_c
+      class: cut
+    - geometry: plan_line_p
+      class: projected
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outline_o
+      class: overhead
+    - geometry: plan_outline_c
+      class: cut
+    - geometry: plan_outline_p
+      class: projected
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outline_o
+      class: overhead
+    - geometry: plan_outline_c
+      class: cut
+    - geometry: plan_outline_p
+      class: projected
+    - geometry: plan_centre
+      class: annotation
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+  axis:
+    context: axis
+    lod: all
+    source: authored
+    ifc:
+      context: Axis
+      targetView: GRAPH_VIEW
+    items:
+    - geometry: axis
+      class: annotation
+host:
+  is_host: false
+  level: Placed on a storey; heights are relative to the storey elevation.
+handles: []
+ports:
+- name: run_start
+  system_type: NOTDEFINED
+  flow_direction: SOURCEANDSINK
+  port_type: PIPE
+  nominal_size: outer_diameter
+  position: p_start
+  direction: '[-1, 0, 0]'
+- name: run_end
+  system_type: NOTDEFINED
+  flow_direction: SOURCEANDSINK
+  port_type: PIPE
+  nominal_size: outer_diameter
+  position: run_end
+  direction: '[1, 0, 0]'
+- name: branch
+  system_type: NOTDEFINED
+  flow_direction: SOURCEANDSINK
+  port_type: PIPE
+  nominal_size: branch_width
+  position: branch_end
+  direction: '[0, 1, 0]'
+materials:
+- copper
+- steel
+- plastic
+ifc:
+  class: IfcPipeFitting
+  predefinedType: predefined_type
+  objectType: if predefined_type = "USERDEFINED" then object_type else null
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties: {}
+  quantities:
+    Qto_PipeFittingBaseQuantities:
+      values: {}
+      from_geometry:
+      - OuterSurfaceArea
+  parameter_pset: OPO_Parameters
