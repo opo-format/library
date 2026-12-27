@@ -1240,14 +1240,21 @@ rules:
     support_depth_to:
       expr: "for d in support_defs return d.gap + d.width * abs(sin(d.turn)) + d.depth * abs(cos(d.turn))"
       note: "How far behind the frame each support set reaches (the box of its profile)."
+    support_sets_coinciding:
+      expr: "if count(support_defs) < 2 then 0 else sum(for i in 1..count(support_defs) return sum(for j in 1..count(support_defs) return if j > i and support_defs[i].dir = support_defs[j].dir and support_defs[i].spacing = support_defs[j].spacing and support_defs[i].along = support_defs[j].along and support_depth_from[i] < support_depth_to[j] - 0.0001 and support_depth_from[j] < support_depth_to[i] - 0.0001 then 1 else 0))"
+      note: "The pairs of support sets that stand at the same depth behind the frame on the same lines (the same direction, spacing and shift), so they coincide."
     support_sets_crossing:
-      expr: "if count(support_defs) < 2 then 0 else sum(for i in 1..count(support_defs) return sum(for j in 1..count(support_defs) return if j > i and (support_defs[i].dir != support_defs[j].dir or (support_defs[i].spacing = support_defs[j].spacing and support_defs[i].along = support_defs[j].along)) and support_depth_from[i] < support_depth_to[j] - 0.0001 and support_depth_from[j] < support_depth_to[i] - 0.0001 then 1 else 0))"
-      note: "The pairs of support sets that stand at the same depth behind the frame and either cross (upright and level) or fall on the same lines (the same direction, spacing and shift)."
+      expr: "if count(support_defs) < 2 then 0 else sum(for i in 1..count(support_defs) return sum(for j in 1..count(support_defs) return if j > i and support_defs[i].dir != support_defs[j].dir and support_depth_from[i] < support_depth_to[j] - 0.0001 and support_depth_from[j] < support_depth_to[i] - 0.0001 then 1 else 0))"
+      note: "The pairs of support sets that run in different directions (upright and level) and stand at the same depth behind the frame, so they cross each other."
   checks:
-    support_sets_do_not_cross:
+    support_sets_do_not_coincide:
+      expr: "support_sets_coinciding = 0"
+      severity: "warning"
+      message: "Two support sets stand on the same lines at the same depth behind the frame, so they are one on top of the other. Give the later set a gap behind the frame of at least the gap plus the depth of the earlier set (0.30 m for set 3 behind set 2 at the default sizes), or a different spacing."
+    support_sets_cross:
       expr: "support_sets_crossing = 0"
       severity: "warning"
-      message: "Two support sets stand at the same depth behind the frame and share space: they cross (upright and level) or fall on the same lines (same direction, spacing and shift). Give the later set a larger gap behind the frame (at least the depth of the first), or a different spacing."
+      message: "Note: an upright and a level support set stand at the same depth behind the frame and pass through each other where they cross. That is right when the two are welded together as one steel frame. To keep them apart, give the later set a gap behind the frame of at least the gap plus the depth of the earlier set (0.30 m at the default sizes)."
     fire_stop_at_hole:
       expr: "not(fire_stops and slab_edge_gap > 0 and not(is_face)) or count(flatten(for f in floors return if f > 0 then (for h in holes return if min(for q in h.outline return q[2]) < f + fire_stop_depth and max(for q in h.outline return q[2]) > f then [1] else []) else [])) = 0"
       severity: "warning"
