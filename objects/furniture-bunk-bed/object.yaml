@@ -4,7 +4,7 @@ version: 0.1.0
 status: draft
 priority: P3
 catalogue_id: E-30
-description: 'Bunk bed for a bedroom or dormitory, in two kinds: a single bed (one base and mattress between four posts) or a bunk bed (two bases and two mattresses one above the other, a guard rail round the upper mattress on both long sides and the head end, and a ladder at the foot end up to the upper base). Posts stand outside the frame at its four corners. The plan shows the outline with the posts, the mattress and the ladder, and a symbol code beside the bed. All sizes are illustrative design values, not maker or norm values; none is cited, so every size is to_verify. Safety rules for bunk beds (guard height, gaps, headroom) are not entered and must be checked against the product standard.'
+description: 'Bunk bed for a bedroom or dormitory, in two kinds: a single bed (one base and mattress between four posts) or a bunk bed (two bases and two mattresses one above the other, a guard rail round the upper mattress on both long sides and the head end, and a ladder at the foot end up to the upper base). Posts stand outside the frame at its four corners. The plan shows the outline with the posts, the mattress and the ladder, and a symbol code on the mattress. All sizes are illustrative design values, not maker or norm values; none is cited, so every size is to_verify. Safety rules for bunk beds (guard height, gaps, headroom) are not entered and must be checked against the product standard.'
 tags:
 - furniture
 - bed
@@ -102,7 +102,7 @@ parameters:
     group: Frame
     limits: {min: 0.02, max: 0.1}
     description: Margin of the base round each mattress, at the sides, the head and the foot, in metres. The guard rail stands in this margin.
-  symbol_code: {type: text, default: BNK, label: Plan symbol code, group: Drawing, description: 'Short code written beside the bed in the plan. Empty for none.'}
+  symbol_code: {type: text, default: BNK, label: Plan symbol code, group: Drawing, description: 'Short code written on the mattress in the plan. Empty for none.'}
   frame_material: {type: material, default: timber, label: Frame, group: Materials, options: materials, description: 'Material of posts, bases, guard rail and ladder.'}
   mattress_material: {type: material, default: plastic, label: Mattresses, group: Materials, options: materials, description: 'Placeholder: the library has no textile material yet (to_verify).'}
 values:
@@ -116,9 +116,9 @@ values:
   ladder_over: {value: 0.2, status: illustrative, note: 'How far the ladder stiles stand above the upper base as drawn; drawing choice.'}
   post_over: {value: 0.03, status: illustrative, note: 'How far the posts stand above the guard rail or the single mattress guard; drawing size.'}
   single_post_above: {value: 0.2, status: illustrative, note: 'Height of the posts of a single bed above the top of its mattress; drawing choice.'}
-  label_gap: {value: 0.05, status: illustrative, note: 'Smallest clear distance, in model metres, between the symbol code and the outline in the plan; drawing size.'}
+  label_gap: {value: 0.05, status: illustrative, note: 'Smallest clear distance, in model metres, between the symbol code and the mattress outline in the plan; drawing size.'}
   label_scale: {value: 100, status: illustrative, note: 'Largest plan scale (1:100) the symbol code is placed for; the code clears the lines at that scale and so at every smaller one; drawing choice.'}
-  label_chars: {value: 3, status: illustrative, note: 'Number of letters of the symbol code the space beside the bed is kept for; drawing choice.'}
+  label_chars: {value: 3, status: illustrative, note: 'Number of letters of the symbol code the space on the mattress is kept for; drawing choice.'}
   text_height: {value: 0.0025, status: illustrative, note: 'Height of the symbol code in the plan, in model metres per drawing unit; drawing size.'}
 rules:
   derived:
@@ -136,7 +136,6 @@ rules:
     ext_y: if bunk then fl + stile_d else fl
     label_h: text_height * label_scale
     label_w: 0.6 * label_h * label_chars
-    label_x: tw / 2 + label_gap + label_w / 2
   checks:
     rail_fits_margin:
       expr: rail_t <= frame_margin
@@ -150,6 +149,10 @@ rules:
       expr: lower_top > slab_t
       severity: error
       message: 'The lower base would go below the floor: raise it.'
+    label_fits:
+      expr: symbol_code = "" or mattress_width >= label_w + 2 * label_gap
+      severity: warning
+      message: 'The symbol code is wider than the mattress in the plan: shorten the code.'
     fits_storey:
       expr: post_top <= level.height
       severity: warning
@@ -271,7 +274,7 @@ recipe:
     plane: 'xy'
     when: 'symbol_code != ""'
     args:
-      at: '[label_x, fl / 2]'
+      at: '[0, fl / 2]'
       value: 'symbol_code'
       height: 'text_height'
 representations:
