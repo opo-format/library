@@ -120,6 +120,15 @@ parameters:
     default: true
     label: Interior lining
     group: Lining
+  frame_above_covering:
+    type: length
+    default: {value: 0.03, status: to_verify, note: "Illustrative: how far the top of the frame stands above the outer face of the roof covering. Maker installation drawings show the frame standing slightly above or level with the covering so the flashing runs round it; no maker drawing was read for this number."}
+    label: Frame above the roof covering
+    group: Placement
+    limits:
+      min: -0.05
+      max: 0.2
+    description: "In a roof face only: the top of the frame above the outer face of the roof (negative: below it). Ignored in a wall or free."
   lining_depth:
     type: length
     default: {value: 0.25, status: to_verify, note: "Illustrative default, to verify: it depends on the roof build-up."}
@@ -432,8 +441,8 @@ rules:
       note: 'A roof window is above the plan cut: drawn as an overhead outline.'
     top: sill_height + oh
     fy:
-      expr: '0'
-      note: The frame is centred on the roof plane.
+      expr: if host.slope_angle = null then 0 else host.y_max + frame_above_covering - fd2
+      note: 'Free or in a wall: the frame is centred on the plane of the host. In a roof face (proposal 0061): the frame stands near the outside, its top frame_above_covering above the outer face of the roof, so the flashing can run round it.'
     x0: -ow / 2 + fitting_gap
     x1: ow / 2 - fitting_gap
     z0: sill_height + fitting_gap
@@ -466,7 +475,7 @@ rules:
     ex:
       expr: lining_depth * tan(lining_splay)
       note: How far the lining opens out on each side at the room end.
-    ly0: host.y_min
+    ly0: if host.slope_angle = null then host.y_min else fy - fd2
     ly1: host.y_min - lining_depth
     net_area:
       expr: if operation = "top_hung" then clear_width * clear_height else 0
@@ -758,6 +767,8 @@ representations:
       class: annotation
       role: opening
 host:
+  direction: normal
+  frame: wall
   hosts:
   - IfcWall
   - IfcSlab
@@ -787,12 +798,15 @@ host:
     pitch:
       type: angle
       default: 30.0
+    slope_angle:
+      type: angle
+      default: null
   void:
     geometry: void
     ifc: this element (IfcRelVoidsElement to the host)
   insertion:
     point: '[0, 0, 0]'
-    description: 'Roof: the centre of the width on the roof plane, at the bottom edge of the frame when sill_height is 0, measured up the slope. The application orients the object along the slope; host.pitch is the slope angle.'
+    description: 'Roof: the centre of the width on the outer face of the roof, at the bottom edge of the frame when sill_height is 0. The application names the face and the distances up the slope and along the eaves (proposal 0061); y runs out of the roof, z up the slope. The lining runs straight from the frame down to the inner face of the roof.'
 handles:
 - parameter: width
   view:
