@@ -1119,12 +1119,14 @@ rules:
         height_max: "length"
 recipe:
   slab_opening_pieces:
+    when: "flights_ok"
     op: "union"
     plane: "xy"
     args:
       items: "for s in treads_xy return if s.z > z_line then (if count(index_of(arc_ns, s.n)) > 0 then region(arc_list[index_of(arc_ns, s.n)[1]]) else polygon(s.poly)) else null"
     note: "Every tread whose top is above the headroom line, as it is in plan (curved landings as true arcs), joined (proposal 0068)."
   slab_opening_grown:
+    when: "flights_ok"
     op: "offset"
     plane: "xy"
     args:
@@ -1133,6 +1135,7 @@ recipe:
       join: "\"mitre\""
     note: "The pieces grown by half the narrowest strip of slab that may stay between them, so the well between flights closes."
   slab_opening_upper:
+    when: "flights_ok"
     op: "offset"
     plane: "xy"
     args:
