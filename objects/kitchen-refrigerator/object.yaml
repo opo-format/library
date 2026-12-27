@@ -63,6 +63,7 @@ parameters:
     - solid
     - glass
     option_labels: {solid: "Solid steel door", glass: "Glass door in a frame"}
+    description: "Whether each door is a solid steel panel or a glass pane in a frame. The glass option uses the glass material for the pane."
   width:
     type: length
     default: {value: 0, status: to_verify, note: "0 gives the default of the kind (0.7 m wide for both kinds), illustrative; check against maker data."}
@@ -108,15 +109,16 @@ parameters:
     group: Clearance
     limits: {min: 0, max: 2}
     description: "Plan annotation: the zone in front for the door to open. 0 gives the door width."
-  symbol_code: {type: text, default: "RF", label: "Plan symbol code", group: Drawing}
+  symbol_code: {type: text, default: "RF", label: "Plan symbol code", group: Drawing, description: "Short text written on the refrigerator in the plan. Leave empty to draw no text."}
   cable_size:
     type: length
     default: {value: 0.02, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
     label: "Cable connection size"
     group: Connections
     limits: {min: 0.005, max: 0.2}
-  body_material: {type: material, default: stainless_steel, label: "Body, doors and frames", group: Materials, options: materials}
-  glass_material: {type: material, default: glass, label: "Glass panes", group: Materials, options: materials}
+    description: "Nominal size of the electrical cable connection at the back, in metres."
+  body_material: {type: material, default: stainless_steel, label: "Body, doors and frames", group: Materials, options: materials, description: "Material of the body, the doors and the door frames."}
+  glass_material: {type: material, default: glass, label: "Glass panes", group: Materials, options: materials, description: "Material of the glass panes. Used only with glass doors."}
 values:
   up_w: {value: 0.7, status: to_verify, note: "Default width of the kind; illustrative."}
   up_d: {value: 0.8, status: to_verify, note: "Default depth of the upright kind; illustrative."}
