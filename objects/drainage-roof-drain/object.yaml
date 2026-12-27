@@ -1,6 +1,6 @@
 id: drainage-roof-drain
 name: Roof drain
-version: 0.1.1
+version: 0.2.1
 status: draft
 priority: P2
 description: 'Round roof drain (outlet) set in a roof: a flat flange lying on the roof surface, a grate in its middle, a sump under it and an outlet stub below. The top of the flange and grate is at z = 0, the roof surface at the drain; the sump and outlet go down through the roof. Every part touches the next exactly. The plan shows the flange, the grate and a cross with the symbol code. Sizes are illustrative defaults, not maker or norm values; none is cited.'
@@ -23,7 +23,7 @@ sheet:
   not_in_scope:
   - square drains, side outlets, outlets with a clamping ring or a leaf guard
   - flow capacity and sizing
-  - the hole in the roof (the roof takes it as a hole in its holes slot)
+  - a hole in a roof that is not a host of the drain (the roof takes it as a hole in its holes slot)
   ifc: IfcWasteTerminal · ROOFDRAIN
   based_on: — · EN 12056-3 named for checking; no value is taken from it.
   inputs: Insertion point on the roof surface · level.
@@ -31,6 +31,7 @@ sheet:
   rules: The grate is smaller than the flange; the outlet is not wider than the sump (errors).
   open_questions:
   - All sizes are illustrative, to_verify against maker data and EN 12056-3.
+  test_values: 'Placed in a flat roof 0.365 m thick whose finished top at the drain is at z = 0.1 (roof-flat with fall_mode drains, top_z 0.1): the top of the flange and grate is at 0.1 m, the sump is 0.1 m in radius (grate 0.2 m) and the hole it cuts in the roof is a round of that radius from 0.1 − 0.365 − 0.01 to 0.1 + 0.01 m. Without a roof the drain sits at z = 0 and cuts nothing.'
   lod: 'Plan: flange and grate circles with a cross and code · 3D: flange ring, grate, sump, outlet · section: cut.'
 parameters:
   predefined_type:
@@ -162,11 +163,14 @@ slots: {}
 values: {}
 rules:
   derived:
+    roof_z:
+      expr: if host.top = null then 0 else host.top
+      note: 'The height of the roof surface at the drain: the top the roof gives when the drain is placed in a roof (in a flat roof with `fall_mode` drains that is the finished top at its drain points), else 0.'
     sump_radius:
       expr: grate_diameter / 2
       note: The sump has the diameter of the grate, so the grate closes it exactly.
     flange_bottom:
-      expr: -flange_thickness
+      expr: roof_z - flange_thickness
       note: Underside of the flange and grate.
     sump_bottom: flange_bottom - sump_depth
     outlet_bottom: sump_bottom - outlet_length
@@ -190,14 +194,14 @@ recipe:
     args:
       profile: difference(circle([0, 0], flange_diameter / 2), circle([0, 0], grate_diameter / 2))
       from: flange_bottom
-      to: '0'
+      to: roof_z
   grate:
     op: extrude
     plane: xy
     args:
       profile: circle([0, 0], grate_diameter / 2)
       from: flange_bottom
-      to: '0'
+      to: roof_z
   sump:
     op: extrude
     plane: xy
@@ -211,6 +215,13 @@ recipe:
       start: '[0, 0, outlet_bottom]'
       end: '[0, 0, sump_bottom]'
       radius: outlet_diameter / 2
+  void:
+    op: cylinder
+    args:
+      start: '[0, 0, roof_z - host.host_thickness - 0.01]'
+      end: '[0, 0, roof_z + 0.01]'
+      radius: sump_radius
+    note: 'The hole the drain makes in the roof it is placed in: the round of the sump, through the whole thickness of the roof (a little beyond each face). With no roof it cuts nothing.'
   plan_flange:
     op: circle
     plane: xy
@@ -375,6 +386,22 @@ representations:
       method: cut
 host:
   is_host: false
+  hosts:
+  - IfcRoof
+  - IfcSlab
+  inputs:
+    top:
+      type: length
+      from: top
+      default: null
+    host_thickness:
+      type: length
+      from: thickness
+      default: 0.0
+  void:
+    geometry: void
+    ifc: this element (IfcRelVoidsElement to the roof it is placed in; not exported by opo-rs yet)
+    note: The round of the sump, from a little below the underside to a little above the surface of the roof it is placed in. Only an element named as the host is cut.
   mounting:
     floor: 'on the roof surface: the top of the flange at the surface, the sump and outlet below'
   insertion:

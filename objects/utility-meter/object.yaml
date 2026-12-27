@@ -126,6 +126,9 @@ values:
   index_h: {value: 0.04, status: illustrative, note: Height of the index window of the gas meter as drawn; drawing size.}
   index_t: {value: 0.01, status: illustrative, note: Projection of the index window as drawn; drawing size.}
   stub_length: {value: 0.04, status: illustrative, note: Length of a water connection stub as drawn; drawing size.}
+  label_gap: {value: 0.05, status: illustrative, note: 'Smallest clear distance, in model metres, between the symbol code and the symbol or the clearance line in the plan; drawing size.'}
+  label_scale: {value: 100, status: illustrative, note: 'Largest plan scale (1:100) the symbol code is placed for; the code is placed to clear the lines at that scale and so at every smaller one; drawing choice.'}
+  label_chars: {value: 3, status: illustrative, note: 'Number of letters of the symbol code the space in the clearance zone and beside the symbol is kept for; drawing choice.'}
   text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
 rules:
   derived:
@@ -147,6 +150,13 @@ rules:
     half: bl / 2 + stub_length
     front_y: if is_gas then gd + index_t else g + reg_r
     hw: if is_gas then gw / 2 else half
+    sym_front: if is_gas then max(front_y, gd / 2 + pr) else max(front_y, g + br)
+    sym_half: max(hw, pr)
+    label_h: text_height * label_scale
+    label_w: 0.6 * label_h * label_chars
+    label_in_zone: front_y + clearance_front - sym_front >= label_h + 2 * label_gap and 2 * hw >= label_w + 2 * label_gap
+    label_x: if label_in_zone then 0 else sym_half + label_gap + label_w / 2
+    label_y: if label_in_zone then sym_front + label_gap + label_h / 2 else (if is_gas then gd / 2 else g)
     w_in: '[-half, g, az]'
     w_out: '[half, g, az]'
     g_in: '[-gas_spacing / 2, gd / 2, gas_top]'
@@ -266,7 +276,7 @@ recipe:
     op: text
     plane: xy
     args:
-      at: '[0, if is_gas then gd * 0.25 else g - br * 2.6]'
+      at: '[label_x, label_y]'
       value: if symbol_code != "" then symbol_code else if is_gas then "GM" else "WM"
       height: text_height
 representations:
@@ -311,6 +321,10 @@ representations:
     - geometry: index
       material: glass_material
       part: Index
+    - geometry: water_stub_in
+    - geometry: water_stub_out
+    - geometry: gas_stub_in
+    - geometry: gas_stub_out
   model.high:
     context: model
     lod: high

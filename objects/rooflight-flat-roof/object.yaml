@@ -1,0 +1,500 @@
+id: rooflight-flat-roof
+name: Rooflight on a kerb (flat roof)
+version: 0.1.0
+status: draft
+priority: P2
+description: 'Rooflight (skylight) for a flat roof, fixed or opening, standing on an upstand (kerb) that rises from the roof. A rectangular kerb ring stands on the roof surface and goes down through the build-up to the deck, a frame sits on the kerb and one pane of glass sits in the frame. Placed in a flat roof it sits at the roof surface and cuts its hole through every layer of the roof: the outer size of the kerb through the membrane and insulation, the inside of the kerb through the deck, which carries the kerb. Every part touches the next exactly. The plan shows the outline of the kerb, its inside, the glass and a cross (an opening rooflight adds a triangle at the hinge edge) with the symbol code. All sizes are illustrative defaults, not maker or norm values; none is cited.'
+tags:
+- rooflight
+- skylight
+- kerb
+- upstand
+- flat roof
+- openings
+template: IfcWindow
+references:
+- ref: ifc-4.3-add2-ifcwindow
+  role: IFC parameters
+  used: Class, predefined types SKYLIGHT and LIGHTDOME, PartitioningType SINGLE_PANEL, Pset_WindowCommon property names.
+- ref: ifc-4.3-add2-ifcroof
+  role: host
+  used: The host class IfcRoof (and IfcSlab, predefined type ROOF).
+sheet:
+  scope: 'Rooflight for a flat roof: a rectangular kerb (upstand) from the deck up through the roof build-up, a frame on the kerb and one pane of glass; fixed or opening (the opening type is shown by its plan symbol; the sash is drawn closed). It cuts a hole through every layer of the roof it is placed in: the outer size of the kerb through the membrane and insulation, the inside of the kerb through the deck below.'
+  not_in_scope:
+  - domes, pyramids, barrel vaults, continuous rooflights, walk-on glazing and smoke vents
+  - the sash drawn open, hinges, motors and rain sensors
+  - flashing, the waterproofing dressed up the kerb, and the roof insulation round the kerb
+  - a kerb on a sloping roof (the roof here is flat with falls; the kerb is level)
+  - sizes from a maker or from EN 1873 / EN 14963 (named for checking; no value is taken from them)
+  ifc: IfcWindow · SKYLIGHT (or LIGHTDOME) · PartitioningType SINGLE_PANEL
+  based_on: — · no maker or norm; every size is an illustrative default, to_verify.
+  inputs: Insertion point at the centre on the roof surface · the roof it is placed in (its top and thickness).
+  parameters: '`operation` fixed | opening · `length`, `width` (outside of the kerb) · `kerb_height`, `kerb_thickness`, `kerb_depth` · `frame_width`, `frame_height`, `glass_thickness` · `symbol_code` · `kerb_material`, `frame_material`.'
+  rules: The kerb and the frame leave an opening (errors) · the kerb stands above the surface (error).
+  open_questions:
+  - Every size is to_verify against maker data and EN 1873 / EN 14963 (kerb height above the finished roof, kerb thickness, frame and glass).
+  - 'The kerb height is measured from the roof''s reference top (the finished top at the drains). On a roof that falls, the real surface at the rooflight is higher by the fall; the kerb then stands that much lower above it.'
+  - 'Whether the kerb should stand on the top of the structural layer, which the host does not give yet: `kerb_depth` is a set depth below the surface instead.'
+  test_values: 'Placed in a flat roof 0.365 m thick whose finished top at the point is at z = 0.1 (roof-flat with fall_mode drains, top_z 0.1): the kerb ring runs from 0.1 − 0.165 = −0.065 to 0.1 + 0.15 = 0.25 m, 1.2 × 0.9 m outside and 0.1 m thick, the frame from 0.25 to 0.33 m, and the hole it cuts in the roof is a box 1.2 × 0.9 m from −0.065 to 0.25 m (through the membrane and insulation) with a box 1.0 × 0.7 m (inside the kerb) below it, down to 0.1 − 0.365 − 0.01 m. Without a roof the kerb stands from −0.165 to 0.15 m and cuts nothing.'
+  lod: 'Plan: kerb outline, inside of the kerb, glass line, cross (and a triangle when opening) and code · 3D: kerb, frame, glass · section: cut.'
+parameters:
+  predefined_type:
+    type: choice
+    default: SKYLIGHT
+    label: Predefined type
+    group: IFC
+    options:
+    - SKYLIGHT
+    - LIGHTDOME
+    - WINDOW
+    - USERDEFINED
+    - NOTDEFINED
+    description: IFC 4.3 IfcWindowTypeEnum. A rooflight is a SKYLIGHT; LIGHTDOME is for domed ones.
+  object_type:
+    type: text
+    default: ''
+    label: Object type (user-defined)
+    group: IFC
+    visible: predefined_type = "USERDEFINED"
+  operation:
+    type: choice
+    default: fixed
+    label: Fixed or opening
+    group: Type
+    options:
+    - fixed
+    - opening
+    description: '`fixed`: the glass does not open. `opening`: the sash opens, hinged along the edge at +y of the rooflight (turn the object to put the hinge elsewhere). The sash is drawn closed; the plan adds a triangle to the hinge edge.'
+  length:
+    type: length
+    default:
+      value: 1.2
+      status: to_verify
+      note: Illustrative outside length (x) of the kerb. Check maker data and EN 1873 / EN 14963.
+    label: Length (outside of the kerb)
+    group: Size
+    limits:
+      min: 0.4
+      max: 4.0
+    description: Outside size of the kerb along x. The hole in the roof has this size.
+  width:
+    type: length
+    default:
+      value: 0.9
+      status: to_verify
+      note: Illustrative outside width (y) of the kerb. Check maker data and EN 1873 / EN 14963.
+    label: Width (outside of the kerb)
+    group: Size
+    limits:
+      min: 0.4
+      max: 4.0
+    description: Outside size of the kerb along y.
+  kerb_height:
+    type: length
+    default:
+      value: 0.15
+      status: to_verify
+      note: Illustrative height of the top of the kerb above the roof surface at the rooflight. Check maker data, the roofing guidance for the market and EN 1873 / EN 14963.
+    label: Kerb height above the roof
+    group: Kerb
+    limits:
+      min: 0.05
+      max: 1.0
+    description: Height of the top of the kerb above the roof's reference top (z = 0 at the surface the roof gives at the insertion point).
+  kerb_thickness:
+    type: length
+    default:
+      value: 0.1
+      status: to_verify
+      note: Illustrative wall thickness of the kerb. Check maker data.
+    label: Kerb wall thickness
+    group: Kerb
+    limits:
+      min: 0.02
+      max: 0.4
+  kerb_depth:
+    type: length
+    default:
+      value: 0.165
+      status: to_verify
+      note: Illustrative depth of the foot of the kerb below the roof surface (it stands on the deck, so it depends on the build-up). Check the roof build-up and maker data.
+    label: Kerb foot below the roof surface
+    group: Kerb
+    limits:
+      min: 0.0
+      max: 1.5
+    description: How far the kerb goes down below the roof surface, to the top of the deck, which it stands on. The default is the default roof-flat build-up (membrane and insulation at the drain). In a roof it is held to the thickness of the roof.
+  frame_width:
+    type: length
+    default:
+      value: 0.1
+      status: to_verify
+      note: Illustrative width of the frame on the kerb (as wide as the kerb is thick, so the glass is over the opening). Check maker data.
+    label: Frame width
+    group: Frame
+    limits:
+      min: 0.02
+      max: 0.2
+    description: Width of the frame, from the outside of the kerb inwards. With the same width as the kerb is thick, the glass lies over the opening of the kerb exactly.
+  frame_height:
+    type: length
+    default:
+      value: 0.08
+      status: to_verify
+      note: Illustrative height of the frame (and sash) above the kerb. Check maker data.
+    label: Frame height
+    group: Frame
+    limits:
+      min: 0.03
+      max: 0.3
+  glass_thickness:
+    type: length
+    default:
+      value: 0.024
+      status: to_verify
+      note: Illustrative thickness of the glazing unit. Check maker data.
+    label: Glass thickness
+    group: Frame
+    limits:
+      min: 0.004
+      max: 0.06
+    description: Thickness of the glazing unit, centred in the height of the frame.
+  symbol_code:
+    type: text
+    default: RL
+    label: Plan symbol code
+    group: Drawing
+  kerb_material:
+    type: material
+    default:
+      value: timber
+      status: illustrative
+      note: Design choice; kerbs are made of timber, concrete, steel or insulated plastic. Check maker data.
+    label: Kerb
+    group: Materials
+    options: materials
+  frame_material:
+    type: material
+    default:
+      value: aluminium
+      status: illustrative
+      note: Design choice; rooflight frames are made of aluminium, plastic or timber. Check maker data.
+    label: Frame
+    group: Materials
+    options: materials
+  Pset_WindowCommon:
+    type: property_set
+    default: {}
+    label: Pset_WindowCommon
+    group: IFC data
+    properties:
+    - name: Reference
+      measure: IfcIdentifier
+    - name: Status
+      measure: IfcLabel
+      enum:
+      - DEMOLISH
+      - EXISTING
+      - NEW
+      - TEMPORARY
+      - OTHER
+      - NOTKNOWN
+      - UNSET
+    - name: FireRating
+      measure: IfcLabel
+    - name: IsExternal
+      measure: IfcBoolean
+    - name: ThermalTransmittance
+      measure: IfcThermalTransmittanceMeasure
+    optional: false
+slots: {}
+values: {}
+rules:
+  derived:
+    roof_z:
+      expr: if host.top = null then 0 else host.top
+      note: 'The height of the roof surface at the rooflight: the top the roof gives when it is placed in a roof, else 0.'
+    foot_depth:
+      expr: if host.host_thickness > 0 then min(kerb_depth, host.host_thickness) else kerb_depth
+      note: The foot of the kerb below the surface, held to the thickness of the roof.
+    kerb_bottom: roof_z - foot_depth
+    kerb_top: roof_z + kerb_height
+    frame_top: kerb_top + frame_height
+    hx: length / 2
+    hy: width / 2
+    kix: hx - kerb_thickness
+    kiy: hy - kerb_thickness
+    fx:
+      expr: hx - frame_width
+      note: Inside of the frame, x.
+    fy: hy - frame_width
+    glass_bottom: kerb_top + (frame_height - glass_thickness) / 2
+    glass_top: glass_bottom + glass_thickness
+    area:
+      expr: 4 * fx * fy
+      note: Area of the glass in plan.
+  checks:
+    kerb_leaves_opening:
+      expr: 2 * kerb_thickness < min(length, width)
+      severity: error
+      message: The kerb is too thick for the size of the rooflight.
+    frame_leaves_opening:
+      expr: 2 * frame_width < min(length, width)
+      severity: error
+      message: The frame is too wide for the size of the rooflight.
+    kerb_above_surface:
+      expr: kerb_height > 0
+      severity: error
+      message: The kerb must stand above the roof surface.
+  rulesets: {}
+recipe:
+  kerb:
+    op: union
+    note: 'The kerb: a rectangular ring from its foot to its top. Its outside is the hole in the roof.'
+    args:
+      items: '[box([-hx, -hy, kerb_bottom], [-kix, hy, kerb_top]), box([kix, -hy, kerb_bottom], [hx, hy, kerb_top]), box([-kix, -hy, kerb_bottom], [kix, -kiy, kerb_top]), box([-kix, kiy, kerb_bottom], [kix, hy, kerb_top])]'
+  frame:
+    op: union
+    note: The frame on the kerb, a ring with the outside of the kerb.
+    args:
+      items: '[box([-hx, -hy, kerb_top], [-fx, hy, frame_top]), box([fx, -hy, kerb_top], [hx, hy, frame_top]), box([-fx, -hy, kerb_top], [fx, -fy, frame_top]), box([-fx, fy, kerb_top], [fx, hy, frame_top])]'
+  pane:
+    op: box
+    note: The glass, in the opening of the frame, centred in its height.
+    args:
+      min: '[-fx, -fy, glass_bottom]'
+      max: '[fx, fy, glass_top]'
+  void:
+    op: union
+    note: 'The hole the rooflight makes in the roof it is placed in, through every layer: the outside of the kerb from the foot of the kerb up to its top (the insulation and membrane round the kerb), and the inside of the kerb down through the rest of the roof, a little below its underside (the deck is open inside the kerb and carries the kerb round it). With no roof it cuts nothing.'
+    args:
+      items: '[box([-hx, -hy, kerb_bottom], [hx, hy, kerb_top]), box([-kix, -kiy, roof_z - host.host_thickness - 0.01], [kix, kiy, kerb_bottom])]'
+  plan_outer:
+    op: polyline
+    plane: xy
+    args:
+      points: '[[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy], [-hx, -hy]]'
+  plan_kerb_inside:
+    op: polyline
+    plane: xy
+    args:
+      points: '[[-kix, -kiy], [kix, -kiy], [kix, kiy], [-kix, kiy], [-kix, -kiy]]'
+  plan_glass:
+    op: polyline
+    plane: xy
+    args:
+      points: '[[-fx, -fy], [fx, -fy], [fx, fy], [-fx, fy], [-fx, -fy]]'
+  plan_cross:
+    op: union
+    plane: xy
+    args:
+      items: '[polyline([[-fx, -fy], [fx, fy]]), polyline([[-fx, fy], [fx, -fy]])]'
+  plan_hinge:
+    op: polyline
+    plane: xy
+    when: operation = "opening"
+    note: 'A triangle from the hinge edge (+y) to the middle of the opposite edge: the sash opens about the hinge.'
+    args:
+      points: '[[-fx, fy], [0, -fy], [fx, fy]]'
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args:
+      at: '[0, hy + 0.06]'
+      value: symbol_code
+      height: '0.0025'
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: kerb
+      material: kerb_material
+      part: Kerb
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: pane
+      material: '"glass"'
+      part: Glazing
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: kerb
+      material: kerb_material
+      part: Kerb
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: pane
+      material: '"glass"'
+      part: Glazing
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: kerb
+      material: kerb_material
+      part: Kerb
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: pane
+      material: '"glass"'
+      part: Glazing
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outer
+      class: projected
+    - geometry: plan_cross
+      class: projected
+    - geometry: plan_hinge
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outer
+      class: projected
+    - geometry: plan_kerb_inside
+      class: projected
+    - geometry: plan_glass
+      class: projected
+    - geometry: plan_cross
+      class: projected
+    - geometry: plan_hinge
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_outer
+      class: projected
+    - geometry: plan_kerb_inside
+      class: projected
+    - geometry: plan_glass
+      class: projected
+    - geometry: plan_cross
+      class: projected
+    - geometry: plan_hinge
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    derive:
+      from: model.{lod}
+      method: project
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+host:
+  is_host: false
+  hosts:
+  - IfcRoof
+  - IfcSlab
+  inputs:
+    top:
+      type: length
+      from: top
+      default: null
+    host_thickness:
+      type: length
+      from: thickness
+      default: 0.0
+  void:
+    geometry: void
+    ifc: this element (IfcRelVoidsElement to the roof it is placed in; not exported by opo-rs yet)
+    note: The outside of the kerb from its foot to its top, and the inside of the kerb down to a little below the underside of the roof, so it cuts every layer. Only an element named as the host is cut.
+  mounting:
+    floor: 'on the roof surface: the kerb stands on it and goes down through the build-up to the deck'
+  insertion:
+    point: '[0, 0, 0]'
+    description: Centre of the rooflight at the roof surface; the kerb goes down from it and up above it.
+handles: []
+ports: []
+materials:
+- timber
+- painted_timber
+- reinforced_concrete
+- steel
+- plastic
+- aluminium
+- glass
+ifc:
+  class: IfcWindow
+  predefinedType: if predefined_type = "USERDEFINED" or predefined_type = "NOTDEFINED" then predefined_type else predefined_type
+  objectType: if predefined_type = "USERDEFINED" then object_type else null
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties:
+    bsi::ifc::prop::OverallWidth: length
+    bsi::ifc::prop::OverallHeight: width
+    bsi::ifc::prop::PartitioningType: '"SINGLE_PANEL"'
+  quantities:
+    Qto_WindowBaseQuantities:
+      values:
+        Width: length
+        Height: width
+        Area: area
+      from_geometry:
+      - Perimeter
+  parameter_pset: OPO_Parameters

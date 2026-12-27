@@ -62,6 +62,7 @@ parameters:
     limits:
       min: 0.0
       max: 0.3
+    description: "Height of the plinth, in metres, from the floor to the underside of the carcase. The doors start at this height."
   scribe_width:
     type: "length"
     default: {value: 0.03, status: "illustrative", note: "Design choice for the scribe filler."}
@@ -70,6 +71,7 @@ parameters:
     limits:
       min: 0.0
       max: 0.1
+    description: "Width of the scribe filler strip at each end of the run, in metres, from the end of the carcase to the wall. The total width is the run width plus two of these. 0 means no filler."
   panel_thickness:
     type: "length"
     default: {value: 0.018, status: "to_verify", note: "Carcase panel thickness: check against maker panel data."}
@@ -90,6 +92,7 @@ parameters:
     option_labels:
       hinged: "Hinged"
       sliding: "Sliding"
+    description: "Type of doors: hinged (one door per module) or sliding (one door per module, overlapping and running on two tracks; needs at least two modules)."
   door_thickness:
     type: "length"
     default: 0.02
@@ -98,6 +101,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.05
+    description: "Thickness of each door, in metres. Doors stand in front of the carcase front line by this amount; sliding doors sit on two tracks one behind the other."
   door_gap:
     type: "length"
     default: 0.003
@@ -106,6 +110,7 @@ parameters:
     limits:
       min: 0.001
       max: 0.02
+    description: "Gap left around each door, in metres. Hinged doors leave half of it at each edge, so neighbouring doors are this far apart. Sliding doors leave half of it at the top and bottom only."
   slide_overlap:
     type: "length"
     default: {value: 0.05, status: "illustrative", note: "Design choice for the overlap of sliding doors."}
@@ -114,6 +119,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.2
+    description: "Overlap of neighbouring sliding doors, in metres, where one door passes in front of the next. Used for sliding doors only."
   interior:
     type: "choice"
     default: "hanging"
@@ -127,6 +133,7 @@ parameters:
       hanging: "Hanging rail and hat shelf"
       shelves: "Shelves"
       mixed: "Alternating hanging and shelves"
+    description: "Fitting of each module: a hanging rail with a hat shelf, fixed shelves, or the two alternating along the run, starting with a hanging module."
   shelf_pitch:
     type: "length"
     default: {value: 0.4, status: "illustrative", note: "Design choice for the shelf spacing."}
@@ -135,6 +142,7 @@ parameters:
     limits:
       min: 0.2
       max: 0.8
+    description: "Spacing between shelves, in metres, measured from the top of the bottom panel upwards. The number of shelves follows from the inner height. Used by the shelves interior."
   rail_height:
     type: "length"
     default: {value: 1.7, status: "illustrative", note: "Design choice for the rail height above the floor."}
@@ -143,24 +151,28 @@ parameters:
     limits:
       min: 1.0
       max: 2.4
+    description: "Height of the hanging rail above the floor, in metres. It is lowered automatically if it would come closer to the top panel than the clearance. Used by the hanging interior."
   carcass_material:
     type: "material"
     default: "timber"
     label: "Carcase and plinth"
     group: "Materials"
     options: "materials"
+    description: "Material of the carcase panels, back, plinth and scribe fillers."
   door_material:
     type: "material"
     default: "painted_timber"
     label: "Doors"
     group: "Materials"
     options: "materials"
+    description: "Material of the doors."
   rail_material:
     type: "material"
     default: "steel"
     label: "Rail"
     group: "Materials"
     options: "materials"
+    description: "Material of the hanging rails."
 values:
   hinged_door_max_width: {value: 1.0, status: illustrative, note: "Widest hinged door before it is heavy and swings wide; an illustrative limit, not a norm value (the check message says so)."}
   carcase_min_height: {value: 0.5, status: illustrative, note: "Least height the carcase keeps above the plinth (the check message says 50 cm); illustrative, not from a norm."}
@@ -171,6 +183,9 @@ values:
   slide_track_gap: {value: 0.005, status: illustrative, note: "Clear gap between the sliding door tracks (rear door offset); illustrative size."}
 rules:
   derived:
+    rail_z:
+      expr: "min(rail_height, height - plinth_height - panel_thickness - rail_clearance)"
+      note: "Height of the rail: the chosen height, but never closer to the top panel than the clearance. The check below still warns when the chosen height is too high."
     width: "modules * module_width"
     total_width: "width + 2 * scribe_width"
     module_xs: "for i in 1..modules return -width / 2 + (i - 0.5) * module_width"
@@ -262,13 +277,13 @@ recipe:
     args:
       items: "hang_xs"
       as: "c"
-      do: "box([c - module_width / 2 + panel_thickness, 0.25, rail_height - rail_half_height], [c + module_width / 2 - panel_thickness, 0.28, rail_height + rail_half_height])"
+      do: "box([c - module_width / 2 + panel_thickness, 0.25, rail_z - rail_half_height], [c + module_width / 2 - panel_thickness, 0.28, rail_z + rail_half_height])"
   hat_shelves:
     op: "for_each"
     args:
       items: "hang_xs"
       as: "c"
-      do: "box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), 0, rail_height + hat_shelf_rise], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - back_thickness, rail_height + hat_shelf_rise + panel_thickness])"
+      do: "box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), 0, rail_z + hat_shelf_rise], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - back_thickness, rail_z + hat_shelf_rise + panel_thickness])"
   shelves:
     op: "for_each"
     args:

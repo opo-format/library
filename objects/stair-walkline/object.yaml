@@ -1,6 +1,6 @@
 id: "stair-walkline"
 name: "Stair on a walkline"
-version: "0.2.0"
+version: "0.2.3"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-04"
@@ -307,6 +307,24 @@ parameters:
       min: 0
       max: 0.6
     description: "Vertical depth of the slab under the inner corner of the first step, where the first flight meets the lower floor. 0 keeps the waist thickness."
+  headroom:
+    type: "length"
+    default: 2.0
+    label: "Headroom"
+    group: "Slab opening"
+    limits:
+      min: 1.8
+      max: 2.5
+    description: "Clear height above the steps that the opening in the floor above must give (proposal 0068). 2.0 m is a design value, to_verify against the headroom of the rule set in force (a rule set value replaces it)."
+  floor_thickness:
+    type: "length"
+    default: 0.2
+    label: "Floor thickness above"
+    group: "Slab opening"
+    limits:
+      min: 0.05
+      max: 0.6
+    description: "Thickness of the floor the stair arrives at, with its finish, used only to find where the opening in that floor starts (proposal 0068). 0.2 m is illustrative, to_verify."
   structure:
     type: "choice"
     default: "waist"
@@ -918,6 +936,12 @@ rules:
     winder_tips_free:
       expr: "flatten(for ti in 1..count(winder_tips) return if sum(for k in winder_part_tip return if k = ti then 1 else 0) = 0 then [winder_tips[ti]] else [])"
       note: "The corner pieces that are not part of a step's own loft."
+    z_line:
+      expr: "total_rise - floor_thickness - headroom"
+      note: "Height of the line below which the steps are under the floor above: a tread whose top is above it needs the opening (proposal 0068)."
+    so_gap:
+      expr: "0.3"
+      note: "Strips of slab narrower than this between parts of the stair are opened too (the well between flights). 0.3 m is a value to verify."
     j_cut: "floor(view.cut_height / riser)"
     cut_cands: "flatten(for s in treads_xy return if s.n <= j_cut and count(index_of(winder_ns, s.n)) = 0 then [s.n] else [])"
     cut_n:
@@ -932,12 +956,12 @@ rules:
     sk_0: "flatten(for k in 1..count(rail_path_left) return if rg_0[k] > 0.000001 then [k] else [])"
     nb_0: "if count(sk_0) = 0 then count(rail_path_left) else sk_0[1] - 1"
     rs_0: "concatenate(for k in flatten(for k in 1..nb_0 return if k = 1 or abs(rail_path_left[k][1] - rail_path_left[k - 1][1]) + abs(rail_path_left[k][2] - rail_path_left[k - 1][2]) > 0.000001 then [k] else []) return [rail_path_left[k][1], rail_path_left[k][2]], if nb_0 >= 1 and nb_0 < count(rail_path_left) and rg_0[nb_0] < -0.000001 then [[rail_path_left[nb_0][1] - rg_0[nb_0] / (rg_0[nb_0 + 1] - rg_0[nb_0]) * (rail_path_left[nb_0 + 1][1] - rail_path_left[nb_0][1]), rail_path_left[nb_0][2] - rg_0[nb_0] / (rg_0[nb_0 + 1] - rg_0[nb_0]) * (rail_path_left[nb_0 + 1][2] - rail_path_left[nb_0][2])]] else [])"
-    rd_0: "concatenate(if nb_0 >= 1 and nb_0 < count(rail_path_left) then (if rg_0[nb_0] < -0.000001 then [[rail_path_left[nb_0][1] - rg_0[nb_0] / (rg_0[nb_0 + 1] - rg_0[nb_0]) * (rail_path_left[nb_0 + 1][1] - rail_path_left[nb_0][1]), rail_path_left[nb_0][2] - rg_0[nb_0] / (rg_0[nb_0 + 1] - rg_0[nb_0]) * (rail_path_left[nb_0 + 1][2] - rail_path_left[nb_0][2])]] else [[rail_path_left[nb_0][1], rail_path_left[nb_0][2]]]) else [], for k in nb_0 + 1..count(rail_path_left) return [rail_path_left[k][1], rail_path_left[k][2]])"
+    rd_0: "concatenate(if nb_0 >= 1 and nb_0 < count(rail_path_left) then (if rg_0[nb_0] < -0.000001 then [[rail_path_left[nb_0][1] - rg_0[nb_0] / (rg_0[nb_0 + 1] - rg_0[nb_0]) * (rail_path_left[nb_0 + 1][1] - rail_path_left[nb_0][1]), rail_path_left[nb_0][2] - rg_0[nb_0] / (rg_0[nb_0 + 1] - rg_0[nb_0]) * (rail_path_left[nb_0 + 1][2] - rail_path_left[nb_0][2])]] else [[rail_path_left[nb_0][1], rail_path_left[nb_0][2]]]) else [], if nb_0 < count(rail_path_left) then (for k in nb_0 + 1..count(rail_path_left) return [rail_path_left[k][1], rail_path_left[k][2]]) else [])"
     rg_1: "for q in rail_path_right return if count(cut_ix) = 0 then 1 else (q[1] - treads_xy[cut_ix[1]].poly[3][1]) * sd[1][1] + (q[2] - treads_xy[cut_ix[1]].poly[3][2]) * sd[1][2]"
     sk_1: "flatten(for k in 1..count(rail_path_right) return if rg_1[k] > 0.000001 then [k] else [])"
     nb_1: "if count(sk_1) = 0 then count(rail_path_right) else sk_1[1] - 1"
     rs_1: "concatenate(for k in flatten(for k in 1..nb_1 return if k = 1 or abs(rail_path_right[k][1] - rail_path_right[k - 1][1]) + abs(rail_path_right[k][2] - rail_path_right[k - 1][2]) > 0.000001 then [k] else []) return [rail_path_right[k][1], rail_path_right[k][2]], if nb_1 >= 1 and nb_1 < count(rail_path_right) and rg_1[nb_1] < -0.000001 then [[rail_path_right[nb_1][1] - rg_1[nb_1] / (rg_1[nb_1 + 1] - rg_1[nb_1]) * (rail_path_right[nb_1 + 1][1] - rail_path_right[nb_1][1]), rail_path_right[nb_1][2] - rg_1[nb_1] / (rg_1[nb_1 + 1] - rg_1[nb_1]) * (rail_path_right[nb_1 + 1][2] - rail_path_right[nb_1][2])]] else [])"
-    rd_1: "concatenate(if nb_1 >= 1 and nb_1 < count(rail_path_right) then (if rg_1[nb_1] < -0.000001 then [[rail_path_right[nb_1][1] - rg_1[nb_1] / (rg_1[nb_1 + 1] - rg_1[nb_1]) * (rail_path_right[nb_1 + 1][1] - rail_path_right[nb_1][1]), rail_path_right[nb_1][2] - rg_1[nb_1] / (rg_1[nb_1 + 1] - rg_1[nb_1]) * (rail_path_right[nb_1 + 1][2] - rail_path_right[nb_1][2])]] else [[rail_path_right[nb_1][1], rail_path_right[nb_1][2]]]) else [], for k in nb_1 + 1..count(rail_path_right) return [rail_path_right[k][1], rail_path_right[k][2]])"
+    rd_1: "concatenate(if nb_1 >= 1 and nb_1 < count(rail_path_right) then (if rg_1[nb_1] < -0.000001 then [[rail_path_right[nb_1][1] - rg_1[nb_1] / (rg_1[nb_1 + 1] - rg_1[nb_1]) * (rail_path_right[nb_1 + 1][1] - rail_path_right[nb_1][1]), rail_path_right[nb_1][2] - rg_1[nb_1] / (rg_1[nb_1 + 1] - rg_1[nb_1]) * (rail_path_right[nb_1 + 1][2] - rail_path_right[nb_1][2])]] else [[rail_path_right[nb_1][1], rail_path_right[nb_1][2]]]) else [], if nb_1 < count(rail_path_right) then (for k in nb_1 + 1..count(rail_path_right) return [rail_path_right[k][1], rail_path_right[k][2]]) else [])"
     landing_rail_right:
       expr: "flatten(for c in cidx return if ckind[c] = \"landing\" and cu[c] = 1 and (not(csharp[c]) or carc[c]) then [{x: if carc[c] then arc_c[c][1] + (if cleft[c] then (landing_inner_radius + left_width + right_width) - 0.05 else landing_inner_radius + 0.05) * (-b_sg[c] * sn[c][1]) else walkline[c + 1][1] + cbis[c][1] * -(right_width - 0.05), y: if carc[c] then arc_c[c][2] + (if cleft[c] then (landing_inner_radius + left_width + right_width) - 0.05 else landing_inner_radius + 0.05) * (-b_sg[c] * sn[c][2]) else walkline[c + 1][2] + cbis[c][2] * -(right_width - 0.05), fx: walkline[c + 1][1] - cx[c] * sd[c][1] + sn[c][1] * -(right_width - 0.05), fy: walkline[c + 1][2] - cx[c] * sd[c][2] + sn[c][2] * -(right_width - 0.05), z: (cbase[c] + 1) * riser}] else [])"
       note: "The landings the right handrail passes over: the corner point of the rail, the point where the landing starts on the rail line and the height of the landing, so posts and balusters on the landing stand on it and not on the tread below."
@@ -1046,6 +1070,10 @@ rules:
       expr: "nc = 0 or min(for c in cidx return if clink[c] and carc[c] != carc[c + 1] then 0 else 1) = 1"
       severity: "error"
       message: "The two corners of a half landing must both have curved edges (equal widths): set the landing edges to straight, or make the widths equal."
+    riser_clash:
+      expr: "riser <= 0.25"
+      severity: "warning"
+      message: "A riser above 0.25 m is a very steep stair; its railing may clash with the stair (found by testing, not a norm value)."
     riser_range:
       expr: "rules.stairs = null or (riser >= rules.stairs.riser_min and riser <= rules.stairs.riser_max)"
       severity: "warning"
@@ -1090,6 +1118,31 @@ rules:
         height_min: "length"
         height_max: "length"
 recipe:
+  slab_opening_pieces:
+    when: "flights_ok"
+    op: "union"
+    plane: "xy"
+    args:
+      items: "for s in treads_xy return if s.z > z_line then (if count(index_of(arc_ns, s.n)) > 0 then region(arc_list[index_of(arc_ns, s.n)[1]]) else polygon(s.poly)) else null"
+    note: "Every tread whose top is above the headroom line, as it is in plan (curved landings as true arcs), joined (proposal 0068)."
+  slab_opening_grown:
+    when: "flights_ok"
+    op: "offset"
+    plane: "xy"
+    args:
+      shape: "slab_opening_pieces"
+      distance: "if count(arc_ns) > 0 then 0 else so_gap / 2"
+      join: "\"mitre\""
+    note: "The pieces grown by half the narrowest strip of slab that may stay between them, so the well between flights closes."
+  slab_opening_upper:
+    when: "flights_ok"
+    op: "offset"
+    plane: "xy"
+    args:
+      shape: "slab_opening_grown"
+      distance: "if count(arc_ns) > 0 then 0 else -so_gap / 2"
+      join: "\"mitre\""
+    note: "The plan area the stair needs in the floor above (proposal 0068): the treads above the headroom line, the landings and winders and the well between the flights, out to the arrival edge. Square corners, true arcs on curved landings; a clearance is added by the application."
   steps:
     op: "for_each"
     plane: "xy"
@@ -1570,7 +1623,8 @@ host:
   is_host: false
   level: "Base on a storey, top at the next storey (or a set rise)."
   slab_opening:
-    note: "The application cuts the upper slab over the run plus headroom; the stairs rule set headroom value is the target."
+    upper: "slab_opening_upper"
+    note: "The outline of the opening in the floor above: the treads above the headroom line, the landings and winders and the well between the flights (geometry slab_opening_upper, proposal 0068). The application adds its clearance."
   nested:
     objects:
       - "opo-format.org/library/objects/railing-guard"

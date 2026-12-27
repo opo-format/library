@@ -1,0 +1,374 @@
+id: "railing-guard-arc"
+name: "Railing / guard along an arc"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+catalogue_id: "O-31"
+description: "Guard along a level path of lines and arcs (a curved balcony edge or landing): round or square posts at both ends, at every place where a line meets an arc and evenly between, one exact round top rail swept along the true lines and arcs, and round or square balusters. The clear gap between balusters is kept at the outer face of the curve, where it is widest. Level paths only. For a sloping path or a stair use railing-guard, which has more settings; the settings the two share have the same names, units and defaults."
+tags:
+  - "railing"
+  - "guard"
+  - "balustrade"
+  - "curved"
+template: "IfcRailing"
+references:
+  - ref: "ifc-4.3-add2-ifcrailing"
+    role: "IFC parameters"
+    used: "Class, predefined types, Pset_RailingCommon (Height, Diameter, IsExternal)."
+sheet:
+  scope: "Guard along a level path of lines and arcs: posts, one exact top rail, balusters with the gap kept at the outer side of the curve."
+  ifc: "IfcRailing · GUARDRAIL / BALUSTRADE · `Pset_RailingCommon` (Height, Diameter, IsExternal)"
+  based_on: "railing-guard (straight paths); proposal 0015 (exact sweeps along arcs)."
+  inputs: "Slot `path`: lines and arcs at one height (a list of points also works)."
+  parameters: "`height` · `post_spacing` (largest bay between posts) · `clear_gap` (largest opening between balusters, at the outer face of the curve) · sizes and shapes of posts, rail and balusters."
+  rules: "Path level, lines and arcs only (no splines) · every opening at the outer face no wider than `clear_gap`."
+  lod: "3D: posts, one swept top rail, balusters. Plan: cut or projected from the 3D."
+parameters:
+  predefined_type:
+    type: "choice"
+    default: "GUARDRAIL"
+    label: "Predefined type"
+    group: "IFC"
+    options:
+      - "GUARDRAIL"
+      - "BALUSTRADE"
+      - "FENCE"
+      - "HANDRAIL"
+    description: "Kind of railing recorded in the IFC data. It does not change the geometry."
+  height:
+    type: "length"
+    default: 1.0
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.6
+      max: 2.5
+    description: "Top of the top rail above the path. Illustrative default."
+  clear_gap:
+    type: "length"
+    default: 0.1
+    label: "Largest opening"
+    group: "Infill"
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Largest clear opening between two balusters, measured at the outer face of the curve (the side away from the centre of each arc), where it is widest. Illustrative default (100 mm, as in railing-guard); check the rule set that applies."
+  bottom_gap:
+    type: "length"
+    default: 0.05
+    label: "Gap under the infill"
+    group: "Infill"
+    limits:
+      min: 0.0
+      max: 0.2
+    description: "Space between the path and the foot of the balusters."
+  post_spacing:
+    type: "length"
+    default: 1.2
+    label: "Largest bay between posts"
+    group: "Posts"
+    limits:
+      min: 0.3
+      max: 3.0
+    description: "Posts stand at both ends and at every place where a line meets an arc; each piece of the path gets as few equal bays as keep them no longer than this, measured along the path."
+  post_shape:
+    type: "choice"
+    default: "square"
+    label: "Post shape"
+    group: "Posts"
+    options:
+      - "square"
+      - "round"
+    description: "Square posts are turned to stand square to the path."
+  post_size:
+    type: "length"
+    default: 0.05
+    label: "Post size"
+    group: "Posts"
+    limits:
+      min: 0.02
+      max: 0.15
+    description: "Side of a square post or diameter of a round one. Illustrative default."
+  top_rail_diameter:
+    type: "length"
+    default: 0.05
+    label: "Top rail diameter"
+    group: "Rail"
+    limits:
+      min: 0.02
+      max: 0.1
+    description: "Diameter of the round top rail, which sits on the posts with its top at the height."
+  infill_shape:
+    type: "choice"
+    default: "round"
+    label: "Baluster shape"
+    group: "Infill"
+    options:
+      - "round"
+      - "square"
+    description: "Round or square balusters; square ones are turned square to the path."
+  infill_diameter:
+    type: "length"
+    default: 0.016
+    label: "Baluster size"
+    group: "Infill"
+    limits:
+      min: 0.008
+      max: 0.05
+    description: "Diameter or side of a baluster. Illustrative default."
+  with_infill:
+    type: "boolean"
+    default: true
+    label: "Balusters"
+    group: "Infill"
+    description: "Off leaves posts and top rail only."
+  is_external:
+    type: "boolean"
+    default: false
+    label: "External"
+    group: "IFC"
+    description: "Recorded in Pset_RailingCommon.IsExternal."
+  material:
+    type: "material"
+    default: "steel"
+    label: "Material"
+    group: "Material"
+    description: "Material of posts, rail and balusters."
+slots:
+  path:
+    type: "curve3"
+    default:
+      start: [0.0, 0.0, 0.0]
+      segments:
+        - line:
+            to: [2.0, 0.0, 0.0]
+        - arc:
+            through: [3.4142135623730951, 0.5857864376269049, 0.0]
+            to: [4.0, 2.0, 0.0]
+    rules:
+      open: true
+      min_segment_length: 0.05
+    description: "Path of the guard: lines and arcs at one height, or a list of points. The top of the balusters and the foot of the posts follow it."
+rules:
+  derived:
+    path_c:
+      expr: "if path[1][1] != null then {start: path[1], segments: for k in 2..count(path) return {line: {to: path[k]}}} else path"
+      note: "The path as a curve of lines and arcs (a list of points becomes lines)."
+    segs: "path_c.segments"
+    n_seg: "count(segs)"
+    z0: "path_c.start[3]"
+    ends:
+      expr: "for s in segs return if s.line != null then s.line.to else if s.arc != null then s.arc.to else [0, 0, 0]"
+      note: "The end point of each piece."
+    starts: "concatenate([path_c.start], sublist(ends, 1, n_seg - 1))"
+    seg_c: "for k in 1..n_seg return {start: starts[k], segments: [segs[k]]}"
+    seg_len: "for c in seg_c return length(c)"
+    seg_off: "for k in 1..n_seg return sum(concatenate([0], sublist(seg_len, 1, k - 1)))"
+    total_len: "sum(seg_len)"
+    seg_mid: "for k in 1..n_seg return point_at(seg_c[k], seg_len[k] / 2)"
+    seg_area2:
+      expr: "for k in 1..n_seg return abs((seg_mid[k][1] - starts[k][1]) * (ends[k][2] - starts[k][2]) - (seg_mid[k][2] - starts[k][2]) * (ends[k][1] - starts[k][1]))"
+      note: "Twice the area of the triangle start, middle, end of each piece: zero for a line."
+    seg_curv:
+      expr: "for k in 1..n_seg return if seg_area2[k] < 0.000000001 then 0 else 2 * seg_area2[k] / (sqrt((seg_mid[k][1] - starts[k][1]) ** 2 + (seg_mid[k][2] - starts[k][2]) ** 2) * sqrt((ends[k][1] - seg_mid[k][1]) ** 2 + (ends[k][2] - seg_mid[k][2]) ** 2) * sqrt((ends[k][1] - starts[k][1]) ** 2 + (ends[k][2] - starts[k][2]) ** 2))"
+      note: "Curvature (1 over the radius) of each piece, from three points of it; zero for a line."
+    seg_bays: "for k in 1..n_seg return count_by_spacing(seg_c[k], post_spacing)"
+    seg_bay_len: "for k in 1..n_seg return seg_len[k] / seg_bays[k]"
+    seg_out: "for k in 1..n_seg return 1 + seg_curv[k] * infill_diameter / 2"
+    seg_intervals:
+      expr: "for k in 1..n_seg return max(1, ceiling(seg_bay_len[k] * seg_out[k] / (clear_gap + infill_diameter) - 0.000001))"
+      note: "Equal intervals in a bay so that the opening at the outer face is no wider than the largest opening."
+    gap_outer:
+      expr: "max(for k in 1..n_seg return seg_bay_len[k] / seg_intervals[k] * seg_out[k] - infill_diameter)"
+      note: "Widest clear opening between balusters, at the outer face of the curve."
+    post_s:
+      expr: "concatenate(flatten(for k in 1..n_seg return for j in 1..seg_bays[k] return seg_off[k] + (j - 1) * seg_bay_len[k]), [total_len])"
+      note: "Lengths along the path where posts stand."
+    post_recs:
+      expr: "for s in post_s return {x: point_at(path_c, s)[1], y: point_at(path_c, s)[2], a: atan2(point_at(path_c, min(total_len, s + 0.005))[2] - point_at(path_c, max(0, s - 0.005))[2], point_at(path_c, min(total_len, s + 0.005))[1] - point_at(path_c, max(0, s - 0.005))[1])}"
+      note: "Position and direction of the path at each post."
+    bal_s:
+      expr: "if not(with_infill) then [] else flatten(for k in 1..n_seg return flatten(for j in 1..seg_bays[k] return for i in 1..seg_intervals[k] - 1 return seg_off[k] + (j - 1) * seg_bay_len[k] + i * seg_bay_len[k] / seg_intervals[k]))"
+      note: "Lengths along the path where balusters stand."
+    bal_recs:
+      expr: "for s in bal_s return {x: point_at(path_c, s)[1], y: point_at(path_c, s)[2], a: atan2(point_at(path_c, min(total_len, s + 0.005))[2] - point_at(path_c, max(0, s - 0.005))[2], point_at(path_c, min(total_len, s + 0.005))[1] - point_at(path_c, max(0, s - 0.005))[1])}"
+      note: "Position and direction of the path at each baluster."
+    rail_z: "z0 + height - top_rail_diameter / 2"
+    rail_path:
+      expr: "{start: [path_c.start[1], path_c.start[2], rail_z], segments: for s in segs return if s.line != null then {line: {to: [s.line.to[1], s.line.to[2], rail_z]}} else {arc: {through: [s.arc.through[1], s.arc.through[2], rail_z], to: [s.arc.to[1], s.arc.to[2], rail_z]}}}"
+      note: "The axis of the top rail: the path lifted so the top of the rail is at the height."
+    path_length: "total_len"
+  checks:
+    path_points:
+      expr: "n_seg >= 1"
+      severity: "error"
+      message: "The path needs at least one piece."
+    no_splines:
+      expr: "sum(for s in segs return if s.line = null and s.arc = null then 1 else 0) = 0"
+      severity: "error"
+      message: "Only lines and arcs are supported (no splines)."
+    path_level:
+      expr: "sum(for k in 1..n_seg return if abs(ends[k][3] - z0) > 0.0001 then 1 else if segs[k].arc != null and abs(segs[k].arc.through[3] - z0) > 0.0001 then 1 else 0) = 0"
+      severity: "error"
+      message: "The path must be level (all points at one height)."
+    gap_max:
+      expr: "gap_outer <= clear_gap + 0.0001"
+      severity: "warning"
+      message: "An opening between balusters at the outer face is wider than the largest opening."
+    infill_room:
+      expr: "height - top_rail_diameter - bottom_gap > 0"
+      severity: "error"
+      message: "The gap under the infill and the rail leave no room for balusters."
+recipe:
+  post_bodies:
+    op: "for_each"
+    args:
+      items: "post_recs"
+      as: "q"
+      do: "if post_shape = \"round\" then extrude(move(circle([0, 0], post_size / 2), [q.x, q.y]), z0, z0 + height - top_rail_diameter) else extrude(move(rotate(rectangle([-post_size / 2, -post_size / 2], [post_size / 2, post_size / 2]), [0, 0], q.a), [q.x, q.y]), z0, z0 + height - top_rail_diameter)"
+    note: "A post at each place, square to the path, from the path up to the underside of the rail."
+  rail_profile:
+    op: "circle"
+    plane: "profile"
+    args:
+      center: "[0, 0]"
+      radius: "top_rail_diameter / 2"
+  top_rail:
+    op: "sweep"
+    args:
+      profile: "rail_profile"
+      path: "rail_path"
+    note: "The top rail: one exact sweep of a circle along the true lines and arcs."
+  balusters:
+    op: "for_each"
+    when: "with_infill"
+    args:
+      items: "bal_recs"
+      as: "q"
+      do: "if infill_shape = \"round\" then extrude(move(circle([0, 0], infill_diameter / 2), [q.x, q.y]), z0 + bottom_gap, z0 + height - top_rail_diameter) else extrude(move(rotate(rectangle([-infill_diameter / 2, -infill_diameter / 2], [infill_diameter / 2, infill_diameter / 2]), [0, 0], q.a), [q.x, q.y]), z0 + bottom_gap, z0 + height - top_rail_diameter)"
+    note: "A baluster at each place along the path."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "top_rail"
+        material: "material"
+      - geometry: "post_bodies"
+        material: "material"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "post_bodies"
+        material: "material"
+        part: "Posts"
+      - geometry: "top_rail"
+        material: "material"
+        part: "Top rail"
+      - geometry: "balusters"
+        material: "material"
+        part: "Infill"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "post_bodies"
+        material: "material"
+        part: "Posts"
+      - geometry: "top_rail"
+        material: "material"
+        part: "Top rail"
+      - geometry: "balusters"
+        material: "material"
+        part: "Infill"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "cut"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "cut_or_project"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "cut_or_project"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+host:
+  is_host: false
+  level: "Path z relative to the storey."
+handles:
+  - parameter: "height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[path_c.start[1], path_c.start[2], z0 + height]"
+    axis: "z"
+materials:
+  - "steel"
+ifc:
+  class: "IfcRailing"
+  predefinedType: "predefined_type"
+  properties:
+    Pset_RailingCommon.Height: "height"
+    Pset_RailingCommon.Diameter: "top_rail_diameter"
+    Pset_RailingCommon.IsExternal: "is_external"
+  quantities:
+    Qto_RailingBaseQuantities:
+      values:
+        Length: "path_length"
+  parameter_pset: "OPO_Parameters"

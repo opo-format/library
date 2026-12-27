@@ -1,0 +1,524 @@
+id: kitchen-range
+name: "Commercial range"
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: F-33
+description: "Commercial range for a professional kitchen: a stainless steel body on feet with a hob on top, a control strip with knobs, and an oven, a closed cabinet or an open shelf below. The hob is one of gas burners with pan supports, induction zones, a griddle plate or a solid radiant top, with one to eight burners or zones; the fuel is gas or electric (an induction hob is always electric); a gas range has a gas port and every range an electrical port at the back. It stands free or with its back on a wall face. The plan shows the outline, the hob rings, the oven door and the work clearance in front. All sizes and clearances are illustrative design values, not maker or norm values; none is cited, so every size is to_verify. Product bindings provide real models."
+tags:
+- kitchen
+- commercial
+- range
+- cooker
+- appliance
+template: IfcElectricAppliance
+sheet:
+  scope: "Commercial range: body on feet, hob (gas burners, induction, griddle, solid top) with a chosen number of burners or zones, control strip with knobs, oven, cabinet or open base, back riser, gas and electrical ports, work clearance in the plan."
+  not_in_scope:
+  - "flue, extraction hood and fire suppression (the extraction hood object and the fire objects)"
+  - "gas supply pipe and valves (pipe objects) and the electrical circuit"
+  - "oven interior, grill, salamander and fryer (separate kinds, later)"
+  - "maker catalogue sizes and the EN 203 and EN 60335 requirements (to_verify: none cited)"
+  - "clearances to combustible walls (project and maker values)"
+  ifc: "IfcElectricAppliance · ELECTRICCOOKER (electric), USERDEFINED GAS_RANGE (gas)"
+  based_on: "— · IFC 4.3 IfcElectricApplianceTypeEnum · generic geometry (illustrative)."
+  inputs: "Insertion point at the middle of the back edge at floor level; rotation. The front faces +y. Against a wall, on the wall axis with the back on the wall face."
+  parameters: "`fuel` gas | electric · `hob` gas_burners | induction | griddle | solid_top · `zones` · `base` oven | cabinet | open · `width`, `depth`, `height`, `foot_height`, `backriser_height` · `placement` free | against_wall · `clearance_front` · connection sizes · materials."
+  rules: "Zones fit the top (error) · feet leave room for the doors (error) · ceiling (warning)."
+  sizes: "Illustrative 0.9 × 0.8 m, cooking surface 0.9 m; all to_verify against maker data."
+  lod: "Plan: outline (low), plus hob rings, oven door, clearance and code (medium), plus burner centres (high) · model: envelope (low), body, hob and doors (medium), plus feet, knobs, grates and handles (high)."
+parameters:
+  fuel:
+    type: choice
+    default: gas
+    label: "Fuel"
+    group: Type
+    options:
+    - gas
+    - electric
+    option_labels: {gas: "Gas", electric: "Electric"}
+    description: "Gas gives a gas connection port at the back (not with an induction hob); every range has an electrical port (controls, ignition, fans)."
+  hob:
+    type: choice
+    default: gas_burners
+    label: "Hob"
+    group: Hob
+    options:
+    - gas_burners
+    - induction
+    - griddle
+    - solid_top
+    option_labels: {gas_burners: "Gas burners with pan supports", induction: "Induction zones", griddle: "Griddle plate", solid_top: "Solid top (radiant plate)"}
+    description: "Gas burners work with either fuel for drawing; an induction hob is always electric and has no gas port."
+  zones:
+    type: integer
+    default: 4
+    label: "Burners or zones"
+    group: Hob
+    visible: "hob != \"griddle\""
+    limits: {min: 1, max: 8}
+    description: "Number of burners, zones or rings. Up to three sit in one row, more in two rows."
+  base:
+    type: choice
+    default: oven
+    label: "Base"
+    group: Base
+    options:
+    - oven
+    - cabinet
+    - open
+    option_labels: {oven: "Oven with a drop-down door", cabinet: "Closed cabinet with two doors", open: "Open shelf below"}
+    description: "What is below the hob."
+  width:
+    type: length
+    default: {value: 0.9, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Width"
+    group: Size
+    limits: {min: 0.4, max: 2}
+    description: "Overall width of the body."
+  depth:
+    type: length
+    default: {value: 0.8, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Depth (back to front of the body)"
+    group: Size
+    limits: {min: 0.5, max: 1.2}
+    description: "Excludes the door, the handle and the knobs."
+  height:
+    type: length
+    default: {value: 0.9, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Height of the cooking surface"
+    group: Size
+    limits: {min: 0.7, max: 1.1}
+    description: "Top of the hob plate above the floor, feet included."
+  foot_height:
+    type: length
+    default: {value: 0.1, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Foot height"
+    group: Size
+    limits: {min: 0, max: 0.3}
+    description: "Height of the feet, from the floor to the underside of the body."
+  backriser_height:
+    type: length
+    default: {value: 0.2, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Back riser height"
+    group: Size
+    limits: {min: 0, max: 0.6}
+    description: "Upstand at the back above the hob. 0 for none."
+  placement:
+    type: choice
+    default: free
+    label: "Placement"
+    group: Placement
+    options:
+    - free
+    - against_wall
+    option_labels: {free: "Free-standing", against_wall: "Back on a wall face"}
+    description: "Against a wall, the back of the range sits on the face of the host wall."
+  clearance_front:
+    type: length
+    default: {value: 0.9, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Work clearance, front"
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: "Plan annotation only: the zone in front of the range. Project value."
+  symbol_code: {type: text, default: "R", label: "Plan symbol code", group: Drawing}
+  gas_size:
+    type: length
+    default: {value: 0.025, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Gas connection size"
+    group: Connections
+    limits: {min: 0.01, max: 0.1}
+  cable_size:
+    type: length
+    default: {value: 0.03, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Cable connection size"
+    group: Connections
+    limits: {min: 0.005, max: 0.2}
+  body_material: {type: material, default: stainless_steel, label: "Body and doors", group: Materials, options: materials}
+  hob_material: {type: material, default: steel, label: "Hob, burners and grates", group: Materials, options: materials}
+  induction_material: {type: material, default: glass, label: "Induction zones", group: Materials, options: materials}
+values:
+  plate_t: {value: 0.03, status: illustrative, note: "Thickness of the hob plate as drawn; drawing size."}
+  ctrl_h: {value: 0.12, status: illustrative, note: "Height of the control strip below the hob plate as drawn; drawing size."}
+  ctrl_proud: {value: 0.04, status: illustrative, note: "Projection of the control strip in front of the body as drawn; drawing size."}
+  door_t: {value: 0.02, status: illustrative, note: "Thickness of a door in front of the body as drawn; drawing size."}
+  foot_size: {value: 0.05, status: illustrative, note: "Side of a square foot as drawn; drawing size."}
+  knob_r: {value: 0.02, status: illustrative, note: "Radius of a control knob as drawn; drawing size."}
+  knob_len: {value: 0.03, status: illustrative, note: "Length of a control knob in front of the strip as drawn; drawing size."}
+  handle_r: {value: 0.012, status: illustrative, note: "Radius of the handle bar as drawn; drawing size."}
+  handle_off: {value: 0.05, status: illustrative, note: "Distance of the handle bar in front of a door as drawn; drawing size."}
+  shelf_t: {value: 0.02, status: illustrative, note: "Thickness of the shelf of the open base as drawn; drawing size."}
+  side_t: {value: 0.03, status: illustrative, note: "Thickness of the sides of the open base as drawn; drawing size."}
+  text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code in the plan; drawing size."}
+rules:
+  derived:
+    fy:
+      expr: "if placement = \"against_wall\" then host.face_front else 0"
+      note: "Back of the range; on the wall face when placed against a wall."
+    top: "height"
+    body_z0: "foot_height"
+    plate_z0: "height - plate_t"
+    body_z1: "plate_z0 - ctrl_h"
+    fyf:
+      expr: "fy + depth"
+      note: "Front of the body."
+    is_gas:
+      expr: "fuel = \"gas\" and hob != \"induction\""
+      note: "An induction hob is always electric: no gas port."
+    is_griddle: "hob = \"griddle\""
+    has_zones: "not(is_griddle)"
+    rows: "if zones <= 3 then 1 else 2"
+    cols: "ceiling(zones / rows)"
+    zr:
+      expr: "min(0.09, min(0.4 * width / cols, 0.22 * depth))"
+      note: "Radius of a zone ring, drawn."
+    zone_list:
+      expr: "if is_griddle then [] else (for i in 1..zones return {x: (modulo(i - 1, cols) + 0.5) * width / cols - width / 2, y: if rows = 1 then fy + depth * 0.5 else fy + depth * (0.3 + 0.4 * floor((i - 1) / cols))})"
+      note: "Zone centres, row by row from the back."
+    knobs: "if is_griddle then 2 else zones"
+    knob_list: "for i in 1..knobs return {x: (i - (knobs + 1) / 2) * (width - 0.2) / knobs}"
+    knob_z: "body_z1 + ctrl_h / 2"
+    door_z0: "body_z0 + 0.04"
+    door_z1: "body_z1 - 0.02"
+    handle_z: "door_z1 - 0.06"
+    port_y: "fy"
+  checks:
+    zones_fit:
+      expr: "is_griddle or (2 * zr * cols <= width and 2 * zr * rows <= depth)"
+      severity: error
+      message: "The zones do not fit the top."
+    feet_below_body:
+      expr: "foot_height + plate_t + ctrl_h + 0.2 < height"
+      severity: error
+      message: "The feet and the body leave no room for the doors."
+    under_ceiling:
+      expr: "height + backriser_height < level.height"
+      severity: warning
+      message: "The range reaches the ceiling."
+  rulesets: {}
+recipe:
+  body_solid:
+    op: box
+    when: "base != \"open\""
+    args: {min: "[-width / 2, fy, body_z0]", max: "[width / 2, fyf, body_z1]"}
+  open_box:
+    op: box
+    when: "base = \"open\""
+    args: {min: "[-width / 2, fy, body_z0]", max: "[width / 2, fyf, body_z1]"}
+  cavity:
+    op: box
+    when: "base = \"open\""
+    args: {min: "[-width / 2 + side_t, fy + 0.02, body_z0 + 0.03]", max: "[width / 2 - side_t, fyf + 0.01, body_z1 - 0.03]"}
+  body_open:
+    op: difference
+    when: "base = \"open\""
+    args: {a: "[open_box]", b: "[cavity]"}
+  shelf:
+    op: box
+    when: "base = \"open\""
+    args: {min: "[-width / 2 + side_t, fy + 0.02, body_z0 + 0.03 + (body_z1 - body_z0 - 0.06) * 0.4]", max: "[width / 2 - side_t, fyf, body_z0 + 0.03 + (body_z1 - body_z0 - 0.06) * 0.4 + shelf_t]"}
+  plate:
+    op: box
+    args: {min: "[-width / 2, fy, plate_z0]", max: "[width / 2, fyf, height]"}
+  strip:
+    op: box
+    args: {min: "[-width / 2, fy, body_z1]", max: "[width / 2, fyf + ctrl_proud, plate_z0]"}
+  feet:
+    op: for_each
+    when: "foot_height > 0"
+    args: {items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]", as: "c", do: "box([if c[1] < 0 then -width / 2 + 0.02 else width / 2 - 0.02 - foot_size, if c[2] < 0 then fy + 0.02 else fyf - 0.02 - foot_size, 0], [if c[1] < 0 then -width / 2 + 0.02 + foot_size else width / 2 - 0.02, if c[2] < 0 then fy + 0.02 + foot_size else fyf - 0.02, foot_height])"}
+  riser:
+    op: box
+    when: "backriser_height > 0"
+    args: {min: "[-width / 2, fy, height]", max: "[width / 2, fy + 0.06, height + backriser_height]"}
+  knobs_all:
+    op: for_each
+    args: {items: "knob_list", as: "k", do: "cylinder([k.x, fyf + ctrl_proud, knob_z], [k.x, fyf + ctrl_proud + knob_len, knob_z], knob_r)"}
+  oven_door:
+    op: box
+    when: "base = \"oven\""
+    args: {min: "[-width / 2 + 0.03, fyf, door_z0]", max: "[width / 2 - 0.03, fyf + door_t, door_z1]"}
+  oven_handle_bar:
+    op: cylinder
+    when: "base = \"oven\""
+    args: {start: "[-width / 2 + 0.1, fyf + door_t + handle_off, handle_z]", end: "[width / 2 - 0.1, fyf + door_t + handle_off, handle_z]", radius: "handle_r"}
+  oven_handle_stubs:
+    op: for_each
+    when: "base = \"oven\""
+    args: {items: "[-1, 1]", as: "s", do: "cylinder([s * (width / 2 - 0.1), fyf + door_t, handle_z], [s * (width / 2 - 0.1), fyf + door_t + handle_off - handle_r, handle_z], handle_r * 0.8)"}
+  cab_doors:
+    op: for_each
+    when: "base = \"cabinet\""
+    args: {items: "[-1, 1]", as: "s", do: "box([if s < 0 then -width / 2 + 0.03 else 0.002, fyf, door_z0], [if s < 0 then -0.002 else width / 2 - 0.03, fyf + door_t, door_z1])"}
+  cab_handles:
+    op: for_each
+    when: "base = \"cabinet\""
+    args: {items: "[-1, 1]", as: "s", do: "cylinder([s * 0.06, fyf + door_t + handle_off, door_z1 - 0.3], [s * 0.06, fyf + door_t + handle_off, door_z1 - 0.06], handle_r)"}
+  cab_handle_stubs:
+    op: for_each
+    when: "base = \"cabinet\""
+    args: {items: "[-1, 1]", as: "s", do: "union([cylinder([s * 0.06, fyf + door_t, door_z1 - 0.1], [s * 0.06, fyf + door_t + handle_off - handle_r, door_z1 - 0.1], handle_r * 0.8), cylinder([s * 0.06, fyf + door_t, door_z1 - 0.26], [s * 0.06, fyf + door_t + handle_off - handle_r, door_z1 - 0.26], handle_r * 0.8)])"}
+  burner_bowls:
+    op: for_each
+    when: "hob = \"gas_burners\""
+    args: {items: "zone_list", as: "z", do: "cylinder([z.x, z.y, height], [z.x, z.y, height + 0.015], zr * 0.8)"}
+  burner_caps:
+    op: for_each
+    when: "hob = \"gas_burners\""
+    args: {items: "zone_list", as: "z", do: "cylinder([z.x, z.y, height + 0.015], [z.x, z.y, height + 0.035], zr * 0.45)"}
+  grates:
+    op: for_each
+    when: "hob = \"gas_burners\""
+    args: {items: "zone_list", as: "z", do: "union([box([z.x - zr * 1.1, z.y - 0.006, height + 0.035], [z.x + zr * 1.1, z.y + 0.006, height + 0.05]), box([z.x - 0.006, z.y - zr * 1.1, height + 0.035], [z.x + 0.006, z.y - 0.006, height + 0.05]), box([z.x - 0.006, z.y + 0.006, height + 0.035], [z.x + 0.006, z.y + zr * 1.1, height + 0.05])])"}
+  induction_discs:
+    op: for_each
+    when: "hob = \"induction\""
+    args: {items: "zone_list", as: "z", do: "cylinder([z.x, z.y, height], [z.x, z.y, height + 0.004], zr)"}
+  solid_plate:
+    op: box
+    when: "hob = \"solid_top\""
+    args: {min: "[-width / 2 + 0.02, fy + 0.08, height]", max: "[width / 2 - 0.02, fyf - 0.04, height + 0.01]"}
+  griddle_plate:
+    op: box
+    when: "is_griddle"
+    args: {min: "[-width / 2 + 0.02, fy + 0.08, height]", max: "[width / 2 - 0.02, fyf - 0.04, height + 0.015]"}
+  griddle_lip:
+    op: box
+    when: "is_griddle"
+    args: {min: "[-width / 2 + 0.02, fy + 0.08, height + 0.015]", max: "[width / 2 - 0.02, fy + 0.1, height + 0.06]"}
+  griddle:
+    op: union
+    when: "is_griddle"
+    args: {items: "[griddle_plate, griddle_lip]"}
+  envelope:
+    op: box
+    args: {min: "[-width / 2, fy, 0]", max: "[width / 2, fyf + ctrl_proud, height + backriser_height]"}
+  plan_body:
+    op: rectangle
+    plane: xy
+    args: {min: "[-width / 2, fy]", max: "[width / 2, fyf]"}
+  plan_riser:
+    op: rectangle
+    plane: xy
+    when: "backriser_height > 0"
+    args: {min: "[-width / 2, fy]", max: "[width / 2, fy + 0.06]"}
+  plan_zone_rings:
+    op: for_each
+    plane: xy
+    args: {items: "zone_list", as: "z", do: "circle([z.x, z.y], zr)"}
+  plan_zone_inner:
+    op: for_each
+    plane: xy
+    when: "hob = \"gas_burners\""
+    args: {items: "zone_list", as: "z", do: "circle([z.x, z.y], zr * 0.45)"}
+  plan_griddle:
+    op: rectangle
+    plane: xy
+    when: "is_griddle"
+    args: {min: "[-width / 2 + 0.02, fy + 0.08]", max: "[width / 2 - 0.02, fyf - 0.04]"}
+  plan_oven_door:
+    op: rectangle
+    plane: xy
+    when: "base != \"open\""
+    args: {min: "[-width / 2 + 0.03, fyf]", max: "[width / 2 - 0.03, fyf + door_t]"}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: "[-width / 2, fyf]", max: "[width / 2, fyf + clearance_front]"}
+  plan_code:
+    op: text
+    plane: xy
+    when: "symbol_code != \"\""
+    args: {at: "[0, fyf - 0.06]", value: "symbol_code", height: "text_height"}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: body_material
+      part: "Body"
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: body_solid
+      material: body_material
+      part: "Body"
+    - geometry: body_open
+      material: body_material
+      part: "Body"
+    - geometry: shelf
+      material: body_material
+      part: "Shelf"
+    - geometry: plate
+      material: hob_material
+      part: "Hob plate"
+    - geometry: strip
+      material: body_material
+      part: "Control strip"
+    - geometry: riser
+      material: body_material
+      part: "Back riser"
+    - geometry: oven_door
+      material: body_material
+      part: "Oven door"
+    - geometry: cab_doors
+      material: body_material
+      part: "Cabinet doors"
+    - geometry: burner_bowls
+      material: hob_material
+      part: "Burners"
+    - geometry: induction_discs
+      material: induction_material
+      part: "Induction zones"
+    - geometry: solid_plate
+      material: hob_material
+      part: "Solid top"
+    - geometry: griddle
+      material: hob_material
+      part: "Griddle"
+    - geometry: feet
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: body_solid
+      material: body_material
+      part: "Body"
+    - geometry: body_open
+      material: body_material
+      part: "Body"
+    - geometry: shelf
+      material: body_material
+      part: "Shelf"
+    - geometry: plate
+      material: hob_material
+      part: "Hob plate"
+    - geometry: strip
+      material: body_material
+      part: "Control strip"
+    - geometry: riser
+      material: body_material
+      part: "Back riser"
+    - geometry: oven_door
+      material: body_material
+      part: "Oven door"
+    - geometry: cab_doors
+      material: body_material
+      part: "Cabinet doors"
+    - geometry: burner_bowls
+      material: hob_material
+      part: "Burners"
+    - geometry: induction_discs
+      material: induction_material
+      part: "Induction zones"
+    - geometry: solid_plate
+      material: hob_material
+      part: "Solid top"
+    - geometry: griddle
+      material: hob_material
+      part: "Griddle"
+    - geometry: feet
+      material: body_material
+      part: "Feet"
+    - geometry: knobs_all
+      material: hob_material
+      part: "Knobs"
+    - geometry: burner_caps
+      material: hob_material
+      part: "Burner caps"
+    - geometry: grates
+      material: hob_material
+      part: "Pan supports"
+    - geometry: oven_handle_bar
+      material: hob_material
+      part: "Handle"
+    - geometry: oven_handle_stubs
+      material: hob_material
+      part: "Handle stubs"
+    - geometry: cab_handles
+      material: hob_material
+      part: "Handles"
+    - geometry: cab_handle_stubs
+      material: hob_material
+      part: "Handle stubs"
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_riser, class: projected}
+    - {geometry: plan_zone_rings, class: projected}
+    - {geometry: plan_griddle, class: projected}
+    - {geometry: plan_oven_door, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_riser, class: projected}
+    - {geometry: plan_zone_rings, class: projected}
+    - {geometry: plan_griddle, class: projected}
+    - {geometry: plan_zone_inner, class: projected}
+    - {geometry: plan_oven_door, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  hosts:
+  - IfcWall
+  inputs:
+    face_front: {type: length, from: face_front, default: 0.0575}
+  mounting: {free: 'free: stands on the floor', against_wall: 'on_face: back of the range on the wall face'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the back edge at floor level; against a wall, on the wall axis with the back on the wall face (y points away from the wall).'}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: gas, system_type: GAS, flow_direction: SINK, port_type: PIPE, nominal_size: gas_size, position: '[width / 2 - 0.1, fy, foot_height + 0.15]', direction: '[0, -1, 0]', when: is_gas}
+- {name: power, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: cable_size, position: '[-width / 2 + 0.1, fy, foot_height + 0.15]', direction: '[0, -1, 0]'}
+materials:
+- stainless_steel
+- steel
+- glass
+ifc:
+  class: IfcElectricAppliance
+  predefinedType: 'if fuel = "electric" or hob = "induction" then "ELECTRICCOOKER" else "USERDEFINED"'
+  objectType: 'if fuel = "electric" or hob = "induction" then null else "GAS_RANGE"'
+  parameter_pset: OPO_Parameters
