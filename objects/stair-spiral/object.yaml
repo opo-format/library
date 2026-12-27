@@ -1,6 +1,6 @@
 id: "stair-spiral"
 name: "Spiral stair"
-version: "0.4.0"
+version: "0.4.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "C-05"
@@ -752,10 +752,10 @@ recipe:
     op: "for_each"
     plane: "xy"
     args:
-      items: "for j in 1..treads return j"
+      items: "flatten(for j in 1..treads return if j + round(360 / ta) > treads then [j] else [])"
       as: "j"
       do: "text([(r_walk + r_out) / 2 * cos(sa + turn_sign * (j - 0.5) * ta), (r_walk + r_out) / 2 * sin(sa + turn_sign * (j - 0.5) * ta)], j, 0.002)"
-    note: "Tread numbers, counted up the stair."
+    note: "Tread numbers, counted up the stair. A step that a later step of the next turn lies over has no number, so a stair of more than one turn prints each number once."
 representations:
   model.low:
     context: "model"
