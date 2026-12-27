@@ -1,6 +1,6 @@
 id: roof-flat
 name: Flat roof (falls, parapet and upstand)
-version: 0.3.0
+version: 0.3.1
 status: draft
 priority: P2
 description: Flat roof over a closed boundary of straight edges, with a fall in one plane to a low edge, an optional parapet round the whole boundary and an optional waterproofing upstand against its inside face. The roof is one solid with a level underside and a top that falls to the low edge; its layers (membrane, insulation, deck, ...) are hatches where it is cut and layer solids for the engine only, never 3D geometry (decision 0031). The first insulation layer takes up the fall, so it is thinnest at the low edge. The parapet and the upstand are separate parts that touch the deck exactly, so the deck, parapet and upstand have no overlap. Holes (roof drains, rooflights) are cut straight down through every layer. Sizes, the fall and the build-up are illustrative defaults, not maker or norm values; none is cited. Pitched roofs are the object roof-pitched, not this one.
@@ -26,7 +26,6 @@ sheet:
   - a parapet whose top follows the fall, copings, drip edges and parapet flashings
   - upstands at rooflight kerbs and plant bases
   - a parapet and deck as one solid (they are separate touching parts)
-  - the waterproofing upstand with `fall_mode: drains` (it is left out there)
   ifc: IfcRoof · FLAT_ROOF
   based_on: — · EN 12056-3 named for checking falls and outlets; no value is taken from it.
   inputs: Boundary and holes in plan · level and offset.
@@ -124,7 +123,7 @@ parameters:
     options:
     - edge
     - drains
-    description: '`edge` (the default): one plane falling to the low edge, in the direction `fall_direction`. `drains`: the top falls to the drain points of the slot `drains`, in flat faces that meet in exact lines (valleys from each drain to the corners, ridges between drains), at the slope `fall` everywhere; the first insulation layer takes up the fall, layers above follow the top, layers below are level (proposal 0064). Needs at least one drain. The upstand is left out in this mode.'
+    description: '`edge` (the default): one plane falling to the low edge, in the direction `fall_direction`. `drains`: the top falls to the drain points of the slot `drains`, in flat faces that meet in exact lines (valleys from each drain to the corners, ridges between drains), at the slope `fall` everywhere; the first insulation layer takes up the fall, layers above follow the top, layers below are level (proposal 0064). Needs at least one drain.'
   fall_direction:
     type: angle
     default: 270.0
@@ -564,6 +563,18 @@ recipe:
       as: k
       do: loft([up_sec[k], up_sec[modulo(k, n_pts) + 1]])
     note: The upstand as one piece along each edge, cut at the mitre lines of the corners so neighbours touch exactly.
+  upstand_drains:
+    op: falls_solid
+    when: parapet and upstand and fall_mode = "drains"
+    args:
+      outline: inset_1
+      lows: drains
+      top: top_z + upstand_height
+      bottom: bottom_z
+      fall: fall
+      holes: '[inset_2]'
+      layer: '{kind: "follow", above: 0, thickness: upstand_height}'
+    note: 'The upstand with `fall_mode` drains: the ring between the inside face of the parapet and the inside face of the upstand, from the finished surface up by `upstand_height`. It is the layer "follow" of the roof raised by `upstand_height` (one layer of that thickness), so it stands on the top exactly, along every crease, and touches the parapet.'
   body_drains:
     op: falls_solid
     when: fall_mode = "drains"
@@ -678,6 +689,9 @@ representations:
     - geometry: upstand_body
       material: upstand_material
       part: Upstand
+    - geometry: upstand_drains
+      material: upstand_material
+      part: Upstand
     - geometry: layer_solids
       material: each.material
       part: Layer
@@ -704,6 +718,9 @@ representations:
       material: parapet_material
       part: Parapet
     - geometry: upstand_body
+      material: upstand_material
+      part: Upstand
+    - geometry: upstand_drains
       material: upstand_material
       part: Upstand
     - geometry: layer_solids
