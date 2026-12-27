@@ -1,0 +1,341 @@
+id: structure-canopy
+name: "Entrance canopy"
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: K-11
+description: "Entrance canopy fixed to a wall face: a roof panel on rafters that run from the wall to a front beam, carried either by posts at the front beam or as a cantilever from the wall alone. The width, projection, clear height under the front beam, the fall of the roof away from the wall, the number of posts and rafters and the sizes are options. The back of the canopy sits exactly on the wall face. The roof panel is glass, metal, plastic or timber by its material. The plan draws the roof outline, beam and rafters as dashed lines, because the roof lies above the plan cut (rafters on their centre lines), and the posts as filled squares. All sizes are illustrative design values, not norm or maker values; none is cited, so every size is to_verify. Structural design, gutters and fixings are not in scope."
+tags:
+- structure
+- canopy
+- entrance
+- porch
+template: IfcElementAssembly
+sheet:
+  scope: "Entrance canopy on a wall: roof panel with a fall, rafters, front beam, posts or cantilever."
+  not_in_scope:
+  - "structural design, wind and snow loads and the fixings to the wall (the engineer)"
+  - "gutters and downpipes (drainage objects)"
+  - "lighting and signs under the canopy"
+  - "porches with walls and carports (the carport object)"
+  - "maker catalogue sizes (to_verify: none cited)"
+  ifc: "IfcElementAssembly · USERDEFINED CANOPY"
+  based_on: "— · IFC · generic geometry (illustrative)."
+  inputs: "Point on the wall face at floor level, in the middle of the canopy width; the back of the canopy on the wall face (y points away from the wall)."
+  parameters: "`width`, `projection`, `clear_height`, `fall` · `support` posts | cantilever, `posts`, `post_size` · `rafters`, `rafter_width`, `beam_width`, `beam_depth` · `roof_thickness` · materials."
+  rules: "Beam narrower than the projection (error) · posts and rafters fit (error) · below the storey height (error)."
+  sizes: "Illustrative 3.0 × 1.5 m, 2.6 m clear, fall 5 degrees; to_verify."
+  lod: "Plan: roof outline and posts as filled squares (low), plus beam (medium), plus rafters as lines (high); roof parts dashed because they lie above the cut · model: envelope (low), parts (medium and high)."
+parameters:
+  width:
+    type: length
+    default: {value: 3.0, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Width along the wall"
+    group: Size
+    limits: {min: 0.6, max: 12}
+    description: "Along x, centred on the insertion point."
+  projection:
+    type: length
+    default: {value: 1.5, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Projection from the wall"
+    group: Size
+    limits: {min: 0.3, max: 5}
+  clear_height:
+    type: length
+    default: {value: 2.6, status: illustrative, note: "Design choice; clear heights of entrances depend on the project and the accessibility rules of the country (to_verify: none cited)."}
+    label: "Clear height under the front beam"
+    group: Size
+    limits: {min: 2.0, max: 4}
+    description: "Underside of the front beam above the floor."
+  fall:
+    type: angle
+    default: 5
+    label: "Fall of the roof away from the wall"
+    group: Size
+    limits: {min: 0, max: 25}
+    description: "Angle of the roof down from the wall to the front, in degrees. 0 for flat."
+  support:
+    type: choice
+    default: posts
+    label: "Support"
+    group: Support
+    options:
+    - posts
+    - cantilever
+    option_labels: {posts: "Posts at the front beam", cantilever: "Cantilever from the wall (no posts)"}
+    description: "Posts carry the front beam to the floor. A cantilever canopy is carried by the wall alone."
+  posts:
+    type: integer
+    default: 2
+    label: "Posts"
+    group: Support
+    visible: "support = \"posts\""
+    limits: {min: 1, max: 8}
+    description: "Posts spread evenly along the front beam, the end posts flush with the ends."
+  post_size:
+    type: length
+    default: {value: 0.1, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Post section (square)"
+    group: Support
+    visible: "support = \"posts\""
+    limits: {min: 0.05, max: 0.4}
+    description: "Side of a square post."
+  rafters:
+    type: integer
+    default: 3
+    label: "Rafters"
+    group: Frame
+    limits: {min: 2, max: 10}
+    description: "Rafters from the wall to the front beam, spread evenly, the outer ones flush with the ends."
+  rafter_width:
+    type: length
+    default: {value: 0.08, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Rafter width"
+    group: Frame
+    limits: {min: 0.04, max: 0.3}
+  beam_width:
+    type: length
+    default: {value: 0.12, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Front beam width (wall to front)"
+    group: Frame
+    limits: {min: 0.05, max: 0.4}
+  beam_depth:
+    type: length
+    default: {value: 0.2, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Beam and rafter depth"
+    group: Frame
+    limits: {min: 0.08, max: 0.6}
+  roof_thickness:
+    type: length
+    default: {value: 0.04, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Roof panel thickness"
+    group: Roof
+    limits: {min: 0.01, max: 0.2}
+    description: "Thickness of the roof panel, measured at right angles to the slope."
+  symbol_code: {type: text, default: "", label: "Plan symbol code", group: Drawing}
+  frame_material: {type: material, default: steel, label: "Posts, beam and rafters", group: Materials, options: materials}
+  roof_material: {type: material, default: glass, label: "Roof panel", group: Materials, options: materials}
+values:
+  text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code in the plan; drawing size."}
+rules:
+  derived:
+    tf:
+      expr: "tan(fall)"
+      note: "Slope of the roof, rise per metre of projection."
+    by0:
+      expr: "projection - beam_width"
+      note: "Back edge of the front beam."
+    zf:
+      expr: "clear_height"
+      note: "Underside of the frame at the front edge."
+    zb:
+      expr: "clear_height + projection * tf"
+      note: "Underside of the frame at the wall."
+    zby:
+      expr: "clear_height + beam_width * tf"
+      note: "Underside of the frame at the back edge of the front beam."
+    top_front:
+      expr: "zf + beam_depth"
+      note: "Top of the frame at the front edge."
+    top_back:
+      expr: "zb + beam_depth"
+      note: "Top of the frame at the wall."
+    top_by:
+      expr: "zby + beam_depth"
+      note: "Top of the frame at the back edge of the beam."
+    roof_front:
+      expr: "top_front + roof_thickness"
+      note: "Top of the roof at the front edge."
+    roof_back:
+      expr: "top_back + roof_thickness"
+      note: "Top of the roof at the wall."
+    has_posts: "support = \"posts\""
+    post_xs: "if not(has_posts) then [] else if posts = 1 then [0] else (for i in 1..posts return 0 - (width - post_size) / 2 + (i - 1) * (width - post_size) / (posts - 1))"
+    rafter_xs: "for i in 1..rafters return 0 - (width - rafter_width) / 2 + (i - 1) * (width - rafter_width) / (rafters - 1)"
+  checks:
+    beam_fits:
+      expr: "beam_width < projection"
+      severity: error
+      message: "The front beam is as wide as the projection."
+    posts_fit:
+      expr: "not(has_posts) or (posts * post_size <= width and post_size <= beam_width)"
+      severity: error
+      message: "The posts do not fit under the front beam."
+    rafters_fit:
+      expr: "rafters * rafter_width <= width"
+      severity: error
+      message: "The rafters do not fit the width."
+    under_ceiling:
+      expr: "roof_back < level.height"
+      severity: error
+      message: "The canopy reaches the storey height."
+  rulesets: {}
+recipe:
+  beam_profile:
+    op: polygon
+    plane: yz
+    args: {points: "[[by0, zby], [projection, zf], [projection, top_front], [by0, top_by]]"}
+  front_beam:
+    op: extrude
+    plane: yz
+    args: {profile: "beam_profile", from: "0 - width / 2", to: "width / 2"}
+  rafter_profile:
+    op: polygon
+    plane: yz
+    args: {points: "[[0, zb], [by0, zby], [by0, top_by], [0, top_back]]"}
+  rafter_all:
+    op: for_each
+    plane: yz
+    args: {items: "rafter_xs", as: "x", do: "extrude(rafter_profile, x - rafter_width / 2, x + rafter_width / 2)"}
+  roof_profile:
+    op: polygon
+    plane: yz
+    args: {points: "[[0, top_back], [projection, top_front], [projection, roof_front], [0, roof_back]]"}
+  roof:
+    op: extrude
+    plane: yz
+    args: {profile: "roof_profile", from: "0 - width / 2", to: "width / 2"}
+  post_profile:
+    op: polygon
+    plane: yz
+    when: "has_posts"
+    args: {points: "[[projection - post_size, 0], [projection, 0], [projection, zf], [projection - post_size, zf + post_size * tf]]"}
+  posts_all:
+    op: for_each
+    plane: yz
+    when: "has_posts"
+    args: {items: "post_xs", as: "x", do: "extrude(post_profile, x - post_size / 2, x + post_size / 2)"}
+  envelope:
+    op: box
+    args: {min: "[-width / 2, 0, if has_posts then 0 else clear_height]", max: "[width / 2, projection, roof_back]"}
+  plan_roof:
+    op: rectangle
+    plane: xy
+    args: {min: "[-width / 2, 0]", max: "[width / 2, projection]"}
+  plan_beam:
+    op: rectangle
+    plane: xy
+    args: {min: "[-width / 2, by0]", max: "[width / 2, projection]"}
+  plan_rafters:
+    op: for_each
+    plane: xy
+    args: {items: "rafter_xs", as: "x", do: "line([x, 0], [x, by0])"}
+  plan_posts:
+    op: for_each
+    plane: xy
+    when: "has_posts"
+    args: {items: "post_xs", as: "x", do: "rectangle([x - post_size / 2, projection - post_size], [x + post_size / 2, projection])"}
+  plan_code:
+    op: text
+    plane: xy
+    when: "symbol_code != \"\""
+    args: {at: "[0, projection / 2]", value: "symbol_code", height: "text_height"}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: frame_material
+      part: "Envelope"
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: front_beam
+      material: frame_material
+      part: "Front beam"
+    - geometry: rafter_all
+      material: frame_material
+      part: "Rafters"
+    - geometry: posts_all
+      material: frame_material
+      part: "Posts"
+    - geometry: roof
+      material: roof_material
+      part: "Roof panel"
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: front_beam
+      material: frame_material
+      part: "Front beam"
+    - geometry: rafter_all
+      material: frame_material
+      part: "Rafters"
+    - geometry: posts_all
+      material: frame_material
+      part: "Posts"
+    - geometry: roof
+      material: roof_material
+      part: "Roof panel"
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_roof, class: overhead}
+    - {geometry: plan_posts, class: cut, hatch: frame_material}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_roof, class: overhead, role: outline}
+    - {geometry: plan_beam, class: overhead}
+    - {geometry: plan_posts, class: cut, hatch: frame_material}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_roof, class: overhead, role: outline}
+    - {geometry: plan_beam, class: overhead}
+    - {geometry: plan_rafters, class: overhead}
+    - {geometry: plan_posts, class: cut, hatch: frame_material}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  hosts:
+  - IfcWall
+  mounting: {wall: 'on_face: back of the canopy on the wall face (y = 0), clear height above the floor'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the canopy width on the wall face at floor level; y points away from the wall.'}
+  clearance: none
+ports: []
+materials:
+- steel
+- glass
+ifc:
+  class: IfcElementAssembly
+  predefinedType: "\"USERDEFINED\""
+  objectType: "\"CANOPY\""
+  parameter_pset: OPO_Parameters

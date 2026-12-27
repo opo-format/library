@@ -76,6 +76,7 @@ parameters:
     limits:
       min: 0.05
       max: 0.4
+    description: "Height of the top of a raised tray above the floor, in metres. The screen and the drain cover start from this height."
   low_height:
     type: "length"
     default: {value: 0.04, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
@@ -85,6 +86,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.1
+    description: "Height of the top of a low-profile tray above the floor, in metres. The screen and the drain cover start from this height."
   level_thickness:
     type: "length"
     default: {value: 0.03, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
@@ -161,6 +163,7 @@ parameters:
     limits:
       min: 0.004
       max: 0.03
+    description: "Thickness of the glass of the screen, in metres, measured across the front of the tray."
   panel_width:
     type: "length"
     default: {value: 0.9, status: "illustrative", note: "Illustrative design choice."}
@@ -216,6 +219,7 @@ parameters:
     limits:
       min: 0.05
       max: 0.5
+    description: "Diameter of the disc of the shower head, in metres."
   water_size:
     type: "length"
     default: {value: 0.022, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
@@ -224,6 +228,7 @@ parameters:
     limits:
       min: 0.008
       max: 0.1
+    description: "Outside diameter of the cold and hot water connection pipes, in metres."
   waste_size:
     type: "length"
     default: {value: 0.04, status: "to_verify", note: "Illustrative default; to verify against maker tray sizes and norm values."}
@@ -232,6 +237,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.2
+    description: "Outside diameter of the waste pipe under the drain, in metres."
   clearance_front:
     type: "length"
     default: {value: 0.7, status: "to_verify", note: "Illustrative default; to verify against the project rules."}
@@ -240,30 +246,35 @@ parameters:
     limits:
       min: 0
       max: 3
+    description: "Depth of the clearance zone drawn in plan, in metres, measured outwards from the front edge of the tray."
   tray_material:
     type: "material"
     default: "plastic"
     label: "Tray"
     group: "Materials"
     options: "materials"
+    description: "Material of the shower tray."
   screen_material:
     type: "material"
     default: "glass"
     label: "Screen"
     group: "Materials"
     options: "materials"
+    description: "Material of the enclosure: fixed panel, door, sliding leaves or curved screen."
   fitting_material:
     type: "material"
     default: "stainless_steel"
     label: "Fittings"
     group: "Materials"
     options: "materials"
+    description: "Material of the shower head, its pipe and arm, and the mixer."
   connection_material:
     type: "material"
     default: "copper"
     label: "Connections"
     group: "Materials"
     options: "materials"
+    description: "Material of the water and waste connection pipes and of the drain cover."
 values:
   door_side_margin: {value: 0.1, status: illustrative, note: "Width of the tray the door leaves free (the door is at most the tray width less this); illustrative design value."}
   head_edge_margin: {value: 0.1, status: illustrative, note: "Least distance of the shower head from the sides of the tray; illustrative design value."}
@@ -312,7 +323,10 @@ rules:
     drain_y: "dep / 2"
     head_x: "max(-width / 2 + head_edge_margin, min(head_offset, width / 2 - head_edge_margin))"
     head_from: "[head_x, 0, head_height]"
-    head_to: "[head_x, head_reach, head_height]"
+    head_y:
+      expr: "max(head_reach, head_size / 2 + pipe_radius)"
+      note: "How far the head stands from the wall: the chosen reach, but at least so far that the disc clears the wall and the head pipe."
+    head_to: "[head_x, head_y, head_height]"
     mixer_to: "[head_x, mixer_reach, mixer_height]"
     waste_from: "[if point_drain then drain_x else 0, if point_drain then drain_y else waste_linear_y, tray_from]"
     waste_to: "[waste_from[1], waste_from[2], tray_from - waste_drop]"
@@ -438,8 +452,8 @@ recipe:
   head:
     op: "cylinder"
     args:
-      start: "[head_x, head_reach, head_height - head_disc_bottom]"
-      end: "[head_x, head_reach, head_height - head_disc_top]"
+      start: "[head_x, head_y, head_height - head_disc_bottom]"
+      end: "[head_x, head_y, head_height - head_disc_top]"
       radius: "head_size / 2"
   mixer:
     op: "cylinder"
@@ -447,6 +461,13 @@ recipe:
       start: "[head_x, 0, mixer_height]"
       end: "mixer_to"
       radius: "mixer_radius"
+  supply:
+    op: "for_each"
+    args:
+      items: "[-1, 1]"
+      as: "k"
+      do: "cylinder([head_x + k * port_spacing, 0, mixer_height], [head_x + k * port_spacing, -port_stub, mixer_height], water_size / 2)"
+    note: "The cold and hot water stubs through the wall, so the two water connection points lie on drawn geometry."
   waste:
     op: "cylinder"
     args:
@@ -612,6 +633,12 @@ representations:
       - geometry: "mixer"
         material: "fitting_material"
         part: "Mixer"
+      - geometry: "supply"
+        material: "connection_material"
+        part: "Supply"
+      - geometry: "waste"
+        material: "connection_material"
+        part: "Waste"
   model.high:
     context: "model"
     lod: "high"
@@ -649,6 +676,9 @@ representations:
       - geometry: "mixer"
         material: "fitting_material"
         part: "Mixer"
+      - geometry: "supply"
+        material: "connection_material"
+        part: "Supply"
       - geometry: "head_pipe"
         material: "fitting_material"
         part: "Pipe"

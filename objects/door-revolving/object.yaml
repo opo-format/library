@@ -1,6 +1,6 @@
 "id": "door-revolving"
 "name": "Revolving door"
-"version": "0.1.0"
+"version": "0.1.1"
 "status": "draft"
 "priority": "P3"
 "catalogue_id": "O-19"
@@ -325,12 +325,24 @@
       "start": "[0, 0, z0]"
       "end": "[0, 0, zb]"
       "radius": "rad"
-  "canopy":
+  "canopy_full":
     "op": "cylinder"
     "args":
       "start": "[0, 0, zt]"
       "end": "[0, 0, sill_height + height]"
       "radius": "rad"
+  "canopy_hollow":
+    "op": "cylinder"
+    "args":
+      "start": "[0, 0, zt - 0.01]"
+      "end": "[0, 0, sill_height + height - shell_thickness]"
+      "radius": "rad - shell_thickness"
+  "canopy":
+    "op": "difference"
+    "args":
+      "a": "canopy_full"
+      "b": "canopy_hollow"
+    "note": "The canopy is a shallow tray (rim and top plate of the shell thickness), open below, so its section is thin lines, not a solid band."
   "shaft_profile":
     "op": "region"
     "plane": "xy"
@@ -341,7 +353,7 @@
     "args":
       "profile": "shaft_profile"
       "from": "zb"
-      "to": "zt"
+      "to": "sill_height + height - shell_thickness"
   "wing0":
     "op": "box"
     "args":
