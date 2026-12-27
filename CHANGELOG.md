@@ -5,6 +5,7 @@ Changes that alter existing files or drawings, newest first. Options that are of
 ## 27 December
 
 - **door-garage 0.1.1, elevation only:** the roller door now shows its slat joints as thin horizontal lines (new setting `slat_pitch`, 0.08 m, to verify; the 3D panel stays one solid), and the up-and-over door shows its opening symbol, dashed lines meeting at the bottom edge. Sectional doors, plans, sections, 3D and IFC are unchanged.
+- **window-roof 0.1.1, elevation only:** the outline of the glass was drawn as a dashed line, which reads as a hidden line or an opening line. It is now a thin solid line. The opening arrows and symbols stay dashed. Plans, sections, 3D and IFC are unchanged.
 - **window-sliding 0.2.5, elevation only:** the outline of the glass and of the sashes was drawn as a dashed line, which reads as a hidden line or an opening line. It is now a thin solid line. The opening arrows and symbols stay dashed. Plans, sections, 3D and IFC are unchanged.
 - **window-hung 0.3.2, elevation only:** the outline of the glass and of the sashes was drawn as a dashed line, which reads as a hidden line or an opening line. It is now a thin solid line. The opening arrows and symbols stay dashed. Plans, sections, 3D and IFC are unchanged.
 - **window-fixed 0.4.2, elevation only:** the outline of the glass was drawn as a dashed line, which reads as a hidden line or an opening line. It is now a thin solid line. The opening arrows and symbols stay dashed. Plans, sections, 3D and IFC are unchanged.
