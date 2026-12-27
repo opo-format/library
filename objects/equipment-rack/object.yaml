@@ -31,12 +31,14 @@ parameters:
     label: Width
     group: Size
     limits: {min: 0.5, max: 1.2}
+    description: Outside width of the cabinet from one side panel to the other, in metres. It must be wide enough for the 19 inch mounting rails between the side panels.
   depth:
     type: length
     default: {value: 1.0, status: to_verify, note: 'Illustrative cabinet depth, not from a maker or a norm.'}
     label: Depth
     group: Size
     limits: {min: 0.4, max: 1.5}
+    description: Outside depth of the cabinet from the rear face to the front face, in metres. The doors stand out in front of and behind this depth.
   front_door:
     type: choice
     default: glass
@@ -96,10 +98,10 @@ parameters:
     group: Data
     description: Data only. 0 means not given.
     limits: {min: 0, max: 100000}
-  symbol_code: {type: text, default: RACK, label: Plan symbol code, group: Drawing}
-  frame_material: {type: material, default: steel, label: 'Panels, rails and feet', group: Materials, options: materials}
-  door_material: {type: material, default: sheet_metal, label: Perforated and solid doors, group: Materials, options: materials}
-  glass_material: {type: material, default: glass, label: Glass door, group: Materials, options: materials}
+  symbol_code: {type: text, default: RACK, label: Plan symbol code, group: Drawing, description: "Text drawn in the plan symbol of the rack. Leave empty to draw none."}
+  frame_material: {type: material, default: steel, label: 'Panels, rails and feet', group: Materials, options: materials, description: "Material of the side, top and bottom panels, the mounting rails, the feet and the door hinges."}
+  door_material: {type: material, default: sheet_metal, label: Perforated and solid doors, group: Materials, options: materials, description: "Material of perforated and solid doors, and of the frame of a glass door."}
+  glass_material: {type: material, default: glass, label: Glass door, group: Materials, options: materials, description: "Material of the pane of a glass door."}
 values:
   unit_height: {value: 0.04445, status: to_verify, note: 'One rack unit, 1.75 inch (44.45 mm) as commonly cited from EIA-310 and IEC 60297; check the edition.'}
   rack_opening: {value: 0.4826, status: to_verify, note: 'Front panel width of 19 inch equipment (482.6 mm) as commonly cited from EIA-310 and IEC 60297; check the edition.'}
