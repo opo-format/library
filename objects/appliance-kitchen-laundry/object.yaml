@@ -1,6 +1,6 @@
 id: "appliance-kitchen-laundry"
 name: "Kitchen / laundry appliance"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "F-13"
@@ -20,7 +20,7 @@ sheet:
   ifc: "IfcElectricAppliance · REFRIGERATOR, FRIDGE_FREEZER, FREEZER, DISHWASHER, ELECTRICCOOKER, MICROWAVE, WASHINGMACHINE, TUMBLEDRYER (verify enum); cooker hood USERDEFINED"
   based_on: "— · IFC 4.3 IfcElectricApplianceTypeEnum · market sizes (illustrative)."
   inputs: "Insertion point at the middle of the back edge, at floor level; rotation. The front faces +y. Wall-hung kinds (microwave, cooker hood) take `mount_height`."
-  parameters: "`kind` (enum above) · `installation` freestanding | built_under | built_in · `width`, `height`, `depth` (zero = default of the kind) · `door_swing` left | right | drop_down."
+  parameters: "`kind` (enum above) · `installation` freestanding | built_under | built_in · `width`, `height`, `depth` (zero = default of the kind) · `door_swing` left | right | drop_down · `door_state` closed | open (drop-down door of a single-door kind)."
   sizes: "EU: 0.45 / 0.6 m wide built-under (height to EN 1116 recess 820–920 mm); fridge columns 0.6 m · US: dishwasher 24\" × 34\" × 25\"; ranges 30\" (36\"/48\" pro); fridges 30\"–36\" wide. Defaults here are illustrative per kind (0.6 m wide); the EN and US sizes are to_verify and not entered."
   lod: "Plan: outline + kind symbol (hob rings, \"DW\", \"W\"…) annotation."
 parameters:
@@ -106,6 +106,19 @@ parameters:
       right: "Hinged right"
       drop_down: "Drops down"
     description: "Left means the hinges are at the minus x side of the body, right at the plus x side; drop down hinges at the bottom edge. The handle is on the opposite side."
+  door_state:
+    type: "choice"
+    default: "closed"
+    label: "Door"
+    group: "Front"
+    visible: "door_swing = \"drop_down\" and kind != \"cooker_hood\" and kind != \"fridge_freezer\" and kind != \"washing_machine\" and kind != \"tumble_dryer\""
+    options:
+      - "closed"
+      - "open"
+    option_labels:
+      closed: "Closed"
+      open: "Open"
+    description: "Open lowers a drop-down door about its bottom edge until it lies flat in front of the appliance, its inside face up and its handle hanging below it. It acts only when the door drops down; a fridge-freezer (two doors), a washing machine and a dryer (drum window on the door) and the hood have no open state. The plan shows the lowered door. The open door is a clearance symbol: the appliance has no interior (no tub, rack or opening), like the oven and fridge."
   mount_height:
     type: "length"
     default: {value: 1.3, status: "illustrative", note: "Design choice for wall-hung kinds."}
@@ -212,12 +225,21 @@ rules:
       note: "Body depth to the front face: the parameter or the default of the kind (illustrative, to_verify)."
     is_wall: "kind = \"microwave\" or kind = \"cooker_hood\""
     has_door: "kind != \"cooker_hood\""
+    opens:
+      expr: "door_state = \"open\" and door_swing = \"drop_down\" and kind != \"cooker_hood\" and kind != \"fridge_freezer\" and kind != \"washing_machine\" and kind != \"tumble_dryer\""
+      note: "True when a drop-down door of a single-door kind is shown open."
     bottom: "if is_wall then mount_height else 0"
     top: "bottom + bh"
     strip_h:
       expr: "if kind = \"dishwasher\" or kind = \"washing_machine\" or kind = \"tumble_dryer\" or kind = \"cooker\" or kind = \"microwave\" then strip_height else 0"
       note: "Height of the control strip at the top of the front (illustrative)."
+    door_len:
+      expr: "bh - strip_h - 2 * door_gap"
+      note: "Height of the single door panel, which is the length of the lowered door in front of the body."
     face_y: "bd - door_thickness"
+    open_lift:
+      expr: "door_thickness + handle_standoff"
+      note: "How far the lowered door is raised so that its handle, which hangs below it, stands just clear of the floor."
     hinge_sign: "if door_swing = \"left\" then -1 else 1"
     hl: "min(handle_half_max, bw * handle_half_share)"
     handle_x: "-hinge_sign * (bw / 2 - handle_edge)"
@@ -264,7 +286,7 @@ recipe:
     args:
       items: "panels"
       as: "p"
-      do: "box([-bw / 2 + door_gap, face_y, p.z0], [bw / 2 - door_gap, bd, p.z1])"
+      do: "if opens then move(rotate(box([-bw / 2 + door_gap, face_y, p.z0], [bw / 2 - door_gap, bd, p.z1]), [0, face_y, p.z0], -90, [1, 0, 0]), [0, 0, open_lift]) else box([-bw / 2 + door_gap, face_y, p.z0], [bw / 2 - door_gap, bd, p.z1])"
   strip:
     op: "box"
     when: "strip_h > 0"
@@ -277,7 +299,7 @@ recipe:
     args:
       items: "panels"
       as: "p"
-      do: "if door_swing = \"drop_down\" then box([-hl, bd, p.z1 - handle_drop_top], [hl, bd + handle_standoff, p.z1 - handle_drop_bottom]) else box([handle_x - handle_half_width, bd, (p.z0 + p.z1) / 2 - min(side_handle_half_max, (p.z1 - p.z0) / 4)], [handle_x + handle_half_width, bd + handle_standoff, (p.z0 + p.z1) / 2 + min(side_handle_half_max, (p.z1 - p.z0) / 4)])"
+      do: "if opens then move(rotate(box([-hl, bd, p.z1 - handle_drop_top], [hl, bd + handle_standoff, p.z1 - handle_drop_bottom]), [0, face_y, p.z0], -90, [1, 0, 0]), [0, 0, open_lift]) else if door_swing = \"drop_down\" then box([-hl, bd, p.z1 - handle_drop_top], [hl, bd + handle_standoff, p.z1 - handle_drop_bottom]) else box([handle_x - handle_half_width, bd, (p.z0 + p.z1) / 2 - min(side_handle_half_max, (p.z1 - p.z0) / 4)], [handle_x + handle_half_width, bd + handle_standoff, (p.z0 + p.z1) / 2 + min(side_handle_half_max, (p.z1 - p.z0) / 4)])"
   drum:
     op: "cylinder"
     when: "kind = \"washing_machine\" or kind = \"tumble_dryer\""
@@ -301,17 +323,24 @@ recipe:
   plan_door:
     op: "rectangle"
     plane: "xy"
-    when: "has_door"
+    when: "has_door and not(opens)"
     args:
       min: "[-bw / 2 + door_gap, face_y]"
       max: "[bw / 2 - door_gap, bd]"
+  plan_door_open:
+    op: "rectangle"
+    plane: "xy"
+    when: "opens"
+    args:
+      min: "[-bw / 2 + door_gap, face_y]"
+      max: "[bw / 2 - door_gap, face_y + door_len]"
   plan_handle:
     op: "rectangle"
     plane: "xy"
     when: "has_door"
     args:
-      min: "[if door_swing = \"drop_down\" then -hl else handle_x - handle_half_width, bd]"
-      max: "[if door_swing = \"drop_down\" then hl else handle_x + handle_half_width, bd + handle_standoff]"
+      min: "[if door_swing = \"drop_down\" then -hl else handle_x - handle_half_width, if opens then face_y + door_len - handle_drop_top else bd]"
+      max: "[if door_swing = \"drop_down\" then hl else handle_x + handle_half_width, if opens then face_y + door_len - handle_drop_bottom else bd + handle_standoff]"
   plan_hob:
     op: "for_each"
     when: "kind = \"cooker\""
@@ -408,6 +437,8 @@ representations:
     items:
       - geometry: "plan_body"
         class: "projected"
+      - geometry: "plan_door_open"
+        class: "projected"
       - geometry: "plan_code"
         class: "annotation"
   plan.medium:
@@ -422,6 +453,8 @@ representations:
       targetView: "PLAN_VIEW"
     items:
       - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_door_open"
         class: "projected"
       - geometry: "plan_hob"
         class: "projected"
@@ -440,6 +473,8 @@ representations:
       targetView: "PLAN_VIEW"
     items:
       - geometry: "plan_body"
+        class: "projected"
+      - geometry: "plan_door_open"
         class: "projected"
       - geometry: "plan_door"
         class: "projected"
