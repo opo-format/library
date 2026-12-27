@@ -57,6 +57,7 @@ check: build
     {{opo}} audit --known audit/known-overlaps.txt build
     just opo={{opo}} golden
     just layered-one-solid
+    just opo={{opo}} sections
 
 # Hosted objects (windows, doors, openings) in walls of several kinds, with every head shape,
 # and a house storey under a pitched roof on a slab. Slow: the objects run side by side.
@@ -67,6 +68,11 @@ scenes: build
     mkdir -p build/scenes
     echo "$ids" | xargs -P 4 -I{} sh -c '{{opo}} audit --scenes build {} > build/scenes/{}.txt 2>&1 || { grep -v "^warning" build/scenes/{}.txt | head -30; exit 255; }'
     {{opo}} audit --scenes build wall-brick-cavity roof-pitched
+
+# Every object cut along x and y at five places, hosted objects in three wall types, free objects
+# in a scene: a section that cannot be drawn, or a part left out of it, fails. About 2 minutes.
+sections:
+    python3 -I ci/section_check.py {{opo}} build
 
 # Every layered element is one solid in 3D; layer solids only with role layer_solid (decisions 0028, 0031).
 layered-one-solid:
