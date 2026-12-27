@@ -2,6 +2,10 @@
 
 Changes that alter existing files or drawings, newest first. Options that are off by default and new objects are not listed here. Dates are 2026.
 
+## 27 December
+
+- **kitchen-run, 3D, plan and section (0.1.1):** the wall units now stand against the wall: their back is on the back of the run, as the base units' is. Before, their front was level with the front of the base units, so they hung `depth - wall_depth` (0.22 m by default) away from the wall, over the front of the worktop. The plan's wall-unit outline moves with them. Existing kitchens with wall units change shape; no other value changes.
+
 ## 23 December
 
 - **stair-spiral, 3D (new option):** `structure: blocks` makes the spiral stair in concrete: each step is a solid block of its whole tread, from the tread top down to `waist_thickness` (0.15 m, to verify) below the step under it, so the underside is stepped, as on the curved stair. The first block stands on the floor; the central column can be left out with `central_column` (on by default). The blocks are reinforced concrete (`block_material`); the default, `treads`, is unchanged: no existing file changes shape. A smooth helical underside is not possible yet: the engine refuses to cut a helical solid (a `revolve` with `rise`) flat at the tread tops.
