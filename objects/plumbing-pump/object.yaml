@@ -112,6 +112,7 @@ values:
   flange_factor: {value: 1.15, status: illustrative, note: Radius of a flange ring as a multiple of the body radius; drawing choice.}
   term_w: {value: 0.07, status: illustrative, note: Width of the terminal box as drawn; drawing size.}
   term_h: {value: 0.04, status: illustrative, note: Height of the terminal box above the motor as drawn; drawing size.}
+  label_gap: {value: 0.2, status: illustrative, note: 'Distance from the front edge of the clearance zone to the middle of the symbol code in the plan; it is larger than half the height of the code at 1:100, so the code stands clear of the dashed line; drawing size.'}
   text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
 rules:
   derived:
@@ -279,7 +280,7 @@ recipe:
     op: text
     plane: xy
     when: symbol_code != ""
-    args: {at: '[0, g]', value: symbol_code, height: text_height}
+    args: {at: '[0, front_y_cl + clearance_front + label_gap]', value: symbol_code, height: text_height}
 representations:
   model.low:
     context: model
