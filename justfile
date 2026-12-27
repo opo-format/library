@@ -56,6 +56,7 @@ check: build
     if [ ${#dirs[@]} -gt 0 ]; then {{opo}} check --root build --ifc build/ifc/psets.json "${dirs[@]}"; fi
     {{opo}} audit --known audit/known-overlaps.txt build
     {{opo}} audit --sizes --known audit/known-overlaps.txt build
+    {{opo}} audit --ports build
     just opo={{opo}} golden
     just layered-one-solid
     just opo={{opo}} spiral-waist
