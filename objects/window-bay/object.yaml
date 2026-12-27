@@ -1,6 +1,6 @@
 id: window-bay
 name: Bay window
-version: "0.1.0"
+version: "0.2.0"
 status: draft
 priority: P2
 catalogue_id: O-13
@@ -66,6 +66,41 @@ parameters:
       min: 15
       max: 90
     description: 'The angle between each side pane and the wall face. 90 degrees makes a box bay with side panes at right angles to the wall.'
+  side_panes:
+    type: choice
+    default: fixed
+    label: Side panes
+    group: Panes
+    options:
+    - fixed
+    - side_hung
+    - tilt_turn
+    option_labels:
+      fixed: Fixed
+      side_hung: Side-hung (opens like a casement)
+      tilt_turn: Tilt and turn
+    description: 'How the two side panes open. The front pane is always fixed. A pane that opens has a sash inside its hole in the frame, with the glass held in the sash, and its opening lines in elevation (the lines meet on the side the pane opens to).'
+  side_hinge:
+    type: choice
+    default: wall
+    label: Hinge of the side panes
+    group: Panes
+    visible: side_panes != "fixed"
+    options:
+    - wall
+    - corner
+    option_labels:
+      wall: At the wall (the pane swings out at the front corner)
+      corner: At the front corner (the pane swings out at the wall)
+  sash_width:
+    type: length
+    default: {value: 0.05, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Sash width
+    group: Panes
+    visible: side_panes != "fixed"
+    limits:
+      min: 0.02
+      max: 0.15
   frame_width:
     type: length
     default: {value: 0.07, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
@@ -170,6 +205,17 @@ rules:
     hole_polys: "for i in 1..3 return [[pts[i][1] + ux[i] * fw - uy[i] * (ft / 2 + 0.001), pts[i][2] + uy[i] * fw + ux[i] * (ft / 2 + 0.001)], [pts[i + 1][1] - ux[i] * fw - uy[i] * (ft / 2 + 0.001), pts[i + 1][2] - uy[i] * fw + ux[i] * (ft / 2 + 0.001)], [pts[i + 1][1] - ux[i] * fw + uy[i] * (ft / 2 + 0.001), pts[i + 1][2] - uy[i] * fw - ux[i] * (ft / 2 + 0.001)], [pts[i][1] + ux[i] * fw + uy[i] * (ft / 2 + 0.001), pts[i][2] + uy[i] * fw - ux[i] * (ft / 2 + 0.001)]]"
     glass_polys: "for i in 1..3 return [[pts[i][1] + ux[i] * fw - uy[i] * glass_thickness / 2, pts[i][2] + uy[i] * fw + ux[i] * glass_thickness / 2], [pts[i + 1][1] - ux[i] * fw - uy[i] * glass_thickness / 2, pts[i + 1][2] - uy[i] * fw + ux[i] * glass_thickness / 2], [pts[i + 1][1] - ux[i] * fw + uy[i] * glass_thickness / 2, pts[i + 1][2] - uy[i] * fw - ux[i] * glass_thickness / 2], [pts[i][1] + ux[i] * fw + uy[i] * glass_thickness / 2, pts[i][2] + uy[i] * fw - ux[i] * glass_thickness / 2]]"
     ext_pts: "[[pts[1][1] + (pts[1][1] - pts[2][1]), ymax - projection], pts[2], pts[3], [pts[4][1] + (pts[4][1] - pts[3][1]), ymax - projection]]"
+    opens: "side_panes != \"fixed\""
+    sww: sash_width
+    sclear: "0.005"
+    sash_polys: "for i in 1..3 return [[pts[i][1] + ux[i] * (fw + sclear) - uy[i] * ((ft - 0.01) / 2), pts[i][2] + uy[i] * (fw + sclear) + ux[i] * ((ft - 0.01) / 2)], [pts[i + 1][1] - ux[i] * (fw + sclear) - uy[i] * ((ft - 0.01) / 2), pts[i + 1][2] - uy[i] * (fw + sclear) + ux[i] * ((ft - 0.01) / 2)], [pts[i + 1][1] - ux[i] * (fw + sclear) + uy[i] * ((ft - 0.01) / 2), pts[i + 1][2] - uy[i] * (fw + sclear) - ux[i] * ((ft - 0.01) / 2)], [pts[i][1] + ux[i] * (fw + sclear) + uy[i] * ((ft - 0.01) / 2), pts[i][2] + uy[i] * (fw + sclear) - ux[i] * ((ft - 0.01) / 2)]]"
+    sash_inner_polys: "for i in 1..3 return [[pts[i][1] + ux[i] * (fw + sclear + sww) - uy[i] * ((ft - 0.01) / 2 + 0.001), pts[i][2] + uy[i] * (fw + sclear + sww) + ux[i] * ((ft - 0.01) / 2 + 0.001)], [pts[i + 1][1] - ux[i] * (fw + sclear + sww) - uy[i] * ((ft - 0.01) / 2 + 0.001), pts[i + 1][2] - uy[i] * (fw + sclear + sww) + ux[i] * ((ft - 0.01) / 2 + 0.001)], [pts[i + 1][1] - ux[i] * (fw + sclear + sww) + uy[i] * ((ft - 0.01) / 2 + 0.001), pts[i + 1][2] - uy[i] * (fw + sclear + sww) - ux[i] * ((ft - 0.01) / 2 + 0.001)], [pts[i][1] + ux[i] * (fw + sclear + sww) + uy[i] * ((ft - 0.01) / 2 + 0.001), pts[i][2] + uy[i] * (fw + sclear + sww) - ux[i] * ((ft - 0.01) / 2 + 0.001)]]"
+    glass_sash_polys: "for i in 1..3 return [[pts[i][1] + ux[i] * (fw + sclear + sww) - uy[i] * (glass_thickness / 2), pts[i][2] + uy[i] * (fw + sclear + sww) + ux[i] * (glass_thickness / 2)], [pts[i + 1][1] - ux[i] * (fw + sclear + sww) - uy[i] * (glass_thickness / 2), pts[i + 1][2] - uy[i] * (fw + sclear + sww) + ux[i] * (glass_thickness / 2)], [pts[i + 1][1] - ux[i] * (fw + sclear + sww) + uy[i] * (glass_thickness / 2), pts[i + 1][2] - uy[i] * (fw + sclear + sww) - ux[i] * (glass_thickness / 2)], [pts[i][1] + ux[i] * (fw + sclear + sww) + uy[i] * (glass_thickness / 2), pts[i][2] + uy[i] * (fw + sclear + sww) - ux[i] * (glass_thickness / 2)]]"
+    xa: "[pts[1][1] + ux[1] * fw, pts[3][1] + ux[3] * fw]"
+    xb: "[pts[2][1] - ux[1] * fw, pts[4][1] - ux[3] * fw]"
+    zb: "sill_height + fw"
+    zt: "sill_height + height - fw"
+    zmid: "(zb + zt) / 2"
     open_width: width
     open_height: height
     area: "width * height"
@@ -183,6 +229,10 @@ rules:
       expr: "height > 2 * fw + 0.1"
       severity: error
       message: "The frame leaves no clear glass height."
+    sash_fits:
+      expr: "not(opens) or (seg_len[1] - 2 * fw - 2 * sclear - 2 * sww > 0.1 and height - 2 * fw - 2 * sclear - 2 * sww > 0.1)"
+      severity: error
+      message: "The side panes are too small for a sash of this width. Make the panes larger or the sash narrower."
   rulesets: {}
 recipe:
   void:
@@ -279,6 +329,7 @@ recipe:
   glass_1:
     op: extrude
     plane: xy
+    when: "not(opens)"
     args:
       profile: glass_1_poly
       from: "sill_height + fw"
@@ -327,6 +378,7 @@ recipe:
   glass_3:
     op: extrude
     plane: xy
+    when: "not(opens)"
     args:
       profile: glass_3_poly
       from: "sill_height + fw"
@@ -337,10 +389,113 @@ recipe:
       a: "[frame_block]"
       b: "[hole_1_3d, hole_2_3d, hole_3_3d]"
     note: The frame with a hole for each pane.
+  sash_1_outer:
+    op: polygon
+    plane: xy
+    when: opens
+    args:
+      points: "sash_polys[1]"
+  sash_1_inner:
+    op: polygon
+    plane: xy
+    when: opens
+    args:
+      points: "sash_inner_polys[1]"
+  sash_1_block:
+    op: extrude
+    plane: xy
+    when: opens
+    args:
+      profile: sash_1_outer
+      from: "zb + sclear"
+      to: "zt - sclear"
+  sash_1_hole:
+    op: extrude
+    plane: xy
+    when: opens
+    args:
+      profile: sash_1_inner
+      from: "zb + sclear + sww"
+      to: "zt - sclear - sww"
+  sash_1:
+    op: difference
+    when: opens
+    args:
+      a: "[sash_1_block]"
+      b: "[sash_1_hole]"
+  glass_sash_1_poly:
+    op: polygon
+    plane: xy
+    when: opens
+    args:
+      points: "glass_sash_polys[1]"
+  glass_sash_1:
+    op: extrude
+    plane: xy
+    when: opens
+    args:
+      profile: glass_sash_1_poly
+      from: "zb + sclear + sww"
+      to: "zt - sclear - sww"
+  sash_3_outer:
+    op: polygon
+    plane: xy
+    when: opens
+    args:
+      points: "sash_polys[3]"
+  sash_3_inner:
+    op: polygon
+    plane: xy
+    when: opens
+    args:
+      points: "sash_inner_polys[3]"
+  sash_3_block:
+    op: extrude
+    plane: xy
+    when: opens
+    args:
+      profile: sash_3_outer
+      from: "zb + sclear"
+      to: "zt - sclear"
+  sash_3_hole:
+    op: extrude
+    plane: xy
+    when: opens
+    args:
+      profile: sash_3_inner
+      from: "zb + sclear + sww"
+      to: "zt - sclear - sww"
+  sash_3:
+    op: difference
+    when: opens
+    args:
+      a: "[sash_3_block]"
+      b: "[sash_3_hole]"
+  glass_sash_3_poly:
+    op: polygon
+    plane: xy
+    when: opens
+    args:
+      points: "glass_sash_polys[3]"
+  glass_sash_3:
+    op: extrude
+    plane: xy
+    when: opens
+    args:
+      profile: glass_sash_3_poly
+      from: "zb + sclear + sww"
+      to: "zt - sclear - sww"
+
   glass:
     op: union
     args:
-      items: "[glass_1, glass_2, glass_3]"
+      items: "[if opens then null else glass_1, glass_2, if opens then null else glass_3, if opens then glass_sash_1 else null, if opens then glass_sash_3 else null]"
+  sashes:
+    op: union
+    when: opens
+    args:
+      items: "[sash_1, sash_3]"
+    note: The two side sashes, each in its hole in the frame.
   floor_outer:
     op: offset
     plane: xy
@@ -407,6 +562,13 @@ recipe:
     plane: xz
     args:
       items: "[line([pts[2][1], sill_height], [pts[2][1], sill_height + height]), line([pts[3][1], sill_height], [pts[3][1], sill_height + height])]"
+  elev_opening:
+    op: union
+    plane: xz
+    when: opens
+    args:
+      items: "[if abs(xb[1] - xa[1]) <= 0.05 then null else if side_hinge = \"wall\" then polyline([[xa[1], zb], [xb[1], zmid], [xa[1], zt]]) else polyline([[xb[1], zb], [xa[1], zmid], [xb[1], zt]]), if abs(xb[2] - xa[2]) <= 0.05 then null else if side_hinge = \"wall\" then polyline([[xb[2], zb], [xa[2], zmid], [xb[2], zt]]) else polyline([[xa[2], zb], [xb[2], zmid], [xa[2], zt]]), if side_panes = \"tilt_turn\" and abs(xb[1] - xa[1]) > 0.05 then polyline([[xa[1], zb], [(xa[1] + xb[1]) / 2, zt], [xb[1], zb]]) else null, if side_panes = \"tilt_turn\" and abs(xb[2] - xa[2]) > 0.05 then polyline([[xa[2], zb], [(xa[2] + xb[2]) / 2, zt], [xb[2], zb]]) else null]"
+    note: Opening lines of the side panes as seen from outside; they meet on the side the pane opens to, as in window-casement. A pane seen edge-on (a box bay) has none.
 representations:
   model.low:
     context: model
@@ -426,6 +588,9 @@ representations:
     - geometry: lining
       material: frame_material
       part: Lining
+    - geometry: sashes
+      material: frame_material
+      part: Sash
     - geometry: glass
       material: '"glass"'
       part: Glazing
@@ -457,6 +622,9 @@ representations:
     - geometry: lining
       material: frame_material
       part: Lining
+    - geometry: sashes
+      material: frame_material
+      part: Sash
     - geometry: glass
       material: '"glass"'
       part: Glazing
@@ -487,6 +655,9 @@ representations:
     - geometry: lining
       material: frame_material
       part: Lining
+    - geometry: sashes
+      material: frame_material
+      part: Sash
     - geometry: glass
       material: '"glass"'
       part: Glazing
@@ -548,6 +719,9 @@ representations:
       class: projected
     - geometry: elev_posts
       class: projected
+    - geometry: elev_opening
+      class: annotation
+      role: opening
 host:
   hosts:
   - IfcWall
