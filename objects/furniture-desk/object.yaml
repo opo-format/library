@@ -1,6 +1,6 @@
 id: "furniture-desk"
 name: "Desk / workstation"
-version: "0.1.1"
+version: "0.1.2"
 status: "draft"
 priority: "P3"
 catalogue_id: "E-05"
@@ -94,7 +94,7 @@ parameters:
     default: false
     label: "Modesty panel"
     group: "Options"
-    description: "On adds a panel at the back of the desk, between the back supports, from about 0.3 m above the floor up to the underside of the top. Off leaves the back open."
+    description: "On adds a panel at the back of the desk, between the back supports, from about 0.3 m above the floor up to the underside of the top. With a fixed pedestal the panel ends at the pedestal side instead of running through it. Off leaves the back open."
   pedestal:
     type: "choice"
     default: "none"
@@ -181,6 +181,7 @@ rules:
     leg_height: "height - top_thickness"
     pedestal_x1: "width / 2 - 0.08"
     pedestal_x0: "pedestal_x1 - pedestal_width"
+    modesty_x1: "if pedestal = \"fixed\" then pedestal_x0 else width / 2 - 0.1"
   checks:
     legs_fit:
       expr: "legs = \"panels\" or 2 * (leg_inset + leg_size) < min(width, depth)"
@@ -219,7 +220,7 @@ recipe:
     when: "modesty_panel"
     args:
       min: "[-width / 2 + 0.1, depth - 0.05 - leg_size, 0.3]"
-      max: "[width / 2 - 0.1, depth - 0.05, leg_height]"
+      max: "[modesty_x1, depth - 0.05, leg_height]"
   pedestal_body:
     op: "box"
     when: "pedestal = \"fixed\""
