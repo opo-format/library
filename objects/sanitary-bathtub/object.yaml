@@ -1,6 +1,6 @@
 id: "sanitary-bathtub"
 name: "Bathtub"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "F-06"
@@ -51,6 +51,7 @@ parameters:
       rectangle: "Rectangle"
       double_ended: "Double ended"
       oval: "Oval"
+    description: "Outline of the bath in plan: rectangle with rounded corners, double ended (curved ends) or oval. Only the rectangle can have a panel and a corner radius."
   length:
     type: "length"
     default: {value: 1.7, status: "to_verify", note: "Illustrative default; to verify against market sizes (the sheet lists 1.5 to 1.8 m)."}
@@ -59,6 +60,7 @@ parameters:
     limits:
       min: 1.0
       max: 2.4
+    description: "Overall length of the bath along the wall, in metres, measured over the outer edge of the rim."
   width:
     type: "length"
     default: {value: 0.75, status: "to_verify", note: "Illustrative default; to verify against market sizes (the sheet lists 0.7 to 0.8 m)."}
@@ -67,6 +69,7 @@ parameters:
     limits:
       min: 0.6
       max: 1.2
+    description: "Overall width of the bath, in metres, measured from its back edge at the wall face to its front edge over the outer edge of the rim. A panel is added beyond this."
   rim_height:
     type: "length"
     default: {value: 0.56, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes."}
@@ -138,6 +141,7 @@ parameters:
     limits:
       min: 0.005
       max: 0.1
+    description: "Thickness of the bath panel, in metres. The panel stands outside the bath outline, in front of it and, for a front and end panel, beyond its end."
   tap_position:
     type: "choice"
     default: "end"
@@ -160,6 +164,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.1
+    description: "Outside diameter of the tap body, in metres."
   water_size:
     type: "length"
     default: {value: 0.022, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes."}
@@ -168,6 +173,7 @@ parameters:
     limits:
       min: 0.008
       max: 0.1
+    description: "Outside diameter of the cold and hot water connection pipes, in metres."
   waste_size:
     type: "length"
     default: {value: 0.04, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes."}
@@ -176,6 +182,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.2
+    description: "Outside diameter of the waste pipe, in metres. The hole in the floor of the bowl has the same diameter."
   clearance_front:
     type: "length"
     default: {value: 0.6, status: "to_verify", note: "Illustrative default; to verify against the project rules."}
@@ -184,30 +191,35 @@ parameters:
     limits:
       min: 0
       max: 3
+    description: "Depth of the clearance zone drawn in plan, in metres, measured outwards from the front of the bath, or from the front of the panel if there is one."
   tub_material:
     type: "material"
     default: {value: "plastic", status: "illustrative", note: "Illustrative default (acrylic is a plastic)."}
     label: "Tub"
     group: "Materials"
     options: "materials"
+    description: "Material of the tub and, for a freestanding bath, its feet."
   panel_material:
     type: "material"
     default: "plastic"
     label: "Panel"
     group: "Materials"
     options: "materials"
+    description: "Material of the bath panel."
   tap_material:
     type: "material"
     default: "stainless_steel"
     label: "Tap"
     group: "Materials"
     options: "materials"
+    description: "Material of the tap."
   connection_material:
     type: "material"
     default: "copper"
     label: "Connections"
     group: "Materials"
     options: "materials"
+    description: "Material of the water and waste connection pipes."
 values:
   tap_inset: {value: 0.25, status: illustrative, note: "Distance of the tap from the end of the bath (negative x) along its length; illustrative size."}
   waste_inset: {value: 0.2, status: illustrative, note: "Distance of the waste from the end of the bath (negative x); illustrative size."}
@@ -346,6 +358,13 @@ recipe:
       start: "tap_from"
       end: "tap_to"
       radius: "tap_size / 2"
+  supply:
+    op: "for_each"
+    args:
+      items: "[-1, 1]"
+      as: "k"
+      do: "cylinder([tap_x + k * port_spacing, 0, rim_height - port_drop], [tap_x + k * port_spacing, -port_stub, rim_height - port_drop], water_size / 2)"
+    note: "The cold and hot water stubs through the wall, so the two water connection points lie on drawn geometry."
   waste:
     op: "cylinder"
     args:
@@ -443,6 +462,12 @@ representations:
       - geometry: "tap"
         material: "tap_material"
         part: "Tap"
+      - geometry: "supply"
+        material: "connection_material"
+        part: "Supply"
+      - geometry: "waste"
+        material: "connection_material"
+        part: "Waste"
   model.high:
     context: "model"
     lod: "high"
@@ -468,6 +493,9 @@ representations:
       - geometry: "tap"
         material: "tap_material"
         part: "Tap"
+      - geometry: "supply"
+        material: "connection_material"
+        part: "Supply"
       - geometry: "waste"
         material: "connection_material"
         part: "Waste"
@@ -531,6 +559,9 @@ materials:
 ifc:
   class: "IfcSanitaryTerminal"
   predefinedType: "\"BATH\""
+  properties:
+    Pset_SanitaryTerminalTypeCommon.NominalLength: "length"
+    Pset_SanitaryTerminalTypeCommon.NominalWidth: "width"
   quantities:
     Qto_SanitaryTerminalBaseQuantities:
       values: {}

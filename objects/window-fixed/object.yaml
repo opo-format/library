@@ -1,6 +1,6 @@
 id: window-fixed
 name: Fixed window
-version: "0.4.0"
+version: "0.4.2"
 status: draft
 priority: P2
 catalogue_id: O-11
@@ -792,6 +792,12 @@ recipe:
     args:
       min: '[x0 - sill_outside_overhang, fy + fd2, sill_z - sill_outside_thickness]'
       max: '[x1 + sill_outside_overhang, host.y_max + sill_projection, sill_z]'
+  plan_faces_low:
+    op: union
+    plane: xy
+    args:
+      items: '[if sill_in and abs(host.y_min - sill_projection - fy) >= 0.07 then line([x0 - sill_inside_overhang, host.y_min - sill_projection], [x1 + sill_inside_overhang, host.y_min - sill_projection]) else null, if sill_out and abs(host.y_max + sill_projection - fy) >= 0.07 then line([x0 - sill_outside_overhang, host.y_max + sill_projection], [x1 + sill_outside_overhang, host.y_max + sill_projection]) else null]'
+    note: "Only for the 1:100 plan: the sill edges on the outside and inside as thin lines (below the cut), left out where they would come closer than 0.07 m (0.7 mm on paper at 1:100) to the glass line."
   plan_sills:
     op: union
     plane: xy
@@ -1183,8 +1189,10 @@ representations:
       from: model.low
       method: cut
     overlay:
-    - geometry: plan_glass
+    - geometry: plan_faces_low
       class: projected
+    - geometry: plan_glass
+      class: cut
       role: glass_line
   plan.medium:
     context: plan
@@ -1230,10 +1238,10 @@ representations:
     items:
     - geometry: elev_glass
       class: annotation
-      role: opening
+      role: glass_line
     - geometry: elev_glass_custom
       class: annotation
-      role: opening
+      role: glass_line
 host:
   hosts:
   - IfcWall

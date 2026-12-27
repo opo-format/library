@@ -4,7 +4,7 @@ version: 0.1.0
 status: draft
 priority: P3
 catalogue_id: M-44
-description: 'One small communications item with a kind option: a Wi-Fi access point or a loudspeaker, each on a ceiling or on a wall. A ceiling access point is a round puck under the ceiling; a wall access point is the same puck on the wall face. A ceiling loudspeaker is a round surface mounted speaker (a flange with a grille drum under it); a wall loudspeaker is a small box on the wall face. The ceiling item sits on the ceiling underside (the host slab or covering) or at the storey height with no host; the wall item sits on the wall face at a mounting height. The plan shows a dashed circle or a rectangle (the item is above the plan cut) with a code. A cable port is on the back. Antenna patterns, coverage and the cable run are not drawn. Every size and height is an illustrative typical value, not a maker or norm value, and is to_verify. IFC has the loudspeaker as IfcAudioVisualAppliance SPEAKER and the access point as IfcCommunicationsAppliance; as one object has one class, both are IfcCommunicationsAppliance here, the loudspeaker as USERDEFINED (LOUDSPEAKER).'
+description: 'One small communications item with a kind option: a Wi-Fi access point or a loudspeaker, each on a ceiling or on a wall. A ceiling access point is a round puck under the ceiling; a wall access point is the same puck on the wall face. A ceiling loudspeaker is a round surface mounted speaker (a flange with a grille drum under it); a wall loudspeaker is a small box on the wall face. The ceiling item sits on the ceiling underside (the host slab or covering) or at the storey height with no host; the wall item sits on the wall face at a mounting height. The plan shows a full circle or a rectangle (a full line, because the item is small and a dash pattern breaks a small circle unevenly) with a code. A cable port is on the back. Antenna patterns, coverage and the cable run are not drawn. Every size and height is an illustrative typical value, not a maker or norm value, and is to_verify. IFC has the loudspeaker as IfcAudioVisualAppliance SPEAKER and the access point as IfcCommunicationsAppliance; as one object has one class, both are IfcCommunicationsAppliance here, the loudspeaker as USERDEFINED (LOUDSPEAKER).'
 tags:
 - communications
 - wifi
@@ -29,7 +29,7 @@ sheet:
   parameters: '`kind` access_point | loudspeaker · `mount` ceiling | wall · `mount_height` (wall) · `size` (diameter or width, 0 = typical) · `symbol_code`.'
   rules: Wall item inside the storey (warning) · size within range (error).
   sizes: Typical sizes by kind, to_verify against maker data.
-  lod: 'Plan: dashed outline (low), plus the code (medium), plus the inner symbol (high) · model: body (low), plus the details (medium and high).'
+  lod: 'Plan: full outline (low), plus the code (medium), plus the inner symbol (high) · model: body (low), plus the details (medium and high).'
 parameters:
   kind:
     type: choice
@@ -357,9 +357,9 @@ representations:
       targetView: PLAN_VIEW
     items:
     - geometry: plan_round
-      class: overhead
+      class: projected
     - geometry: plan_wall_box
-      class: overhead
+      class: projected
     - geometry: plan_code
       class: annotation
   plan.medium:
@@ -374,9 +374,9 @@ representations:
       targetView: PLAN_VIEW
     items:
     - geometry: plan_round
-      class: overhead
+      class: projected
     - geometry: plan_wall_box
-      class: overhead
+      class: projected
     - geometry: plan_code
       class: annotation
   plan.high:
@@ -390,13 +390,13 @@ representations:
       targetView: PLAN_VIEW
     items:
     - geometry: plan_round
-      class: overhead
+      class: projected
     - geometry: plan_wall_box
-      class: overhead
+      class: projected
     - geometry: plan_inner
-      class: overhead
+      class: projected
     - geometry: plan_inner_wall
-      class: overhead
+      class: projected
     - geometry: plan_code
       class: annotation
   elevation:
