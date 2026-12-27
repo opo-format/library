@@ -1,0 +1,425 @@
+id: furniture-bunk-bed
+name: Bunk bed
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: E-30
+description: 'Bunk bed for a bedroom or dormitory, in two kinds: a single bed (one base and mattress between four posts) or a bunk bed (two bases and two mattresses one above the other, a guard rail round the upper mattress on both long sides and the head end, and a ladder at the foot end up to the upper base). Posts stand outside the frame at its four corners. The plan shows the outline with the posts, the mattress and the ladder, and a symbol code beside the bed. All sizes are illustrative design values, not maker or norm values; none is cited, so every size is to_verify. Safety rules for bunk beds (guard height, gaps, headroom) are not entered and must be checked against the product standard.'
+tags:
+- furniture
+- bed
+- bunk bed
+- dormitory
+template: IfcFurniture
+sheet:
+  scope: 'Single or bunk bed: four corner posts, a base and mattress (two of each for a bunk), guard rail round the upper mattress and a ladder at the foot end.'
+  not_in_scope:
+  - 'safety limits of bunk beds (guard height, gaps, minimum headroom): a product standard governs these; none is entered (to_verify)'
+  - 'market mattress sizes for EU, UK and US (to_verify: none cited; the defaults are one illustrative size)'
+  - storage drawers, desks and slides built into the bed (later)
+  - bedding and pillows
+  ifc: IfcFurniture · BED
+  based_on: — · IFC.
+  inputs: Insertion point at the middle of the head end; the bed runs to the front (positive y); rotation.
+  parameters: '`kind` single | bunk · `mattress_width`, `mattress_length`, `mattress_height` · `lower_top` (top of the lower base) · `headroom` (clear height above the lower mattress) · `guard_height` · `post_size` · `frame_margin` · `ladder_width` · `symbol_code` · materials of frame and mattresses.'
+  rules: 'Guard rail fits the frame margin (error) · ladder fits the frame (error) · reaches the storey height (warning).'
+  sizes: 'Defaults: mattress 0.9 × 2.0 m, 0.15 m thick; lower base top 0.3 m; headroom 0.85 m. All illustrative, to_verify against market sizes and the product standard.'
+  lod: 'Plan: outline (low); plus mattress, posts, ladder (medium); plus guard rails and rungs (high) · model: envelope (low); posts, bases, mattresses, guard rail, ladder (medium, high).'
+parameters:
+  kind:
+    type: choice
+    default: bunk
+    label: Kind
+    group: Type
+    options:
+    - single
+    - bunk
+    option_labels: {single: Single bed, bunk: Bunk bed}
+    description: 'Single is one base and mattress between four low posts. Bunk adds a second base and mattress above, a guard rail on the upper bed and a ladder at the foot end.'
+  mattress_width:
+    type: length
+    default: {value: 0.9, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data and the product standard before the object is stable.'}
+    label: Mattress width
+    group: Size
+    limits: {min: 0.7, max: 1.4}
+    description: Width of each mattress, in metres, across the bed.
+  mattress_length:
+    type: length
+    default: {value: 2.0, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data and the product standard before the object is stable.'}
+    label: Mattress length
+    group: Size
+    limits: {min: 1.6, max: 2.3}
+    description: Length of each mattress, in metres, from head to foot.
+  mattress_height:
+    type: length
+    default: {value: 0.15, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data and the product standard before the object is stable.'}
+    label: Mattress thickness
+    group: Size
+    limits: {min: 0.08, max: 0.3}
+    description: Thickness of each mattress, in metres.
+  lower_top:
+    type: length
+    default: {value: 0.3, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data and the product standard before the object is stable.'}
+    label: Top of the lower base above the floor
+    group: Size
+    limits: {min: 0.15, max: 0.6}
+    description: Height of the upper face of the lower base above the floor. The lower mattress lies on it.
+  headroom:
+    type: length
+    default: {value: 0.85, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data and the product standard before the object is stable.'}
+    label: Headroom above the lower mattress
+    group: Size
+    limits: {min: 0.5, max: 1.2}
+    visible: kind = "bunk"
+    description: Clear height between the top of the lower mattress and the underside of the upper base, in metres.
+  guard_height:
+    type: length
+    default: {value: 0.25, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data and the product standard before the object is stable.'}
+    label: Guard rail above the upper mattress
+    group: Guard and ladder
+    limits: {min: 0.1, max: 0.5}
+    visible: kind = "bunk"
+    description: Height of the guard rail above the top of the upper mattress, in metres. The guard stands on both long sides and at the head end.
+  ladder_width:
+    type: length
+    default: {value: 0.34, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data and the product standard before the object is stable.'}
+    label: Ladder width
+    group: Guard and ladder
+    limits: {min: 0.25, max: 0.6}
+    visible: kind = "bunk"
+    description: Outside width of the ladder at the foot end, in metres. It is centred on the bed.
+  post_size:
+    type: length
+    default: {value: 0.06, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data and the product standard before the object is stable.'}
+    label: Post size
+    group: Frame
+    limits: {min: 0.03, max: 0.12}
+    description: Side of a square post, in metres. The four posts stand outside the frame at its corners.
+  frame_margin:
+    type: length
+    default: {value: 0.03, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data and the product standard before the object is stable.'}
+    label: Frame beyond the mattress
+    group: Frame
+    limits: {min: 0.02, max: 0.1}
+    description: Margin of the base round each mattress, at the sides, the head and the foot, in metres. The guard rail stands in this margin.
+  symbol_code: {type: text, default: BNK, label: Plan symbol code, group: Drawing, description: 'Short code written beside the bed in the plan. Empty for none.'}
+  frame_material: {type: material, default: timber, label: Frame, group: Materials, options: materials, description: 'Material of posts, bases, guard rail and ladder.'}
+  mattress_material: {type: material, default: plastic, label: Mattresses, group: Materials, options: materials, description: 'Placeholder: the library has no textile material yet (to_verify).'}
+values:
+  slab_t: {value: 0.05, status: illustrative, note: 'Thickness of a base as drawn; drawing size.'}
+  rail_t: {value: 0.025, status: illustrative, note: 'Thickness of the guard rail as drawn; drawing size. It must fit in the frame margin.'}
+  stile_w: {value: 0.04, status: illustrative, note: 'Width of a ladder stile across the bed as drawn; drawing size.'}
+  stile_d: {value: 0.04, status: illustrative, note: 'Depth of a ladder stile and rung away from the foot end as drawn; drawing size.'}
+  rung_t: {value: 0.03, status: illustrative, note: 'Height of a rung as drawn; drawing size.'}
+  rung_first: {value: 0.25, status: illustrative, note: 'Height of the underside of the lowest rung above the floor; drawing choice.'}
+  rung_count: {value: 5, status: illustrative, note: 'Number of rungs as drawn; drawing choice.'}
+  ladder_over: {value: 0.2, status: illustrative, note: 'How far the ladder stiles stand above the upper base as drawn; drawing choice.'}
+  post_over: {value: 0.03, status: illustrative, note: 'How far the posts stand above the guard rail or the single mattress guard; drawing size.'}
+  single_post_above: {value: 0.2, status: illustrative, note: 'Height of the posts of a single bed above the top of its mattress; drawing choice.'}
+  label_gap: {value: 0.05, status: illustrative, note: 'Smallest clear distance, in model metres, between the symbol code and the outline in the plan; drawing size.'}
+  label_scale: {value: 100, status: illustrative, note: 'Largest plan scale (1:100) the symbol code is placed for; the code clears the lines at that scale and so at every smaller one; drawing choice.'}
+  label_chars: {value: 3, status: illustrative, note: 'Number of letters of the symbol code the space beside the bed is kept for; drawing choice.'}
+  text_height: {value: 0.0025, status: illustrative, note: 'Height of the symbol code in the plan, in model metres per drawing unit; drawing size.'}
+rules:
+  derived:
+    bunk: kind = "bunk"
+    fw: mattress_width + 2 * frame_margin
+    fl: mattress_length + 2 * frame_margin
+    tw: fw + 2 * post_size
+    lower_mat_top: lower_top + mattress_height
+    upper_bottom: lower_mat_top + headroom
+    upper_top: upper_bottom + slab_t
+    rail_top: upper_top + mattress_height + guard_height
+    post_top: if bunk then rail_top + post_over else lower_mat_top + single_post_above + post_over
+    stile_top: upper_top + ladder_over
+    rung_pitch: (upper_top - rung_first - rung_t) / (rung_count - 1)
+    ext_y: if bunk then fl + stile_d else fl
+    label_h: text_height * label_scale
+    label_w: 0.6 * label_h * label_chars
+    label_x: tw / 2 + label_gap + label_w / 2
+  checks:
+    rail_fits_margin:
+      expr: rail_t <= frame_margin
+      severity: error
+      message: 'The guard rail is thicker than the frame margin and would run into the mattress: thicken the margin.'
+    ladder_fits:
+      expr: not(bunk) or ladder_width <= fw
+      severity: error
+      message: 'The ladder is wider than the frame.'
+    base_clear_of_floor:
+      expr: lower_top > slab_t
+      severity: error
+      message: 'The lower base would go below the floor: raise it.'
+    fits_storey:
+      expr: post_top <= level.height
+      severity: warning
+      message: 'The bed reaches above the storey height.'
+  rulesets: {}
+recipe:
+  post_corners:
+    op: for_each
+    args:
+      items: '[[-1, 0], [1, 0], [-1, 1], [1, 1]]'
+      as: 'c'
+      do: 'box([if c[1] < 0 then -tw / 2 else fw / 2, if c[2] < 1 then 0 else fl - post_size, 0], [if c[1] < 0 then -fw / 2 else tw / 2, if c[2] < 1 then post_size else fl, post_top])'
+  lower_base:
+    op: box
+    args:
+      min: '[-fw / 2, 0, lower_top - slab_t]'
+      max: '[fw / 2, fl, lower_top]'
+  lower_mattress:
+    op: box
+    args:
+      min: '[-mattress_width / 2, frame_margin, lower_top]'
+      max: '[mattress_width / 2, frame_margin + mattress_length, lower_mat_top]'
+  upper_base:
+    op: box
+    when: 'bunk'
+    args:
+      min: '[-fw / 2, 0, upper_bottom]'
+      max: '[fw / 2, fl, upper_top]'
+  upper_mattress:
+    op: box
+    when: 'bunk'
+    args:
+      min: '[-mattress_width / 2, frame_margin, upper_top]'
+      max: '[mattress_width / 2, frame_margin + mattress_length, upper_top + mattress_height]'
+  guard_left:
+    op: box
+    when: 'bunk'
+    args:
+      min: '[-fw / 2, 0, upper_top]'
+      max: '[-fw / 2 + rail_t, fl, rail_top]'
+  guard_right:
+    op: box
+    when: 'bunk'
+    args:
+      min: '[fw / 2 - rail_t, 0, upper_top]'
+      max: '[fw / 2, fl, rail_top]'
+  guard_head:
+    op: box
+    when: 'bunk'
+    args:
+      min: '[-fw / 2 + rail_t, 0, upper_top]'
+      max: '[fw / 2 - rail_t, rail_t, rail_top]'
+  stile_left:
+    op: box
+    when: 'bunk'
+    args:
+      min: '[-ladder_width / 2, fl, 0]'
+      max: '[-ladder_width / 2 + stile_w, fl + stile_d, stile_top]'
+  stile_right:
+    op: box
+    when: 'bunk'
+    args:
+      min: '[ladder_width / 2 - stile_w, fl, 0]'
+      max: '[ladder_width / 2, fl + stile_d, stile_top]'
+  rungs:
+    op: for_each
+    when: 'bunk'
+    args:
+      items: 'for k in 0..rung_count - 1 return k'
+      as: 'k'
+      do: 'box([-ladder_width / 2 + stile_w, fl, rung_first + k * rung_pitch], [ladder_width / 2 - stile_w, fl + stile_d, rung_first + k * rung_pitch + rung_t])'
+  envelope:
+    op: box
+    args:
+      min: '[-tw / 2, 0, 0]'
+      max: '[tw / 2, ext_y, post_top]'
+  plan_outline:
+    op: rectangle
+    plane: 'xy'
+    args:
+      min: '[-tw / 2, 0]'
+      max: '[tw / 2, fl]'
+  plan_mattress:
+    op: rectangle
+    plane: 'xy'
+    args:
+      min: '[-mattress_width / 2, frame_margin]'
+      max: '[mattress_width / 2, frame_margin + mattress_length]'
+  plan_posts:
+    op: for_each
+    plane: 'xy'
+    args:
+      items: '[[-1, 0], [1, 0], [-1, 1], [1, 1]]'
+      as: 'c'
+      do: 'rectangle([if c[1] < 0 then -tw / 2 else fw / 2, if c[2] < 1 then 0 else fl - post_size], [if c[1] < 0 then -fw / 2 else tw / 2, if c[2] < 1 then post_size else fl])'
+  plan_ladder:
+    op: rectangle
+    plane: 'xy'
+    when: 'bunk'
+    args:
+      min: '[-ladder_width / 2, fl]'
+      max: '[ladder_width / 2, fl + stile_d]'
+  plan_guard:
+    op: union
+    plane: 'xy'
+    when: 'bunk'
+    args:
+      items: '[rectangle([-fw / 2, 0], [-fw / 2 + rail_t, fl]), rectangle([fw / 2 - rail_t, 0], [fw / 2, fl]), rectangle([-fw / 2 + rail_t, 0], [fw / 2 - rail_t, rail_t])]'
+  plan_rungs:
+    op: for_each
+    plane: 'xy'
+    when: 'bunk'
+    args:
+      items: 'for k in 0..rung_count - 1 return k'
+      as: 'k'
+      do: 'line([-ladder_width / 2 + stile_w, fl + stile_d / 2 + 0 * k], [ladder_width / 2 - stile_w, fl + stile_d / 2 + 0 * k])'
+  plan_code:
+    op: text
+    plane: 'xy'
+    when: 'symbol_code != ""'
+    args:
+      at: '[label_x, fl / 2]'
+      value: 'symbol_code'
+      height: 'text_height'
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: frame_material
+      part: 'Body'
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: post_corners
+      material: frame_material
+      part: 'Posts'
+    - geometry: lower_base
+      material: frame_material
+      part: 'Lower base'
+    - geometry: lower_mattress
+      material: mattress_material
+      part: 'Lower mattress'
+    - geometry: upper_base
+      material: frame_material
+      part: 'Upper base'
+    - geometry: upper_mattress
+      material: mattress_material
+      part: 'Upper mattress'
+    - geometry: guard_left
+      material: frame_material
+      part: 'Guard rail'
+    - geometry: guard_right
+      material: frame_material
+      part: 'Guard rail'
+    - geometry: guard_head
+      material: frame_material
+      part: 'Guard rail'
+    - geometry: stile_left
+      material: frame_material
+      part: 'Ladder'
+    - geometry: stile_right
+      material: frame_material
+      part: 'Ladder'
+    - geometry: rungs
+      material: frame_material
+      part: 'Ladder'
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: post_corners
+      material: frame_material
+      part: 'Posts'
+    - geometry: lower_base
+      material: frame_material
+      part: 'Lower base'
+    - geometry: lower_mattress
+      material: mattress_material
+      part: 'Lower mattress'
+    - geometry: upper_base
+      material: frame_material
+      part: 'Upper base'
+    - geometry: upper_mattress
+      material: mattress_material
+      part: 'Upper mattress'
+    - geometry: guard_left
+      material: frame_material
+      part: 'Guard rail'
+    - geometry: guard_right
+      material: frame_material
+      part: 'Guard rail'
+    - geometry: guard_head
+      material: frame_material
+      part: 'Guard rail'
+    - geometry: stile_left
+      material: frame_material
+      part: 'Ladder'
+    - geometry: stile_right
+      material: frame_material
+      part: 'Ladder'
+    - geometry: rungs
+      material: frame_material
+      part: 'Ladder'
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_outline, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_outline, class: projected}
+    - {geometry: plan_posts, class: projected}
+    - {geometry: plan_mattress, class: projected}
+    - {geometry: plan_ladder, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_outline, class: projected}
+    - {geometry: plan_posts, class: projected}
+    - {geometry: plan_mattress, class: projected}
+    - {geometry: plan_ladder, class: projected}
+    - {geometry: plan_guard, class: projected}
+    - {geometry: plan_rungs, class: projected}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {free: 'free: stands on the floor, head end at the insertion point'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the head end at floor level; y runs along the bed to the foot.'}
+handles:
+- {parameter: mattress_width, view: [plan, model], at: '[mattress_width / 2, fl / 2, lower_mat_top]', axis: x, symmetric: true}
+- {parameter: mattress_length, view: [plan, model], at: '[0, fl, lower_mat_top]', axis: y}
+materials:
+- timber
+- plastic
+ifc: {class: IfcFurniture, predefinedType: BED, parameter_pset: OPO_Parameters}
