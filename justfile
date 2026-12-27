@@ -67,10 +67,11 @@ check: build
 # Hosted objects (windows, doors, openings) in walls of several kinds, with every head shape,
 # and a house storey under a pitched roof on a slab. Slow: the objects run side by side.
 # window-roof and window-bay are left out: the bay stands on a straight wall face only.
+# window-corner is left out too: it stands in two walls, which these one-wall scenes do not have.
 scenes: build
     #!/usr/bin/env bash
     set -euo pipefail
-    ids=$(ls build/library/objects | grep -E '^(window|door|opening)-' | grep -v '^window-roof$' | grep -v '^window-bay$')
+    ids=$(ls build/library/objects | grep -E '^(window|door|opening)-' | grep -v '^window-roof$' | grep -v '^window-bay$' | grep -v '^window-corner$')
     mkdir -p build/scenes
     echo "$ids" | xargs -P 4 -I{} sh -c '{{opo}} audit --scenes build {} > build/scenes/{}.txt 2>&1 || { grep -v "^warning" build/scenes/{}.txt | head -30; exit 255; }'
     {{opo}} audit --scenes build wall-brick-cavity roof-pitched

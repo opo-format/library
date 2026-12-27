@@ -1,0 +1,410 @@
+id: window-corner
+name: Corner window
+version: "0.1.0"
+status: draft
+priority: P2
+catalogue_id: O-14
+description: 'Corner window: one window in two walls that meet at a corner, with glass that turns the corner without a post. It stands at the corner of the two walls: width is how far it reaches along the first wall from the corner, width2 how far along the second. The walls must meet at the end of both paths (a third wall or a T-join is refused), at 30 to 150 degrees (outside corner) or 210 to 330 degrees (inside corner); name the walls so that the window faces the left of the first wall seen from the corner (swap wall and wall2 otherwise). The frame is a sill, a head and a jamb at each end, the two sheets of glass meet in a mitre at the corner. Every default is illustrative (status field), not a maker or norm value. Straight walls only.'
+tags:
+- window
+- corner
+- glazing
+template: IfcWindow
+references:
+- ref: ifc-4.3-add2-ifcwindow
+  role: IFC parameters
+  used: Class and the OverallWidth, OverallHeight property names.
+sheet:
+  scope: "Corner window hosted in two straight walls that meet at a corner (proposal 0072): sill, head, two end jambs, mitred glass without a post."
+  not_in_scope:
+  - corner post (a frameless glass corner only)
+  - opening sashes
+  - walls along arcs, T-joins, a third wall at the corner
+  ifc: "IfcWindow · WINDOW"
+  parameters: "`width`, `width2`, `height`, `sill_height`, `frame_width`, `frame_depth`, `glass_thickness`."
+  rules: "The frame must fit the thinner wall (check, error). The window must face the left of the first wall seen from the corner."
+parameters:
+  width:
+    type: length
+    default: {value: 1.5, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Reach along the first wall
+    group: Size
+    limits:
+      min: 0.3
+      max: 6
+    description: 'How far the window reaches along the first wall, from the corner.'
+  width2:
+    type: length
+    default: {value: 1.2, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Reach along the second wall
+    group: Size
+    limits:
+      min: 0.3
+      max: 6
+    description: 'How far the window reaches along the second wall, from the corner.'
+  height:
+    type: length
+    default: {value: 1.4, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Height of the glazing
+    group: Size
+    limits:
+      min: 0.4
+      max: 5
+  sill_height:
+    type: length
+    default: {value: 0.9, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Bottom above host base
+    group: Placement
+    limits:
+      min: -5
+      max: 50
+  frame_width:
+    type: length
+    default: {value: 0.06, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Frame width
+    group: Frame
+    limits:
+      min: 0.02
+      max: 0.2
+  frame_depth:
+    type: length
+    default: {value: 0.08, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Frame depth
+    group: Frame
+    limits:
+      min: 0.03
+      max: 0.4
+    description: 'Depth of the frame in each wall, from the outside face (the face the window faces).'
+  glass_thickness:
+    type: length
+    default: {value: 0.024, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Glass thickness
+    group: Glazing
+    limits:
+      min: 0.004
+      max: 0.06
+  frame_material:
+    type: material
+    default: painted_timber
+    label: Frame material
+    group: Materials
+rules:
+  derived:
+    ca:
+      expr: "if corner = null then 90 else corner.angle"
+      note: "The angle between the walls on the side the window does not face: below 180 an outside corner."
+    t1:
+      expr: "if host.face_back = null then 0.2 else host.face_back"
+      note: "Thickness of the first wall (the facing face is at y = 0)."
+    t2:
+      expr: "if host2 = null then 0.2 else host2.face_back"
+      note: "Thickness of the second wall."
+    fd: "frame_depth"
+    fw: "frame_width"
+    gt: "glass_thickness"
+    zb: "sill_height"
+    zt: "sill_height + height"
+    ux: "cos(ca)"
+    uy: "-sin(ca)"
+    nx: "-sin(ca)"
+    ny: "-cos(ca)"
+    yo: "-frame_depth / 2 + glass_thickness / 2"
+    yi: "-frame_depth / 2 - glass_thickness / 2"
+    po: "[(yo - ny * yo) / nx, yo]"
+    pi: "[(yi - ny * yi) / nx, yi]"
+    pf: "[(-frame_depth - ny * -frame_depth) / nx, -frame_depth]"
+    open_width: "width"
+    open_height: "height"
+    area: "(width + width2) * height"
+  checks:
+    frame_fits:
+      expr: "fd <= t1 and fd <= t2"
+      severity: error
+      message: "The frame is deeper than the thinner of the two walls."
+    straight_wall:
+      expr: "host.radius = null"
+      severity: error
+      message: "A corner window stands in straight walls; the first wall here is curved."
+    glass_fits:
+      expr: "height > 2 * fw + 0.1 and width > fw + 0.1 and width2 > fw + 0.1"
+      severity: error
+      message: "The frame leaves no clear glass."
+    glass_in_frame:
+      expr: "gt < fd"
+      severity: error
+      message: "The glass is thicker than the frame is deep."
+  rulesets: {}
+recipe:
+  void:
+    op: box
+    args:
+      min: "[-(t2 + 0.1), -(t1 + 0.02), zb]"
+      max: "[width, 0.02, zt]"
+    note: The opening in the first wall, from beyond the corner to the far end of the reach.
+  void2_poly:
+    op: polygon
+    plane: xy
+    args:
+      points: "[[-(t1 + 0.1) * ux + 0.02 * nx, -(t1 + 0.1) * uy + 0.02 * ny], [width2 * ux + 0.02 * nx, width2 * uy + 0.02 * ny], [width2 * ux - (t2 + 0.02) * nx, width2 * uy - (t2 + 0.02) * ny], [-(t1 + 0.1) * ux - (t2 + 0.02) * nx, -(t1 + 0.1) * uy - (t2 + 0.02) * ny]]"
+  void2:
+    op: extrude
+    plane: xy
+    args:
+      profile: void2_poly
+      from: zb
+      to: zt
+    note: The opening in the second wall, in the object's own frame (proposal 0072).
+  band1:
+    op: polygon
+    plane: xy
+    args:
+      points: "[[width, 0], [0, 0], pf, [width, -fd]]"
+  band2:
+    op: polygon
+    plane: xy
+    args:
+      points: "[[width2 * ux, width2 * uy], [0, 0], pf, [width2 * ux - fd * nx, width2 * uy - fd * ny]]"
+  head1:
+    op: extrude
+    plane: xy
+    args:
+      profile: band1
+      from: "zt - fw"
+      to: zt
+  head2:
+    op: extrude
+    plane: xy
+    args:
+      profile: band2
+      from: "zt - fw"
+      to: zt
+  sill1:
+    op: extrude
+    plane: xy
+    args:
+      profile: band1
+      from: zb
+      to: "zb + fw"
+  sill2:
+    op: extrude
+    plane: xy
+    args:
+      profile: band2
+      from: zb
+      to: "zb + fw"
+  jamb1_poly:
+    op: polygon
+    plane: xy
+    args:
+      points: "[[width, 0], [width - fw, 0], [width - fw, -fd], [width, -fd]]"
+  jamb1:
+    op: extrude
+    plane: xy
+    args:
+      profile: jamb1_poly
+      from: "zb + fw"
+      to: "zt - fw"
+  jamb2_poly:
+    op: polygon
+    plane: xy
+    args:
+      points: "[[width2 * ux, width2 * uy], [(width2 - fw) * ux, (width2 - fw) * uy], [(width2 - fw) * ux - fd * nx, (width2 - fw) * uy - fd * ny], [width2 * ux - fd * nx, width2 * uy - fd * ny]]"
+  jamb2:
+    op: extrude
+    plane: xy
+    args:
+      profile: jamb2_poly
+      from: "zb + fw"
+      to: "zt - fw"
+  frame:
+    op: union
+    args:
+      items: "[head1, head2, sill1, sill2, jamb1, jamb2]"
+    note: The frame, a head and a sill along both walls and a jamb at each end.
+  glass1_poly:
+    op: polygon
+    plane: xy
+    args:
+      points: "[[width - fw, yo], po, pi, [width - fw, yi]]"
+  glass1:
+    op: extrude
+    plane: xy
+    args:
+      profile: glass1_poly
+      from: "zb + fw"
+      to: "zt - fw"
+  glass2_poly:
+    op: polygon
+    plane: xy
+    args:
+      points: "[[(width2 - fw) * ux + yo * nx, (width2 - fw) * uy + yo * ny], po, pi, [(width2 - fw) * ux + yi * nx, (width2 - fw) * uy + yi * ny]]"
+  glass2:
+    op: extrude
+    plane: xy
+    args:
+      profile: glass2_poly
+      from: "zb + fw"
+      to: "zt - fw"
+  glass:
+    op: union
+    args:
+      items: "[glass1, glass2]"
+    note: Two sheets of glass that meet in a mitre at the corner, with no post.
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: void
+      role: void
+    - geometry: void2
+      role: void
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: glass
+      material: '"glass"'
+      part: Glazing
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: void
+      role: void
+    - geometry: void2
+      role: void
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: glass
+      material: '"glass"'
+      part: Glazing
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: void
+      role: void
+    - geometry: void2
+      role: void
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: glass
+      material: '"glass"'
+      part: Glazing
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    source: derived
+    derive:
+      from: model.low
+      method: cut
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    source: derived
+    derive:
+      from: model.medium
+      method: cut_or_project
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    source: derived
+    derive:
+      from: model.high
+      method: cut_or_project
+host:
+  hosts:
+  - IfcWall
+  hosts2:
+  - IfcWall
+  inputs:
+    thickness:
+      type: length
+      default: 0.2
+    y_min:
+      type: length
+      default: -0.1
+    y_max:
+      type: length
+      default: 0.1
+    bottom:
+      type: length
+      default: 0.0
+    top:
+      type: length
+      default: 3.0
+  void:
+    geometry: void
+    ifc: this element (IfcRelVoidsElement to the first wall)
+  void2:
+    geometry: void2
+    ifc: an opening in the second wall with no filling (proposal 0072)
+  insertion:
+    point: "[0, 0, 0]"
+    description: The zero point, where the finished faces on the side the window faces meet, at the base of the first wall.
+handles:
+- parameter: width
+  view:
+  - model
+  at: "[width, -frame_depth / 2, sill_height + height / 2]"
+  axis: x
+- parameter: height
+  view:
+  - model
+  at: "[width / 2, -frame_depth / 2, sill_height + height]"
+  axis: z
+materials:
+- painted_timber
+- glass
+ifc:
+  class: IfcWindow
+  predefinedType: '"WINDOW"'
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties:
+    bsi::ifc::prop::OverallWidth: open_width
+    bsi::ifc::prop::OverallHeight: open_height
+  quantities:
+    Qto_WindowBaseQuantities:
+      values:
+        Width: open_width
+        Height: open_height
+        Area: area
+      from_geometry: []
+  parameter_pset: OPO_Parameters
