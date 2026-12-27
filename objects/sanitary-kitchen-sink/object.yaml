@@ -60,6 +60,7 @@ parameters:
     limits:
       min: 0.4
       max: 2
+    description: "Overall width of the sink along the worktop, in metres, including the drainer if there is one."
   depth:
     type: "length"
     default: {value: 0.5, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN 1116 base-unit widths."}
@@ -68,6 +69,7 @@ parameters:
     limits:
       min: 0.3
       max: 0.8
+    description: "Overall depth of the sink from the wall face to its front edge, in metres."
   bowl_depth:
     type: "length"
     default: {value: 0.18, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN 1116 base-unit widths."}
@@ -76,6 +78,7 @@ parameters:
     limits:
       min: 0.08
       max: 0.4
+    description: "Depth of the bowl, in metres, measured down from the top of the rim to the inside floor of the bowl. With two bowls both use it, except that a one-and-a-half bowl sink uses the small bowl depth for its second bowl."
   small_bowl_depth:
     type: "length"
     default: {value: 0.12, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN 1116 base-unit widths."}
@@ -85,6 +88,7 @@ parameters:
     limits:
       min: 0.06
       max: 0.3
+    description: "Depth of the small bowl of a one-and-a-half bowl sink, in metres, measured down from the top of the rim to the inside floor of that bowl."
   drainer_width:
     type: "length"
     default: {value: 0.3, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN 1116 base-unit widths."}
@@ -94,6 +98,7 @@ parameters:
     limits:
       min: 0.15
       max: 0.8
+    description: "Width of the drainer along the sink, in metres. It is part of the overall width and takes space from the bowls."
   rim_margin:
     type: "length"
     default: {value: 0.04, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN 1116 base-unit widths."}
@@ -111,6 +116,7 @@ parameters:
     limits:
       min: 0.03
       max: 0.25
+    description: "Depth of the flat strip behind the bowls, from the wall face to the back of the bowls, in metres. The tap stands on it."
   divider:
     type: "length"
     default: {value: 0.04, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN 1116 base-unit widths."}
@@ -120,6 +126,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.15
+    description: "Width of the strip between two bowls, in metres, measured across the sink."
   wall_thickness:
     type: "length"
     default: {value: 0.003, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN 1116 base-unit widths."}
@@ -128,6 +135,7 @@ parameters:
     limits:
       min: 0.001
       max: 0.03
+    description: "Thickness of the sheet forming the walls and floor of the bowls, in metres. It is not the thickness of the worktop."
   plate_thickness:
     type: "length"
     default: {value: 0.004, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN 1116 base-unit widths."}
@@ -136,6 +144,7 @@ parameters:
     limits:
       min: 0.001
       max: 0.03
+    description: "Thickness of the flat rim plate around the bowls, in metres. An inset sink stands this far above the top of the worktop."
   tap_hole:
     type: "boolean"
     default: true
@@ -160,6 +169,7 @@ parameters:
     limits:
       min: 0.1
       max: 1.2
+    description: "Height of the cold and hot water connections above the finished floor, in metres. They come through the wall at the wall face."
   water_size:
     type: "length"
     default: {value: 0.015, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN 1116 base-unit widths."}
@@ -168,6 +178,7 @@ parameters:
     limits:
       min: 0.008
       max: 0.1
+    description: "Outside diameter of the cold and hot water connection pipes, in metres."
   waste_size:
     type: "length"
     default: {value: 0.04, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN 1116 base-unit widths."}
@@ -176,6 +187,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.2
+    description: "Outside diameter of the waste pipe below the main bowl, in metres."
   clearance_front:
     type: "length"
     default: {value: 0.6, status: "illustrative", note: "Project or maker value; illustrative default."}
@@ -184,29 +196,34 @@ parameters:
     limits:
       min: 0
       max: 3
+    description: "Depth of the clearance zone drawn in plan, in metres, measured from the front edge of the sink outwards."
   symbol_code:
     type: "text"
     default: "SNK"
     label: "Plan symbol code"
     group: "Drawing"
+    description: "Text drawn in plan at the middle of the sink. Leave empty to draw no text."
   sink_material:
     type: "material"
     default: "stainless_steel"
     label: "Sink"
     group: "Materials"
     options: "materials"
+    description: "Material of the sink body: rim plate, bowls and drainer."
   tap_material:
     type: "material"
     default: "stainless_steel"
     label: "Tap (stand-in for chrome)"
     group: "Materials"
     options: "materials"
+    description: "Material of the mixer tap and its spout."
   connection_material:
     type: "material"
     default: "copper"
     label: "Connections"
     group: "Materials"
     options: "materials"
+    description: "Material of the water and waste connection pipes."
 values:
   lip: {value: 0.02, status: illustrative, note: "Width of the narrow lip of the rim plate of an undermount sink around the bowls; illustrative size."}
   stub_offset: {value: 0.1, status: illustrative, note: "Distance of the cold and hot water stubs from the tap centre (0.2 m centres); illustrative size."}
@@ -433,6 +450,9 @@ representations:
         part: "Tap"
       - geometry: "void"
         role: "void"
+      - geometry: "stubs"
+        material: "connection_material"
+        part: "Connections"
   model.high:
     context: "model"
     lod: "high"
