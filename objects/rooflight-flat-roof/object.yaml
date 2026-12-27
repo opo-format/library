@@ -1,9 +1,9 @@
 id: rooflight-flat-roof
 name: Rooflight on a kerb (flat roof)
-version: 0.1.0
+version: 0.2.0
 status: draft
 priority: P2
-description: 'Rooflight (skylight) for a flat roof, fixed or opening, standing on an upstand (kerb) that rises from the roof. A rectangular kerb ring stands on the roof surface and goes down through the build-up to the deck, a frame sits on the kerb and one pane of glass sits in the frame. Placed in a flat roof it sits at the roof surface and cuts its hole through every layer of the roof: the outer size of the kerb through the membrane and insulation, the inside of the kerb through the deck, which carries the kerb. Every part touches the next exactly. The plan shows the outline of the kerb, its inside, the glass and a cross (an opening rooflight adds a triangle at the hinge edge) with the symbol code. All sizes are illustrative defaults, not maker or norm values; none is cited.'
+description: 'Rooflight (skylight) for a flat roof, fixed or opening, standing on an upstand (kerb) that rises from the roof. A rectangular kerb ring stands on the roof surface and goes down through the build-up to the deck, a frame sits on the kerb and one pane of glass sits in the frame. Placed in a flat roof it sits at the roof surface, its kerb standing its height above the highest point of the surface under it, and cuts its hole through every layer of the roof: the outer size of the kerb through the membrane and insulation, the inside of the kerb through the deck, which carries the kerb. Every part touches the next exactly. The plan shows the outline of the kerb, its inside, the glass and a cross (an opening rooflight adds a triangle at the hinge edge) with the symbol code. All sizes are illustrative defaults, not maker or norm values; none is cited.'
 tags:
 - rooflight
 - skylight
@@ -34,9 +34,8 @@ sheet:
   rules: The kerb and the frame leave an opening (errors) · the kerb stands above the surface (error).
   open_questions:
   - Every size is to_verify against maker data and EN 1873 / EN 14963 (kerb height above the finished roof, kerb thickness, frame and glass).
-  - 'The kerb height is measured from the roof''s reference top (the finished top at the drains). On a roof that falls, the real surface at the rooflight is higher by the fall; the kerb then stands that much lower above it.'
   - 'Whether the kerb should stand on the top of the structural layer, which the host does not give yet: `kerb_depth` is a set depth below the surface instead.'
-  test_values: 'Placed in a flat roof 0.365 m thick whose finished top at the point is at z = 0.1 (roof-flat with fall_mode drains, top_z 0.1): the kerb ring runs from 0.1 − 0.165 = −0.065 to 0.1 + 0.15 = 0.25 m, 1.2 × 0.9 m outside and 0.1 m thick, the frame from 0.25 to 0.33 m, and the hole it cuts in the roof is a box 1.2 × 0.9 m from −0.065 to 0.25 m (through the membrane and insulation) with a box 1.0 × 0.7 m (inside the kerb) below it, down to 0.1 − 0.365 − 0.01 m. Without a roof the kerb stands from −0.165 to 0.15 m and cuts nothing.'
+  test_values: 'Placed in a flat roof 0.365 m thick whose finished top at the point is at z = 0.1 (roof-flat with fall_mode drains, top_z 0.1): the kerb ring runs from 0.1 − 0.165 = −0.065 to 0.1 + 0.15 = 0.25 m, 1.2 × 0.9 m outside and 0.1 m thick, the frame from 0.25 to 0.33 m, and the hole it cuts in the roof is a box 1.2 × 0.9 m from −0.065 to 0.25 m (through the membrane and insulation) with a box 1.0 × 0.7 m (inside the kerb) below it, down to 0.1 − 0.365 − 0.01 m. Without a roof the kerb stands from −0.165 to 0.15 m and cuts nothing. On a roof that falls (roof-flat with fall_mode drains, a drain line on each long edge of a 10 × 10 m roof, fall 0.02, top_z 0.3, so the surface is 0.3 + 0.02 (5 − |y|) m and the ridge on y = 0 is at 0.4 m), a rooflight of 1.2 × 0.9 m centred at (1, 0.2) is across the ridge: the highest surface under the kerb is 0.4 m (on the ridge), so the kerb runs from 0.3 − 0.165 = 0.135 m to 0.4 + 0.15 = 0.55 m (measured from host.top it would stop at 0.45 m, 0.1 m too low) and the frame from 0.55 to 0.63 m.'
   lod: 'Plan: kerb outline, inside of the kerb, glass line, cross (and a triangle when opening) and code · 3D: kerb, frame, glass · section: cut.'
 parameters:
   predefined_type:
@@ -95,13 +94,13 @@ parameters:
     default:
       value: 0.15
       status: to_verify
-      note: Illustrative height of the top of the kerb above the roof surface at the rooflight. Check maker data, the roofing guidance for the market and EN 1873 / EN 14963.
+      note: Illustrative height of the top of the kerb above the highest point of the roof surface under it. Check maker data, the roofing guidance for the market and EN 1873 / EN 14963.
     label: Kerb height above the roof
     group: Kerb
     limits:
       min: 0.05
       max: 1.0
-    description: Height of the top of the kerb above the roof's reference top (z = 0 at the surface the roof gives at the insertion point).
+    description: Height of the top of the kerb above the highest point of the roof surface under the outside of the kerb (when the roof gives no highest point, above its top at the insertion point). On a roof that falls the kerb stands this high above its high side.
   kerb_thickness:
     type: length
     default:
@@ -218,8 +217,13 @@ rules:
     foot_depth:
       expr: if host.host_thickness > 0 then min(kerb_depth, host.host_thickness) else kerb_depth
       note: The foot of the kerb below the surface, held to the thickness of the roof.
-    kerb_bottom: roof_z - foot_depth
-    kerb_top: roof_z + kerb_height
+    surface_max:
+      expr: if host.top_max = null then roof_z else host.top_max
+      note: 'The highest height of the roof surface under the outside of the kerb (proposal 0075): on a roof that falls, the surface is higher on one side of the kerb than on the other, and the kerb stands above its highest point. Without a roof, or with a roof that does not give it, the height of the roof surface at the rooflight (`roof_z`).'
+    kerb_bottom:
+      expr: roof_z - foot_depth
+      note: The foot of the kerb, from the roof's reference top (host.top). The deck it stands on is level, so the foot does not follow the fall.
+    kerb_top: surface_max + kerb_height
     frame_top: kerb_top + frame_height
     hx: length / 2
     hy: width / 2
@@ -461,6 +465,10 @@ host:
       type: length
       from: thickness
       default: 0.0
+    top_max:
+      type: length
+      from: top_max
+      default: null
   void:
     geometry: void
     ifc: this element (IfcRelVoidsElement to the roof it is placed in; not exported by opo-rs yet)
