@@ -1,6 +1,6 @@
 id: "railing-guard"
 name: "Railing / guard"
-version: "0.9.3"
+version: "0.9.4"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-07"
@@ -940,8 +940,13 @@ rules:
     mrail_on:
       expr: "mount != \"wall\" and middle_rail"
       note: "Whether the guard has a middle rail."
+    mrail_clear_lo: "post_off - (if post_shape = \"drawn\" then post_box.size[2] else post_w) / 2 - rail_wa / 2"
+    mrail_clear_hi: "post_off + (if post_shape = \"drawn\" then post_box.size[2] else post_w) / 2 + rail_wa / 2"
+    mrail_off:
+      expr: "if has_posts and middle_rail_distance > mrail_clear_lo + 0.000001 and middle_rail_distance < mrail_clear_hi - 0.000001 then (if middle_rail_distance - mrail_clear_lo > mrail_clear_hi - middle_rail_distance then mrail_clear_hi else mrail_clear_lo) else middle_rail_distance"
+      note: "Where the middle rail centre stands across the path. A rail whose set distance would run through the posts is moved to the nearer side of them, so the two never share space. At the defaults (the rail against the outer face of the default posts) the distance is as set."
     mrail_path:
-      expr: "for i in 1..count(gpath) return [gpath[i][1] + vn[i][1] * middle_rail_distance, gpath[i][2] + vn[i][2] * middle_rail_distance, gpath[i][3] + middle_rail_height]"
+      expr: "for i in 1..count(gpath) return [gpath[i][1] + vn[i][1] * mrail_off, gpath[i][2] + vn[i][2] * mrail_off, gpath[i][3] + middle_rail_height]"
       note: "The line of the middle rail centre: the guard line moved across and up; corners are mitred by the sweep."
     plan_path: "for p in gpath return [p[1], p[2]]"
   checks:
@@ -961,6 +966,10 @@ rules:
       expr: "rail_shape != \"drawn\" or (area(rail_outline) != null and area(rail_outline) - sum(concatenate([0], for h in rail_holes return area(h))) > 0)"
       severity: "error"
       message: "A drawn top rail outline must enclose an area, and its holes must leave some."
+    channel_groove:
+      expr: "not(infill = \"glass\" and glass_fixing = \"base_channel\" and has_infill) or (channel_width > panel_thickness + 0.002 and channel_height > panel_bottom + 0.005)"
+      severity: "error"
+      message: "The base channel is too narrow or too low to hold the glass in a groove."
     path_points:
       expr: "count(path) >= 2"
       severity: "error"
@@ -1162,12 +1171,12 @@ recipe:
       do: "loft([for e in [[-1, 0], [1, 0], [1, 1], [-1, 1]] return [q.pa[1] + e[1] * q.n[1] * panel_thickness / 2, q.pa[2] + e[1] * q.n[2] * panel_thickness / 2, q.pa[3] + panel_bottom + e[2] * (infill_top - panel_bottom)], for e in [[-1, 0], [1, 0], [1, 1], [-1, 1]] return [q.pb[1] + e[1] * q.n[1] * panel_thickness / 2, q.pb[2] + e[1] * q.n[2] * panel_thickness / 2, q.pb[3] + panel_bottom + e[2] * (infill_top - panel_bottom)]])"
     note: "Each glass panel upright, its top and bottom following the infill line."
   channel_profile:
-    op: "rectangle"
+    op: "polygon"
     plane: "profile"
     when: "infill = \"glass\" and glass_fixing = \"base_channel\" and has_infill"
     args:
-      min: "[-channel_width / 2, 0]"
-      max: "[channel_width / 2, channel_height]"
+      points: "[[-channel_width / 2, 0], [channel_width / 2, 0], [channel_width / 2, channel_height], [panel_thickness / 2, channel_height], [panel_thickness / 2, panel_bottom], [-panel_thickness / 2, panel_bottom], [-panel_thickness / 2, channel_height], [-channel_width / 2, channel_height]]"
+    note: "The base channel as a U: a groove the width of the glass, from the foot of the glass up to the top of the channel, so the glass stands in it and shares no space with the steel."
   channel:
     op: "sweep"
     when: "infill = \"glass\" and glass_fixing = \"base_channel\" and has_infill"
