@@ -1,10 +1,10 @@
 id: "air-terminal"
 name: "Air terminal"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P3"
 catalogue_id: "M-02"
-description: "Air terminal in five kinds: ceiling diffuser (square or round), linear slot diffuser, wall grille, floor register and external louvre. The face sits flush with the ceiling underside, on the wall face or in the floor; a duct neck and a plenum box (high detail) stand behind it, each part touching the next exactly. The plan shows the reflected ceiling plan symbol: the outline with diagonals (square), a cross (round) or a centre line (slot) and the system letter. Airflow and throw are stored as data only. Sizes and airflow are illustrative defaults, not maker or norm values; none is cited. The reflected ceiling plan (`rcp`) draws the ceiling kinds only (square: outline with diagonals; round: circle with a cross; slot: outline with a centre line); wall, floor and external kinds are not in the ceiling and draw nothing there. Reflected ceiling plan symbols follow common drawing practice and are not checked against a standard (EN ISO 7519 / office standard); to_verify."
+description: "Air terminal in five kinds: ceiling diffuser (square or round), linear slot diffuser, wall grille, floor register and external louvre. The face sits flush with the ceiling underside, on the wall face or in the floor; a duct neck and a plenum box (medium and high detail) stand behind it, each part touching the next exactly. The plan shows the reflected ceiling plan symbol: the outline with diagonals (square), a cross (round) or a centre line (slot) and the system letter. Airflow and throw are stored as data only. Sizes and airflow are illustrative defaults, not maker or norm values; none is cited. The reflected ceiling plan (`rcp`) draws the ceiling kinds only (square: outline with diagonals; round: circle with a cross; slot: outline with a centre line); wall, floor and external kinds are not in the ceiling and draw nothing there. Reflected ceiling plan symbols follow common drawing practice and are not checked against a standard (EN ISO 7519 / office standard); to_verify."
 tags:
   - "hvac"
   - "air terminal"
@@ -141,7 +141,7 @@ parameters:
     limits:
       min: 0.05
       max: 1
-    description: "Depth of the plenum box behind the face (above a ceiling face, behind a wall face, below a floor register). Drawn at high detail only."
+    description: "Depth of the plenum box behind the face (above a ceiling face, behind a wall face, below a floor register). Drawn at medium and high detail, so the duct that meets the neck has something to meet."
   mount_height:
     type: "length"
     default: {value: 2.2, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
@@ -514,6 +514,15 @@ representations:
       - geometry: "neck_floor"
         material: "duct_material"
         part: "Neck"
+      - geometry: "plenum_ceil"
+        material: "duct_material"
+        part: "Plenum box"
+      - geometry: "plenum_wall"
+        material: "duct_material"
+        part: "Plenum box"
+      - geometry: "plenum_floor"
+        material: "duct_material"
+        part: "Plenum box"
       - geometry: "void"
         role: "void"
   model.high:

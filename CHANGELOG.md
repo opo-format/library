@@ -4,6 +4,7 @@ Changes that alter existing files or drawings, newest first. Options that are of
 
 ## 27 December
 
+- **air-terminal 0.1.1, 3D and section at medium detail:** the plenum box now also draws at medium detail (it was high only), so a duct that meets the neck has geometry to meet and does not end in the air above the ceiling. Sections drawn at the usual medium detail show the plenum; the plan and the reflected ceiling plan symbol are unchanged. Volume at medium grows by the plenum box.
 - **kitchen-run, 3D, plan and section (0.1.1):** the wall units now stand against the wall: their back is on the back of the run, as the base units' is. Before, their front was level with the front of the base units, so they hung `depth - wall_depth` (0.22 m by default) away from the wall, over the front of the worktop. The plan's wall-unit outline moves with them. Existing kitchens with wall units change shape; no other value changes.
 
 ## 23 December
