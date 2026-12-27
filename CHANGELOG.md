@@ -4,6 +4,7 @@ Changes that alter existing files or drawings, newest first. Options that are of
 
 ## 27 December
 
+- **drainage-floor-drain 0.1.1, plan only:** the code label FD moves clear of the symbol so it no longer crosses its lines at 1:50 and 1:100. 3D, sections and volumes are unchanged.
 - **stair-spiral 0.4.0, 3D (new option):** `structure: slab` makes the concrete spiral stair with a smooth helical underside (new engine body `spiral_step`, proposal 0063) instead of the stepped blocks. `waist_thickness` is then the smallest upright thickness, measured at the far edge of each step. Existing files: none change; `treads` stays the default and `blocks` is as before.
 - **air-terminal 0.1.2, 3D and section:** the neck is now a tube of sheet steel and the plenum box a box of sheet steel (new value `sheet_t`, 1 mm, illustrative), each open where the neck and the duct connect, instead of solid cylinders and blocks. A section shows sheets, like the straight duct. Volume at medium and high detail falls to a few litres; the face, the plan symbol and the ports are unchanged.
 - **air-terminal 0.1.1, 3D and section at medium detail:** the plenum box now also draws at medium detail (it was high only), so a duct that meets the neck has geometry to meet and does not end in the air above the ceiling. Sections drawn at the usual medium detail show the plenum; the plan and the reflected ceiling plan symbol are unchanged. Volume at medium grows by the plenum box.
