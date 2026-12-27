@@ -1,6 +1,6 @@
 id: "stair-straight"
 name: "Straight stair"
-version: "0.1.1"
+version: "0.1.2"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-01"
@@ -554,6 +554,10 @@ rules:
       expr: "risers >= 2"
       severity: "error"
       message: "A stair needs at least two risers."
+    riser_clash:
+      expr: "riser <= 0.25"
+      severity: "warning"
+      message: "A riser above 0.25 m is a very steep stair; its railing may clash with the stair (found by testing, not a norm value)."
     riser_range:
       expr: "rules.stairs = null or (riser >= rules.stairs.riser_min and riser <= rules.stairs.riser_max)"
       severity: "warning"
