@@ -341,11 +341,14 @@ rules:
       expr: "for j in 1..n_top - 1 return {a: top_pts[j][1], b: top_pts[j + 1][1], za: top_pts[j][2], zb: top_pts[j + 1][2]}"
       note: "Landings and flights in order along the ramp, each from its start to its end and from its height to its height."
     slope_x: "if turning then s_t0 / 2 else run / 2"
+    inner_corner:
+      expr: "if turn_t - width > 0.0001 then [[s_t0 + rail_inset, sg * (hw - rail_inset), (k_turn * flight_rise)], [s_t0 + rail_inset, sg * (turn_t - hw - rail_inset), (k_turn * flight_rise)], [cx2 - (hw - rail_inset), sg * (turn_t - hw - rail_inset), (k_turn * flight_rise)]] else [[cx2 - (hw - rail_inset), sg * (hw - rail_inset), (k_turn * flight_rise)]]"
+      note: "Where the rail on the inside of a quarter turn goes: along the open edges of the landing, with a post at each corner (one corner where the landing is as wide as the ramp)."
     left_corner:
-      expr: "if is_u then [[(if sg = 1 then s_t0 + rail_inset else s_t1 - rail_inset), (hw - rail_inset), (k_turn * flight_rise)], [(if sg = 1 then s_t0 + rail_inset else s_t1 - rail_inset), sg * g2 - (hw - rail_inset), (k_turn * flight_rise)]] else [[cx2 - sg * (hw - rail_inset), (hw - rail_inset), (k_turn * flight_rise)]]"
+      expr: "if is_u then [[(if sg = 1 then s_t0 + rail_inset else s_t1 - rail_inset), (hw - rail_inset), (k_turn * flight_rise)], [(if sg = 1 then s_t0 + rail_inset else s_t1 - rail_inset), sg * g2 - (hw - rail_inset), (k_turn * flight_rise)]] else if sg = 1 then inner_corner else [[cx2 + (hw - rail_inset), (hw - rail_inset), (k_turn * flight_rise)]]"
       note: "Where the left handrail turns on the landing (x, y, z of the surface)."
     right_corner:
-      expr: "if is_u then [[(if sg = 1 then s_t1 - rail_inset else s_t0 + rail_inset), -(hw - rail_inset), (k_turn * flight_rise)], [(if sg = 1 then s_t1 - rail_inset else s_t0 + rail_inset), sg * g2 + (hw - rail_inset), (k_turn * flight_rise)]] else [[cx2 + sg * (hw - rail_inset), -(hw - rail_inset), (k_turn * flight_rise)]]"
+      expr: "if is_u then [[(if sg = 1 then s_t1 - rail_inset else s_t0 + rail_inset), -(hw - rail_inset), (k_turn * flight_rise)], [(if sg = 1 then s_t1 - rail_inset else s_t0 + rail_inset), sg * g2 + (hw - rail_inset), (k_turn * flight_rise)]] else if sg = 1 then [[cx2 + (hw - rail_inset), -(hw - rail_inset), (k_turn * flight_rise)]] else inner_corner"
       note: "Where the right handrail turns on the landing."
     clear_width:
       expr: "width - (if has_left then 2 * rail_inset else 0) - (if has_right then 2 * rail_inset else 0)"
