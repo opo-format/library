@@ -57,6 +57,7 @@ check: build
     {{opo}} audit --known audit/known-overlaps.txt build
     just opo={{opo}} golden
     just layered-one-solid
+    just opo={{opo}} spiral-waist
 
 # Hosted objects (windows, doors, openings) in walls of several kinds, with every head shape,
 # and a house storey under a pitched roof on a slab. Slow: the objects run side by side.
@@ -71,6 +72,10 @@ scenes: build
 # Every layered element is one solid in 3D; layer solids only with role layer_solid (decisions 0028, 0031).
 layered-one-solid:
     python3 ci/layered_one_solid.py
+
+# The concrete spiral stair with a smooth underside keeps its waist_thickness at the far edge of each step.
+spiral-waist:
+    OPO={{opo}} python3 ci/check_spiral_waist.py build
 
 # Regression guard: the generated templates equal the frozen fixtures of the conformance suite
 # in the standard repository (checked out at the commit in opo-spec-version into ./opo-spec).
