@@ -208,9 +208,9 @@ values:
     status: illustrative
     note: Smallest distance from the manhole to the edge of the top as drawn; drawing size.
   label_gap:
-    value: 0.05
+    value: 0.15
     status: illustrative
-    note: Gap between the tank and the symbol code in the plan; drawing size.
+    note: Distance from the front edge of the tank (or of the manhole, if it reaches further) to the middle of the symbol code in the plan; drawing size, chosen so the code stays clear of the outline at 1:50 and 1:100.
   text_height:
     value: 0.0025
     status: illustrative
@@ -360,7 +360,7 @@ recipe:
     plane: xy
     when: symbol_code != ""
     args:
-      at: '[0, hy + label_gap]'
+      at: '[0, (if mr > hy then mr else hy) + label_gap]'
       value: symbol_code
       height: text_height
 representations:

@@ -1,6 +1,6 @@
 id: roof-flat
 name: Flat roof (falls, parapet and upstand)
-version: 0.4.0
+version: 0.4.1
 status: draft
 priority: P2
 description: Flat roof over a closed boundary of straight edges, with a fall in one plane to a low edge, an optional parapet round the whole boundary and an optional waterproofing upstand against its inside face. The roof is one solid with a level underside and a top that falls to the low edge; its layers (membrane, insulation, deck, ...) are hatches where it is cut and layer solids for the engine only, never 3D geometry (decision 0031). The first insulation layer takes up the fall, so it is thinnest at the low edge. The parapet and the upstand are separate parts that touch the deck exactly, so the deck, parapet and upstand have no overlap. Holes (roof drains, rooflights) are cut straight down through every layer. Sizes, the fall and the build-up are illustrative defaults, not maker or norm values; none is cited. Pitched roofs are the object roof-pitched, not this one.
@@ -176,7 +176,7 @@ parameters:
     limits:
       min: 0.05
       max: 3.0
-    description: Height of the level top of the parapet above the highest point of the finished roof surface (the high edge).
+    description: 'Height of the level top of the parapet above the highest point of the finished roof surface (the high edge). With `fall_mode: drains` and `fall_given: fall` the engine does not give the real highest point of the surface, so the parapet top is set from an upper bound of it (the highest corner of the funnel of the nearest low place, the lowest such value). With one drain or drain line the bound is exact; with several, the true highest point (a ridge between drains) can be lower, so the parapet then stands a little higher above the surface than this value. With `fall_given: rise` it is exact.'
     visible: parapet
   parapet_thickness:
     type: length
