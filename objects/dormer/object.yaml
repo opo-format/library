@@ -84,13 +84,12 @@ parameters:
   roof_thickness:
     type: "length"
     default: 0.15
-    label: "Roof thickness (shed and flat)"
+    label: "Roof thickness"
     group: "Roof"
-    visible: "roof_type != \"gable\""
     limits:
       min: 0.05
       max: 0.5
-    description: "Illustrative default, to_verify."
+    description: "Square to the slope for a gable roof, vertical for a shed or flat roof. Illustrative default, to_verify."
   eaves_overhang:
     type: "length"
     default: 0.2
@@ -192,9 +191,16 @@ rules:
       expr: "front_height / (s - tp)"
       note: "Plan depth to where the top of the walls meets the main roof: the dormer ends there."
     rt:
-      expr: "if roof_type = \"gable\" then 0 else roof_thickness"
+      expr: "if roof_type = \"gable\" then roof_thickness / cos(roof_pitch) else roof_thickness"
+      note: "The vertical thickness of the roof: square to the slope for a gable, level for a shed or flat roof."
+    gh:
+      expr: "hw * tan(roof_pitch)"
+      note: "Rise of the underside of a gable roof from the eaves to the ridge."
+    gwh:
+      expr: "ov * tan(roof_pitch)"
+      note: "Height of the underside of a gable roof over the outside of a cheek, above the cheek top (the overhang times the pitch)."
     zr:
-      expr: "if roof_type = \"gable\" then zt + hw * tan(roof_pitch) else zt + rt"
+      expr: "if roof_type = \"gable\" then zt + gh + rt else zt + rt"
       note: "Highest point of the dormer roof at its front edge."
     y_end:
       expr: "if roof_type = \"gable\" then (zr - z0) / s else (zt + rt - z0) / (s - tp)"
@@ -306,7 +312,8 @@ recipe:
     plane: "xz"
     when: "roof_type = \"gable\""
     args:
-      points: "[[-hw, zt], [hw, zt], [0, zr]]"
+      points: "[[-hw, zt], [0, zt + gh], [hw, zt], [hw, zt + rt], [0, zt + gh + rt], [-hw, zt + rt]]"
+    note: "Two sloping slabs meeting at the ridge, each as thick as the shed roof."
   gable_long:
     op: "extrude"
     plane: "xz"
@@ -315,6 +322,21 @@ recipe:
       profile: "gable_profile"
       from: "-t - ov"
       to: "y_end + 0.3"
+  gable_end_profile:
+    op: "polygon"
+    plane: "xz"
+    when: "roof_type = \"gable\""
+    args:
+      points: "[[-width / 2 - t, zt], [width / 2 + t, zt], [width / 2 + t, zt + gwh], [0, zt + gh], [-width / 2 - t, zt + gwh]]"
+    note: "The front wall goes up into the gable, under the slabs."
+  gable_end_flat:
+    op: "extrude"
+    plane: "xz"
+    when: "roof_type = \"gable\""
+    args:
+      profile: "gable_end_profile"
+      from: "-t"
+      to: "0"
   slab_profile:
     op: "polygon"
     plane: "yz"
@@ -347,8 +369,8 @@ recipe:
     op: "box"
     args:
       min: "[-width / 2, 0, host.bottom - 0.05]"
-      max: "[width / 2, dd, zt + 0.05]"
-    note: "The clear inside of the dormer, cut through every layer of the main roof."
+      max: "[width / 2, dd, z0 + s * dd + 0.05]"
+    note: "The clear inside of the dormer, cut through every layer of the main roof: from under the roof at the front to above the roof at the back, so the cut is vertical at the back."
   cheek_left:
     op: "rotate"
     args:
@@ -384,6 +406,14 @@ recipe:
     when: "opening = \"glazed\""
     args:
       geometry: "glass_flat"
+      center: "[0, 0, 0]"
+      angle: "az"
+      axis: "[0, 0, 1]"
+  gable_end:
+    op: "rotate"
+    when: "roof_type = \"gable\""
+    args:
+      geometry: "gable_end_flat"
       center: "[0, 0, 0]"
       angle: "az"
       axis: "[0, 0, 1]"
@@ -445,6 +475,9 @@ representations:
       - geometry: "front_solid_t"
         material: "wall_material"
         part: "Front wall"
+      - geometry: "gable_end"
+        material: "wall_material"
+        part: "Front gable"
       - geometry: "glass"
         material: "glass_material"
         part: "Pane"
@@ -477,6 +510,9 @@ representations:
       - geometry: "front_solid_t"
         material: "wall_material"
         part: "Front wall"
+      - geometry: "gable_end"
+        material: "wall_material"
+        part: "Front gable"
       - geometry: "glass"
         material: "glass_material"
         part: "Pane"
@@ -508,6 +544,9 @@ representations:
       - geometry: "front_solid_t"
         material: "wall_material"
         part: "Front wall"
+      - geometry: "gable_end"
+        material: "wall_material"
+        part: "Front gable"
       - geometry: "glass"
         material: "glass_material"
         part: "Pane"
