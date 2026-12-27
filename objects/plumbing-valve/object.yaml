@@ -53,6 +53,7 @@ parameters:
     label: Pipe connection outside diameter
     group: Connection
     limits: {min: 0.008, max: 0.6}
+    description: Outside diameter of the pipe the valve connects to, in metres. The body is drawn as a multiple of it, and the connection stubs have this diameter.
   length:
     type: length
     default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
@@ -66,15 +67,17 @@ parameters:
     label: Pipe axis above floor
     group: Placement
     limits: {min: 0, max: 4}
+    description: Height of the centre line of the pipe above the finished floor, in metres.
   wall_gap:
     type: length
     default: {value: 0.1, status: to_verify, note: 'Typical distance of a pipe from the wall; illustrative, set by the pipe support, not a norm.'}
     label: Axis distance from the wall face
     group: Placement
     limits: {min: 0.02, max: 1}
-  symbol_code: {type: text, default: '', label: Plan symbol code, group: Drawing}
-  body_material: {type: material, default: copper, label: Body, group: Materials, options: materials}
-  handle_material: {type: material, default: steel, label: Handle, group: Materials, options: materials}
+    description: Distance from the wall face to the centre line of the pipe, in metres. The valve body and handle must clear the wall.
+  symbol_code: {type: text, default: '', label: Plan symbol code, group: Drawing, description: "Text drawn in the plan symbol of the valve. Leave empty to draw none."}
+  body_material: {type: material, default: copper, label: Body, group: Materials, options: materials, description: "Material of the valve body and the connection stubs."}
+  handle_material: {type: material, default: steel, label: Handle, group: Materials, options: materials, description: "Material of the handle (lever or handwheel) and of the stem."}
 values:
   iso_len: {value: 0.07, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
   check_len: {value: 0.08, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
