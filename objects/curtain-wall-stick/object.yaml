@@ -1,6 +1,6 @@
 id: "curtain-wall-stick"
 name: "Stick curtain wall"
-version: "0.12.1"
+version: "0.14.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-16"
@@ -241,6 +241,18 @@ parameters:
     limits:
       min: 0.025
       max: 0.6
+  max_bay_angle:
+    type: "angle"
+    default:
+      value: 15.0
+      status: "to_verify"
+      note: "Illustrative value: the angle between two flat panes at one post above which they no longer sit on one post face; check with a curtain wall maker."
+    label: "Largest angle between flat panes"
+    group: "Grid"
+    limits:
+      min: 1.0
+      max: 90.0
+    description: "On an arc the panes are flat and meet at an angle at every post (the angle of a bay: its length over the radius). Above this angle a warning says to use a smaller module, a larger radius or curved glass (proposal 0069)."
   has_mullions:
     type: "boolean"
     default: true
@@ -1166,9 +1178,31 @@ rules:
     spandrel_back:
       expr: "if panel_place = \"front\" then max(0.02, min(0.1, frame_rear + panel_shift - glass_thickness / 2 - 0.02)) else 0.1"
       note: "Thickness of the insulated back panel of a spandrel: the panel's default (0.1 m), but never so thick that it reaches further back than the frame (a shallow mullion would otherwise let the spandrel panels of two sides overlap at a corner). Only where the panels sit in the glass plane (panel_place front); the other places leave the panel as it was."
+    bl_curve:
+      expr: "not(is_face) and count(surface.baseline) = null"
+      note: "The baseline is a curve of lines and arcs (proposal 0069), not a list of points."
+    bl_nodes:
+      expr: "if is_face then [] else if bl_curve then concatenate([surface.baseline.start], for sg in surface.baseline.segments return (if sg.line != null then sg.line.to else sg.arc.to)) else surface.baseline"
+      note: "The points the baseline passes through, from its start: the ends of every straight run and arc."
+    bl_through:
+      expr: "if is_face or not(bl_curve) then [] else for sg in surface.baseline.segments return (if sg.arc != null then sg.arc.through else null)"
+      note: "For every run of a curved baseline, the point an arc passes through, or null for a straight run."
+    bl_arcs:
+      expr: "if is_face then [] else for k in 1..count(bl_nodes) - 1 return (if not(bl_curve) or bl_through[k] = null then null else {cx: ((bl_nodes[k][1] ** 2 + bl_nodes[k][2] ** 2) * (bl_through[k][2] - bl_nodes[k + 1][2]) + (bl_through[k][1] ** 2 + bl_through[k][2] ** 2) * (bl_nodes[k + 1][2] - bl_nodes[k][2]) + (bl_nodes[k + 1][1] ** 2 + bl_nodes[k + 1][2] ** 2) * (bl_nodes[k][2] - bl_through[k][2])) / (2 * (bl_nodes[k][1] * (bl_through[k][2] - bl_nodes[k + 1][2]) + bl_through[k][1] * (bl_nodes[k + 1][2] - bl_nodes[k][2]) + bl_nodes[k + 1][1] * (bl_nodes[k][2] - bl_through[k][2]))), cy: ((bl_nodes[k][1] ** 2 + bl_nodes[k][2] ** 2) * (bl_nodes[k + 1][1] - bl_through[k][1]) + (bl_through[k][1] ** 2 + bl_through[k][2] ** 2) * (bl_nodes[k][1] - bl_nodes[k + 1][1]) + (bl_nodes[k + 1][1] ** 2 + bl_nodes[k + 1][2] ** 2) * (bl_through[k][1] - bl_nodes[k][1])) / (2 * (bl_nodes[k][1] * (bl_through[k][2] - bl_nodes[k + 1][2]) + bl_through[k][1] * (bl_nodes[k + 1][2] - bl_nodes[k][2]) + bl_nodes[k + 1][1] * (bl_nodes[k][2] - bl_through[k][2]))), ccw: (bl_through[k][1] - bl_nodes[k][1]) * (bl_nodes[k + 1][2] - bl_nodes[k][2]) - (bl_through[k][2] - bl_nodes[k][2]) * (bl_nodes[k + 1][1] - bl_nodes[k][1]) > 0})"
+      note: "For every run of the baseline: null for a straight run, else the centre (cx, cy) of the arc and whether it turns counter-clockwise."
+    bl_arc_radius: "for k in 1..count(bl_arcs) return (if bl_arcs[k] = null then 0 else sqrt((bl_nodes[k][1] - bl_arcs[k].cx) ** 2 + (bl_nodes[k][2] - bl_arcs[k].cy) ** 2))"
+    bl_arc_sweep:
+      expr: "for k in 1..count(bl_arcs) return (if bl_arcs[k] = null then 0 else modulo((if bl_arcs[k].ccw then 1 else -1) * (atan2(bl_nodes[k + 1][2] - bl_arcs[k].cy, bl_nodes[k + 1][1] - bl_arcs[k].cx) - atan2(bl_nodes[k][2] - bl_arcs[k].cy, bl_nodes[k][1] - bl_arcs[k].cx)) + 720, 360))"
+      note: "The angle each arc turns through, in degrees (0 for a straight run). An arc must turn by at most 180 degrees."
+    bl_t_start:
+      expr: "for k in 1..count(bl_arcs) return (if bl_arcs[k] = null then [bl_nodes[k + 1][1] - bl_nodes[k][1], bl_nodes[k + 1][2] - bl_nodes[k][2]] else (if bl_arcs[k].ccw then [-(bl_nodes[k][2] - bl_arcs[k].cy), bl_nodes[k][1] - bl_arcs[k].cx] else [bl_nodes[k][2] - bl_arcs[k].cy, -(bl_nodes[k][1] - bl_arcs[k].cx)]))"
+      note: "Direction of travel at the start of every run."
+    bl_t_end:
+      expr: "for k in 1..count(bl_arcs) return (if bl_arcs[k] = null then [bl_nodes[k + 1][1] - bl_nodes[k][1], bl_nodes[k + 1][2] - bl_nodes[k][2]] else (if bl_arcs[k].ccw then [-(bl_nodes[k + 1][2] - bl_arcs[k].cy), bl_nodes[k + 1][1] - bl_arcs[k].cx] else [bl_nodes[k + 1][2] - bl_arcs[k].cy, -(bl_nodes[k + 1][1] - bl_arcs[k].cx)]))"
+      note: "Direction of travel at the end of every run."
     corner_turns:
-      expr: "if is_face or count(surface.baseline) < 3 then [] else for k in 2..count(surface.baseline) - 1 return {x: surface.baseline[k][1], y: surface.baseline[k][2], left: (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) > 0, turn: atan2((surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]) - (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]), (surface.baseline[k][1] - surface.baseline[k - 1][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k][2] - surface.baseline[k - 1][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))}"
-      note: "Each baseline corner, whether the baseline turns left there (an outside corner, the front being to the right) and by how many degrees (positive to the left)."
+      expr: "if is_face or count(bl_nodes) < 3 then [] else for k in 2..count(bl_nodes) - 1 return {x: bl_nodes[k][1], y: bl_nodes[k][2], left: bl_t_end[k - 1][1] * bl_t_start[k][2] - bl_t_end[k - 1][2] * bl_t_start[k][1] > 0, turn: atan2(bl_t_end[k - 1][1] * bl_t_start[k][2] - bl_t_end[k - 1][2] * bl_t_start[k][1], bl_t_end[k - 1][1] * bl_t_start[k][1] + bl_t_end[k - 1][2] * bl_t_start[k][2]), smooth: abs(atan2(bl_t_end[k - 1][1] * bl_t_start[k][2] - bl_t_end[k - 1][2] * bl_t_start[k][1], bl_t_end[k - 1][1] * bl_t_start[k][1] + bl_t_end[k - 1][2] * bl_t_start[k][2])) < 0.1 and (bl_arcs[k - 1] != null or bl_arcs[k] != null)}"
+      note: "Each baseline corner, whether the baseline turns left there (an outside corner, the front being to the right) and by how many degrees (positive to the left); smooth where an arc runs on without a bend (no corner post)."
     outside_turn:
       expr: "if count(flatten(for t in corner_turns return if t.left then [t.turn] else [])) = 0 then 90 else max(flatten(for t in corner_turns return if t.left then [t.turn] else []))"
       note: "The sharpest turn to the outside; every outside corner post of the wall reaches as far along its faces as this one needs, so no post runs into a transom or a pane."
@@ -1185,8 +1219,14 @@ rules:
       expr: "mw + max(0, glass_shift, panel_shift) * tan(inside_turn / 2)"
       note: "Clear length an inside corner takes from each run (default frame members)."
     run_lengths:
-      expr: "if is_face then [face_width] else for k in 1..count(surface.baseline) - 1 return sqrt((surface.baseline[k + 1][1] - surface.baseline[k][1]) * (surface.baseline[k + 1][1] - surface.baseline[k][1]) + (surface.baseline[k + 1][2] - surface.baseline[k][2]) * (surface.baseline[k + 1][2] - surface.baseline[k][2]))"
+      expr: "if is_face then [face_width] else for k in 1..count(bl_nodes) - 1 return (if bl_arcs[k] = null then sqrt((bl_nodes[k + 1][1] - bl_nodes[k][1]) ** 2 + (bl_nodes[k + 1][2] - bl_nodes[k][2]) ** 2) else bl_arc_radius[k] * bl_arc_sweep[k] * 3.141592653589793 / 180)"
       note: "Length of each straight run of the baseline."
+    u_spec:
+      expr: "if columns_mode = \"count\" then {pattern: [{size: columns_count}], distribution: \"count\"} else if columns_mode = \"size\" then {pattern: [{size: column_size}], distribution: \"fixed\", origin: columns_anchor, infill: \"partial\"} else {pattern: [{size: module, flexible: true}], distribution: \"best_division\"}"
+      note: "How every straight run and arc of the baseline is divided between the mullions."
+    bay_angles:
+      expr: "if not(bl_curve) then [] else flatten(for k in 1..count(run_lengths) return (if bl_arcs[k] = null then [] else for b in layout(run_lengths[k], u_spec).bays return (b.end - b.start) / bl_arc_radius[k] * 180 / 3.141592653589793))"
+      note: "The angle between the two flat panes at each post of every arc (the length of a bay over the radius), in degrees."
     qto_length: "sum(run_lengths)"
     qto_slope_height: "if is_face then height else height / cos(lean)"
     qto_gross_side:
@@ -1196,7 +1236,7 @@ rules:
       expr: "if is_face then (if count(holes) = 0 then qto_gross_side else null) else qto_gross_side - sum(append(for h in holes return overlap_area([[0, 0], [qto_length, 0], [qto_length, qto_slope_height], [0, qto_slope_height]], h.outline), 0))"
       note: "IFC NetSideArea: the gross area less the openings (holes) inside it. Not written for a face with holes."
     run_room:
-      expr: "for k in 1..count(run_lengths) return run_lengths[k] - (if k = 1 then edge_w_v / 2 else if corner_turns[k - 1].left then reach_outside else reach_inside) - (if k = count(run_lengths) then edge_w_v / 2 else if corner_turns[k].left then reach_outside else reach_inside)"
+      expr: "for k in 1..count(run_lengths) return run_lengths[k] - (if k = 1 then edge_w_v / 2 else if corner_turns[k - 1].smooth then mw / 2 else if corner_turns[k - 1].left then reach_outside else reach_inside) - (if k = count(run_lengths) then edge_w_v / 2 else if corner_turns[k].smooth then mw / 2 else if corner_turns[k].left then reach_outside else reach_inside)"
       note: "Length left in each straight run of the baseline once the members at its two ends have taken their share."
     min_column:
       expr: "mullion_w + 0.01"
@@ -1235,6 +1275,26 @@ rules:
       expr: "for i in index_of(for st in support_sets return st.middle or st.start or st.end, true) return support_sets[i]"
       note: "The sets that place something: one grid rule each, in this order (the rule number of a support is its place in this list, from 0)."
   checks:
+    arc_radius_ok:
+      expr: "not(bl_curve) or count(index_of(for r in bl_arc_radius return r > 0 and r <= max(md, td), true)) = 0"
+      severity: "error"
+      message: "An arc of the baseline has a radius that is not larger than the depth of the members: the members cannot follow it. Use a larger radius or shallower members."
+    holes_not_on_arc:
+      expr: "not(bl_curve) or count(index_of(for h in holes return count(index_of(for k in 1..count(run_lengths) return bl_arcs[k] != null and min(for q in h.outline return q[1]) < sum(append(for j in 1..k - 1 return run_lengths[j], 0)) + run_lengths[k] - 0.0001 and max(for q in h.outline return q[1]) > sum(append(for j in 1..k - 1 return run_lengths[j], 0)) + 0.0001, true)) > 0, true)) = 0"
+      severity: "error"
+      message: "A hole (a door or a window) lies on an arc of the baseline. Holes and hosted doors and windows are not placed on an arc yet (proposal 0069): move it to a straight run of the baseline."
+    level_supports_skip_arc:
+      expr: "not(bl_curve) or count(index_of(for k in 1..count(bl_arcs) return bl_arcs[k] != null, true)) = 0 or count(index_of(for d in support_defs return d.dir = \"level\", true)) = 0"
+      severity: "warning"
+      message: "Level supports are skipped on the arcs of the baseline (proposal 0069): they stand only on straight runs."
+    bay_angle_ok:
+      expr: "not(bl_curve) or max(append(bay_angles, 0)) <= max_bay_angle + 0.0001"
+      severity: "warning"
+      message: "The flat panes on an arc meet at an angle above the largest angle (max_bay_angle): they no longer sit on one post face. Use a smaller module, a larger radius or curved glass."
+    bay_sagitta_ok:
+      expr: "not(bl_curve) or count(index_of(for a in bay_angles return tan(a / 4) / 2 > 0.05, true)) = 0"
+      severity: "warning"
+      message: "The sagitta of a bay on an arc is more than 5 % of its chord: the bay is too wide for the radius."
     fire_stop_at_hole:
       expr: "not(fire_stops and slab_edge_gap > 0 and not(is_face)) or count(flatten(for f in floors return if f > 0 then (for h in holes return if min(for q in h.outline return q[2]) < f + fire_stop_depth and max(for q in h.outline return q[2]) > f then [1] else []) else [])) = 0"
       severity: "warning"
@@ -1309,7 +1369,7 @@ recipe:
     op: "grid"
     args:
       surface: "surface"
-      u: "if columns_mode = \"count\" then {pattern: [{size: columns_count}], distribution: \"count\"} else if columns_mode = \"size\" then {pattern: [{size: column_size}], distribution: \"fixed\", origin: columns_anchor, infill: \"partial\"} else {pattern: [{size: module, flexible: true}], distribution: \"best_division\"}"
+      u: "u_spec"
       v: "if rows_mode = \"sections\" then {sections: [{length: lower_height, pattern: lower_pattern, distribution: \"fixed\"}, {length: height - lower_height, pattern: upper_pattern, distribution: \"fixed\"}]} else if rows_mode = \"count\" then {pattern: [{size: rows_count, cls: \"vision\"}], distribution: \"count\"} else if rows_mode = \"size\" then {pattern: [{size: row_size, cls: \"vision\"}], distribution: \"fixed\", origin: rows_anchor, infill: \"partial\"} else {pattern: v_pattern, distribution: \"best_division\", within: flatten(for f in levels_within return if f = null then [] else [f])}"
       join: "join"
       overrides: "overrides"
@@ -1347,7 +1407,7 @@ recipe:
     args:
       items: "flatten(for f in floors return if f > 0 then [f] else [])"
       as: "f"
-      do: "extrude(band(for p in surface.baseline return [p[1], p[2]], max(frame_rear, spandrel_rear - panel_shift) + slab_edge_gap, max(frame_rear, spandrel_rear - panel_shift)), base + f, base + f + fire_stop_depth)"
+      do: "extrude(band(if bl_curve then divide(surface.baseline, 96) else (for p in surface.baseline return [p[1], p[2]]), max(frame_rear, spandrel_rear - panel_shift) + slab_edge_gap, max(frame_rear, spandrel_rear - panel_shift)), base + f, base + f + fire_stop_depth)"
     note: "Behind the frame at each floor above the base, in the spandrel zone (hidden behind the spandrel panels), mitred at the corners."
   plan_frames:
     op: "for_each"
