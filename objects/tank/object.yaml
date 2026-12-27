@@ -55,6 +55,7 @@ parameters:
     option_labels:
       round: Round (vertical cylinder)
       rectangular: Rectangular
+    description: Whether the tank body is a vertical round cylinder or a rectangular box.
   burial:
     type: choice
     default: buried
@@ -79,6 +80,7 @@ parameters:
       min: 0.5
       max: 5
     visible: shape = "round"
+    description: Outside diameter of a round tank, in metres. Only used for a round tank.
   length:
     type: length
     default:
@@ -91,6 +93,7 @@ parameters:
       min: 0.5
       max: 8
     visible: shape = "rectangular"
+    description: Outside length of a rectangular tank along its x axis, in metres, the direction of the inlet and outlet. Only used for a rectangular tank.
   width:
     type: length
     default:
@@ -103,6 +106,7 @@ parameters:
       min: 0.5
       max: 5
     visible: shape = "rectangular"
+    description: Outside width of a rectangular tank across its y axis, in metres. Only used for a rectangular tank.
   height:
     type: length
     default:
@@ -114,6 +118,7 @@ parameters:
     limits:
       min: 0.5
       max: 5
+    description: Height of the tank body from its base to its top, in metres. The manhole shaft and lid are not included.
   cover_depth:
     type: length
     default:
@@ -138,6 +143,7 @@ parameters:
     limits:
       min: 0.3
       max: 1.0
+    description: Outside diameter of the manhole shaft and lid, in metres. The manhole is in the middle of the top and must fit on it.
   pipe_size:
     type: length
     default:
@@ -149,6 +155,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.5
+    description: Outside diameter of the pipe stubs that mark the inlet, outlet and overflow or vent, in metres.
   inlet_depth:
     type: length
     default:
@@ -166,18 +173,21 @@ parameters:
     default: TK
     label: Plan symbol code
     group: Drawing
+    description: Letters drawn above the tank in plan. Leave empty to draw no code.
   tank_material:
     type: material
     default: plastic
     label: Tank
     group: Materials
     options: materials
+    description: Material of the tank body.
   cover_material:
     type: material
     default: reinforced_concrete
     label: Manhole lid and collar
     group: Materials
     options: materials
+    description: Material of the manhole shaft, lid and collar.
 values:
   shaft_wall:
     value: 0.05
