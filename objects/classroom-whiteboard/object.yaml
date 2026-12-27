@@ -1,0 +1,493 @@
+id: "classroom-whiteboard"
+name: "Whiteboard / blackboard / projector screen"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "E-16"
+description: "Wall board for classrooms and meeting rooms in three kinds: a whiteboard or a blackboard (a writing surface in a frame with an optional tray) hung on the wall face, and a projector screen (a roller case with a fabric drop and a weighted bar), on the wall face or under a ceiling. Plan shows the board frame cut and hatched (the full board thickness, solid), the tray ledge and, for a screen, the case and the fabric line; the model has surface, frame, tray, case and fabric with their own materials. Sizes and heights are illustrative design values, not maker or norm values; none is cited."
+tags:
+  - "furniture"
+  - "classroom"
+  - "whiteboard"
+  - "blackboard"
+  - "projector screen"
+template: "IfcFurniture"
+sheet:
+  scope: "Whiteboard, blackboard or projector screen: one object with a kind option. Boards sit on the wall face at a given height; a screen sits on the wall face or under a ceiling at the storey height. Simple solids; no holes are cut."
+  not_in_scope:
+    - "sliding and folding board sets, interactive boards and magnetic accessories"
+    - "projector, lectern and mount brackets"
+    - "motor, cable and control"
+    - "visibility, sight line and ergonomic rules (school brief or norm)"
+    - "maker catalogue sizes (to_verify: no source entered)"
+  ifc: "IfcFurniture \u00b7 USERDEFINED (WHITEBOARD, BLACKBOARD, PROJECTORSCREEN); IFC has no predefined type for them"
+  based_on: "\u2014 \u00b7 IFC."
+  inputs: "Host wall (boards and a wall screen) or a host ceiling (a ceiling screen); the middle of the board or screen in plan on the wall axis, at floor level; rotation."
+  parameters: "`kind` whiteboard | blackboard | projector_screen \u00b7 `mount` wall | ceiling (screen only) \u00b7 `width`, `height` \u00b7 `bottom_height` \u00b7 `tray` \u00b7 `drop_extra` \u00b7 materials."
+  rules: "Board frame fits (error) \u00b7 under the storey height (error) \u00b7 extended screen clear of the floor (error)."
+  sizes: "Defaults 2.4 \u00d7 1.2 m, lower edge 0.9 m above the floor: all to_verify against the school brief, maker sizes or norm before the object is stable. Limits are design limits."
+  lod: "Plan: frame section hatched, tray and case (low); plus the fabric line (medium, high) \u00b7 model: surface, frame, tray, case, fabric and bar."
+parameters:
+  kind:
+    type: "choice"
+    default: "whiteboard"
+    label: "Kind"
+    group: "Type"
+    options:
+      - "whiteboard"
+      - "blackboard"
+      - "projector_screen"
+    option_labels:
+      whiteboard: "Whiteboard"
+      blackboard: "Blackboard"
+      projector_screen: "Projector screen"
+  mount:
+    type: "choice"
+    default: "wall"
+    label: "Mounting"
+    group: "Type"
+    options:
+      - "wall"
+      - "ceiling"
+    option_labels:
+      wall: "On the wall face"
+      ceiling: "Under the ceiling"
+    visible: "kind = \"projector_screen\""
+    description: "A screen hangs from a roller case fixed to the wall face or to the ceiling underside. Boards are always on a wall."
+  width:
+    type: "length"
+    default: {value: 2.4, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data, the school brief or the norm before the object is stable (decision 0017)."}
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.4
+      max: 6
+    description: "Width of the board or of the screen fabric."
+  height:
+    type: "length"
+    default: {value: 1.2, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data, the school brief or the norm before the object is stable (decision 0017)."}
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 3
+    description: "Height of the board (frame included, tray not) or of the extended fabric."
+  bottom_height:
+    type: "length"
+    default: {value: 0.9, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data, the school brief or the norm before the object is stable (decision 0017)."}
+    label: "Lower edge above the floor"
+    group: "Placement"
+    visible: "mount = \"wall\""
+    limits:
+      min: 0
+      max: 2.5
+    description: "Floor to the lowest part: the tray, or the frame without a tray, or the weighted bar of a screen."
+  tray:
+    type: "boolean"
+    default: true
+    label: "Tray"
+    group: "Board"
+    visible: "kind != \"projector_screen\""
+    description: "A ledge along the lower edge for pens or chalk."
+  surface_material:
+    type: "material"
+    default: "writing_surface_white"
+    label: "Whiteboard surface"
+    group: "Materials"
+    options: "materials"
+  chalk_surface_material:
+    type: "material"
+    default: "writing_surface_dark"
+    label: "Blackboard surface"
+    group: "Materials"
+    options: "materials"
+  frame_material:
+    type: "material"
+    default: "aluminium"
+    label: "Frame, tray, case and bar"
+    group: "Materials"
+    options: "materials"
+  fabric_material:
+    type: "material"
+    default: "screen_fabric"
+    label: "Screen fabric"
+    group: "Materials"
+    options: "materials"
+slots: {}
+values:
+  frame_width: {value: 0.03, status: illustrative, note: "Width of the frame strips round the board. Illustrative drawn size."}
+  frame_depth: {value: 0.025, status: illustrative, note: "How far the frame stands from the wall. Illustrative drawn size."}
+  board_thickness: {value: 0.012, status: illustrative, note: "Thickness of the writing surface panel (less than the frame depth, so the surface sits in the frame). Illustrative drawn size."}
+  tray_depth: {value: 0.07, status: illustrative, note: "How far the tray stands from the wall. Illustrative drawn size."}
+  tray_thickness: {value: 0.025, status: illustrative, note: "Height of the tray. Illustrative drawn size."}
+  case_height: {value: 0.08, status: illustrative, note: "Height of the screen roller case. Illustrative drawn size."}
+  case_depth: {value: 0.08, status: illustrative, note: "Depth of the screen roller case. Illustrative drawn size."}
+  case_overhang: {value: 0.02, status: illustrative, note: "How far the case is wider than the fabric on each side. Illustrative drawn size."}
+  fabric_thickness: {value: 0.003, status: illustrative, note: "Thickness of the screen fabric. Illustrative drawn size."}
+  bar_height: {value: 0.03, status: illustrative, note: "Height of the weighted bar at the lower edge of the screen. Illustrative drawn size."}
+  bar_depth: {value: 0.02, status: illustrative, note: "Depth of the weighted bar. Illustrative drawn size."}
+  headroom: {value: 0.1, status: illustrative, note: "Smallest gap between the top of a board and the storey height used by the check. Illustrative design limit."}
+rules:
+  derived:
+    is_screen: "kind = \"projector_screen\""
+    is_ceil: "is_screen and mount = \"ceiling\""
+    fy:
+      expr: "host.face_front"
+      note: "Front face of the host wall; boards and a wall screen sit on it. Not used by a ceiling screen."
+    ceil_z:
+      expr: "if host.underside = null then level.height else host.underside"
+      note: "The lower face of the ceiling the screen hangs from; with no ceiling host, the storey height."
+    yb:
+      expr: "if is_ceil then -case_depth / 2 else fy"
+      note: "Back of the object: the wall face, or the back of the case under a ceiling."
+    tray_t: "if tray and not(is_screen) then tray_thickness else 0"
+    fz0: "bottom_height + tray_t"
+    fz1: "fz0 + height"
+    case_z0:
+      expr: "if is_ceil then ceil_z - case_height else bottom_height + bar_height + height"
+      note: "Underside of the case."
+    fab_z0: "case_z0 - height"
+    top_z: "if is_screen then case_z0 + case_height else fz1"
+    bottom_z: "if is_screen then fab_z0 - bar_height else bottom_height"
+    fab_y: "yb + case_depth / 2 - fabric_thickness / 2"
+    bar_y: "yb + case_depth / 2 - bar_depth / 2"
+  checks:
+    frame_fits:
+      expr: "is_screen or 2 * frame_width < min(width, height)"
+      severity: "error"
+      message: "The frame is wider than the board allows."
+    under_ceiling:
+      expr: "top_z <= level.height - (if is_ceil then 0 else headroom) + 0.000001"
+      severity: "error"
+      message: "The board or screen reaches the ceiling."
+    clear_of_floor:
+      expr: "bottom_z >= 0"
+      severity: "error"
+      message: "The extended screen reaches below the floor."
+  rulesets: {}
+recipe:
+  surface:
+    op: "box"
+    when: "kind = \"whiteboard\""
+    args:
+      min: "[-width / 2 + frame_width, fy, fz0 + frame_width]"
+      max: "[width / 2 - frame_width, fy + board_thickness, fz1 - frame_width]"
+  surface_dark:
+    op: "box"
+    when: "kind = \"blackboard\""
+    args:
+      min: "[-width / 2 + frame_width, fy, fz0 + frame_width]"
+      max: "[width / 2 - frame_width, fy + board_thickness, fz1 - frame_width]"
+  frame_top:
+    op: "box"
+    when: "not(is_screen)"
+    args:
+      min: "[-width / 2, fy, fz1 - frame_width]"
+      max: "[width / 2, fy + frame_depth, fz1]"
+  frame_bottom:
+    op: "box"
+    when: "not(is_screen)"
+    args:
+      min: "[-width / 2, fy, fz0]"
+      max: "[width / 2, fy + frame_depth, fz0 + frame_width]"
+  frame_sides:
+    op: "for_each"
+    when: "not(is_screen)"
+    args:
+      items: "[-1, 1]"
+      as: "c"
+      do: "box([if c < 0 then -width / 2 else width / 2 - frame_width, fy, fz0 + frame_width], [if c < 0 then -width / 2 + frame_width else width / 2, fy + frame_depth, fz1 - frame_width])"
+  tray_box:
+    op: "box"
+    when: "tray_t > 0"
+    args:
+      min: "[-width / 2, fy, bottom_height]"
+      max: "[width / 2, fy + tray_depth, bottom_height + tray_thickness]"
+  case:
+    op: "box"
+    when: "is_screen"
+    args:
+      min: "[-width / 2 - case_overhang, yb, case_z0]"
+      max: "[width / 2 + case_overhang, yb + case_depth, case_z0 + case_height]"
+  fabric:
+    op: "box"
+    when: "is_screen"
+    args:
+      min: "[-width / 2, fab_y, fab_z0]"
+      max: "[width / 2, fab_y + fabric_thickness, case_z0]"
+  bar:
+    op: "box"
+    when: "is_screen"
+    args:
+      min: "[-width / 2, bar_y, fab_z0 - bar_height]"
+      max: "[width / 2, bar_y + bar_depth, fab_z0]"
+  plan_board:
+    op: "rectangle"
+    when: "not(is_screen)"
+    plane: "xy"
+    args:
+      min: "[-width / 2, fy]"
+      max: "[width / 2, fy + frame_depth]"
+  plan_tray:
+    op: "rectangle"
+    when: "tray_t > 0"
+    plane: "xy"
+    args:
+      min: "[-width / 2, fy]"
+      max: "[width / 2, fy + tray_depth]"
+  plan_case:
+    op: "rectangle"
+    when: "is_screen and not(is_ceil)"
+    plane: "xy"
+    args:
+      min: "[-width / 2 - case_overhang, yb]"
+      max: "[width / 2 + case_overhang, yb + case_depth]"
+  plan_case_overhead:
+    op: "rectangle"
+    when: "is_ceil"
+    plane: "xy"
+    args:
+      min: "[-width / 2 - case_overhang, yb]"
+      max: "[width / 2 + case_overhang, yb + case_depth]"
+  plan_fabric:
+    op: "rectangle"
+    when: "is_screen and not(is_ceil)"
+    plane: "xy"
+    args:
+      min: "[-width / 2, fab_y]"
+      max: "[width / 2, fab_y + fabric_thickness]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "surface"
+        material: "surface_material"
+        part: "Surface"
+      - geometry: "surface_dark"
+        material: "chalk_surface_material"
+        part: "Surface"
+      - geometry: "frame_top"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "frame_bottom"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "frame_sides"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "tray_box"
+        material: "frame_material"
+        part: "Tray"
+      - geometry: "case"
+        material: "frame_material"
+        part: "Case"
+      - geometry: "fabric"
+        material: "fabric_material"
+        part: "Fabric"
+      - geometry: "bar"
+        material: "frame_material"
+        part: "Bar"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "surface"
+        material: "surface_material"
+        part: "Surface"
+      - geometry: "surface_dark"
+        material: "chalk_surface_material"
+        part: "Surface"
+      - geometry: "frame_top"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "frame_bottom"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "frame_sides"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "tray_box"
+        material: "frame_material"
+        part: "Tray"
+      - geometry: "case"
+        material: "frame_material"
+        part: "Case"
+      - geometry: "fabric"
+        material: "fabric_material"
+        part: "Fabric"
+      - geometry: "bar"
+        material: "frame_material"
+        part: "Bar"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "surface"
+        material: "surface_material"
+        part: "Surface"
+      - geometry: "surface_dark"
+        material: "chalk_surface_material"
+        part: "Surface"
+      - geometry: "frame_top"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "frame_bottom"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "frame_sides"
+        material: "frame_material"
+        part: "Frame"
+      - geometry: "tray_box"
+        material: "frame_material"
+        part: "Tray"
+      - geometry: "case"
+        material: "frame_material"
+        part: "Case"
+      - geometry: "fabric"
+        material: "fabric_material"
+        part: "Fabric"
+      - geometry: "bar"
+        material: "frame_material"
+        part: "Bar"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_board"
+        class: "cut"
+        hatch: "frame_material"
+      - geometry: "plan_tray"
+        class: "projected"
+      - geometry: "plan_case"
+        class: "projected"
+      - geometry: "plan_case_overhead"
+        class: "overhead"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_board"
+        class: "cut"
+        hatch: "frame_material"
+      - geometry: "plan_case"
+        class: "projected"
+      - geometry: "plan_case_overhead"
+        class: "overhead"
+      - geometry: "plan_tray"
+        class: "projected"
+      - geometry: "plan_fabric"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_board"
+        class: "cut"
+        hatch: "frame_material"
+      - geometry: "plan_case"
+        class: "projected"
+      - geometry: "plan_case_overhead"
+        class: "overhead"
+      - geometry: "plan_tray"
+        class: "projected"
+      - geometry: "plan_fabric"
+        class: "projected"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  hosts:
+    - "IfcWall"
+    - "IfcSlab"
+    - "IfcCovering"
+  inputs:
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+    underside:
+      type: "length"
+      from: "bottom"
+      default: null
+  mounting:
+    wall: "on_face: back of the frame, tray or case on the wall face, lower edge at bottom_height"
+    ceiling: "on_face: top of the screen case on the ceiling underside"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the board or screen in plan, at floor level; on a wall, on the wall axis with the back on the wall face (y points away from the wall); under a ceiling, the middle of the case."
+  clearance: "none"
+handles:
+  - parameter: "bottom_height"
+    view:
+      - "elevation"
+      - "model"
+    at: "[0, 0, bottom_height]"
+    axis: "z"
+ports: []
+materials:
+  - "aluminium"
+  - "writing_surface_white"
+  - "writing_surface_dark"
+  - "screen_fabric"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "USERDEFINED"
+  objectType: "if kind = \"blackboard\" then \"BLACKBOARD\" else if kind = \"projector_screen\" then \"PROJECTORSCREEN\" else \"WHITEBOARD\""
+  parameter_pset: "OPO_Parameters"

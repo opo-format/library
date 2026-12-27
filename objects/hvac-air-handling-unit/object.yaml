@@ -1,0 +1,354 @@
+id: hvac-air-handling-unit
+name: Air handling unit
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-15
+description: 'Air handling unit for a plant room: a floor-standing box on a base frame with rectangular duct spigots (supply and return, optionally outdoor air and exhaust air as a second pair), hinged access doors on the front, the back or both sides, and a plan footprint with a service clearance zone and door swings. The main pair of spigots is on the two ends or on the top; the second pair takes the other faces. Airflow is a data field only. All sizes, door sizes and clearances are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify. Coils, fans, filters and sections inside the box are not drawn.'
+tags: [hvac, air handling unit, ventilation, plant room]
+template: IfcUnitaryEquipment
+sheet:
+  scope: 'Air handling unit as one box: base frame, casing, access doors (front, back or both), rectangular duct spigots with ports, plan footprint with door swings and service clearance.'
+  not_in_scope: ['sections inside the unit (filter, coil, fan, heat recovery, damper) and their data', 'coil water connections, condensate drain and controls (separate objects or later)', 'airflow, pressure and capacity selection (airflow is data only)', 'maker catalogue sizes, door sizes and clearances (to_verify: none cited)', 'hung or roof-top mounting and the roof curb (floor-standing only)', 'the duct run to the unit (duct objects connect to the ports)']
+  ifc: IfcUnitaryEquipment · AIRHANDLER
+  based_on: — · IFC.
+  inputs: 'Point in a plant room, the middle of the footprint at floor level.'
+  parameters: '`width` (length), `depth`, `height` · `base_height` · `layout` ends | top · `ducts` two | four · `duct_width`, `duct_height` · `door_side` front | back | both | none · `door_count` · `door_open_angle` · `clearance_front`, `clearance_side` · `airflow` (data).'
+  rules: Spigots fit the casing (error) · doors are wide enough (warning) · reaches the storey height (warning).
+  sizes: Typical box and spigot sizes, to_verify against maker data.
+  lod: 'Plan: footprint (low), plus clearance zone (medium), plus doors, door swings and spigots (high) · model: envelope (low), base frame, casing and doors (medium), plus spigots (high).'
+parameters:
+  width:
+    type: length
+    default: {value: 2.5, status: to_verify, note: 'Illustrative length of the box, not from a maker or a norm; replace with the maker''s size.'}
+    label: Length
+    group: Size
+    limits: {min: 0.6, max: 12}
+    description: Length of the box along x. Replace with the maker's size.
+  depth:
+    type: length
+    default: {value: 1.2, status: to_verify, note: 'Illustrative depth of the box, not from a maker or a norm; replace with the maker''s size.'}
+    label: Depth
+    group: Size
+    limits: {min: 0.4, max: 4}
+  height:
+    type: length
+    default: {value: 1.6, status: to_verify, note: 'Illustrative height of the casing, not from a maker or a norm; replace with the maker''s size.'}
+    label: Casing height
+    group: Size
+    limits: {min: 0.4, max: 4}
+    description: Height of the casing above the base frame.
+  base_height:
+    type: length
+    default: {value: 0.1, status: to_verify, note: 'Illustrative height of the base frame; depends on the maker and on the plinth in the plant room.'}
+    label: Base frame height
+    group: Size
+    limits: {min: 0, max: 0.6}
+  layout:
+    type: choice
+    default: ends
+    label: Main duct connections
+    group: Connection
+    options: [ends, top]
+    option_labels: {ends: Supply and return on the two ends, top: Supply and return on the top}
+    description: The supply and return spigots are on the two ends or on the top. A second pair (outdoor air and exhaust air) takes the other faces.
+  ducts:
+    type: choice
+    default: two
+    label: Duct connections
+    group: Connection
+    options: [two, four]
+    option_labels: {two: 'Two (supply, return)', four: 'Four (supply, return, outdoor air, exhaust air)'}
+  duct_width:
+    type: length
+    default: {value: 0.6, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Spigot width
+    group: Connection
+    limits: {min: 0.1, max: 2}
+    description: Width of every rectangular spigot, across the box on an end face and along it on the top. Also the nominal size of the ports.
+  duct_height:
+    type: length
+    default: {value: 0.4, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Spigot height
+    group: Connection
+    limits: {min: 0.1, max: 2}
+    description: Height of a spigot on an end face; on the top, its size across the unit's depth.
+  door_side:
+    type: choice
+    default: front
+    label: Access doors on
+    group: Doors
+    options: [front, back, both, none]
+    option_labels: {front: Front, back: Back, both: Front and back, none: No doors}
+    description: The front is the +y side of the box.
+  door_count:
+    type: integer
+    default: {value: 3, status: to_verify, note: Illustrative value; the number of doors follows the sections in the maker's data.}
+    label: Doors on each side
+    group: Doors
+    limits: {min: 1, max: 6}
+    visible: door_side != "none"
+    description: The doors share the length of the box equally.
+  door_open_angle:
+    type: angle
+    default: 90
+    label: Door swing drawn in plan
+    group: Doors
+    limits: {min: 0, max: 180}
+    visible: door_side != "none"
+    description: How far the doors are drawn open in the plan (the 3D model shows them closed). Hinges are on the left of each door as seen from outside.
+  clearance_front:
+    type: length
+    default: {value: 1.0, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance at the doors
+    group: Clearance
+    limits: {min: 0, max: 4}
+    visible: door_side != "none"
+    description: Plan annotation only, beyond each side with doors. Project or maker value.
+  airflow:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
+    label: Supply airflow (m³/s)
+    group: Data
+    description: Data only, in m³/s at the maker's rating conditions. 0 means not given.
+    limits: {min: 0, max: 100}
+  symbol_code: {type: text, default: AHU, label: Plan symbol code, group: Drawing}
+  casing_material: {type: material, default: sheet_metal, label: Casing and doors, group: Materials, options: materials}
+  base_material: {type: material, default: steel, label: Base frame, group: Materials, options: materials}
+  duct_material: {type: material, default: sheet_metal, label: Spigots, group: Materials, options: materials}
+values:
+  door_thickness: {value: 0.04, status: to_verify, note: 'How far a door stands out of the casing face as drawn; typical, no maker table entered.'}
+  door_gap: {value: 0.02, status: illustrative, note: Gap between two doors as drawn; drawing size.}
+  door_edge: {value: 0.05, status: illustrative, note: 'Distance from a door to the end of the box and to its top and bottom as drawn; drawing size.'}
+  min_door_width: {value: 0.3, status: to_verify, note: 'Narrowest door that still lets a person reach inside; illustrative limit, check the maker''s data.'}
+  spigot_length: {value: 0.15, status: illustrative, note: Length of a duct spigot as drawn; drawing size.}
+  spigot_margin: {value: 0.1, status: illustrative, note: Space left round a spigot on the face that carries it; drawing choice.}
+  power_size: {value: 0.02, status: illustrative, note: Nominal size of the power cable port; drawing size.}
+  power_z_share: {value: 0.15, status: illustrative, note: 'Height of the power cable port on the left end as a fraction of the casing height; drawing choice, below the end spigots.'}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    w: width
+    d: depth
+    h: height
+    bottom: base_height
+    top: bottom + h
+    zc: bottom + h / 2
+    is_ends: layout = "ends"
+    is_four: ducts = "four"
+    has_front: door_side = "front" or door_side = "both"
+    has_back: door_side = "back" or door_side = "both"
+    has_doors: door_side != "none"
+    front_t: if has_front then door_thickness else 0
+    back_t: if has_back then door_thickness else 0
+    sl: spigot_length
+    dw: (w - 2 * door_edge - (door_count - 1) * door_gap) / door_count
+    door_z0: bottom + door_edge
+    door_z1: top - door_edge
+    doors:
+      expr: 'for i in 0..door_count - 1 return {x0: -w / 2 + door_edge + i * (dw + door_gap), x1: -w / 2 + door_edge + i * (dw + door_gap) + dw}'
+      note: 'Door panels along the length, from the left end.'
+    sup:
+      expr: '{top: not(is_ends), min: if is_ends then [w / 2, -duct_width / 2, zc - duct_height / 2] else [w / 4 - duct_width / 2, -duct_height / 2, top], max: if is_ends then [w / 2 + sl, duct_width / 2, zc + duct_height / 2] else [w / 4 + duct_width / 2, duct_height / 2, top + sl], pos: if is_ends then [w / 2 + sl, 0, zc] else [w / 4, 0, top + sl], dir: if is_ends then [1, 0, 0] else [0, 0, 1]}'
+      note: 'Supply air spigot: on the right end, or on the top towards the right end.'
+    ret:
+      expr: '{top: not(is_ends), min: if is_ends then [-w / 2 - sl, -duct_width / 2, zc - duct_height / 2] else [-w / 4 - duct_width / 2, -duct_height / 2, top], max: if is_ends then [-w / 2, duct_width / 2, zc + duct_height / 2] else [-w / 4 + duct_width / 2, duct_height / 2, top + sl], pos: if is_ends then [-w / 2 - sl, 0, zc] else [-w / 4, 0, top + sl], dir: if is_ends then [-1, 0, 0] else [0, 0, 1]}'
+      note: 'Return air spigot: on the left end, or on the top towards the left end.'
+    outd:
+      expr: '{top: is_ends, min: if is_ends then [-w / 4 - duct_width / 2, -duct_height / 2, top] else [-w / 2 - sl, -duct_width / 2, zc - duct_height / 2], max: if is_ends then [-w / 4 + duct_width / 2, duct_height / 2, top + sl] else [-w / 2, duct_width / 2, zc + duct_height / 2], pos: if is_ends then [-w / 4, 0, top + sl] else [-w / 2 - sl, 0, zc], dir: if is_ends then [0, 0, 1] else [-1, 0, 0]}'
+      note: 'Outdoor air spigot (four ducts only): on the top towards the left end, or on the left end when the main pair is on the top.'
+    exh:
+      expr: '{top: is_ends, min: if is_ends then [w / 4 - duct_width / 2, -duct_height / 2, top] else [w / 2, -duct_width / 2, zc - duct_height / 2], max: if is_ends then [w / 4 + duct_width / 2, duct_height / 2, top + sl] else [w / 2 + sl, duct_width / 2, zc + duct_height / 2], pos: if is_ends then [w / 4, 0, top + sl] else [w / 2 + sl, 0, zc], dir: if is_ends then [0, 0, 1] else [1, 0, 0]}'
+      note: 'Exhaust air spigot (four ducts only): on the top towards the right end, or on the right end when the main pair is on the top.'
+    spigots: 'if is_four then [sup, ret, outd, exh] else [sup, ret]'
+    top_spigots: 'for s in spigots return (if s.top then s else null)'
+    end_spigots: 'for s in spigots return (if s.top then null else s)'
+    has_top_spigots: is_ends = false or is_four
+    front_zone_y1: d / 2 + front_t + clearance_front
+    back_zone_y0: -d / 2 - back_t - clearance_front
+  checks:
+    spigot_fits_face:
+      expr: 'duct_height + 2 * spigot_margin <= h and duct_width + 2 * spigot_margin <= d and duct_height <= d and duct_width * 2 + 2 * spigot_margin <= w / 2 * 2'
+      severity: error
+      message: A duct spigot is too large for the face of the unit that carries it.
+    top_spigots_apart:
+      expr: 'not(has_top_spigots) or w / 2 >= duct_width + spigot_margin'
+      severity: error
+      message: The two spigots on the top are too close or too wide for the length of the box.
+    door_width:
+      expr: 'not(has_doors) or dw >= min_door_width'
+      severity: warning
+      message: The doors are narrower than 0.3 m (illustrative limit, to verify); use fewer doors.
+    fits_storey:
+      expr: 'top + (if has_top_spigots then sl else 0) <= level.height'
+      severity: warning
+      message: The unit or its spigots reach above the storey height.
+  rulesets: {}
+recipe:
+  base:
+    op: box
+    when: base_height > 0
+    args: {min: '[-w / 2, -d / 2, 0]', max: '[w / 2, d / 2, bottom]'}
+  casing:
+    op: box
+    args: {min: '[-w / 2, -d / 2, bottom]', max: '[w / 2, d / 2, top]'}
+  front_doors:
+    op: for_each
+    when: has_front
+    args: {items: doors, as: k, do: 'box([k.x0, d / 2, door_z0], [k.x1, d / 2 + door_thickness, door_z1])'}
+  back_doors:
+    op: for_each
+    when: has_back
+    args: {items: doors, as: k, do: 'box([k.x0, -d / 2 - door_thickness, door_z0], [k.x1, -d / 2, door_z1])'}
+  spigot_boxes:
+    op: for_each
+    args: {items: spigots, as: s, do: 'box(s.min, s.max)'}
+  envelope:
+    op: box
+    args: {min: '[-w / 2, -d / 2 - back_t, 0]', max: '[w / 2, d / 2 + front_t, top]'}
+  plan_body:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, -d / 2]', max: '[w / 2, d / 2]'}
+  plan_front_doors:
+    op: for_each
+    when: has_front
+    args: {items: doors, as: k, do: 'rectangle([k.x0, d / 2], [k.x1, d / 2 + door_thickness])'}
+  plan_back_doors:
+    op: for_each
+    when: has_back
+    args: {items: doors, as: k, do: 'rectangle([k.x0, -d / 2 - door_thickness], [k.x1, -d / 2])'}
+  plan_front_swings:
+    op: for_each
+    when: has_front and door_open_angle > 0
+    args: {items: doors, as: k, do: 'arc([k.x0, d / 2 + door_thickness], dw, 0, door_open_angle)'}
+  plan_back_swings:
+    op: for_each
+    when: has_back and door_open_angle > 0
+    args: {items: doors, as: k, do: 'arc([k.x0, -d / 2 - door_thickness], dw, -door_open_angle, 0)'}
+  plan_end_spigots:
+    op: for_each
+    args: {items: end_spigots, as: s, do: 'if s = null then null else rectangle([s.min[1], s.min[2]], [s.max[1], s.max[2]])'}
+  plan_top_spigots:
+    op: for_each
+    args: {items: top_spigots, as: s, do: 'if s = null then null else rectangle([s.min[1], s.min[2]], [s.max[1], s.max[2]])'}
+  plan_front_clearance:
+    op: rectangle
+    plane: xy
+    when: has_front and clearance_front > 0
+    args: {min: '[-w / 2, d / 2 + front_t]', max: '[w / 2, front_zone_y1]'}
+  plan_back_clearance:
+    op: rectangle
+    plane: xy
+    when: has_back and clearance_front > 0
+    args: {min: '[-w / 2, back_zone_y0]', max: '[w / 2, -d / 2 - back_t]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, 0]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: envelope, material: casing_material, part: Body}
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: base, material: base_material, part: Base frame}
+    - {geometry: casing, material: casing_material, part: Casing}
+    - {geometry: front_doors, material: casing_material, part: Access doors}
+    - {geometry: back_doors, material: casing_material, part: Access doors}
+    - {geometry: spigot_boxes, material: duct_material, part: Duct spigots}
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: base, material: base_material, part: Base frame}
+    - {geometry: casing, material: casing_material, part: Casing}
+    - {geometry: front_doors, material: casing_material, part: Access doors}
+    - {geometry: back_doors, material: casing_material, part: Access doors}
+    - {geometry: spigot_boxes, material: duct_material, part: Duct spigots}
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_front_clearance, class: annotation}
+    - {geometry: plan_back_clearance, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_front_doors, class: projected}
+    - {geometry: plan_back_doors, class: projected}
+    - {geometry: plan_front_swings, class: annotation}
+    - {geometry: plan_back_swings, class: annotation}
+    - {geometry: plan_end_spigots, class: projected}
+    - {geometry: plan_top_spigots, class: overhead}
+    - {geometry: plan_front_clearance, class: annotation}
+    - {geometry: plan_back_clearance, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {floor: 'free: stands on the floor (base frame on the slab); nothing is cut'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the footprint in plan, at floor level; x along the length of the box, y towards the front (the +y side).'}
+  clearance: plan_front_clearance and plan_back_clearance (annotation zones in front of the doors, used for clash checks; not exported as geometry)
+ports:
+- {name: supply_air, system_type: VENTILATION, flow_direction: SOURCE, port_type: DUCT, nominal_size: duct_width, position: 'sup.pos', direction: 'sup.dir'}
+- {name: return_air, system_type: VENTILATION, flow_direction: SINK, port_type: DUCT, nominal_size: duct_width, position: 'ret.pos', direction: 'ret.dir'}
+- {name: outdoor_air, system_type: VENTILATION, flow_direction: SINK, port_type: DUCT, nominal_size: duct_width, position: 'outd.pos', direction: 'outd.dir', when: is_four}
+- {name: exhaust_air, system_type: EXHAUST, flow_direction: SOURCE, port_type: DUCT, nominal_size: duct_width, position: 'exh.pos', direction: 'exh.dir', when: is_four}
+- {name: power, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: power_size, position: '[-w / 2, d / 4, bottom + h * power_z_share]', direction: '[-1, 0, 0]'}
+handles:
+- parameter: width
+  view: [plan, model]
+  at: '[w / 2, 0, top]'
+  axis: x
+  symmetric: true
+- parameter: height
+  view: [elevation, model]
+  at: '[0, 0, top]'
+  axis: z
+materials: [sheet_metal, steel]
+ifc: {class: IfcUnitaryEquipment, predefinedType: AIRHANDLER, parameter_pset: OPO_Parameters}

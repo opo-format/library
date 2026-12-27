@@ -1,6 +1,6 @@
 id: "furniture-table"
 name: "Table"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P3"
 catalogue_id: "E-01"
@@ -32,6 +32,7 @@ parameters:
     option_labels:
       rectangle: "Rectangular"
       round: "Round"
+    description: "Plan shape of the top: rectangular, or round (the length setting then gives the diameter and the width setting is ignored)."
   width:
     type: "length"
     default: 1.6
@@ -68,6 +69,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.15
+    description: "Thickness of the tabletop, in metres. The top face is at the table height; the legs or pedestal run from the floor to the underside of the top."
   legs:
     type: "choice"
     default: "four"
@@ -79,6 +81,7 @@ parameters:
     option_labels:
       four: "Four legs"
       pedestal: "Central pedestal"
+    description: "Type of support: four square legs, or one round central pedestal. Under a round top the four legs stand on the diagonals."
   leg_size:
     type: "length"
     default: 0.06
@@ -97,18 +100,21 @@ parameters:
     limits:
       min: 0
       max: 0.5
+    description: "Distance, in metres, from the rim of the top to the outer face of each leg, measured in plan. Used with four legs only."
   top_material:
     type: "material"
     default: "timber"
     label: "Top"
     group: "Materials"
     options: "materials"
+    description: "Material of the tabletop."
   leg_material:
     type: "material"
     default: "timber"
     label: "Legs"
     group: "Materials"
     options: "materials"
+    description: "Material of the legs or central pedestal."
 rules:
   derived:
     table_depth:
@@ -313,4 +319,8 @@ materials:
 ifc:
   class: "IfcFurniture"
   predefinedType: "\"TABLE\""
+  properties:
+    Pset_FurnitureTypeCommon.NominalLength: "width"
+    Pset_FurnitureTypeCommon.NominalDepth: "if shape = \"round\" then width else depth"
+    Pset_FurnitureTypeCommon.NominalHeight: "height"
   parameter_pset: "OPO_Parameters"

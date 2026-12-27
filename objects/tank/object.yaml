@@ -1,0 +1,579 @@
+id: tank
+name: Tank
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-40
+description: 'Storage tank in three kinds: a rainwater tank, a water storage tank and a septic tank. The body is round (a vertical cylinder) or rectangular (a box). It stands on the ground (above ground) or is buried with a cover of soil over its top; a buried tank is drawn dashed in the plan. A manhole shaft (a ring) rises from the top to the ground level, closed by a lid, and an above ground tank has a short collar and lid on top. The inlet, outlet, overflow (rainwater and water storage) or vent (septic) are ports on the wall or the top of the tank, with a size and a direction: no pipe is cut through the wall, because the engine cannot yet cut a round pipe exactly out of a curved wall, so the ports only mark the place where a pipe meets the tank. Volume is computed from the body and is not a rated value. Every size is an illustrative typical value, not a maker or norm value, and is to_verify. Not done: baffles and chambers inside, pumps, filters, the excavation and the bedding, horizontal cylindrical tanks and level gauges.'
+tags:
+- tank
+- rainwater
+- septic
+- water storage
+- storage
+- buried
+- manhole
+template: IfcTank
+sheet:
+  scope: Rainwater, water storage or septic tank, round or rectangular, above ground or buried, with a manhole shaft and lid and ports for the pipe connections.
+  not_in_scope:
+  - 'pipe holes through the tank wall (ports only: the engine cannot yet cut a round pipe from a curved wall exactly)'
+  - baffles, chambers, filters, pumps and level gauges
+  - horizontal cylindrical tanks
+  - the excavation, bedding, anchoring and the drainage field of a septic system
+  - 'maker catalogue sizes and rated volumes (to_verify: none cited)'
+  ifc: IfcTank · STORAGE (rainwater, water storage) · USERDEFINED (`ObjectType` SEPTIC_TANK; IFC has no septic tank type)
+  based_on: — · IFC.
+  inputs: 'A point on the ground or the floor: the middle of the tank in plan, at ground level.'
+  parameters: '`kind` rainwater | water_storage | septic · `shape` round | rectangular · `burial` above | buried · `diameter` or `length`, `width` · `height` · `cover_depth` (buried) · `manhole_diameter` · `pipe_size` · `inlet_depth`.'
+  rules: 'Manhole fits the top (error) · inlet below the top and above the base (error) · buried: the lid at ground level (by construction).'
+  sizes: Typical sizes, to_verify against maker data.
+  lod: 'Plan: outline (low), plus manhole (medium), plus ports (high) · model: body (low), plus manhole shaft and lid (medium), plus pipe stubs marking the ports (high).'
+parameters:
+  kind:
+    type: choice
+    default: rainwater
+    label: Kind
+    group: Type
+    options:
+    - rainwater
+    - water_storage
+    - septic
+    option_labels:
+      rainwater: Rainwater tank
+      water_storage: Water storage tank
+      septic: Septic tank
+    description: 'Sets the ports: all have an inlet and an outlet; rainwater and water storage tanks add an overflow, a septic tank a vent.'
+  shape:
+    type: choice
+    default: round
+    label: Shape
+    group: Type
+    options:
+    - round
+    - rectangular
+    option_labels:
+      round: Round (vertical cylinder)
+      rectangular: Rectangular
+  burial:
+    type: choice
+    default: buried
+    label: Position
+    group: Placement
+    options:
+    - above
+    - buried
+    option_labels:
+      above: Above ground
+      buried: Buried
+    description: A buried tank has `cover_depth` of soil over its top; its manhole shaft rises to the ground level (z = 0).
+  diameter:
+    type: length
+    default:
+      value: 1.8
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data and the applicable EN norm (decision 0017).
+    label: Diameter
+    group: Size
+    limits:
+      min: 0.5
+      max: 5
+    visible: shape = "round"
+  length:
+    type: length
+    default:
+      value: 2.4
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data and the applicable EN norm (decision 0017).
+    label: Length
+    group: Size
+    limits:
+      min: 0.5
+      max: 8
+    visible: shape = "rectangular"
+  width:
+    type: length
+    default:
+      value: 1.2
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data and the applicable EN norm (decision 0017).
+    label: Width
+    group: Size
+    limits:
+      min: 0.5
+      max: 5
+    visible: shape = "rectangular"
+  height:
+    type: length
+    default:
+      value: 1.8
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data and the applicable EN norm (decision 0017).
+    label: Height
+    group: Size
+    limits:
+      min: 0.5
+      max: 5
+  cover_depth:
+    type: length
+    default:
+      value: 0.5
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data and the applicable EN norm (decision 0017).
+    label: Soil cover over the top
+    group: Placement
+    limits:
+      min: 0.1
+      max: 3
+    visible: burial = "buried"
+    description: Depth of soil over the top of a buried tank.
+  manhole_diameter:
+    type: length
+    default:
+      value: 0.6
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data and the applicable EN norm (decision 0017).
+    label: Manhole shaft outside diameter
+    group: Manhole
+    limits:
+      min: 0.3
+      max: 1.0
+  pipe_size:
+    type: length
+    default:
+      value: 0.11
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data and the applicable EN norm (decision 0017).
+    label: Pipe connection outside diameter
+    group: Connection
+    limits:
+      min: 0.02
+      max: 0.5
+  inlet_depth:
+    type: length
+    default:
+      value: 0.3
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data and the applicable EN norm (decision 0017).
+    label: Inlet below the top
+    group: Connection
+    limits:
+      min: 0.1
+      max: 2
+    description: Depth of the pipe axis of the inlet below the top of the tank.
+  symbol_code:
+    type: text
+    default: TK
+    label: Plan symbol code
+    group: Drawing
+  tank_material:
+    type: material
+    default: plastic
+    label: Tank
+    group: Materials
+    options: materials
+  cover_material:
+    type: material
+    default: reinforced_concrete
+    label: Manhole lid and collar
+    group: Materials
+    options: materials
+values:
+  shaft_wall:
+    value: 0.05
+    status: illustrative
+    note: Wall of the manhole shaft ring as drawn; drawing size.
+  lid_t:
+    value: 0.05
+    status: illustrative
+    note: Thickness of the manhole lid as drawn; drawing size.
+  collar_h:
+    value: 0.15
+    status: illustrative
+    note: Height of the manhole collar above an above ground tank as drawn; drawing size.
+  stub_len:
+    value: 0.15
+    status: illustrative
+    note: Length of the pipe stub marking a port, outside the wall, as drawn; drawing size.
+  step_drop:
+    value: 0.05
+    status: to_verify
+    note: How far the outlet of a septic tank is below the inlet; typical, not from a norm.
+  overflow_rise:
+    value: 0.05
+    status: illustrative
+    note: How far the overflow axis is below the inlet axis; drawing choice (to verify).
+  edge_margin:
+    value: 0.05
+    status: illustrative
+    note: Smallest distance from the manhole to the edge of the top as drawn; drawing size.
+  label_gap:
+    value: 0.15
+    status: illustrative
+    note: Distance from the front edge of the tank (or of the manhole, if it reaches further) to the middle of the symbol code in the plan; drawing size, chosen so the code stays clear of the outline at 1:50 and 1:100.
+  text_height:
+    value: 0.0025
+    status: illustrative
+    note: Height of the symbol code in the plan; drawing size.
+rules:
+  derived:
+    is_round: shape = "round"
+    is_buried: burial = "buried"
+    is_septic: kind = "septic"
+    sx: if is_round then diameter else length
+    sy: if is_round then diameter else width
+    hx: sx / 2
+    hy: sy / 2
+    zb: if is_buried then -cover_depth - height else 0
+    zt: zb + height
+    mr: manhole_diameter / 2
+    mr_in: mr - shaft_wall
+    mx:
+      expr: '0'
+      note: The manhole is in the middle of the top.
+    shaft_z0: zt
+    shaft_z1: if is_buried then -lid_t else zt + collar_h
+    lid_z0: shaft_z1
+    lid_z1: lid_z0 + lid_t
+    top_z: lid_z1
+    inlet_z: zt - inlet_depth
+    outlet_z: if is_septic then inlet_z - step_drop else zb + 2 * pipe_size
+    overflow_z: inlet_z - overflow_rise
+    pr: pipe_size / 2
+    vent_x: hx * 0.6
+    vol:
+      expr: if is_round then 3.14159265 * (diameter / 2) ** 2 * height else length * width * height
+      note: Volume of the body, in m³; not a rated volume.
+  checks:
+    manhole_fits:
+      expr: manhole_diameter + 2 * edge_margin <= (if is_round then diameter else min(length, width))
+      severity: error
+      message: The manhole does not fit on top of the tank; make it smaller or the tank wider.
+    inlet_in_wall:
+      expr: inlet_z - pr > zb + 2 * pipe_size + pipe_size and inlet_depth > pr
+      severity: error
+      message: The inlet is too deep or too high for this tank; change the inlet depth, the pipe size or the height.
+    outlet_in_wall:
+      expr: outlet_z - pr > zb
+      severity: error
+      message: The outlet pipe does not fit above the base.
+    ground_level:
+      expr: (not(is_buried)) or cover_depth > 0
+      severity: warning
+      message: A buried tank needs some soil cover.
+  rulesets: {}
+recipe:
+  body_round:
+    op: cylinder
+    when: is_round
+    args:
+      start: '[0, 0, zb]'
+      end: '[0, 0, zt]'
+      radius: diameter / 2
+  body_rect:
+    op: box
+    when: not(is_round)
+    args:
+      min: '[-hx, -hy, zb]'
+      max: '[hx, hy, zt]'
+  shaft:
+    op: extrude
+    plane: xy
+    args:
+      profile: difference(circle([mx, 0], mr), circle([mx, 0], mr_in))
+      from: shaft_z0
+      to: shaft_z1
+  lid:
+    op: cylinder
+    args:
+      start: '[mx, 0, lid_z0]'
+      end: '[mx, 0, lid_z1]'
+      radius: mr
+  stub_in:
+    op: cylinder
+    args:
+      start: '[-hx, 0, inlet_z]'
+      end: '[-hx - stub_len, 0, inlet_z]'
+      radius: pr
+  stub_out:
+    op: cylinder
+    args:
+      start: '[hx, 0, outlet_z]'
+      end: '[hx + stub_len, 0, outlet_z]'
+      radius: pr
+  stub_over:
+    op: cylinder
+    when: not(is_septic)
+    args:
+      start: '[hx, 0, overflow_z]'
+      end: '[hx + stub_len, 0, overflow_z]'
+      radius: pr
+  stub_vent:
+    op: cylinder
+    when: is_septic
+    args:
+      start: '[vent_x, 0, zt]'
+      end: '[vent_x, 0, zt + stub_len]'
+      radius: pr
+  plan_body_round:
+    op: circle
+    plane: xy
+    when: is_round and not(is_buried)
+    args:
+      center: '[0, 0]'
+      radius: diameter / 2
+  plan_body_rect:
+    op: rectangle
+    plane: xy
+    when: not(is_round) and not(is_buried)
+    args:
+      min: '[-hx, -hy]'
+      max: '[hx, hy]'
+  plan_hid_round:
+    op: circle
+    plane: xy
+    when: is_round and is_buried
+    args:
+      center: '[0, 0]'
+      radius: diameter / 2
+  plan_hid_rect:
+    op: rectangle
+    plane: xy
+    when: not(is_round) and is_buried
+    args:
+      min: '[-hx, -hy]'
+      max: '[hx, hy]'
+  plan_manhole:
+    op: circle
+    plane: xy
+    args:
+      center: '[mx, 0]'
+      radius: mr
+  plan_port_in:
+    op: circle
+    plane: xy
+    args:
+      center: '[-hx, 0]'
+      radius: pr
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args:
+      at: '[0, (if mr > hy then mr else hy) + label_gap]'
+      value: symbol_code
+      height: text_height
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body_round
+      material: tank_material
+      part: Tank
+    - geometry: body_rect
+      material: tank_material
+      part: Tank
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body_round
+      material: tank_material
+      part: Tank
+    - geometry: body_rect
+      material: tank_material
+      part: Tank
+    - geometry: shaft
+      material: cover_material
+      part: Manhole shaft
+    - geometry: lid
+      material: cover_material
+      part: Manhole lid
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: body_round
+      material: tank_material
+      part: Tank
+    - geometry: body_rect
+      material: tank_material
+      part: Tank
+    - geometry: shaft
+      material: cover_material
+      part: Manhole shaft
+    - geometry: lid
+      material: cover_material
+      part: Manhole lid
+    - geometry: stub_in
+      material: tank_material
+      part: Pipe stubs
+    - geometry: stub_out
+      material: tank_material
+      part: Pipe stubs
+    - geometry: stub_over
+      material: tank_material
+      part: Pipe stubs
+    - geometry: stub_vent
+      material: tank_material
+      part: Pipe stubs
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_body_round
+      class: projected
+    - geometry: plan_body_rect
+      class: projected
+    - geometry: plan_hid_round
+      class: hidden
+    - geometry: plan_hid_rect
+      class: hidden
+    - geometry: plan_code
+      class: annotation
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_body_round
+      class: projected
+    - geometry: plan_body_rect
+      class: projected
+    - geometry: plan_hid_round
+      class: hidden
+    - geometry: plan_hid_rect
+      class: hidden
+    - geometry: plan_manhole
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_body_round
+      class: projected
+    - geometry: plan_body_rect
+      class: projected
+    - geometry: plan_hid_round
+      class: hidden
+    - geometry: plan_hid_rect
+      class: hidden
+    - geometry: plan_manhole
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    derive:
+      from: model.{lod}
+      method: project
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+host:
+  is_host: false
+  hosts: []
+  mounting:
+    ground: 'free: on the ground (above) or buried below it; z = 0 is the ground or floor level'
+  insertion:
+    point: '[0, 0, 0]'
+    description: Middle of the tank in plan, at ground level; a buried tank is below it by its cover and height.
+  clearance: none
+ports:
+- name: inlet
+  system_type: if kind = "rainwater" then "RAINWATER" else if kind = "septic" then "WASTEWATER" else "DOMESTICCOLDWATER"
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[-hx, 0, inlet_z]'
+  direction: '[-1, 0, 0]'
+- name: outlet
+  system_type: if kind = "rainwater" then "RAINWATER" else if kind = "septic" then "WASTEWATER" else "DOMESTICCOLDWATER"
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[hx, 0, outlet_z]'
+  direction: '[1, 0, 0]'
+- name: overflow
+  system_type: DRAINAGE
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[hx, 0, overflow_z]'
+  direction: '[1, 0, 0]'
+  when: not(is_septic)
+- name: vent
+  system_type: VENTILATION
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[vent_x, 0, zt]'
+  direction: '[0, 0, 1]'
+  when: is_septic
+handles:
+- parameter: height
+  view:
+  - elevation
+  - model
+  at: '[0, 0, zt]'
+  axis: z
+materials:
+- plastic
+- reinforced_concrete
+ifc:
+  class: IfcTank
+  predefinedType: if is_septic then "USERDEFINED" else "STORAGE"
+  objectType: if is_septic then "SEPTIC_TANK" else ""
+  parameter_pset: OPO_Parameters

@@ -1,0 +1,778 @@
+"id": "security-camera"
+"name": "Security camera"
+"version": "0.1.0"
+"status": "draft"
+"priority": "P3"
+"catalogue_id": "M-21"
+"description": "Security camera on a wall or under a ceiling, in two kinds: a dome camera (a round base, a hemispherical dome and a small lens window) and a box camera (a bracket plate, an arm and a rectangular body at the end of the arm, pointing away from the host). The plan shows the symbol and, if asked, the field of view as a wedge (wall) or a circle (ceiling): an annotation, not checked. Every size is an illustrative design value, not a maker or norm value; none is cited, and every size is to_verify. Not done: pan-tilt-zoom heads, outdoor housings and poles, the lens aiming (the box body points straight out of the wall), cabling and the recorder."
+"tags":
+- "security"
+- "camera"
+- "cctv"
+"template": "IfcAudioVisualAppliance"
+"sheet":
+  "scope": "Dome or box camera, wall or ceiling mounted, with an optional field of view shown in the plan."
+  "not_in_scope":
+  - "pan-tilt-zoom heads"
+  - "poles and brackets for outdoor columns"
+  - "aiming of the lens"
+  - "cabling and recorder"
+  - "camera coverage design"
+  "ifc": "IfcAudioVisualAppliance · CAMERA"
+  "based_on": "— · No norm or maker value entered; the sizes are illustrative drawing choices (decision 0017)."
+  "inputs": "Host wall (face) or ceiling / slab (underside)."
+  "parameters": "`kind` dome | box · `mount` wall | ceiling · `mount_height` (wall) · `diameter` (dome) · `body_width`, `body_height`, `body_length` (box) · `show_view`, `view_angle`, `view_distance` (plan annotation)."
+  "rules": "Camera above the floor (error) · camera inside the storey height (warning) · lens window smaller than the dome (error)."
+  "sizes": "—"
+  "lod": "Plan: symbol, optional field of view · model: base and dome, or plate, arm and body."
+"parameters":
+  "kind":
+    "type": "choice"
+    "default": "dome"
+    "label": "Camera kind"
+    "group": "Type"
+    "options":
+    - "dome"
+    - "box"
+    "option_labels":
+      "dome": "Dome camera"
+      "box": "Box camera on an arm"
+    "description": "Dome: round base with a hemispherical dome. Box: a plate on the host, an arm, and a rectangular body at the end of the arm."
+  "mount":
+    "type": "choice"
+    "default": "wall"
+    "label": "Mounting"
+    "group": "Placement"
+    "options":
+    - "wall"
+    - "ceiling"
+    "option_labels":
+      "wall": "On the wall face"
+      "ceiling": "Under the ceiling"
+    "description": "A wall camera sits on the host wall face at the mounting height; a ceiling camera sits on the underside of the ceiling it is placed in, or at the storey height with no ceiling host."
+  "mount_height":
+    "type": "length"
+    "default":
+      "value": 2.8
+      "status": "to_verify"
+      "note": "Illustrative value 2.8 m, to verify: the sheet gives no mounting height."
+    "label": "Mounting height (wall)"
+    "group": "Placement"
+    "limits":
+      "min": 0.5
+      "max": 6.0
+    "description": "Floor to the centre of the camera on a wall."
+    "visible": "mount = \"wall\""
+  "diameter":
+    "type": "length"
+    "default":
+      "value": 0.12
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Dome diameter"
+    "group": "Size"
+    "limits":
+      "min": 0.06
+      "max": 0.3
+    "description": "Diameter of the base of a dome camera; the dome is a hemisphere a little smaller."
+    "visible": "kind = \"dome\""
+  "body_width":
+    "type": "length"
+    "default":
+      "value": 0.07
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Body width"
+    "group": "Size"
+    "limits":
+      "min": 0.03
+      "max": 0.2
+    "description": "Width of the box camera body (across)."
+    "visible": "kind = \"box\""
+  "body_height":
+    "type": "length"
+    "default":
+      "value": 0.07
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Body height"
+    "group": "Size"
+    "limits":
+      "min": 0.03
+      "max": 0.2
+    "description": "Height of the box camera body."
+    "visible": "kind = \"box\""
+  "body_length":
+    "type": "length"
+    "default":
+      "value": 0.2
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Body length"
+    "group": "Size"
+    "limits":
+      "min": 0.08
+      "max": 0.5
+    "description": "Length of the box camera body, pointing away from the host."
+    "visible": "kind = \"box\""
+  "arm_length":
+    "type": "length"
+    "default":
+      "value": 0.08
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Arm length"
+    "group": "Size"
+    "limits":
+      "min": 0.02
+      "max": 0.4
+    "description": "Length of the arm from the plate to the body (box camera)."
+    "visible": "kind = \"box\""
+  "show_view":
+    "type": "boolean"
+    "default": false
+    "label": "Show field of view"
+    "group": "Drawing"
+    "description": "Draws the field of view in the plan as an annotation: a wedge for a wall camera, a circle for a ceiling camera. Off by default. It is not checked."
+  "view_angle":
+    "type": "angle"
+    "default":
+      "value": 90.0
+      "status": "to_verify"
+      "note": "Illustrative value, not from a maker; check against the lens data."
+    "label": "Field of view angle"
+    "group": "Drawing"
+    "limits":
+      "min": 10
+      "max": 180
+    "description": "Opening angle of the wedge, in degrees (wall camera)."
+    "visible": "show_view"
+  "view_distance":
+    "type": "length"
+    "default":
+      "value": 8.0
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Field of view distance"
+    "group": "Drawing"
+    "limits":
+      "min": 1.0
+      "max": 40.0
+    "description": "Reach of the wedge or the radius of the circle in the plan. Annotation only."
+    "visible": "show_view"
+  "cable_size":
+    "type": "length"
+    "default":
+      "value": 0.008
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Cable outside diameter"
+    "group": "Connections"
+    "limits":
+      "min": 0.003
+      "max": 0.03
+    "description": "Power and signal cable of the camera."
+  "symbol_code":
+    "type": "text"
+    "default": "CAM"
+    "label": "Plan symbol code"
+    "group": "Drawing"
+  "body_material":
+    "type": "material"
+    "default": "plastic"
+    "label": "Base, dome, body"
+    "group": "Materials"
+    "options": "materials"
+  "lens_material":
+    "type": "material"
+    "default": "glass"
+    "label": "Lens window"
+    "group": "Materials"
+    "options": "materials"
+"slots": {}
+"values":
+  "base_height":
+    "value": 0.015
+    "status": "illustrative"
+    "note": "Height of the round base of a dome camera, next to the host. Illustrative drawn size, no maker table or norm value entered."
+  "dome_inset":
+    "value": 0.008
+    "status": "illustrative"
+    "note": "How much smaller the dome radius is than the base radius. Illustrative drawn size, no maker table or norm value entered."
+  "lens_radius":
+    "value": 0.012
+    "status": "illustrative"
+    "note": "Radius of the lens window on the dome. Illustrative drawn size, no maker table or norm value entered."
+  "lens_proud":
+    "value": 0.002
+    "status": "illustrative"
+    "note": "How far the lens window stands out from the dome. Illustrative drawn size, no maker table or norm value entered."
+  "plate_size":
+    "value": 0.09
+    "status": "illustrative"
+    "note": "Side of the square bracket plate of a box camera. Illustrative drawn size, no maker table or norm value entered."
+  "plate_thickness":
+    "value": 0.01
+    "status": "illustrative"
+    "note": "Thickness of the bracket plate of a box camera. Illustrative drawn size, no maker table or norm value entered."
+  "arm_radius":
+    "value": 0.012
+    "status": "illustrative"
+    "note": "Radius of the arm of a box camera. Illustrative drawn size, no maker table or norm value entered."
+  "label_gap":
+    "value": 0.04
+    "status": "illustrative"
+    "note": "Gap between the symbol and the plan text next to it. Illustrative drawn size, no maker table or norm value entered."
+  "code_text_height":
+    "value": 0.0025
+    "status": "illustrative"
+    "note": "Height of the symbol code text in the plan. Illustrative drawn size, no maker table or norm value entered."
+"rules":
+  "derived":
+    "is_wall": "mount = \"wall\""
+    "is_dome": "kind = \"dome\""
+    "underside":
+      "expr": "if host.underside = null then level.height else host.underside"
+      "note": "The lower face of the ceiling the camera is placed in; with no ceiling host, the storey height."
+    "fy":
+      "expr": "host.face_front"
+      "note": "Front face of the host wall; a wall camera sits on it."
+    "r": "diameter / 2"
+    "r_dome": "r - dome_inset"
+    "dome_zc":
+      "expr": "sqrt(r_dome * r_dome - lens_radius * lens_radius)"
+      "note": "Height of the flat top of the dome, where the lens window sits."
+    "dome_top": "base_height + dome_zc + lens_proud"
+    "box_out": "plate_thickness + arm_length + body_length"
+    "box_drop": "plate_thickness + arm_length + body_height"
+    "stand":
+      "expr": "if is_dome then dome_top else (if is_wall then box_out else box_drop)"
+      "note": "How far the camera stands out of the mounting face: out of a wall, down from a ceiling."
+    "ax_z": "if is_wall then mount_height else underside"
+    "dome_arc_mid": "[r_dome * 0.866, r_dome * 0.5]"
+    "dome_curve": "{start: [0, 0], segments: [{line: {to: [r_dome, 0]}}, {arc: {through: [r_dome * 0.866, r_dome * 0.5], to: [lens_radius, dome_zc]}}, {line: {to: [0, dome_zc]}}], closed: true}"
+    "view_s": "view_distance * sin(view_angle / 2)"
+    "view_c": "view_distance * cos(view_angle / 2)"
+    "wall_plan_out": "fy + stand"
+  "checks":
+    "lens_fits_dome":
+      "expr": "not(is_dome) or (dome_inset >= 0 and lens_radius < 0.8 * r_dome)"
+      "severity": "error"
+      "message": "The lens window does not fit on the dome: widen the camera."
+    "arm_inside_body":
+      "expr": "is_dome or arm_radius < min([body_width, body_height]) / 2"
+      "severity": "error"
+      "message": "The arm is thicker than the body of the camera."
+    "above_floor":
+      "expr": "if is_wall then mount_height - (if is_dome then r else max([body_height, plate_size]) / 2) > 0 else ax_z - stand > 0"
+      "severity": "error"
+      "message": "The camera is below the floor."
+    "fits_storey":
+      "expr": "not(is_wall) or mount_height + (if is_dome then r else plate_size / 2) < level.height"
+      "severity": "warning"
+      "message": "The camera is above the storey height."
+  "rulesets": {}
+"recipe":
+  "dome_profile":
+    "op": "region"
+    "plane": "xz"
+    "args":
+      "curve": "dome_curve"
+  "dome_turned":
+    "op": "revolve"
+    "when": "is_dome"
+    "args":
+      "profile": "dome_profile"
+      "center": "[0, 0, 0]"
+      "axis": "[0, 0, 1]"
+      "angle": "360"
+  "lens_turned":
+    "op": "cylinder"
+    "when": "is_dome"
+    "args":
+      "start": "[0, 0, dome_zc]"
+      "end": "[0, 0, dome_zc + lens_proud]"
+      "radius": "lens_radius"
+  "dome_w_r":
+    "op": "rotate"
+    "when": "is_dome and is_wall"
+    "args":
+      "geometry": "dome_turned"
+      "center": "[0, 0, 0]"
+      "angle": "-90"
+      "axis": "[1, 0, 0]"
+  "dome_w":
+    "op": "move"
+    "when": "is_dome and is_wall"
+    "args":
+      "geometry": "dome_w_r"
+      "by": "[0, fy + base_height, mount_height]"
+  "lens_w_r":
+    "op": "rotate"
+    "when": "is_dome and is_wall"
+    "args":
+      "geometry": "lens_turned"
+      "center": "[0, 0, 0]"
+      "angle": "-90"
+      "axis": "[1, 0, 0]"
+  "lens_w":
+    "op": "move"
+    "when": "is_dome and is_wall"
+    "args":
+      "geometry": "lens_w_r"
+      "by": "[0, fy + base_height, mount_height]"
+  "dome_c_r":
+    "op": "rotate"
+    "when": "is_dome and not(is_wall)"
+    "args":
+      "geometry": "dome_turned"
+      "center": "[0, 0, 0]"
+      "angle": "180"
+      "axis": "[1, 0, 0]"
+  "dome_c":
+    "op": "move"
+    "when": "is_dome and not(is_wall)"
+    "args":
+      "geometry": "dome_c_r"
+      "by": "[0, 0, underside - base_height]"
+  "lens_c_r":
+    "op": "rotate"
+    "when": "is_dome and not(is_wall)"
+    "args":
+      "geometry": "lens_turned"
+      "center": "[0, 0, 0]"
+      "angle": "180"
+      "axis": "[1, 0, 0]"
+  "lens_c":
+    "op": "move"
+    "when": "is_dome and not(is_wall)"
+    "args":
+      "geometry": "lens_c_r"
+      "by": "[0, 0, underside - base_height]"
+  "base_w":
+    "op": "cylinder"
+    "when": "is_dome and is_wall"
+    "args":
+      "start": "[0, fy, mount_height]"
+      "end": "[0, fy + base_height, mount_height]"
+      "radius": "r"
+  "base_c":
+    "op": "cylinder"
+    "when": "is_dome and not(is_wall)"
+    "args":
+      "start": "[0, 0, underside - base_height]"
+      "end": "[0, 0, underside]"
+      "radius": "r"
+  "plate_w":
+    "op": "box"
+    "when": "not(is_dome) and is_wall"
+    "args":
+      "min": "[-plate_size / 2, fy, mount_height - plate_size / 2]"
+      "max": "[plate_size / 2, fy + plate_thickness, mount_height + plate_size / 2]"
+  "arm_w":
+    "op": "cylinder"
+    "when": "not(is_dome) and is_wall"
+    "args":
+      "start": "[0, fy + plate_thickness, mount_height]"
+      "end": "[0, fy + plate_thickness + arm_length, mount_height]"
+      "radius": "arm_radius"
+  "body_w":
+    "op": "box"
+    "when": "not(is_dome) and is_wall"
+    "args":
+      "min": "[-body_width / 2, fy + plate_thickness + arm_length, mount_height - body_height / 2]"
+      "max": "[body_width / 2, fy + box_out, mount_height + body_height / 2]"
+  "plate_c":
+    "op": "box"
+    "when": "not(is_dome) and not(is_wall)"
+    "args":
+      "min": "[-plate_size / 2, -plate_size / 2, underside - plate_thickness]"
+      "max": "[plate_size / 2, plate_size / 2, underside]"
+  "arm_c":
+    "op": "cylinder"
+    "when": "not(is_dome) and not(is_wall)"
+    "args":
+      "start": "[0, 0, underside - plate_thickness - arm_length]"
+      "end": "[0, 0, underside - plate_thickness]"
+      "radius": "arm_radius"
+  "body_c":
+    "op": "box"
+    "when": "not(is_dome) and not(is_wall)"
+    "args":
+      "min": "[-body_width / 2, -body_length / 2, underside - box_drop]"
+      "max": "[body_width / 2, body_length / 2, underside - plate_thickness - arm_length]"
+  "plan_base_w":
+    "op": "rectangle"
+    "plane": "xy"
+    "when": "is_dome and is_wall"
+    "args":
+      "min": "[-r, fy]"
+      "max": "[r, fy + base_height]"
+  "plan_head_w":
+    "op": "rectangle"
+    "plane": "xy"
+    "when": "is_dome and is_wall"
+    "args":
+      "min": "[-r_dome, fy + base_height]"
+      "max": "[r_dome, fy + dome_top]"
+  "plan_base_c":
+    "op": "circle"
+    "plane": "xy"
+    "when": "is_dome and not(is_wall)"
+    "args":
+      "center": "[0, 0]"
+      "radius": "r"
+  "plan_head_c":
+    "op": "circle"
+    "plane": "xy"
+    "when": "is_dome and not(is_wall)"
+    "args":
+      "center": "[0, 0]"
+      "radius": "r_dome"
+  "plan_plate_w":
+    "op": "rectangle"
+    "plane": "xy"
+    "when": "not(is_dome) and is_wall"
+    "args":
+      "min": "[-plate_size / 2, fy]"
+      "max": "[plate_size / 2, fy + plate_thickness]"
+  "plan_arm_w":
+    "op": "rectangle"
+    "plane": "xy"
+    "when": "not(is_dome) and is_wall"
+    "args":
+      "min": "[-arm_radius, fy + plate_thickness]"
+      "max": "[arm_radius, fy + plate_thickness + arm_length]"
+  "plan_body_w":
+    "op": "rectangle"
+    "plane": "xy"
+    "when": "not(is_dome) and is_wall"
+    "args":
+      "min": "[-body_width / 2, fy + plate_thickness + arm_length]"
+      "max": "[body_width / 2, fy + box_out]"
+  "plan_plate_c":
+    "op": "rectangle"
+    "plane": "xy"
+    "when": "not(is_dome) and not(is_wall)"
+    "args":
+      "min": "[-plate_size / 2, -plate_size / 2]"
+      "max": "[plate_size / 2, plate_size / 2]"
+  "plan_body_c":
+    "op": "rectangle"
+    "plane": "xy"
+    "when": "not(is_dome) and not(is_wall)"
+    "args":
+      "min": "[-body_width / 2, -body_length / 2]"
+      "max": "[body_width / 2, body_length / 2]"
+  "plan_view_w":
+    "op": "polygon"
+    "plane": "xy"
+    "when": "show_view and is_wall"
+    "args":
+      "points": "[[0, fy + stand], [-view_s, fy + stand + view_c], [view_s, fy + stand + view_c]]"
+  "plan_view_c":
+    "op": "circle"
+    "plane": "xy"
+    "when": "show_view and not(is_wall)"
+    "args":
+      "center": "[0, 0]"
+      "radius": "view_distance"
+  "plan_code":
+    "op": "text"
+    "plane": "xy"
+    "when": "symbol_code != \"\""
+    "args":
+      "at": "[0, if is_wall then fy + stand + label_gap else (if is_dome then r else plate_size / 2) + label_gap]"
+      "value": "symbol_code"
+      "height": "code_text_height"
+"representations":
+  "model.low":
+    "context": "model"
+    "lod": "low"
+    "scale":
+      "min_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "base_w"
+      "material": "body_material"
+      "part": "Base"
+    - "geometry": "base_c"
+      "material": "body_material"
+      "part": "Base"
+    - "geometry": "dome_w"
+      "material": "body_material"
+      "part": "Dome"
+    - "geometry": "dome_c"
+      "material": "body_material"
+      "part": "Dome"
+    - "geometry": "plate_w"
+      "material": "body_material"
+      "part": "Plate"
+    - "geometry": "plate_c"
+      "material": "body_material"
+      "part": "Plate"
+    - "geometry": "body_w"
+      "material": "body_material"
+      "part": "Body"
+    - "geometry": "body_c"
+      "material": "body_material"
+      "part": "Body"
+    - "geometry": "arm_w"
+      "material": "body_material"
+      "part": "Arm"
+    - "geometry": "arm_c"
+      "material": "body_material"
+      "part": "Arm"
+  "model.medium":
+    "context": "model"
+    "lod": "medium"
+    "scale":
+      "min_scale": 50
+      "max_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "base_w"
+      "material": "body_material"
+      "part": "Base"
+    - "geometry": "base_c"
+      "material": "body_material"
+      "part": "Base"
+    - "geometry": "dome_w"
+      "material": "body_material"
+      "part": "Dome"
+    - "geometry": "dome_c"
+      "material": "body_material"
+      "part": "Dome"
+    - "geometry": "plate_w"
+      "material": "body_material"
+      "part": "Plate"
+    - "geometry": "plate_c"
+      "material": "body_material"
+      "part": "Plate"
+    - "geometry": "body_w"
+      "material": "body_material"
+      "part": "Body"
+    - "geometry": "body_c"
+      "material": "body_material"
+      "part": "Body"
+    - "geometry": "arm_w"
+      "material": "body_material"
+      "part": "Arm"
+    - "geometry": "arm_c"
+      "material": "body_material"
+      "part": "Arm"
+  "model.high":
+    "context": "model"
+    "lod": "high"
+    "scale":
+      "max_scale": 50
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "base_w"
+      "material": "body_material"
+      "part": "Base"
+    - "geometry": "base_c"
+      "material": "body_material"
+      "part": "Base"
+    - "geometry": "dome_w"
+      "material": "body_material"
+      "part": "Dome"
+    - "geometry": "dome_c"
+      "material": "body_material"
+      "part": "Dome"
+    - "geometry": "plate_w"
+      "material": "body_material"
+      "part": "Plate"
+    - "geometry": "plate_c"
+      "material": "body_material"
+      "part": "Plate"
+    - "geometry": "body_w"
+      "material": "body_material"
+      "part": "Body"
+    - "geometry": "body_c"
+      "material": "body_material"
+      "part": "Body"
+    - "geometry": "arm_w"
+      "material": "body_material"
+      "part": "Arm"
+    - "geometry": "arm_c"
+      "material": "body_material"
+      "part": "Arm"
+    - "geometry": "lens_w"
+      "material": "lens_material"
+      "part": "Lens"
+    - "geometry": "lens_c"
+      "material": "lens_material"
+      "part": "Lens"
+  "plan.low":
+    "context": "plan"
+    "lod": "low"
+    "scale":
+      "min_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_base_w"
+      "class": "projected"
+    - "geometry": "plan_head_w"
+      "class": "projected"
+    - "geometry": "plan_base_c"
+      "class": "projected"
+    - "geometry": "plan_head_c"
+      "class": "projected"
+    - "geometry": "plan_plate_w"
+      "class": "projected"
+    - "geometry": "plan_body_w"
+      "class": "projected"
+    - "geometry": "plan_plate_c"
+      "class": "projected"
+    - "geometry": "plan_body_c"
+      "class": "projected"
+  "plan.medium":
+    "context": "plan"
+    "lod": "medium"
+    "scale":
+      "min_scale": 50
+      "max_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_base_w"
+      "class": "projected"
+    - "geometry": "plan_head_w"
+      "class": "projected"
+    - "geometry": "plan_base_c"
+      "class": "projected"
+    - "geometry": "plan_head_c"
+      "class": "projected"
+    - "geometry": "plan_plate_w"
+      "class": "projected"
+    - "geometry": "plan_body_w"
+      "class": "projected"
+    - "geometry": "plan_plate_c"
+      "class": "projected"
+    - "geometry": "plan_body_c"
+      "class": "projected"
+    - "geometry": "plan_arm_w"
+      "class": "projected"
+    - "geometry": "plan_view_w"
+      "class": "annotation"
+      "role": "view"
+    - "geometry": "plan_view_c"
+      "class": "annotation"
+      "role": "view"
+    - "geometry": "plan_code"
+      "class": "annotation"
+  "plan.high":
+    "context": "plan"
+    "lod": "high"
+    "scale":
+      "max_scale": 50
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_base_w"
+      "class": "projected"
+    - "geometry": "plan_head_w"
+      "class": "projected"
+    - "geometry": "plan_base_c"
+      "class": "projected"
+    - "geometry": "plan_head_c"
+      "class": "projected"
+    - "geometry": "plan_plate_w"
+      "class": "projected"
+    - "geometry": "plan_body_w"
+      "class": "projected"
+    - "geometry": "plan_plate_c"
+      "class": "projected"
+    - "geometry": "plan_body_c"
+      "class": "projected"
+    - "geometry": "plan_arm_w"
+      "class": "projected"
+    - "geometry": "plan_view_w"
+      "class": "annotation"
+      "role": "view"
+    - "geometry": "plan_view_c"
+      "class": "annotation"
+      "role": "view"
+    - "geometry": "plan_code"
+      "class": "annotation"
+  "elevation":
+    "context": "elevation"
+    "lod": "all"
+    "source": "derived"
+    "ifc":
+      "context": "Profile"
+      "targetView": "ELEVATION_VIEW"
+    "derive":
+      "from": "model.{lod}"
+      "method": "project"
+  "section":
+    "context": "section"
+    "lod": "all"
+    "source": "derived"
+    "ifc":
+      "context": "Profile"
+      "targetView": "SECTION_VIEW"
+    "derive":
+      "from": "model.{lod}"
+      "method": "cut"
+"host":
+  "is_host": false
+  "hosts":
+  - "IfcSlab"
+  - "IfcCovering"
+  - "IfcWall"
+  "inputs":
+    "underside":
+      "type": "length"
+      "from": "bottom"
+      "default": null
+    "face_front":
+      "type": "length"
+      "from": "face_front"
+      "default": 0.0575
+  "mounting":
+    "wall": "on_face: base or plate on the wall face, centre at mount_height"
+    "ceiling": "on_face: base or plate on the ceiling underside, the camera hangs below"
+  "insertion":
+    "point": "[0, 0, 0]"
+    "description": "Centre of the camera in plan, at floor level; for a wall camera the middle of the base or plate on the wall face (y points away from the wall)."
+  "clearance": "none"
+"handles":
+- "parameter": "mount_height"
+  "view":
+  - "elevation"
+  - "model"
+  "at": "[0, 0, mount_height]"
+  "axis": "z"
+"ports":
+- "name": "signal"
+  "system_type": "SECURITY"
+  "flow_direction": "SINK"
+  "port_type": "CABLE"
+  "nominal_size": "cable_size"
+  "position": "[0, if is_wall then fy else 0, ax_z]"
+  "direction": "if is_wall then [0, -1, 0] else [0, 0, 1]"
+"materials":
+- "plastic"
+- "glass"
+"ifc":
+  "class": "IfcAudioVisualAppliance"
+  "predefinedType": "CAMERA"
+  "parameter_pset": "OPO_Parameters"
