@@ -450,6 +450,13 @@ recipe:
       start: "[head_x, 0, mixer_height]"
       end: "mixer_to"
       radius: "mixer_radius"
+  supply:
+    op: "for_each"
+    args:
+      items: "[-1, 1]"
+      as: "k"
+      do: "cylinder([head_x + k * port_spacing, 0, mixer_height], [head_x + k * port_spacing, -port_stub, mixer_height], water_size / 2)"
+    note: "The cold and hot water stubs through the wall, so the two water connection points lie on drawn geometry."
   waste:
     op: "cylinder"
     args:
@@ -615,6 +622,12 @@ representations:
       - geometry: "mixer"
         material: "fitting_material"
         part: "Mixer"
+      - geometry: "supply"
+        material: "connection_material"
+        part: "Supply"
+      - geometry: "waste"
+        material: "connection_material"
+        part: "Waste"
   model.high:
     context: "model"
     lod: "high"
@@ -652,6 +665,9 @@ representations:
       - geometry: "mixer"
         material: "fitting_material"
         part: "Mixer"
+      - geometry: "supply"
+        material: "connection_material"
+        part: "Supply"
       - geometry: "head_pipe"
         material: "fitting_material"
         part: "Pipe"
