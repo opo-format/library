@@ -1,6 +1,6 @@
 id: "railing-guard-arc"
 name: "Railing / guard along an arc"
-version: "0.2.0"
+version: "0.3.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-31"
@@ -107,6 +107,25 @@ parameters:
       min: 0.02
       max: 0.1
     description: "Diameter of the round top rail, which sits on the posts with its top at the height."
+  infill:
+    type: "choice"
+    default: "balusters"
+    label: "Infill"
+    group: "Infill"
+    options:
+      - "balusters"
+      - "glass"
+    description: "Balusters, or glass panels (one per bay between posts, curved along arcs; level paths only). Same names as in railing-guard."
+  panel_thickness:
+    type: "length"
+    default: 0.012
+    label: "Glass thickness"
+    group: "Infill"
+    visible: "infill = \"glass\""
+    limits:
+      min: 0.004
+      max: 0.04
+    description: "Thickness of a glass panel across the path. Illustrative default."
   infill_shape:
     type: "choice"
     default: "round"
@@ -197,7 +216,7 @@ rules:
       expr: "for s in post_s return {z: z0 + rise * s / total_len, x: point_at(path_c, s)[1], y: point_at(path_c, s)[2], a: atan2(point_at(path_c, min(total_len, s + 0.005))[2] - point_at(path_c, max(0, s - 0.005))[2], point_at(path_c, min(total_len, s + 0.005))[1] - point_at(path_c, max(0, s - 0.005))[1])}"
       note: "Position and direction of the path at each post."
     bal_s:
-      expr: "if not(with_infill) then [] else flatten(for k in 1..n_seg return flatten(for j in 1..seg_bays[k] return for i in 1..seg_intervals[k] - 1 return seg_off[k] + (j - 1) * seg_bay_len[k] + i * seg_bay_len[k] / seg_intervals[k]))"
+      expr: "if not(with_infill) or infill != \"balusters\" then [] else flatten(for k in 1..n_seg return flatten(for j in 1..seg_bays[k] return for i in 1..seg_intervals[k] - 1 return seg_off[k] + (j - 1) * seg_bay_len[k] + i * seg_bay_len[k] / seg_intervals[k]))"
       note: "Lengths along the path where balusters stand."
     bal_recs:
       expr: "for s in bal_s return {z: z0 + rise * s / total_len, x: point_at(path_c, s)[1], y: point_at(path_c, s)[2], a: atan2(point_at(path_c, min(total_len, s + 0.005))[2] - point_at(path_c, max(0, s - 0.005))[2], point_at(path_c, min(total_len, s + 0.005))[1] - point_at(path_c, max(0, s - 0.005))[1])}"
@@ -214,6 +233,13 @@ rules:
     seg_sweep:
       expr: "for k in 1..n_seg return if seg_dir[k] = 0 then 0 else seg_dir[k] * (((seg_dir[k] * (atan2(segs[k].arc.through[2] - seg_ctr[k][2], segs[k].arc.through[1] - seg_ctr[k][1]) - seg_a0[k])) - 360 * floor((seg_dir[k] * (atan2(segs[k].arc.through[2] - seg_ctr[k][2], segs[k].arc.through[1] - seg_ctr[k][1]) - seg_a0[k])) / 360)) + ((seg_dir[k] * (atan2(ends[k][2] - seg_ctr[k][2], ends[k][1] - seg_ctr[k][1]) - atan2(segs[k].arc.through[2] - seg_ctr[k][2], segs[k].arc.through[1] - seg_ctr[k][1]))) - 360 * floor((seg_dir[k] * (atan2(ends[k][2] - seg_ctr[k][2], ends[k][1] - seg_ctr[k][1]) - atan2(segs[k].arc.through[2] - seg_ctr[k][2], segs[k].arc.through[1] - seg_ctr[k][1]))) / 360)))"
       note: "Angle of each arc piece, in degrees, positive counter-clockwise."
+    panel_end: "post_size / 2 + 0.005"
+    panel_ranges:
+      expr: "if not(with_infill) or infill != \"glass\" then [] else flatten(for k in 1..n_seg return for j in 1..seg_bays[k] return {a: seg_off[k] + (j - 1) * seg_bay_len[k] + panel_end, b: seg_off[k] + j * seg_bay_len[k] - panel_end})"
+      note: "Where each glass panel starts and ends along the path: one per bay between posts, stopping short of each post by half the post plus 5 mm (illustrative, to verify)."
+    plan_c:
+      expr: "{start: [path_c.start[1], path_c.start[2]], segments: for s in segs return if s.line != null then {line: {to: [s.line.to[1], s.line.to[2]]}} else {arc: {through: [s.arc.through[1], s.arc.through[2]], to: [s.arc.to[1], s.arc.to[2]]}}}"
+      note: "The path in plan."
     rail_z: "z0 + height - top_rail_diameter / 2"
     slope_t: "abs(rise) / total_len"
     post_top_drop:
@@ -249,6 +275,14 @@ rules:
       expr: "gap_outer <= clear_gap + 0.0001"
       severity: "warning"
       message: "An opening between balusters at the outer face is wider than the largest opening."
+    glass_level:
+      expr: "infill != \"glass\" or not(with_infill) or rise = 0"
+      severity: "error"
+      message: "Glass panels are for level paths only (set the rise to 0, or use balusters)."
+    glass_bay:
+      expr: "infill != \"glass\" or not(with_infill) or min(for k in 1..n_seg return seg_bay_len[k]) > 2 * panel_end + 0.05"
+      severity: "error"
+      message: "A bay between posts is too short for a glass panel."
     infill_room:
       expr: "height - top_rail_diameter - bottom_gap > 0"
       severity: "error"
@@ -292,9 +326,18 @@ recipe:
       as: "q"
       do: "rotate(move(revolve(circle([q.r, q.z], top_rail_diameter / 2), [0, 0, 0], [0, 0, 1], q.sweep, 48, q.rise), [q.cx, q.cy, 0]), [q.cx, q.cy, 0], q.a0)"
     note: "The arc pieces of a sloping top rail: a round bar along a true helix about the centre of each arc."
+  panel:
+    op: "for_each"
+    plane: "xy"
+    when: "with_infill and infill = \"glass\""
+    args:
+      items: "panel_ranges"
+      as: "q"
+      do: "extrude(band(sub_curve(plan_c, q.a, q.b), panel_thickness / 2, -panel_thickness / 2), z0 + bottom_gap, z0 + height - top_rail_diameter)"
+    note: "A glass panel in each bay: a band of the glass thickness along the true line or arc, stood up between the foot gap and the underside of the rail."
   balusters:
     op: "for_each"
-    when: "with_infill"
+    when: "with_infill and infill = \"balusters\""
     args:
       items: "bal_recs"
       as: "q"
@@ -345,6 +388,9 @@ representations:
       - geometry: "balusters"
         material: "material"
         part: "Infill"
+      - geometry: "panel"
+        material: "\"glass\""
+        part: "Infill"
   model.high:
     context: "model"
     lod: "high"
@@ -369,6 +415,9 @@ representations:
         part: "Top rail"
       - geometry: "balusters"
         material: "material"
+        part: "Infill"
+      - geometry: "panel"
+        material: "\"glass\""
         part: "Infill"
   plan.low:
     context: "plan"
@@ -429,6 +478,7 @@ handles:
     axis: "z"
 materials:
   - "steel"
+  - "glass"
 ifc:
   class: "IfcRailing"
   predefinedType: "predefined_type"
