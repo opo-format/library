@@ -1,0 +1,306 @@
+id: "vent-pipe"
+name: "Vent pipe with roof collar"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+catalogue_id: "O-19"
+description: "Round vent pipe that stands through a pitched roof, with a flat roof collar (a thin plate on the roof face with a hole for the pipe). In a roof face (proposal 0061) it reads the top and underside of the roof at its place, cuts its own round hole straight through every layer, and its collar lies on the slope. Free, it stands on the origin level. Sizes are illustrative design values, not norm or maker values (to_verify)."
+tags:
+  - "vent"
+  - "pipe"
+  - "roof"
+  - "flashing"
+template: "IfcPipeSegment"
+sheet:
+  scope: "A hollow vent pipe through a pitched roof with a plate collar on the roof face. Made from the IfcPipeSegment class template. Placed in a roof face by the application (face, distance up the slope, distance along the eaves)."
+  not_in_scope:
+    - "pipe cowl or rain cap (open top)"
+    - "boot flashings with a conical sleeve and lead slates"
+    - "the pipe below the roof (it is a pipe run; this object stops 0.3 m under the roof underside)"
+  ifc: "IfcPipeSegment · RIGIDSEGMENT"
+  based_on: "— · IFC. No maker or norm value is entered."
+  inputs: "Roof face (host): top and underside of the roof at its place, the slope angle and its direction; origin level when free."
+  parameters: "`diameter`, `wall_thickness`, `height_above_roof` · `collar_width`, `collar_thickness` · `material`, `collar_material`."
+  sizes: "Defaults: 0.11 m outside diameter, 0.003 m wall, 0.5 m above the roof, collar 0.3 m square and 0.003 m thick: illustrative, to_verify (no table entered)."
+  lod: "Plan: circle of the pipe and the collar outline (medium, high) · model: pipe and collar."
+parameters:
+  diameter:
+    type: "length"
+    default: 0.11
+    label: "Outside diameter"
+    group: "Size"
+    limits:
+      min: 0.04
+      max: 0.4
+    description: "Illustrative default, to_verify."
+  wall_thickness:
+    type: "length"
+    default: 0.003
+    label: "Wall thickness"
+    group: "Size"
+    limits:
+      min: 0.001
+      max: 0.02
+    description: "Illustrative default, to_verify."
+  height_above_roof:
+    type: "length"
+    default: 0.5
+    label: "Height above the roof face"
+    group: "Size"
+    limits:
+      min: 0.1
+      max: 3
+    description: "Measured straight up from the top of the roof at the pipe. Illustrative default, to_verify."
+  below_roof:
+    type: "length"
+    default: 0.3
+    label: "Length under the roof underside"
+    group: "Size"
+    limits:
+      min: 0
+      max: 3
+    description: "How far the pipe goes down below the underside of the roof."
+  collar_width:
+    type: "length"
+    default: 0.3
+    label: "Collar width (square)"
+    group: "Collar"
+    limits:
+      min: 0.15
+      max: 1
+    description: "Side of the square plate on the roof face. Illustrative default, to_verify."
+  collar_thickness:
+    type: "length"
+    default: 0.003
+    label: "Collar thickness"
+    group: "Collar"
+    limits:
+      min: 0.001
+      max: 0.02
+    description: "Illustrative default, to_verify."
+  material:
+    type: "material"
+    default: "plastic"
+    label: "Pipe material"
+    group: "Materials"
+    options: "materials"
+  collar_material:
+    type: "material"
+    default: "aluminium"
+    label: "Collar material"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    r_out:
+      expr: "diameter / 2"
+      note: "Outside radius of the pipe; the hole in the roof has this radius."
+    r_in:
+      expr: "diameter / 2 - wall_thickness"
+    run:
+      expr: "if host.slope_angle = null then 0 else tan(host.slope_angle)"
+      note: "Rise of the roof per metre of plan run at the pipe (zero free)."
+    margin:
+      expr: "0.05 + r_out * run"
+      note: "The hole starts and ends this far outside the roof, so a vertical hole passes through a sloped roof over its whole footprint."
+    z_top:
+      expr: "host.top + height_above_roof"
+    z_bottom:
+      expr: "host.bottom - below_roof"
+    axis_along:
+      expr: "if host.slope_along = null then [1, 0, 0] else host.slope_along"
+  checks:
+    collar_fits:
+      expr: "collar_width > diameter + 0.04"
+      severity: "error"
+      message: "The collar is not wider than the pipe."
+recipe:
+  ring_2d:
+    op: "difference"
+    plane: "xy"
+    args:
+      a: "circle([0, 0], r_out)"
+      b: "circle([0, 0], r_in)"
+    note: "The ring of the pipe wall."
+  pipe:
+    op: "extrude"
+    plane: "xy"
+    args:
+      profile: "ring_2d"
+      from: "z_bottom"
+      to: "z_top"
+    note: "The hollow pipe."
+  collar_2d:
+    op: "difference"
+    plane: "xy"
+    args:
+      a: "rectangle([-collar_width / 2, -collar_width / 2], [collar_width / 2, collar_width / 2])"
+      b: "circle([0, 0], r_out)"
+    note: "The collar plate with a round hole for the pipe."
+  collar_flat:
+    op: "extrude"
+    plane: "xy"
+    args:
+      profile: "collar_2d"
+      from: "host.top"
+      to: "host.top + collar_thickness"
+    note: "The collar plate on a flat roof."
+  collar:
+    op: "rotate"
+    args:
+      geometry: "collar_flat"
+      center: "[0, 0, host.top]"
+      angle: "if host.slope_angle = null then 0 else host.slope_angle"
+      axis: "axis_along"
+    note: "The plate turned about the line along the eaves through the pipe, so it lies on the roof face."
+  void:
+    op: "cylinder"
+    args:
+      start: "[0, 0, z_bottom + below_roof - margin - 0.0]"
+      end: "[0, 0, host.top + margin]"
+      radius: "r_out"
+    note: "The hole in the roof: the pipe's outside, from under the underside to above the top."
+  plan_pipe:
+    op: "circle"
+    plane: "xy"
+    args:
+      center: "[0, 0]"
+      radius: "r_out"
+  plan_collar:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-collar_width / 2, -collar_width / 2]"
+      max: "[collar_width / 2, collar_width / 2]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pipe"
+        material: "material"
+        part: "Pipe"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pipe"
+        material: "material"
+        part: "Pipe"
+      - geometry: "collar"
+        material: "collar_material"
+        part: "Collar"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "pipe"
+        material: "material"
+        part: "Pipe"
+      - geometry: "collar"
+        material: "collar_material"
+        part: "Collar"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_pipe"
+        class: "overhead"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_pipe"
+        class: "overhead"
+      - geometry: "plan_collar"
+        class: "overhead"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_pipe"
+        class: "overhead"
+      - geometry: "plan_collar"
+        class: "overhead"
+host:
+  direction: "vertical"
+  hosts:
+    - "IfcRoof"
+    - "IfcSlab"
+    - "IfcCovering"
+  inputs:
+    top:
+      type: "length"
+      default: 0.0
+    bottom:
+      type: "length"
+      default: -0.3
+    slope_angle:
+      type: "angle"
+      default: null
+    slope_along:
+      type: "vector"
+      default: null
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to the roof)"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "The middle of the pipe in plan. In a roof face the application gives the face and the distances up the slope and along the eaves; the pipe stands straight up from the top of the roof at that place (proposal 0061). Free, the roof top is the origin level."
+materials:
+  - "plastic"
+  - "aluminium"
+  - "steel"
+  - "sheet_metal"
+ifc:
+  class: "IfcPipeSegment"
+  predefinedType: "\"RIGIDSEGMENT\""
+  quantities:
+    Qto_PipeSegmentBaseQuantities:
+      values:
+        Length: "z_top - z_bottom"
+      from_geometry:
+        - GrossCrossSectionArea
+        - NetCrossSectionArea
+        - OuterSurfaceArea
+        - NetWeight
+        - FootPrintArea
+  parameter_pset: "OPO_Parameters"
