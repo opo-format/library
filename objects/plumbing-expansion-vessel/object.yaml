@@ -57,12 +57,14 @@ parameters:
     group: Placement
     limits: {min: 0, max: 3}
     visible: kind = "wall_mounted"
+    description: "Height of the underside of the vessel shell above the floor, in metres. Used for a wall-mounted vessel; the connection stub hangs below it."
   pipe_size:
     type: length
     default: {value: 0.022, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
     label: Connection outside diameter
     group: Connection
     limits: {min: 0.008, max: 0.6}
+    description: "Outside diameter of the pipe at the connection stub on the underside, in metres."
   clearance_front:
     type: length
     default: {value: 0.3, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
@@ -77,9 +79,9 @@ parameters:
     group: Data
     limits: {min: 0, max: 100}
     description: Data only, in m³ (0.024 is 24 litres). 0 means not given.
-  symbol_code: {type: text, default: EV, label: Plan symbol code, group: Drawing}
-  vessel_material: {type: material, default: steel, label: Vessel, group: Materials, options: materials}
-  connection_material: {type: material, default: copper, label: Connection, group: Materials, options: materials}
+  symbol_code: {type: text, default: EV, label: Plan symbol code, group: Drawing, description: "Short text written inside the vessel footprint in the plan. Leave empty to draw no text."}
+  vessel_material: {type: material, default: steel, label: Vessel, group: Materials, options: materials, description: "Material of the vessel shell."}
+  connection_material: {type: material, default: copper, label: Connection, group: Materials, options: materials, description: "Material of the connection stub."}
 values:
   wall_diameter: {value: 0.2, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
   wall_height: {value: 0.3, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
