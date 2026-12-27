@@ -1,0 +1,459 @@
+id: plumbing-pump
+name: Pump
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-30
+description: 'Pump for a technical room, in two kinds: a circulator on a horizontal pipe (cast body, two flange rings, a motor head towards the room and a terminal box) or a base-mounted end-suction pump (volute casing with feet, motor, terminal box, base plate on the floor, suction along the shaft, discharge up). Both have an inlet and an outlet port with the pipe outside diameter. The plan shows the footprint and a service clearance in front. Electrical power is a data field only. All sizes and clearances are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify.'
+tags:
+- plumbing
+- pump
+- circulator
+- technical room
+template: IfcPump
+sheet:
+  scope: 'Circulator on a pipe and base-mounted end-suction pump: casing, motor, terminal box, base plate, inlet and outlet ports, service clearance in the plan.'
+  not_in_scope:
+  - pump curves, flow, head and efficiency (maker data)
+  - the pipes, valves and supports around the pump (separate objects)
+  - 'maker catalogue sizes (to_verify: none cited)'
+  - vibration isolation and the plinth under a base plate
+  ifc: IfcPump · CIRCULATOR | ENDSUCTION
+  based_on: — · IFC.
+  inputs: Point at the wall face; the pipe axis is `wall_gap` away from the wall.
+  parameters: '`kind` circulator | base_mounted · `pipe_size` · `length` (0 = typical) · `axis_height` · `wall_gap` (0 = typical) · `clearance_front`, `clearance_side` · `power` (data).'
+  rules: Pump clear of the wall (error) · motor length (error) · reaches the storey height (warning).
+  sizes: Typical sizes by kind, to_verify against maker data.
+  lod: 'Plan: outline (low), plus casing, motor and clearance (medium), plus stubs (high) · model: envelope, body and motor, connections.'
+parameters:
+  kind:
+    type: choice
+    default: circulator
+    label: Kind
+    group: Type
+    options:
+    - circulator
+    - base_mounted
+    option_labels: {circulator: Circulator on a pipe, base_mounted: Base-mounted end-suction pump}
+    description: 'A circulator hangs on a horizontal pipe at `axis_height` with its motor towards the room. A base-mounted pump stands on a base plate on the floor: suction along the shaft, discharge upwards.'
+  pipe_size:
+    type: length
+    default: {value: 0.028, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Pipe connection outside diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.6}
+  length:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Length of the pump (flange to flange for a circulator; casing and motor for a base-mounted pump)
+    group: Size
+    limits: {min: 0, max: 3}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  axis_height:
+    type: length
+    default: {value: 1.2, status: to_verify, note: Illustrative value; the height of the pipe follows the design of the technical room.}
+    label: Pipe axis above floor
+    group: Placement
+    limits: {min: 0, max: 4}
+    visible: kind = "circulator"
+  wall_gap:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Axis distance from the wall face
+    group: Placement
+    limits: {min: 0, max: 2}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  clearance_front:
+    type: length
+    default: {value: 0.5, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance, front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only. Project or maker value.
+  clearance_side:
+    type: length
+    default: {value: 0.2, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance, ends
+    group: Clearance
+    limits: {min: 0, max: 2}
+    description: Plan annotation only. Project or maker value.
+  power:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
+    label: Electrical power (W)
+    group: Data
+    limits: {min: 0, max: 1000000}
+    description: Data only, in W. 0 means not given.
+  symbol_code: {type: text, default: PMP, label: Plan symbol code, group: Drawing}
+  body_material: {type: material, default: steel, label: Casing, group: Materials, options: materials}
+  motor_material: {type: material, default: sheet_metal, label: Motor, group: Materials, options: materials}
+  connection_material: {type: material, default: copper, label: Connections, group: Materials, options: materials}
+values:
+  circ_len: {value: 0.18, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  circ_gap: {value: 0.12, status: to_verify, note: 'Typical distance of a pipe from the wall; illustrative, set by the pipe support, not a norm.'}
+  base_gap: {value: 0.25, status: to_verify, note: Typical distance of the axis of a base-mounted pump from the wall; illustrative.}
+  base_total: {value: 0.5, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  vol_len: {value: 0.18, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  vol_r: {value: 0.1, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  motor_len: {value: 0.14, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  mot_ratio: {value: 0.8, status: illustrative, note: Motor radius as a fraction of the casing radius; drawing choice.}
+  base_h: {value: 0.04, status: illustrative, note: Thickness of the base plate as drawn; drawing size.}
+  plate_margin: {value: 0.05, status: illustrative, note: Overhang of the base plate beyond the pump along the shaft; drawing size.}
+  plate_ratio: {value: 1.3, status: illustrative, note: Half width of the base plate as a multiple of the casing radius; drawing choice.}
+  flat_ratio: {value: 0.8, status: illustrative, note: 'Half height of the flats on the casing and motor, as a fraction of their radius; drawing choice.'}
+  foot_h: {value: 0.03, status: illustrative, note: Height of the feet between the base plate and the flat underside of the casing; drawing size.}
+  foot_ratio: {value: 0.5, status: illustrative, note: Half width of a foot as a multiple of the radius it carries; drawing choice.}
+  neck_len: {value: 0.04, status: illustrative, note: Length of the discharge neck above the casing as drawn; drawing size.}
+  neck_factor: {value: 1.25, status: illustrative, note: Radius of the discharge neck as a multiple of the pipe radius; drawing choice.}
+  stub_length: {value: 0.06, status: illustrative, note: Length of a connection stub as drawn; drawing size.}
+  body_factor: {value: 1.8, status: illustrative, note: Radius of the circulator body as a multiple of the pipe outside diameter; drawing choice.}
+  motor_ratio: {value: 0.9, status: illustrative, note: Radius of the circulator motor head as a fraction of the body radius; drawing choice.}
+  flange_t: {value: 0.015, status: illustrative, note: Thickness of a flange ring as drawn; drawing size.}
+  flange_factor: {value: 1.15, status: illustrative, note: Radius of a flange ring as a multiple of the body radius; drawing choice.}
+  term_w: {value: 0.07, status: illustrative, note: Width of the terminal box as drawn; drawing size.}
+  term_h: {value: 0.04, status: illustrative, note: Height of the terminal box above the motor as drawn; drawing size.}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_base: kind = "base_mounted"
+    pr: pipe_size / 2
+    g: if wall_gap > 0 then wall_gap else if is_base then base_gap else circ_gap
+    az: if is_base then base_h + foot_h + vol_r * flat_ratio else axis_height
+    bl: if length > 0 then length else circ_len
+    body_r: pipe_size * body_factor
+    cm_r: body_r * motor_ratio
+    tot: if length > 0 then length else base_total
+    mot_len: max(tot - vol_len, 0.05)
+    mot_r: vol_r * mot_ratio
+    x0: -tot / 2
+    cx: x0 + vol_len / 2
+    mx0: x0 + vol_len
+    neck_r: pr * neck_factor
+    fzv: vol_r * flat_ratio
+    fzm: mot_r * flat_ratio
+    neck_top: az + fzv + neck_len
+    plate_hw: vol_r * plate_ratio
+    half: if is_base then tot / 2 + plate_margin else bl / 2 + stub_length
+    front_y: g + body_r + motor_len
+    front_y_cl: if is_base then g + plate_hw else front_y
+    top: if is_base then neck_top + stub_length else az + body_r + term_h
+    inlet_pos: if is_base then [x0 - stub_length, g, az] else [-bl / 2 - stub_length, g, az]
+    outlet_pos: if is_base then [cx, g, neck_top + stub_length] else [bl / 2 + stub_length, g, az]
+    outlet_dir: if is_base then [0, 0, 1] else [1, 0, 0]
+  checks:
+    wall_clear:
+      expr: if is_base then g >= plate_hw else g - body_r >= 0.02
+      severity: error
+      message: 'The pump or its base plate runs into the wall: increase the distance from the wall.'
+    motor_long:
+      expr: not(is_base) or length = 0 or length >= vol_len + 0.05
+      severity: error
+      message: The length is shorter than the casing plus the least motor.
+    fits_storey:
+      expr: top <= level.height
+      severity: warning
+      message: The pump reaches above the storey height.
+  rulesets: {}
+recipe:
+  flange_a:
+    op: cylinder
+    when: not(is_base)
+    args: {start: '[-bl / 2, g, az]', end: '[-bl / 2 + flange_t, g, az]', radius: body_r * flange_factor}
+  flange_b:
+    op: cylinder
+    when: not(is_base)
+    args: {start: '[bl / 2 - flange_t, g, az]', end: '[bl / 2, g, az]', radius: body_r * flange_factor}
+  housing:
+    op: box
+    when: not(is_base)
+    args: {min: '[-bl / 2 + flange_t, g - body_r, az - body_r]', max: '[bl / 2 - flange_t, g + body_r, az + body_r]'}
+  motor_head:
+    op: cylinder
+    when: not(is_base)
+    args: {start: '[0, g + body_r, az]', end: '[0, front_y, az]', radius: cm_r}
+  circ_term:
+    op: box
+    when: not(is_base)
+    args: {min: '[-term_w / 2, g - term_w / 2, az + body_r]', max: '[term_w / 2, g + term_w / 2, az + body_r + term_h]'}
+  circ_envelope:
+    op: box
+    when: not(is_base)
+    args: {min: '[-bl / 2, g - body_r, az - body_r]', max: '[bl / 2, front_y, az + body_r + term_h]'}
+  volute_profile:
+    op: region
+    plane: yz
+    when: is_base
+    args:
+      curve: '{start: [g - sqrt(vol_r * vol_r - fzv * fzv), az + fzv], segments: [{line: {to: [g + sqrt(vol_r * vol_r - fzv * fzv), az + fzv]}}, {arc: {through: [g + vol_r, az], to: [g + sqrt(vol_r * vol_r - fzv * fzv), az - fzv]}}, {line: {to: [g - sqrt(vol_r * vol_r - fzv * fzv), az - fzv]}}, {arc: {through: [g - vol_r, az], to: [g - sqrt(vol_r * vol_r - fzv * fzv), az + fzv]}}], closed: true}'
+  volute:
+    op: extrude
+    plane: yz
+    when: is_base
+    args: {profile: volute_profile, from: x0, to: mx0}
+  neck:
+    op: cylinder
+    when: is_base
+    args: {start: '[cx, g, az + fzv]', end: '[cx, g, neck_top]', radius: neck_r}
+  volute_foot:
+    op: box
+    when: is_base
+    args: {min: '[x0, g - vol_r * foot_ratio, base_h]', max: '[mx0, g + vol_r * foot_ratio, az - fzv]'}
+  motor_profile:
+    op: region
+    plane: yz
+    when: is_base
+    args:
+      curve: '{start: [g - sqrt(mot_r * mot_r - fzm * fzm), az + fzm], segments: [{line: {to: [g + sqrt(mot_r * mot_r - fzm * fzm), az + fzm]}}, {arc: {through: [g + mot_r, az], to: [g + sqrt(mot_r * mot_r - fzm * fzm), az - fzm]}}, {line: {to: [g - sqrt(mot_r * mot_r - fzm * fzm), az - fzm]}}, {arc: {through: [g - mot_r, az], to: [g - sqrt(mot_r * mot_r - fzm * fzm), az + fzm]}}], closed: true}'
+  motor_cyl:
+    op: extrude
+    plane: yz
+    when: is_base
+    args: {profile: motor_profile, from: mx0, to: x0 + tot}
+  motor_foot:
+    op: box
+    when: is_base
+    args: {min: '[mx0, g - mot_r * foot_ratio, base_h]', max: '[x0 + tot, g + mot_r * foot_ratio, az - fzm]'}
+  base_term:
+    op: box
+    when: is_base
+    args: {min: '[mx0 + mot_len / 2 - term_w / 2, g - term_w / 2, az + fzm]', max: '[mx0 + mot_len / 2 + term_w / 2, g + term_w / 2, az + fzm + term_h]'}
+  plate:
+    op: box
+    when: is_base
+    args: {min: '[x0 - plate_margin, g - plate_hw, 0]', max: '[x0 + tot + plate_margin, g + plate_hw, base_h]'}
+  base_envelope:
+    op: box
+    when: is_base
+    args: {min: '[x0 - plate_margin, g - plate_hw, 0]', max: '[x0 + tot + plate_margin, g + plate_hw, neck_top]'}
+  stub_in:
+    op: cylinder
+    args: {start: inlet_pos, end: 'if is_base then [x0, g, az] else [-bl / 2, g, az]', radius: pr}
+  stub_out:
+    op: cylinder
+    args: {start: 'if is_base then [cx, g, neck_top] else [bl / 2, g, az]', end: outlet_pos, radius: pr}
+  plan_circ_body:
+    op: rectangle
+    plane: xy
+    when: not(is_base)
+    args: {min: '[-bl / 2, g - body_r]', max: '[bl / 2, g + body_r]'}
+  plan_circ_motor:
+    op: rectangle
+    plane: xy
+    when: not(is_base)
+    args: {min: '[-cm_r, g + body_r]', max: '[cm_r, front_y]'}
+  plan_circ_stubs:
+    op: union
+    plane: xy
+    when: not(is_base)
+    args: {items: '[rectangle([-bl / 2 - stub_length, g - pr], [-bl / 2, g + pr]), rectangle([bl / 2, g - pr], [bl / 2 + stub_length, g + pr])]'}
+  plan_plate:
+    op: rectangle
+    plane: xy
+    when: is_base
+    args: {min: '[x0 - plate_margin, g - plate_hw]', max: '[x0 + tot + plate_margin, g + plate_hw]'}
+  plan_casing:
+    op: rectangle
+    plane: xy
+    when: is_base
+    args: {min: '[x0, g - vol_r]', max: '[mx0, g + vol_r]'}
+  plan_motor:
+    op: rectangle
+    plane: xy
+    when: is_base
+    args: {min: '[mx0, g - mot_r]', max: '[x0 + tot, g + mot_r]'}
+  plan_base_stub:
+    op: rectangle
+    plane: xy
+    when: is_base
+    args: {min: '[x0 - stub_length, g - pr]', max: '[x0, g + pr]'}
+  plan_neck:
+    op: circle
+    plane: xy
+    when: is_base
+    args: {center: '[cx, g]', radius: pr}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: '[-half - clearance_side, front_y_cl]', max: '[half + clearance_side, front_y_cl + clearance_front]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, g]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: circ_envelope
+      material: body_material
+      part: Body
+    - geometry: base_envelope
+      material: body_material
+      part: Body
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: flange_a
+      material: body_material
+      part: Flange
+    - geometry: flange_b
+      material: body_material
+      part: Flange
+    - geometry: housing
+      material: body_material
+      part: Body
+    - geometry: motor_head
+      material: motor_material
+      part: Motor
+    - geometry: circ_term
+      material: motor_material
+      part: Terminal box
+    - geometry: volute
+      material: body_material
+      part: Casing
+    - geometry: neck
+      material: body_material
+      part: Casing
+    - geometry: volute_foot
+      material: body_material
+      part: Casing
+    - geometry: motor_cyl
+      material: motor_material
+      part: Motor
+    - geometry: motor_foot
+      material: motor_material
+      part: Motor
+    - geometry: base_term
+      material: motor_material
+      part: Terminal box
+    - geometry: plate
+      material: body_material
+      part: Base plate
+    - geometry: stub_in
+    - geometry: stub_out
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: flange_a
+      material: body_material
+      part: Flange
+    - geometry: flange_b
+      material: body_material
+      part: Flange
+    - geometry: housing
+      material: body_material
+      part: Body
+    - geometry: motor_head
+      material: motor_material
+      part: Motor
+    - geometry: circ_term
+      material: motor_material
+      part: Terminal box
+    - geometry: volute
+      material: body_material
+      part: Casing
+    - geometry: neck
+      material: body_material
+      part: Casing
+    - geometry: volute_foot
+      material: body_material
+      part: Casing
+    - geometry: motor_cyl
+      material: motor_material
+      part: Motor
+    - geometry: motor_foot
+      material: motor_material
+      part: Motor
+    - geometry: base_term
+      material: motor_material
+      part: Terminal box
+    - geometry: plate
+      material: body_material
+      part: Base plate
+    - geometry: stub_in
+      material: connection_material
+      part: Connections
+    - geometry: stub_out
+      material: connection_material
+      part: Connections
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_circ_body, class: projected}
+    - {geometry: plan_circ_motor, class: projected}
+    - {geometry: plan_plate, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_circ_body, class: projected}
+    - {geometry: plan_circ_motor, class: projected}
+    - {geometry: plan_plate, class: projected}
+    - {geometry: plan_casing, class: projected}
+    - {geometry: plan_motor, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_circ_body, class: projected}
+    - {geometry: plan_circ_motor, class: projected}
+    - {geometry: plan_circ_stubs, class: projected}
+    - {geometry: plan_plate, class: projected}
+    - {geometry: plan_casing, class: projected}
+    - {geometry: plan_motor, class: projected}
+    - {geometry: plan_base_stub, class: projected}
+    - {geometry: plan_neck, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {circulator: 'free: on a horizontal pipe at axis_height, axis wall_gap from the wall face', base_mounted: 'free: base plate on the floor, axis wall_gap from the wall face'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the pump along its axis, on the wall face at floor level; y points away from the wall.'}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: inlet, system_type: NOTDEFINED, flow_direction: SINK, port_type: PIPE, nominal_size: pipe_size, position: inlet_pos, direction: '[-1, 0, 0]'}
+- {name: outlet, system_type: NOTDEFINED, flow_direction: SOURCE, port_type: PIPE, nominal_size: pipe_size, position: outlet_pos, direction: outlet_dir}
+handles:
+- {parameter: axis_height, view: [elevation, model], at: '[0, g, az]', axis: z}
+materials:
+- steel
+- sheet_metal
+- copper
+ifc: {class: IfcPump, predefinedType: if is_base then "ENDSUCTION" else "CIRCULATOR", parameter_pset: OPO_Parameters}

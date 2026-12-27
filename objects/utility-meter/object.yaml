@@ -1,0 +1,424 @@
+id: utility-meter
+name: Utility meter
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-33
+description: 'Water or gas meter for a plant room, a meter cupboard or a basement, in two kinds: a water meter (brass body in a horizontal pipe with union nuts, a register and a dial, inlet and outlet along the pipe) and a gas meter (a casing hung on the wall face with an index window on the front and inlet and outlet connections on top). Both have inlet and outlet ports with the connection outside diameter. The plan shows the footprint and a reading and service clearance in front. All sizes and clearances are illustrative design values for the kind, not maker, supplier or norm values; none is cited, so every size is to_verify.'
+tags:
+- meter
+- water
+- gas
+- technical room
+template: IfcFlowMeter
+sheet:
+  scope: 'Water meter in a pipe and gas meter on the wall: body or casing, register and dial or index window, connections with ports, clearance in front in the plan.'
+  not_in_scope:
+  - pressure regulators, isolating valves and the pipes around the meter (separate objects)
+  - meter data, class and flow rating (maker data)
+  - 'electricity and heat meters (IFC ENERGYMETER: a later variant)'
+  - 'supplier rules for meter positions and ventilation (to_verify: none cited)'
+  ifc: IfcFlowMeter · WATERMETER | GASMETER
+  based_on: — · IFC.
+  inputs: Point at the wall face; a water meter has its pipe axis `wall_gap` from the wall, a gas meter hangs on the wall.
+  parameters: '`kind` water | gas · `pipe_size` (0 = typical) · `length` · `width`, `depth`, `height` · `axis_height` · `wall_gap` · `mount_height` · `clearance_front`.'
+  rules: Water meter clear of the wall (error) · gas connections fit (error) · reaches the storey height (warning).
+  sizes: Typical sizes by kind, to_verify against maker data.
+  lod: 'Plan: outline (low), plus register and clearance (medium), plus nuts, stubs and index (high) · model: envelope, body and dial, connections.'
+parameters:
+  kind:
+    type: choice
+    default: water
+    label: Kind
+    group: Type
+    options:
+    - water
+    - gas
+    option_labels: {water: Water meter (in a pipe), gas: Gas meter (box on the wall)}
+    description: A water meter is a brass body in a horizontal pipe with a register on top. A gas meter is a box hung on the wall with its connections on top.
+  pipe_size:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Connection outside diameter
+    group: Connection
+    limits: {min: 0, max: 0.6}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  length:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Body length of the water meter
+    group: Size
+    limits: {min: 0, max: 3}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+    visible: kind = "water"
+  width:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Width of the gas meter
+    group: Size
+    limits: {min: 0, max: 3}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+    visible: kind = "gas"
+  depth:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Depth of the gas meter
+    group: Size
+    limits: {min: 0, max: 3}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+    visible: kind = "gas"
+  height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Height of the gas meter
+    group: Size
+    limits: {min: 0, max: 3}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+    visible: kind = "gas"
+  axis_height:
+    type: length
+    default: {value: 1.0, status: to_verify, note: Illustrative value; the height of the pipe follows the design.}
+    label: Pipe axis above floor
+    group: Placement
+    limits: {min: 0, max: 4}
+    visible: kind = "water"
+  wall_gap:
+    type: length
+    default: {value: 0.1, status: to_verify, note: 'Typical distance of a pipe from the wall; illustrative, set by the pipe support, not a norm.'}
+    label: Axis distance from the wall face
+    group: Placement
+    limits: {min: 0.02, max: 1}
+    visible: kind = "water"
+  mount_height:
+    type: length
+    default: {value: 0.5, status: to_verify, note: Illustrative value; the height follows the gas supplier's rules.}
+    label: Underside above floor
+    group: Placement
+    limits: {min: 0, max: 3}
+    visible: kind = "gas"
+  clearance_front:
+    type: length
+    default: {value: 0.6, status: to_verify, note: 'Reading and service clearance depends on the supplier''s rules; this default is illustrative, to verify.'}
+    label: Clearance, front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only. Project or supplier value.
+  symbol_code: {type: text, default: '', label: Plan symbol code (empty = WM or GM), group: Drawing}
+  body_material: {type: material, default: copper, label: Body, group: Materials, options: materials}
+  casing_material: {type: material, default: sheet_metal, label: Casing, group: Materials, options: materials}
+  glass_material: {type: material, default: glass, label: Dial and index window, group: Materials, options: materials}
+values:
+  water_pipe: {value: 0.022, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  gas_pipe: {value: 0.033, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  water_len: {value: 0.11, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  gas_width: {value: 0.25, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  gas_depth: {value: 0.17, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  gas_height: {value: 0.25, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  body_factor: {value: 1.5, status: illustrative, note: Radius of the water meter body as a multiple of the pipe outside diameter; drawing choice.}
+  nut_t: {value: 0.02, status: illustrative, note: Thickness of a union nut as drawn; drawing size.}
+  nut_factor: {value: 1.15, status: illustrative, note: Radius of a union nut as a multiple of the body radius; drawing choice.}
+  reg_r: {value: 0.03, status: illustrative, note: Radius of the register of the water meter as drawn; drawing size.}
+  reg_h: {value: 0.03, status: illustrative, note: Height of the register above the body as drawn; drawing size.}
+  dial_t: {value: 0.005, status: illustrative, note: Thickness of the dial glass of the water meter as drawn; drawing size.}
+  gas_spacing: {value: 0.1, status: illustrative, note: 'Distance between the inlet and the outlet of the gas meter; typical layout, not a maker value.'}
+  gas_stub_len: {value: 0.08, status: illustrative, note: Length of a gas connection stub above the casing as drawn; drawing size.}
+  index_w: {value: 0.1, status: illustrative, note: Width of the index window of the gas meter as drawn; drawing size.}
+  index_h: {value: 0.04, status: illustrative, note: Height of the index window of the gas meter as drawn; drawing size.}
+  index_t: {value: 0.01, status: illustrative, note: Projection of the index window as drawn; drawing size.}
+  stub_length: {value: 0.04, status: illustrative, note: Length of a water connection stub as drawn; drawing size.}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_gas: kind = "gas"
+    ps: if pipe_size > 0 then pipe_size else if is_gas then gas_pipe else water_pipe
+    pr: ps / 2
+    bl: if length > 0 then length else water_len
+    g: wall_gap
+    az: axis_height
+    br: ps * body_factor
+    gw: if width > 0 then width else gas_width
+    gd: if depth > 0 then depth else gas_depth
+    gh: if height > 0 then height else gas_height
+    zb: mount_height
+    zt: zb + gh
+    water_top: az + br + reg_h + dial_t
+    gas_top: zt + gas_stub_len
+    top: if is_gas then gas_top else water_top
+    half: bl / 2 + stub_length
+    front_y: if is_gas then gd + index_t else g + reg_r
+    hw: if is_gas then gw / 2 else half
+    w_in: '[-half, g, az]'
+    w_out: '[half, g, az]'
+    g_in: '[-gas_spacing / 2, gd / 2, gas_top]'
+    g_out: '[gas_spacing / 2, gd / 2, gas_top]'
+  checks:
+    wall_clear:
+      expr: is_gas or g - br * nut_factor >= 0.02
+      severity: error
+      message: 'The meter runs into the wall: increase the distance from the wall.'
+    stubs_fit:
+      expr: not(is_gas) or gas_spacing + ps <= gw
+      severity: error
+      message: The gas connections do not fit on the top of the casing.
+    index_fits:
+      expr: not(is_gas) or (index_w <= gw and index_h <= gh)
+      severity: warning
+      message: The index window is larger than the front of the casing.
+    fits_storey:
+      expr: top <= level.height
+      severity: warning
+      message: The meter reaches above the storey height.
+  rulesets: {}
+recipe:
+  nut_a:
+    op: cylinder
+    when: not(is_gas)
+    args: {start: '[-bl / 2, g, az]', end: '[-bl / 2 + nut_t, g, az]', radius: br * nut_factor}
+  nut_b:
+    op: cylinder
+    when: not(is_gas)
+    args: {start: '[bl / 2 - nut_t, g, az]', end: '[bl / 2, g, az]', radius: br * nut_factor}
+  water_body:
+    op: box
+    when: not(is_gas)
+    args: {min: '[-bl / 2 + nut_t, g - br, az - br]', max: '[bl / 2 - nut_t, g + br, az + br]'}
+  register:
+    op: cylinder
+    when: not(is_gas)
+    args: {start: '[0, g, az + br]', end: '[0, g, az + br + reg_h]', radius: reg_r}
+  dial:
+    op: cylinder
+    when: not(is_gas)
+    args: {start: '[0, g, az + br + reg_h]', end: '[0, g, az + br + reg_h + dial_t]', radius: reg_r}
+  water_stub_in:
+    op: cylinder
+    when: not(is_gas)
+    args: {start: w_in, end: '[-bl / 2, g, az]', radius: pr}
+  water_stub_out:
+    op: cylinder
+    when: not(is_gas)
+    args: {start: '[bl / 2, g, az]', end: w_out, radius: pr}
+  water_envelope:
+    op: box
+    when: not(is_gas)
+    args: {min: '[-bl / 2, g - br * nut_factor, az - br * nut_factor]', max: '[bl / 2, g + br * nut_factor, water_top]'}
+  casing:
+    op: box
+    when: is_gas
+    args: {min: '[-gw / 2, 0, zb]', max: '[gw / 2, gd, zt]'}
+  index:
+    op: box
+    when: is_gas
+    args: {min: '[-index_w / 2, gd, zb + gh * 0.55]', max: '[index_w / 2, gd + index_t, zb + gh * 0.55 + index_h]'}
+  gas_stub_in:
+    op: cylinder
+    when: is_gas
+    args: {start: '[-gas_spacing / 2, gd / 2, zt]', end: g_in, radius: pr}
+  gas_stub_out:
+    op: cylinder
+    when: is_gas
+    args: {start: '[gas_spacing / 2, gd / 2, zt]', end: g_out, radius: pr}
+  gas_envelope:
+    op: box
+    when: is_gas
+    args: {min: '[-gw / 2, 0, zb]', max: '[gw / 2, gd + index_t, gas_top]'}
+  plan_water_body:
+    op: rectangle
+    plane: xy
+    when: not(is_gas)
+    args: {min: '[-bl / 2, g - br]', max: '[bl / 2, g + br]'}
+  plan_water_nuts:
+    op: union
+    plane: xy
+    when: not(is_gas)
+    args:
+      items: '[rectangle([-bl / 2, g - br * nut_factor], [-bl / 2 + nut_t, g + br * nut_factor]), rectangle([bl / 2 - nut_t, g - br * nut_factor], [bl / 2, g + br * nut_factor])]'
+  plan_register:
+    op: circle
+    plane: xy
+    when: not(is_gas)
+    args: {center: '[0, g]', radius: reg_r}
+  plan_water_stubs:
+    op: union
+    plane: xy
+    when: not(is_gas)
+    args: {items: '[rectangle([-half, g - pr], [-bl / 2, g + pr]), rectangle([bl / 2, g - pr], [half, g + pr])]'}
+  plan_casing:
+    op: rectangle
+    plane: xy
+    when: is_gas
+    args: {min: '[-gw / 2, 0]', max: '[gw / 2, gd]'}
+  plan_index:
+    op: rectangle
+    plane: xy
+    when: is_gas
+    args: {min: '[-index_w / 2, gd]', max: '[index_w / 2, gd + index_t]'}
+  plan_gas_stubs:
+    op: union
+    plane: xy
+    when: is_gas
+    args: {items: '[circle([-gas_spacing / 2, gd / 2], pr), circle([gas_spacing / 2, gd / 2], pr)]'}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: '[-hw, front_y]', max: '[hw, front_y + clearance_front]'}
+  plan_code:
+    op: text
+    plane: xy
+    args:
+      at: '[0, if is_gas then gd * 0.25 else g - br * 2.6]'
+      value: if symbol_code != "" then symbol_code else if is_gas then "GM" else "WM"
+      height: text_height
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: water_envelope
+      material: body_material
+      part: Body
+    - geometry: gas_envelope
+      material: casing_material
+      part: Casing
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: nut_a
+      material: body_material
+      part: Body
+    - geometry: nut_b
+      material: body_material
+      part: Body
+    - geometry: water_body
+      material: body_material
+      part: Body
+    - geometry: register
+      material: body_material
+      part: Register
+    - geometry: dial
+      material: glass_material
+      part: Dial
+    - geometry: casing
+      material: casing_material
+      part: Casing
+    - geometry: index
+      material: glass_material
+      part: Index
+    - geometry: water_stub_in
+    - geometry: water_stub_out
+    - geometry: gas_stub_in
+    - geometry: gas_stub_out
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: nut_a
+      material: body_material
+      part: Body
+    - geometry: nut_b
+      material: body_material
+      part: Body
+    - geometry: water_body
+      material: body_material
+      part: Body
+    - geometry: register
+      material: body_material
+      part: Register
+    - geometry: dial
+      material: glass_material
+      part: Dial
+    - geometry: water_stub_in
+      material: body_material
+      part: Connections
+    - geometry: water_stub_out
+      material: body_material
+      part: Connections
+    - geometry: casing
+      material: casing_material
+      part: Casing
+    - geometry: index
+      material: glass_material
+      part: Index
+    - geometry: gas_stub_in
+      material: body_material
+      part: Connections
+    - geometry: gas_stub_out
+      material: body_material
+      part: Connections
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_water_body, class: projected}
+    - {geometry: plan_casing, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_water_body, class: projected}
+    - {geometry: plan_register, class: projected}
+    - {geometry: plan_casing, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_water_body, class: projected}
+    - {geometry: plan_water_nuts, class: projected}
+    - {geometry: plan_register, class: projected}
+    - {geometry: plan_water_stubs, class: projected}
+    - {geometry: plan_casing, class: projected}
+    - {geometry: plan_index, class: projected}
+    - {geometry: plan_gas_stubs, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {water: 'free: on a horizontal pipe at axis_height, axis wall_gap from the wall face', gas: 'on_face: back of the casing on the wall face (y = 0), underside at mount_height'}
+  insertion: {point: '[0, 0, 0]', description: Middle of the meter on the wall face at floor level; y points away from the wall.}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: water_inlet, system_type: DOMESTICCOLDWATER, flow_direction: SINK, port_type: PIPE, nominal_size: ps, position: w_in, direction: '[-1, 0, 0]', when: not(is_gas)}
+- {name: water_outlet, system_type: DOMESTICCOLDWATER, flow_direction: SOURCE, port_type: PIPE, nominal_size: ps, position: w_out, direction: '[1, 0, 0]', when: not(is_gas)}
+- {name: gas_inlet, system_type: GAS, flow_direction: SINK, port_type: PIPE, nominal_size: ps, position: g_in, direction: '[0, 0, 1]', when: is_gas}
+- {name: gas_outlet, system_type: GAS, flow_direction: SOURCE, port_type: PIPE, nominal_size: ps, position: g_out, direction: '[0, 0, 1]', when: is_gas}
+handles:
+- {parameter: width, view: [plan, model], at: '[gw / 2, gd / 2, zt]', axis: x, symmetric: true}
+materials:
+- copper
+- sheet_metal
+- glass
+ifc: {class: IfcFlowMeter, predefinedType: if is_gas then "GASMETER" else "WATERMETER", parameter_pset: OPO_Parameters}

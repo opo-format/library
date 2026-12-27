@@ -1,0 +1,324 @@
+id: kitchen-prep-table
+name: "Kitchen preparation table"
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: F-34
+description: "Preparation table for a commercial kitchen: a stainless steel work top on four square legs, with an open space below, an undershelf or a closed cabinet with two doors, and an optional upstand along the back edge. It stands free or with its back edge on a wall face. The plan shows the top, the upstand, the hidden legs and lower part, and the work clearance in front. All sizes are illustrative design values, not maker or norm values; none is cited, so every size is to_verify. Sinks, drawers and wheeled tables come later."
+tags:
+- kitchen
+- commercial
+- table
+- furniture
+template: IfcFurniture
+sheet:
+  scope: "Commercial preparation table: top, four legs, undershelf or cabinet with doors, back upstand, work clearance in the plan."
+  not_in_scope:
+  - "sinks, drawers, gastronorm rails and wheels (later)"
+  - "hygiene requirements of the kitchen (EN and project rules, to_verify: none cited)"
+  - "maker catalogue sizes (to_verify: none cited)"
+  ifc: "IfcFurniture · TABLE"
+  based_on: "— · IFC · generic geometry (illustrative)."
+  inputs: "Insertion point at the middle of the back edge of the top at floor level; rotation. The front faces +y. Against a wall, on the wall axis with the back on the wall face."
+  parameters: "`width`, `depth`, `height`, `top_t`, `leg_size` · `lower` open | shelf | cabinet · `shelf_z` · `upstand_height` · `placement` free | against_wall · `clearance_front` · materials."
+  rules: "Legs fit (error) · top thinner than the table (error) · undershelf below the top (error) · ceiling (error)."
+  sizes: "Illustrative 1.5 × 0.7 m, 0.9 m high; to_verify."
+  lod: "Plan: top (low), plus upstand and clearance (medium), plus hidden legs and lower part (high) · model: envelope, parts, handles."
+parameters:
+  width:
+    type: length
+    default: {value: 1.5, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Length (width along x)"
+    group: Size
+    limits: {min: 0.5, max: 4}
+  depth:
+    type: length
+    default: {value: 0.7, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Depth"
+    group: Size
+    limits: {min: 0.4, max: 1.2}
+  height:
+    type: length
+    default: {value: 0.9, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Height of the work surface"
+    group: Size
+    limits: {min: 0.7, max: 1.1}
+  top_t:
+    type: length
+    default: {value: 0.04, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Top thickness"
+    group: Size
+    limits: {min: 0.01, max: 0.1}
+  leg_size:
+    type: length
+    default: {value: 0.05, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Leg section (square)"
+    group: Size
+    limits: {min: 0.03, max: 0.1}
+  lower:
+    type: choice
+    default: shelf
+    label: "Below the top"
+    group: Base
+    options:
+    - open
+    - shelf
+    - cabinet
+    option_labels: {open: "Open legs only", shelf: "Undershelf", cabinet: "Closed cabinet with two doors"}
+    description: "What is between the legs."
+  shelf_z:
+    type: length
+    default: {value: 0.2, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Undershelf height above the floor"
+    group: Base
+    visible: "lower = \"shelf\""
+    limits: {min: 0.1, max: 0.6}
+    description: "Top of the shelf above the floor."
+  upstand_height:
+    type: length
+    default: {value: 0.0, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Upstand at the back"
+    group: Size
+    limits: {min: 0, max: 0.4}
+    description: "Splash upstand above the top, along the back edge. 0 for none."
+  placement:
+    type: choice
+    default: free
+    label: "Placement"
+    group: Placement
+    options:
+    - free
+    - against_wall
+    option_labels: {free: "Free-standing", against_wall: "Back on a wall face"}
+    description: "Against a wall, the back edge of the top sits on the face of the host wall."
+  clearance_front:
+    type: length
+    default: {value: 0.9, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Work clearance, front"
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: "Plan annotation only. Project value."
+  symbol_code: {type: text, default: "PT", label: "Plan symbol code", group: Drawing}
+  top_material: {type: material, default: stainless_steel, label: "Top, upstand and doors", group: Materials, options: materials}
+  frame_material: {type: material, default: stainless_steel, label: "Legs, shelf and cabinet", group: Materials, options: materials}
+values:
+  leg_inset: {value: 0.02, status: illustrative, note: "Distance of a leg from the edge of the top as drawn; drawing size."}
+  shelf_t: {value: 0.02, status: illustrative, note: "Thickness of the undershelf as drawn; drawing size."}
+  plinth: {value: 0.15, status: illustrative, note: "Height of the underside of the cabinet above the floor as drawn; drawing size."}
+  door_t: {value: 0.02, status: illustrative, note: "Thickness of a cabinet door as drawn; drawing size."}
+  handle_r: {value: 0.012, status: illustrative, note: "Radius of a door handle bar as drawn; drawing size."}
+  upstand_t: {value: 0.02, status: illustrative, note: "Thickness of the upstand as drawn; drawing size."}
+  text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code in the plan; drawing size."}
+rules:
+  derived:
+    fy:
+      expr: "if placement = \"against_wall\" then host.face_front else 0"
+      note: "Back edge of the top; on the wall face when placed against a wall."
+    fyf: "fy + depth"
+    under:
+      expr: "height - top_t"
+      note: "Underside of the top."
+    ix:
+      expr: "width / 2 - leg_inset - leg_size"
+      note: "Half-width between the legs."
+    iy0: "fy + leg_inset + leg_size"
+    iy1: "fyf - leg_inset - leg_size"
+  checks:
+    legs_fit:
+      expr: "2 * (leg_inset + leg_size) < min(width, depth)"
+      severity: error
+      message: "The legs do not fit under the top."
+    top_thinner:
+      expr: "top_t < height"
+      severity: error
+      message: "The top is as thick as the table is high."
+    shelf_below:
+      expr: "lower != \"shelf\" or shelf_z + shelf_t < under"
+      severity: error
+      message: "The undershelf is not below the top."
+    under_ceiling:
+      expr: "height + upstand_height < level.height"
+      severity: error
+      message: "The table reaches the ceiling."
+  rulesets: {}
+recipe:
+  top:
+    op: box
+    args: {min: "[-width / 2, fy, under]", max: "[width / 2, fyf, height]"}
+  legs:
+    op: for_each
+    args: {items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]", as: "c", do: "box([if c[1] < 0 then -width / 2 + leg_inset else width / 2 - leg_inset - leg_size, if c[2] < 0 then fy + leg_inset else fyf - leg_inset - leg_size, 0], [if c[1] < 0 then -width / 2 + leg_inset + leg_size else width / 2 - leg_inset, if c[2] < 0 then fy + leg_inset + leg_size else fyf - leg_inset, under])"}
+  shelf:
+    op: box
+    when: "lower = \"shelf\""
+    args: {min: "[-ix, iy0, shelf_z]", max: "[ix, iy1, shelf_z + shelf_t]"}
+  cabinet:
+    op: box
+    when: "lower = \"cabinet\""
+    args: {min: "[-ix, iy0, plinth]", max: "[ix, iy1, under]"}
+  doors:
+    op: for_each
+    when: "lower = \"cabinet\""
+    args: {items: "[-1, 1]", as: "s", do: "box([if s < 0 then -ix else 0.002, iy1, plinth + 0.03], [if s < 0 then -0.002 else ix, iy1 + door_t, under - 0.03])"}
+  handles:
+    op: for_each
+    when: "lower = \"cabinet\""
+    args: {items: "[-1, 1]", as: "s", do: "cylinder([s * 0.05, iy1 + door_t + handle_r, under - 0.25], [s * 0.05, iy1 + door_t + handle_r, under - 0.06], handle_r)"}
+  upstand:
+    op: box
+    when: "upstand_height > 0"
+    args: {min: "[-width / 2, fy, height]", max: "[width / 2, fy + upstand_t, height + upstand_height]"}
+  plan_top:
+    op: rectangle
+    plane: xy
+    args: {min: "[-width / 2, fy]", max: "[width / 2, fyf]"}
+  plan_upstand:
+    op: rectangle
+    plane: xy
+    when: "upstand_height > 0"
+    args: {min: "[-width / 2, fy]", max: "[width / 2, fy + upstand_t]"}
+  plan_legs:
+    op: for_each
+    plane: xy
+    args: {items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]", as: "c", do: "rectangle([if c[1] < 0 then -width / 2 + leg_inset else width / 2 - leg_inset - leg_size, if c[2] < 0 then fy + leg_inset else fyf - leg_inset - leg_size], [if c[1] < 0 then -width / 2 + leg_inset + leg_size else width / 2 - leg_inset, if c[2] < 0 then fy + leg_inset + leg_size else fyf - leg_inset])"}
+  plan_lower:
+    op: rectangle
+    plane: xy
+    when: "lower != \"open\""
+    args: {min: "[-ix, iy0]", max: "[ix, iy1]"}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: "[-width / 2, fyf]", max: "[width / 2, fyf + clearance_front]"}
+  plan_code:
+    op: text
+    plane: xy
+    when: "symbol_code != \"\""
+    args: {at: "[0, fyf - 0.1]", value: "symbol_code", height: "text_height"}
+  envelope:
+    op: box
+    args: {min: "[-width / 2, fy, 0]", max: "[width / 2, fyf, height + upstand_height]"}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: frame_material
+      part: "Envelope"
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: top
+      material: top_material
+      part: "Top"
+    - geometry: upstand
+      material: top_material
+      part: "Upstand"
+    - geometry: legs
+      material: frame_material
+      part: "Legs"
+    - geometry: shelf
+      material: frame_material
+      part: "Undershelf"
+    - geometry: cabinet
+      material: frame_material
+      part: "Cabinet"
+    - geometry: doors
+      material: top_material
+      part: "Doors"
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: top
+      material: top_material
+      part: "Top"
+    - geometry: upstand
+      material: top_material
+      part: "Upstand"
+    - geometry: legs
+      material: frame_material
+      part: "Legs"
+    - geometry: shelf
+      material: frame_material
+      part: "Undershelf"
+    - geometry: cabinet
+      material: frame_material
+      part: "Cabinet"
+    - geometry: doors
+      material: top_material
+      part: "Doors"
+    - geometry: handles
+      material: frame_material
+      part: "Handles"
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_top, class: projected}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_top, class: projected}
+    - {geometry: plan_upstand, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_top, class: projected}
+    - {geometry: plan_upstand, class: projected}
+    - {geometry: plan_legs, class: hidden}
+    - {geometry: plan_lower, class: hidden}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  hosts:
+  - IfcWall
+  inputs:
+    face_front: {type: length, from: face_front, default: 0.0575}
+  mounting: {free: 'free: stands on the floor', against_wall: 'on_face: back edge of the top on the wall face'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the back edge of the top at floor level; against a wall, on the wall axis with the back on the wall face (y points away from the wall).'}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports: []
+materials:
+- stainless_steel
+ifc:
+  class: IfcFurniture
+  predefinedType: TABLE
+  parameter_pset: OPO_Parameters

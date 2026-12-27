@@ -31,6 +31,7 @@ parameters:
     options:
       - "round"
       - "rectangular"
+    description: "Whether the flue is round or rectangular. Round uses the flue diameter; rectangular uses the flue width and depth."
   flue_diameter:
     type: "length"
     default: {value: 0.2, status: "to_verify", note: "Flue liner diameter: check against the liner maker's data and the applicable EN chimney norm."}
@@ -40,6 +41,7 @@ parameters:
     limits:
       min: 0.1
       max: 0.6
+    description: "Outside diameter of a round flue liner, in metres. The liner wall is inside this size."
   flue_width:
     type: "length"
     default: {value: 0.2, status: "to_verify", note: "Rectangular flue size: check against the liner maker's data and the applicable EN chimney norm."}
@@ -49,6 +51,7 @@ parameters:
     limits:
       min: 0.1
       max: 0.6
+    description: "Outside width of a rectangular flue liner, in metres, measured across the casing. The liner wall is inside this size."
   flue_depth:
     type: "length"
     default: {value: 0.2, status: "to_verify", note: "Rectangular flue size: check against the liner maker's data and the applicable EN chimney norm."}
@@ -58,6 +61,7 @@ parameters:
     limits:
       min: 0.1
       max: 0.6
+    description: "Outside depth of a rectangular flue liner, in metres, measured front to back. The liner wall is inside this size."
   liner_thickness:
     type: "length"
     default: {value: 0.02, status: "to_verify", note: "Liner wall thickness: check against the liner maker's data."}
@@ -66,6 +70,7 @@ parameters:
     limits:
       min: 0.002
       max: 0.05
+    description: "Thickness of the flue liner wall, in metres, measured inwards from the outside size of the flue. The clear bore is smaller by twice this thickness."
   casing_thickness:
     type: "length"
     default: {value: 0.1, status: "to_verify", note: "Masonry between the liner and the outside face: check against the maker's chimney system data."}
@@ -110,6 +115,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.3
+    description: "Height of the cap slab at the top of the stack, in metres. The top of the cap is the top of the stack."
   cap_overhang:
     type: "length"
     default: {value: 0.05, status: "illustrative", note: "Design choice for the cap."}
@@ -118,6 +124,7 @@ parameters:
     limits:
       min: 0
       max: 0.3
+    description: "How far the cap projects beyond the outer face of the casing on every side, in metres."
   fireplace:
     type: "choice"
     default: "none"
@@ -131,6 +138,7 @@ parameters:
       none: "None (stack only)"
       open: "Open fire"
       inset: "Inset appliance (steel firebox walls)"
+    description: "Whether the object is a stack only, or also has a fireplace at its foot: an open fire, or an inset appliance with steel firebox walls."
   opening_width:
     type: "length"
     default: {value: 0.7, status: "to_verify", note: "Fireplace opening: check against the maker's firebox data."}
@@ -140,6 +148,7 @@ parameters:
     limits:
       min: 0.3
       max: 2
+    description: "Clear width of the fireplace opening, in metres, measured across the front of the casing."
   opening_height:
     type: "length"
     default: {value: 0.6, status: "to_verify", note: "Fireplace opening: check against the maker's firebox data."}
@@ -149,6 +158,7 @@ parameters:
     limits:
       min: 0.3
       max: 1.5
+    description: "Height of the fireplace opening, in metres, measured from the top of the hearth."
   firebox_depth:
     type: "length"
     default: {value: 0.35, status: "to_verify", note: "Firebox depth: check against the maker's firebox data. Raised to hold the flue and its front wall when smaller."}
@@ -168,6 +178,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.3
+    description: "Thickness of the hearth slab, in metres. Its underside is at the base level of the stack."
   hearth_depth:
     type: "length"
     default: {value: 0.45, status: "to_verify", note: "Hearth depth in front of the fireplace: check against the applicable EN norm and project rules."}
@@ -177,6 +188,7 @@ parameters:
     limits:
       min: 0
       max: 2
+    description: "How far the hearth projects in front of the casing, in metres, measured from the front face of the casing."
   hearth_side:
     type: "length"
     default: {value: 0.15, status: "to_verify", note: "Hearth projection at each side: check against the applicable EN norm and project rules."}
@@ -186,6 +198,7 @@ parameters:
     limits:
       min: 0
       max: 1
+    description: "How far the hearth projects beyond each side edge of the opening, in metres."
   min_hearth_projection:
     type: "length"
     default: {value: 0.4, status: "to_verify", note: "Project value for the check; national rules are not in OPO. Check against the applicable EN norm and project rules."}
@@ -210,24 +223,28 @@ parameters:
     default: "CH"
     label: "Plan symbol code"
     group: "Drawing"
+    description: "Short text printed at the middle of the casing in the plan symbol. Leave it empty for no text."
   casing_material:
     type: "material"
     default: "brick_masonry"
     label: "Casing"
     group: "Materials"
     options: "materials"
+    description: "Material of the casing: the masonry around the flue and the fireplace opening."
   liner_material:
     type: "material"
     default: "stainless_steel"
     label: "Flue liner"
     group: "Materials"
     options: "materials"
+    description: "Material of the flue liner."
   cap_material:
     type: "material"
     default: "reinforced_concrete"
     label: "Cap"
     group: "Materials"
     options: "materials"
+    description: "Material of the cap at the top of the stack."
   hearth_material:
     type: "material"
     default: "ceramic_tile"
@@ -235,6 +252,7 @@ parameters:
     group: "Materials"
     options: "materials"
     visible: "fireplace != \"none\""
+    description: "Material of the hearth. Used only when there is a fireplace."
   inset_material:
     type: "material"
     default: "steel"
@@ -242,6 +260,7 @@ parameters:
     group: "Materials"
     options: "materials"
     visible: "fireplace = \"inset\""
+    description: "Material of the steel shell lining the opening of an inset appliance. Used only for the inset fireplace."
 values:
   min_flue_above_opening: {value: 0.3, status: illustrative, note: "Least flue length between the top of the fireplace opening and the roof (the check message says 0.3 m); illustrative limit, not from EN 1443 or EN 13229, to verify."}
   inset_shell_thickness: {value: 0.01, status: illustrative, note: "Thickness of the shell lining the inset opening (back strip and the two side strips); illustrative size, no maker table entered."}
@@ -653,6 +672,7 @@ representations:
       method: "cut"
 host:
   is_host: false
+  direction: vertical
   hosts:
     - "IfcSlab"
     - "IfcRoof"
@@ -663,7 +683,7 @@ host:
     note: "The void is the outer outline of the casing from the base to the roof surface, so the cut in the floors and the roof meets the casing exactly with no gap."
   insertion:
     point: "[0, 0, 0]"
-    description: "Middle of the casing width at its back face, on the base level; y points to the front (the fireplace side)."
+    description: "Middle of the casing width at its back face, on the base level; y points to the front (the fireplace side). The chimney stands where it is (its plan position and base level are the application's); a roof it passes names it and cuts itself (proposal 0061). `rise` must reach the highest point of the roof over the casing, so the void passes right through it."
   clearance: "plan_clearance (warning zone, annotation; not exported as geometry)"
 handles:
   - parameter: "height_above_roof"

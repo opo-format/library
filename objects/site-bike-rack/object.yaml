@@ -1,0 +1,375 @@
+id: "site-bike-rack"
+name: "Bicycle rack"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "G-11"
+description: "Bicycle rack of inverted-U (hoop) stands: each stand is one tube of a round section bent up the first leg, along the top and down the second leg, in a plane across the row, with a row of one or more stands at a set spacing along x. The legs end on square base plates (surface fixing) or continue below the ground (embedded fixing). The origin is at the ground on the centre of the row; z = 0 is the ground. Stand, plates touch exactly. Optionally the plan shows the space of a parked bicycle at each stand, dashed. Sizes and spacings are illustrative design values, not norm or maker values; every size is to_verify or illustrative."
+tags:
+- "site"
+- "bicycle"
+- "bike rack"
+- "stand"
+- "cycle parking"
+template: "IfcFurniture"
+sheet:
+  scope: "Inverted-U bicycle stands in a row, with surface or embedded fixing. Each stand is one swept tube. Site-furniture also holds a simple bike rack; this object has the stand tube, fixing and bicycle space."
+  not_in_scope:
+  - "wheel racks, two-tier racks, wall racks and lockers"
+  - "locking rails and extra cross bars"
+  - "aisle and clearance checks against other objects (data for a layout tool)"
+  - "maker catalogue sizes (to_verify: no source entered)"
+  ifc: "IfcFurniture · USERDEFINED (`ObjectType` BIKE_RACK), as site-furniture: IFC 4 and IFC 4.3 have no bicycle-rack type."
+  based_on: "— · IFC. No norm value is entered."
+  inputs: "Point and direction (the row runs along x); the ground is z = 0."
+  parameters: "`stand_width`, `height`, `tube_diameter`, `bend_radius` · `count`, `spacing` · `fixing`, `plate_size`, `plate_thickness`, `embed_depth` · `show_bike_space`, `bike_length` · `material`."
+  sizes: "Defaults: stand 0.8 m wide, 0.85 m high, tube 48 mm, corner radius 0.15 m, spacing 1.0 m. Illustrative or to_verify."
+  rules: "The tube and the corner radius fit the stand; the base plate holds the tube (errors) · stand spacing below 0.7 m (warning)."
+  open_questions:
+  - "All sizes are illustrative: check against a maker catalogue or the project; the bicycle length and the spacing come from the project."
+  lod: "Plan: stand outline (low) · plus base plates and bicycle space dashed (medium, high) · 3D: stands (low) · stands and plates (medium, high)."
+parameters:
+  stand_width:
+    type: "length"
+    default:
+      value: 0.8
+      status: "to_verify"
+      note: "Outside width of the inverted-U stand (leg to leg, outside faces). Illustrative; check against a maker catalogue or the project."
+    label: "Stand width"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 3
+  height:
+    type: "length"
+    default:
+      value: 0.85
+      status: "to_verify"
+      note: "Height of the top of the tube above the ground. Illustrative; check against a maker catalogue or the project."
+    label: "Height above ground"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 1.5
+  tube_diameter:
+    type: "length"
+    default:
+      value: 0.048
+      status: "illustrative"
+      note: "Outside diameter of the tube. Drawing choice; the maker sets the real section."
+    label: "Tube diameter"
+    group: "Size"
+    limits:
+      min: 0.02
+      max: 0.15
+  bend_radius:
+    type: "length"
+    default:
+      value: 0.15
+      status: "illustrative"
+      note: "Radius of the bend of the tube axis in the two top corners. Drawing choice."
+    label: "Corner radius (tube axis)"
+    group: "Size"
+    limits:
+      min: 0.05
+      max: 0.5
+  count:
+    type: "integer"
+    default: 1
+    label: "Number of stands in the row"
+    group: "Row"
+    limits:
+      min: 1
+      max: 50
+    description: "Stands along the local x axis, centred on the insertion point; each stand is in the plane across the row (its width along y)."
+  spacing:
+    type: "length"
+    default:
+      value: 1.0
+      status: "illustrative"
+      note: "Spacing of the stands, centre to centre: the sheet's default for bicycle stands (the site-furniture default); a design choice, check against project rules."
+    label: "Spacing, centre to centre"
+    group: "Row"
+    visible: "count > 1"
+    limits:
+      min: 0.2
+      max: 5
+  fixing:
+    type: "choice"
+    default: "surface"
+    label: "Fixing"
+    group: "Fixing"
+    options:
+    - "surface"
+    - "embedded"
+    option_labels:
+      surface: "Base plates on the surface"
+      embedded: "Legs set into the ground"
+  plate_size:
+    type: "length"
+    default:
+      value: 0.1
+      status: "illustrative"
+      note: "Side of a square base plate. Drawing choice."
+    label: "Base plate size"
+    group: "Fixing"
+    visible: "fixing = \"surface\""
+    limits:
+      min: 0.05
+      max: 0.4
+  plate_thickness:
+    type: "length"
+    default:
+      value: 0.008
+      status: "illustrative"
+      note: "Thickness of a base plate. Drawing choice."
+    label: "Base plate thickness"
+    group: "Fixing"
+    visible: "fixing = \"surface\""
+    limits:
+      min: 0.003
+      max: 0.05
+  embed_depth:
+    type: "length"
+    default:
+      value: 0.2
+      status: "illustrative"
+      note: "Depth of the legs below the ground. Drawing choice; the maker sets it."
+    label: "Embedment depth"
+    group: "Fixing"
+    visible: "fixing = \"embedded\""
+    limits:
+      min: 0.05
+      max: 0.6
+  show_bike_space:
+    type: "boolean"
+    default: false
+    label: "Show bicycle space in plan"
+    group: "Plan"
+    description: "Draws the space of a parked bicycle at each stand, dashed, in the plan."
+  bike_length:
+    type: "length"
+    default:
+      value: 1.8
+      status: "to_verify"
+      note: "Length of a parked bicycle, for the plan space only. Typical value; the project or a norm sets the real space, to_verify."
+    label: "Bicycle length"
+    group: "Plan"
+    visible: "show_bike_space"
+    limits:
+      min: 1
+      max: 3
+  material:
+    type: "material"
+    default: "steel"
+    label: "Tube and plate material"
+    group: "Materials"
+    options: "materials"
+values: {}
+rules:
+  derived:
+    r:
+      expr: "tube_diameter / 2"
+      note: "Tube radius."
+    xs:
+      expr: "for i in 0..(count - 1) return (i - (count - 1) / 2) * spacing"
+      note: "x of each stand."
+    axis_w:
+      expr: "stand_width - tube_diameter"
+      note: "Distance between the two leg axes."
+    z0:
+      expr: "if fixing = \"surface\" then plate_thickness else -embed_depth"
+      note: "Where the legs start: on top of the plates, or below the ground."
+    zc:
+      expr: "height - r"
+      note: "Height of the axis of the top bar."
+    top_z: "height"
+    arc_off:
+      expr: "bend_radius * (1 - cos(45))"
+      note: "Offset of the middle of a corner arc from the corner point of the axis, on each axis."
+    stand_path:
+      expr: "{start: [0, -axis_w / 2, z0], segments: [{line: {to: [0, -axis_w / 2, zc - bend_radius]}}, {arc: {through: [0, -axis_w / 2 + bend_radius - bend_radius * cos(45), zc - bend_radius + bend_radius * sin(45)], to: [0, -axis_w / 2 + bend_radius, zc]}}, {line: {to: [0, axis_w / 2 - bend_radius, zc]}}, {arc: {through: [0, axis_w / 2 - bend_radius + bend_radius * cos(45), zc - bend_radius + bend_radius * sin(45)], to: [0, axis_w / 2, zc - bend_radius]}}, {line: {to: [0, axis_w / 2, z0]}}]}"
+      note: "Axis of one stand: up the first leg, round the corner, along the top, round the corner and down the second leg."
+  checks:
+    tube_fits:
+      expr: "2 * tube_diameter < stand_width"
+      severity: "error"
+      message: "The tube is too thick for the stand width."
+    bend_fits:
+      expr: "2 * bend_radius < axis_w and bend_radius + tube_diameter / 2 < height - (if fixing = \"surface\" then plate_thickness else 0)"
+      severity: "error"
+      message: "The corner radius does not fit in the stand."
+    bend_clear_of_tube:
+      expr: "bend_radius > r"
+      severity: "error"
+      message: "The corner radius is not larger than the tube radius."
+    plate_holds_leg:
+      expr: "fixing != \"surface\" or plate_size >= tube_diameter"
+      severity: "error"
+      message: "The base plate is smaller than the tube."
+    spacing_min:
+      expr: "count = 1 or spacing >= 0.7"
+      severity: "warning"
+      message: "The stand spacing is below the 0.7 m project minimum used by site-furniture (illustrative)."
+recipe:
+  profile:
+    op: "circle"
+    plane: "profile"
+    args:
+      center: "[0, 0]"
+      radius: "r"
+  stand:
+    op: "sweep"
+    args:
+      profile: "profile"
+      path: "stand_path"
+  stands:
+    op: "for_each"
+    args:
+      items: "xs"
+      as: "x"
+      do: "move(stand, [x, 0, 0])"
+  plates:
+    op: "for_each"
+    when: "fixing = \"surface\""
+    args:
+      items: "xs"
+      as: "x"
+      do: "concatenate([box([x - plate_size / 2, -axis_w / 2 - plate_size / 2, 0], [x + plate_size / 2, -axis_w / 2 + plate_size / 2, plate_thickness]), box([x - plate_size / 2, axis_w / 2 - plate_size / 2, 0], [x + plate_size / 2, axis_w / 2 + plate_size / 2, plate_thickness])])"
+  plan_stands:
+    op: "for_each"
+    plane: "xy"
+    when: "view.cut_height >= height"
+    args:
+      items: "xs"
+      as: "x"
+      do: "rectangle([x - r, -axis_w / 2 - r], [x + r, axis_w / 2 + r])"
+  plan_stands_over:
+    op: "for_each"
+    plane: "xy"
+    when: "view.cut_height < height"
+    args:
+      items: "xs"
+      as: "x"
+      do: "rectangle([x - r, -axis_w / 2 - r], [x + r, axis_w / 2 + r])"
+  plan_plates:
+    op: "for_each"
+    plane: "xy"
+    when: "fixing = \"surface\""
+    args:
+      items: "xs"
+      as: "x"
+      do: "concatenate([rectangle([x - plate_size / 2, -axis_w / 2 - plate_size / 2], [x + plate_size / 2, -axis_w / 2 + plate_size / 2]), rectangle([x - plate_size / 2, axis_w / 2 - plate_size / 2], [x + plate_size / 2, axis_w / 2 + plate_size / 2])])"
+  plan_bikes:
+    op: "for_each"
+    plane: "xy"
+    when: "show_bike_space"
+    args:
+      items: "xs"
+      as: "x"
+      do: "rectangle([x - 0.3, -bike_length / 2], [x + 0.3, bike_length / 2])"
+representations:
+  "model.low":
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "stands"
+      material: "material"
+      part: "Stand"
+  "model.medium":
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "stands"
+      material: "material"
+      part: "Stand"
+    - geometry: "plates"
+      material: "material"
+      part: "Base plates"
+  "model.high":
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "stands"
+      material: "material"
+      part: "Stand"
+    - geometry: "plates"
+      material: "material"
+      part: "Base plates"
+  "plan.low":
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_stands"
+      class: "projected"
+    - geometry: "plan_stands_over"
+      class: "overhead"
+  "plan.medium":
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_stands"
+      class: "projected"
+    - geometry: "plan_stands_over"
+      class: "overhead"
+    - geometry: "plan_plates"
+      class: "projected"
+    - geometry: "plan_bikes"
+      class: "hidden"
+  "plan.high":
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_stands"
+      class: "projected"
+    - geometry: "plan_stands_over"
+      class: "overhead"
+    - geometry: "plan_plates"
+      class: "projected"
+    - geometry: "plan_bikes"
+      class: "hidden"
+materials:
+- "steel"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "\"BIKE_RACK\""
+  parameter_pset: "OPO_Parameters"

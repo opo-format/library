@@ -1,0 +1,308 @@
+id: plumbing-expansion-vessel
+name: Expansion vessel
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-32
+description: 'Expansion vessel of a heating or water system for a technical room, in two kinds: a small wall-mounted vessel on a bracket on the wall face, and a larger floor-standing vessel on a base ring. The vessel is a steel shell with domed ends and one connection stub at the bottom, with a port carrying the connection outside diameter. The plan shows the round footprint, the bracket or base ring and a service clearance in front. Nominal volume is a data field only. All sizes and clearances are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify.'
+tags:
+- plumbing
+- heating
+- expansion vessel
+- technical room
+template: IfcTank
+sheet:
+  scope: 'Wall-mounted and floor-standing expansion vessel: domed shell, bracket or base ring, bottom connection with a port, service clearance in the plan.'
+  not_in_scope:
+  - sizing of the vessel and the pre-charge pressure (maker and design data)
+  - safety valve, isolating valve and pipes (separate objects)
+  - 'maker catalogue sizes (to_verify: none cited)'
+  - drinking water pressure vessels and storage tanks (the tank objects)
+  ifc: IfcTank · EXPANSION
+  based_on: — · IFC.
+  inputs: Point at the wall face; the vessel axis stands in front of it.
+  parameters: '`kind` wall_mounted | floor_standing · `diameter`, `height` (0 = typical) · `mount_height` · `pipe_size` · `clearance_front` · `volume` (data).'
+  rules: Domed ends fit the height (error) · connection fits the vessel (error) · reaches the storey height (warning).
+  sizes: Typical sizes by kind, to_verify against maker data.
+  lod: 'Plan: circle (low), plus bracket and clearance (medium), plus base ring and connection (high) · model: envelope, shell, connection.'
+parameters:
+  kind:
+    type: choice
+    default: wall_mounted
+    label: Kind
+    group: Type
+    options:
+    - wall_mounted
+    - floor_standing
+    option_labels: {wall_mounted: Wall-mounted vessel, floor_standing: Floor-standing vessel on a base ring}
+    description: A wall-mounted vessel hangs on a bracket on the wall face with its underside at `mount_height`; a floor-standing vessel stands on a base ring with its back near the wall.
+  diameter:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Diameter of the vessel
+    group: Size
+    limits: {min: 0, max: 2}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Overall height of the vessel (without the base ring)
+    group: Size
+    limits: {min: 0, max: 3}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  mount_height:
+    type: length
+    default: {value: 0.6, status: to_verify, note: Illustrative value; the height follows the installation instructions.}
+    label: Underside above floor
+    group: Placement
+    limits: {min: 0, max: 3}
+    visible: kind = "wall_mounted"
+  pipe_size:
+    type: length
+    default: {value: 0.022, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Connection outside diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.6}
+  clearance_front:
+    type: length
+    default: {value: 0.3, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance, front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only. Project or maker value.
+  volume:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
+    label: Nominal volume (m³)
+    group: Data
+    limits: {min: 0, max: 100}
+    description: Data only, in m³ (0.024 is 24 litres). 0 means not given.
+  symbol_code: {type: text, default: EV, label: Plan symbol code, group: Drawing}
+  vessel_material: {type: material, default: steel, label: Vessel, group: Materials, options: materials}
+  connection_material: {type: material, default: copper, label: Connection, group: Materials, options: materials}
+values:
+  wall_diameter: {value: 0.2, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_height: {value: 0.3, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  floor_diameter: {value: 0.35, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  floor_height: {value: 0.75, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  dome_ratio: {value: 0.2, status: illustrative, note: Height of a domed end as a fraction of the diameter; drawing choice.}
+  bracket_t: {value: 0.015, status: illustrative, note: 'Distance of the vessel axis plate from the wall, the bracket thickness as drawn; drawing size.'}
+  bracket_w: {value: 0.1, status: illustrative, note: Width of the wall bracket as drawn; drawing size.}
+  bracket_h: {value: 0.12, status: illustrative, note: Height of the wall bracket as drawn; drawing size.}
+  skirt_h: {value: 0.1, status: illustrative, note: Height of the base ring of a floor-standing vessel as drawn; drawing size.}
+  skirt_t: {value: 0.01, status: illustrative, note: Wall thickness of the base ring as drawn; drawing size.}
+  skirt_ratio: {value: 0.7, status: illustrative, note: Radius of the base ring as a fraction of the vessel radius; drawing choice.}
+  boss_h: {value: 0.01, status: illustrative, note: Height of the connection boss under the dome as drawn; drawing size.}
+  boss_margin: {value: 0.01, status: illustrative, note: Radius of the connection boss beyond the pipe radius as drawn; drawing size.}
+  back_gap: {value: 0.02, status: illustrative, note: Distance of a floor-standing vessel from the wall face; drawing choice.}
+  stub_length: {value: 0.06, status: illustrative, note: Length of the connection stub as drawn; drawing size.}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_floor: kind = "floor_standing"
+    d: if diameter > 0 then diameter else if is_floor then floor_diameter else wall_diameter
+    h: if height > 0 then height else if is_floor then floor_height else wall_height
+    r: d / 2
+    dh: d * dome_ratio
+    big_r: (r * r + dh * dh) / (2 * dh)
+    mid_dz: big_r - sqrt(big_r * big_r - r * r / 4)
+    pr: pipe_size / 2
+    zb: if is_floor then skirt_h else mount_height
+    boss_r: pr + boss_margin
+    ring_r: r * skirt_ratio
+    boss_mid: (boss_r + r) / 2
+    ring_mid: ring_r - skirt_t / 2
+    zt: zb + h
+    yc: if is_floor then back_gap + r else bracket_t + r
+    port_z: zb - boss_h - stub_length
+    top: zt
+  checks:
+    dome_fits:
+      expr: 2 * dh < h
+      severity: error
+      message: The domed ends are taller than the vessel.
+    bracket_fits:
+      expr: is_floor or bracket_h <= h
+      severity: warning
+      message: The wall bracket is taller than the vessel.
+    stub_fits:
+      expr: boss_r < r
+      severity: error
+      message: The connection is too large for the vessel.
+    fits_storey:
+      expr: top <= level.height and port_z >= 0
+      severity: warning
+      message: The vessel reaches above the storey height or its connection below the floor.
+  rulesets: {}
+recipe:
+  profile:
+    op: region
+    plane: xz
+    args:
+      curve: '{start: [0, zb - boss_h], segments: [{line: {to: [boss_r, zb - boss_h]}}, {line: {to: [boss_r, zb + (big_r - sqrt(big_r * big_r - (boss_r) * (boss_r)))]}}, {arc: {through: [boss_mid, zb + (big_r - sqrt(big_r * big_r - (boss_mid) * (boss_mid)))], to: [r, zb + dh]}}, {line: {to: [r, zt - dh]}}, {arc: {through: [r / 2, zt - mid_dz], to: [0, zt]}}], closed: true}'
+    note: 'Half section of the vessel: a connection boss, the domed bottom, the shell and the domed top, turned about the vertical axis.'
+  turned:
+    op: revolve
+    args: {profile: profile, center: '[0, 0, 0]', axis: '[0, 0, 1]', angle: '360'}
+  shell:
+    op: move
+    args: {geometry: turned, by: '[0, yc, 0]'}
+  skirt_profile:
+    op: region
+    plane: xz
+    when: is_floor
+    args:
+      curve: '{start: [ring_r - skirt_t, 0], segments: [{line: {to: [ring_r, 0]}}, {line: {to: [ring_r, zb + (big_r - sqrt(big_r * big_r - (ring_r) * (ring_r)))]}}, {arc: {through: [ring_mid, zb + (big_r - sqrt(big_r * big_r - (ring_mid) * (ring_mid)))], to: [ring_r - skirt_t, zb + (big_r - sqrt(big_r * big_r - ((ring_r - skirt_t)) * ((ring_r - skirt_t))))]}}], closed: true}'
+    note: 'Half section of the base ring: its top follows the domed bottom of the shell exactly.'
+  skirt_turned:
+    op: revolve
+    when: is_floor
+    args: {profile: skirt_profile, center: '[0, 0, 0]', axis: '[0, 0, 1]', angle: '360'}
+  skirt:
+    op: move
+    when: is_floor
+    args: {geometry: skirt_turned, by: '[0, yc, 0]'}
+  bracket:
+    op: box
+    when: not(is_floor)
+    args: {min: '[-bracket_w / 2, 0, zb + h / 2 - bracket_h / 2]', max: '[bracket_w / 2, bracket_t, zb + h / 2 + bracket_h / 2]'}
+    note: Back plate on the wall face; the shell touches it along its back line.
+  stub:
+    op: cylinder
+    args: {start: '[0, yc, port_z]', end: '[0, yc, zb - boss_h]', radius: pr}
+  envelope:
+    op: box
+    args: {min: '[-r, if is_floor then back_gap else 0, if is_floor then 0 else zb - boss_h]', max: '[r, yc + r, zt]'}
+  plan_shell:
+    op: circle
+    plane: xy
+    args: {center: '[0, yc]', radius: r}
+  plan_bracket:
+    op: rectangle
+    plane: xy
+    when: not(is_floor)
+    args: {min: '[-bracket_w / 2, 0]', max: '[bracket_w / 2, bracket_t]'}
+  plan_skirt:
+    op: circle
+    plane: xy
+    when: is_floor
+    args: {center: '[0, yc]', radius: ring_r}
+  plan_stub:
+    op: circle
+    plane: xy
+    args: {center: '[0, yc]', radius: pr}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: '[-r, yc + r]', max: '[r, yc + r + clearance_front]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, yc + r * 0.5]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: vessel_material
+      part: Vessel
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: shell
+      material: vessel_material
+      part: Vessel
+    - geometry: bracket
+      material: vessel_material
+      part: Bracket
+    - geometry: skirt
+      material: vessel_material
+      part: Base ring
+    - geometry: stub
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: shell
+      material: vessel_material
+      part: Vessel
+    - geometry: bracket
+      material: vessel_material
+      part: Bracket
+    - geometry: skirt
+      material: vessel_material
+      part: Base ring
+    - geometry: stub
+      material: connection_material
+      part: Connection
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_shell, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_shell, class: projected}
+    - {geometry: plan_bracket, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_shell, class: projected}
+    - {geometry: plan_bracket, class: projected}
+    - {geometry: plan_skirt, class: projected}
+    - {geometry: plan_stub, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {wall_mounted: 'on_face: bracket back on the wall face (y = 0), underside of the vessel at mount_height', floor_standing: 'free: stands on its base ring on the floor, back_gap from the wall face'}
+  insertion: {point: '[0, 0, 0]', description: Middle of the vessel on the wall face at floor level; y points away from the wall.}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: connection, system_type: HEATING, flow_direction: SOURCEANDSINK, port_type: PIPE, nominal_size: pipe_size, position: '[0, yc, port_z]', direction: '[0, 0, -1]'}
+handles:
+- {parameter: diameter, view: [plan, model], at: '[r, yc, zt]', axis: x, symmetric: true}
+- {parameter: height, view: [elevation, model], at: '[0, yc, zt]', axis: z}
+materials:
+- steel
+- copper
+ifc: {class: IfcTank, predefinedType: EXPANSION, parameter_pset: OPO_Parameters}

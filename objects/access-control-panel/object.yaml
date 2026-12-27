@@ -1,0 +1,444 @@
+"id": "access-control-panel"
+"name": "Access control panel"
+"version": "0.1.0"
+"status": "draft"
+"priority": "P3"
+"catalogue_id": "M-22"
+"description": "Wall mounted access control device beside a door: a card reader, a keypad or an intercom, as a plate on the wall face at a mounting height, with the face detail drawn on it (a card zone and an indicator light, a grid of twelve keys, or a speaker and a call button). The kind is geometry only; the IFC type is CONTROLPANEL. The accessibility option checks the mounting height against the controls range of the active accessibility rule set. Every size is an illustrative design value, not a maker or norm value, and is to_verify. Not done: the door, lock and cabling (separate objects), recessed or pedestal mounting, the electronics behind the plate, and the position beside the door (the application places the panel at the door's latch side)."
+"tags":
+- "security"
+- "access control"
+- "card reader"
+- "intercom"
+"template": "IfcUnitaryControlElement"
+"sheet":
+  "scope": "Card reader, keypad or intercom plate on a wall beside a door, at a mounting height."
+  "not_in_scope":
+  - "door and lock hardware"
+  - "cabling and controller"
+  - "recessed and pedestal mounting"
+  - "position beside the door"
+  "ifc": "IfcUnitaryControlElement · CONTROLPANEL"
+  "based_on": "— · No norm or maker value entered; the sizes are illustrative drawing choices (decision 0017). Mounting height ranges come only from the active accessibility rule set."
+  "inputs": "Host wall (face)."
+  "parameters": "`kind` card_reader | keypad | intercom · `width`, `height`, `depth` (plate) · `mount_height` (plate centre above the floor) · `clearance_front`."
+  "rules": "Plate above the floor (error) · plate inside the storey height (warning) · controls reach range where the accessibility rule set is on (warning)."
+  "sizes": "—"
+  "lod": "Plan: plate outline and code · model: plate, then face detail."
+"parameters":
+  "kind":
+    "type": "choice"
+    "default": "card_reader"
+    "label": "Device kind"
+    "group": "Type"
+    "options":
+    - "card_reader"
+    - "keypad"
+    - "intercom"
+    "option_labels":
+      "card_reader": "Card reader"
+      "keypad": "Keypad"
+      "intercom": "Intercom"
+    "description": "Sets the face detail drawn on the plate. The IFC type is CONTROLPANEL for all three."
+  "width":
+    "type": "length"
+    "default":
+      "value": 0.09
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Plate width"
+    "group": "Size"
+    "limits":
+      "min": 0.04
+      "max": 0.3
+    "description": "Width of the plate."
+  "height":
+    "type": "length"
+    "default":
+      "value": 0.12
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Plate height"
+    "group": "Size"
+    "limits":
+      "min": 0.04
+      "max": 0.5
+    "description": "Height of the plate."
+  "depth":
+    "type": "length"
+    "default":
+      "value": 0.02
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Plate depth"
+    "group": "Size"
+    "limits":
+      "min": 0.005
+      "max": 0.1
+    "description": "How far the plate stands proud of the wall face."
+  "mount_height":
+    "type": "length"
+    "default":
+      "value": 1.2
+      "status": "to_verify"
+      "note": "Illustrative value 1.2 m, to verify: no norm value entered; the active accessibility rule set gives the range."
+    "label": "Plate centre above the floor"
+    "group": "Placement"
+    "limits":
+      "min": 0.3
+      "max": 2.5
+    "description": "Measured to the middle of the plate."
+  "clearance_front":
+    "type": "length"
+    "default": 0
+    "label": "Clearance in front"
+    "group": "Clearance"
+    "limits":
+      "min": 0
+      "max": 3
+    "description": "Project value; none by default. Drawn as a dashed zone in the plan when above 0."
+  "cable_size":
+    "type": "length"
+    "default":
+      "value": 0.008
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Cable outside diameter"
+    "group": "Connections"
+    "limits":
+      "min": 0.003
+      "max": 0.03
+    "description": "Cable entering the back of the plate."
+  "symbol_code":
+    "type": "text"
+    "default": "AC"
+    "label": "Plan symbol code"
+    "group": "Drawing"
+  "body_material":
+    "type": "material"
+    "default": "plastic"
+    "label": "Plate"
+    "group": "Materials"
+    "options": "materials"
+  "detail_material":
+    "type": "material"
+    "default": "stainless_steel"
+    "label": "Face detail"
+    "group": "Materials"
+    "options": "materials"
+"slots": {}
+"values":
+  "key_size":
+    "value": 0.014
+    "status": "illustrative"
+    "note": "Side of one key of the keypad. Illustrative drawn size, no maker table or norm value entered."
+  "key_pitch":
+    "value": 0.02
+    "status": "illustrative"
+    "note": "Distance between key centres of the keypad. Illustrative drawn size, no maker table or norm value entered."
+  "key_proud":
+    "value": 0.003
+    "status": "illustrative"
+    "note": "How far a key, the card zone or the speaker stands proud of the plate. Illustrative drawn size, no maker table or norm value entered."
+  "card_radius":
+    "value": 0.02
+    "status": "illustrative"
+    "note": "Radius of the card zone disc. Illustrative drawn size, no maker table or norm value entered."
+  "led_w":
+    "value": 0.02
+    "status": "illustrative"
+    "note": "Width of the indicator light. Illustrative drawn size, no maker table or norm value entered."
+  "led_h":
+    "value": 0.004
+    "status": "illustrative"
+    "note": "Height of the indicator light. Illustrative drawn size, no maker table or norm value entered."
+  "speaker_radius":
+    "value": 0.025
+    "status": "illustrative"
+    "note": "Radius of the speaker disc of the intercom. Illustrative drawn size, no maker table or norm value entered."
+  "button_size":
+    "value": 0.016
+    "status": "illustrative"
+    "note": "Side of the call button of the intercom. Illustrative drawn size, no maker table or norm value entered."
+  "edge_gap":
+    "value": 0.012
+    "status": "illustrative"
+    "note": "Gap between the plate edge and the face detail. Illustrative drawn size, no maker table or norm value entered."
+  "code_text_height":
+    "value": 0.0025
+    "status": "illustrative"
+    "note": "Height of the symbol code text in the plan. Illustrative drawn size, no maker table or norm value entered."
+  "label_gap":
+    "value": 0.04
+    "status": "illustrative"
+    "note": "Gap between the symbol and the plan text next to it. Illustrative drawn size, no maker table or norm value entered."
+"rules":
+  "derived":
+    "fy":
+      "expr": "host.face_front"
+      "note": "Front face of the host wall: the back of the plate sits on it."
+    "fz": "fy + depth"
+    "top_z": "mount_height + height / 2"
+    "bot_z": "mount_height - height / 2"
+    "key_pos":
+      "expr": "for i in 0..11 return [(i - 3 * floor(i / 3) - 1) * key_pitch, mount_height + (1.5 - floor(i / 3)) * key_pitch - 0.01]"
+      "note": "Centres of the twelve keys: three columns, four rows, a little below the middle."
+    "card_z": "mount_height - height / 2 + edge_gap + card_radius + 0.01"
+    "led_z": "mount_height + height / 2 - edge_gap - led_h"
+    "spk_z": "mount_height + height / 2 - edge_gap - speaker_radius"
+    "btn_z": "mount_height - height / 2 + edge_gap + button_size / 2"
+  "checks":
+    "detail_fits":
+      "expr": "width > 2 * edge_gap + (if kind = \"keypad\" then 3 * key_pitch else (if kind = \"card_reader\" then 2 * card_radius else 2 * speaker_radius)) and height > 2 * edge_gap + (if kind = \"keypad\" then 4 * key_pitch else (if kind = \"card_reader\" then 2 * card_radius + led_h + edge_gap else 2 * speaker_radius + button_size + edge_gap))"
+      "severity": "error"
+      "message": "The face detail does not fit on the plate: make the plate larger."
+    "above_floor":
+      "expr": "bot_z > 0"
+      "severity": "error"
+      "message": "The plate reaches the floor; raise the mounting height."
+    "fits_storey":
+      "expr": "top_z < level.height"
+      "severity": "warning"
+      "message": "The plate is above the storey height."
+    "reach_range":
+      "expr": "rules.accessibility = null or rules.accessibility.controls_min = null or (mount_height >= rules.accessibility.controls_min and mount_height <= rules.accessibility.controls_max)"
+      "severity": "warning"
+      "message": "The device is outside the reach range of the active accessibility rule set."
+  "rulesets":
+    "accessibility":
+      "default": null
+      "note": "No accessibility requirement by default. Layers activate one, e.g. layers/ruleset-iso-21542.ifcx (controls 800-1100 mm, to_verify) or layers/ruleset-us-ada.ifcx. The plate centre is the measured height (to_verify)."
+"recipe":
+  "plate":
+    "op": "box"
+    "args":
+      "min": "[-width / 2, fy, bot_z]"
+      "max": "[width / 2, fz, top_z]"
+  "card":
+    "op": "cylinder"
+    "when": "kind = \"card_reader\""
+    "args":
+      "start": "[0, fz, card_z]"
+      "end": "[0, fz + key_proud, card_z]"
+      "radius": "card_radius"
+  "led":
+    "op": "box"
+    "when": "kind = \"card_reader\""
+    "args":
+      "min": "[-led_w / 2, fz, led_z]"
+      "max": "[led_w / 2, fz + key_proud, led_z + led_h]"
+  "keys":
+    "op": "for_each"
+    "when": "kind = \"keypad\""
+    "args":
+      "items": "key_pos"
+      "as": "k"
+      "do": "box([k[1] - key_size / 2, fz, k[2] - key_size / 2], [k[1] + key_size / 2, fz + key_proud, k[2] + key_size / 2])"
+  "speaker":
+    "op": "cylinder"
+    "when": "kind = \"intercom\""
+    "args":
+      "start": "[0, fz, spk_z]"
+      "end": "[0, fz + key_proud, spk_z]"
+      "radius": "speaker_radius"
+  "button":
+    "op": "box"
+    "when": "kind = \"intercom\""
+    "args":
+      "min": "[-button_size / 2, fz, btn_z - button_size / 2]"
+      "max": "[button_size / 2, fz + key_proud, btn_z + button_size / 2]"
+  "plan_body":
+    "op": "rectangle"
+    "plane": "xy"
+    "args":
+      "min": "[-width / 2, fy]"
+      "max": "[width / 2, fz]"
+  "plan_clearance":
+    "op": "rectangle"
+    "plane": "xy"
+    "when": "clearance_front > 0"
+    "args":
+      "min": "[-width / 2, fz]"
+      "max": "[width / 2, fz + clearance_front]"
+  "plan_code":
+    "op": "text"
+    "plane": "xy"
+    "when": "symbol_code != \"\""
+    "args":
+      "at": "[(0) + (0), (fz + label_gap) + (0.17)]"
+      "value": "symbol_code"
+      "height": "code_text_height"
+"representations":
+  "model.low":
+    "context": "model"
+    "lod": "low"
+    "scale":
+      "min_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "plate"
+      "material": "body_material"
+      "part": "Plate"
+  "model.medium":
+    "context": "model"
+    "lod": "medium"
+    "scale":
+      "min_scale": 50
+      "max_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "plate"
+      "material": "body_material"
+      "part": "Plate"
+    - "geometry": "card"
+      "material": "detail_material"
+      "part": "Detail"
+    - "geometry": "led"
+      "material": "detail_material"
+      "part": "Detail"
+    - "geometry": "keys"
+      "material": "detail_material"
+      "part": "Detail"
+    - "geometry": "speaker"
+      "material": "detail_material"
+      "part": "Detail"
+    - "geometry": "button"
+      "material": "detail_material"
+      "part": "Detail"
+  "model.high":
+    "context": "model"
+    "lod": "high"
+    "scale":
+      "max_scale": 50
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "plate"
+      "material": "body_material"
+      "part": "Plate"
+    - "geometry": "card"
+      "material": "detail_material"
+      "part": "Detail"
+    - "geometry": "led"
+      "material": "detail_material"
+      "part": "Detail"
+    - "geometry": "keys"
+      "material": "detail_material"
+      "part": "Detail"
+    - "geometry": "speaker"
+      "material": "detail_material"
+      "part": "Detail"
+    - "geometry": "button"
+      "material": "detail_material"
+      "part": "Detail"
+  "plan.low":
+    "context": "plan"
+    "lod": "low"
+    "scale":
+      "min_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_body"
+      "class": "projected"
+  "plan.medium":
+    "context": "plan"
+    "lod": "medium"
+    "scale":
+      "min_scale": 50
+      "max_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_body"
+      "class": "projected"
+    - "geometry": "plan_clearance"
+      "class": "annotation"
+      "role": "clearance"
+    - "geometry": "plan_code"
+      "class": "annotation"
+  "plan.high":
+    "context": "plan"
+    "lod": "high"
+    "scale":
+      "max_scale": 50
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_body"
+      "class": "projected"
+    - "geometry": "plan_clearance"
+      "class": "annotation"
+      "role": "clearance"
+    - "geometry": "plan_code"
+      "class": "annotation"
+  "elevation":
+    "context": "elevation"
+    "lod": "all"
+    "source": "derived"
+    "ifc":
+      "context": "Profile"
+      "targetView": "ELEVATION_VIEW"
+    "derive":
+      "from": "model.{lod}"
+      "method": "project"
+  "section":
+    "context": "section"
+    "lod": "all"
+    "source": "derived"
+    "ifc":
+      "context": "Profile"
+      "targetView": "SECTION_VIEW"
+    "derive":
+      "from": "model.{lod}"
+      "method": "cut"
+"host":
+  "is_host": false
+  "hosts":
+  - "IfcWall"
+  "inputs":
+    "face_front":
+      "type": "length"
+      "from": "face_front"
+      "default": 0.0575
+  "mounting":
+    "wall": "on_face: back of the plate on the host wall face, plate centre at mount_height"
+  "insertion":
+    "point": "[0, 0, 0]"
+    "description": "Middle of the plate on the wall face, at floor level; y points away from the wall."
+"handles":
+- "parameter": "mount_height"
+  "view":
+  - "elevation"
+  - "model"
+  "at": "[0, 0, mount_height]"
+  "axis": "z"
+"ports":
+- "name": "signal"
+  "system_type": "SECURITY"
+  "flow_direction": "SINK"
+  "port_type": "CABLE"
+  "nominal_size": "cable_size"
+  "position": "[0, fy, mount_height]"
+  "direction": "[0, -1, 0]"
+"materials":
+- "plastic"
+- "stainless_steel"
+"ifc":
+  "class": "IfcUnitaryControlElement"
+  "predefinedType": "CONTROLPANEL"
+  "parameter_pset": "OPO_Parameters"

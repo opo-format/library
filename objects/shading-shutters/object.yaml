@@ -37,6 +37,7 @@ parameters:
       hinged: "Hinged wing shutters (one or two leaves)"
       folding: "Folding (concertina) shutters"
       sliding: "Sliding panel shutters on a top track"
+    description: "Chooses hinged wing leaves, folding (concertina) leaves or sliding panels on a top track. It decides which operation, track and parking settings apply."
   infill:
     type: "choice"
     default: "louvred"
@@ -50,6 +51,7 @@ parameters:
       solid: "Solid panel"
       louvred: "Louvred (fixed slats)"
       perforated: "Perforated (round holes)"
+    description: "What fills each leaf inside its frame. The slat settings apply only to louvred leaves and the hole settings only to perforated leaves."
   width:
     type: "length"
     default: {value: 1.2, status: to_verify, note: "Illustrative default, to verify."}
@@ -76,6 +78,7 @@ parameters:
     limits:
       min: -1
       max: 10
+    description: "Height of the bottom edge of the opening above the base of the host wall, in metres. The shutter set starts lower than this by the overlap on the wall."
   lap:
     type: "length"
     default: {value: 0.05, status: to_verify, note: "Illustrative default, to verify."}
@@ -120,6 +123,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.15
+    description: "Thickness of each leaf, measured away from the wall face, in metres. The gap to the wall face is added on top of it."
   frame_width:
     type: "length"
     default: {value: 0.07, status: to_verify, note: "Illustrative default, to verify."}
@@ -148,6 +152,7 @@ parameters:
     limits:
       min: 0
       max: 1
+    description: "How far the sliding panels have travelled from closed (0) to fully parked beside the opening (1), as a fraction of the travel. Used for sliding shutters only."
   panel_overlap:
     type: "length"
     default: {value: 0.05, status: to_verify, note: "Illustrative default, to verify."}
@@ -157,6 +162,7 @@ parameters:
     limits:
       min: 0
       max: 0.3
+    description: "How far neighbouring sliding panels overlap each other along the wall, in metres."
   lane_gap:
     type: "length"
     default: {value: 0.01, status: to_verify, note: "Illustrative default, to verify."}
@@ -166,6 +172,7 @@ parameters:
     limits:
       min: 0
       max: 0.1
+    description: "Clear gap between neighbouring lanes of sliding panels, measured away from the wall, in metres."
   track_height:
     type: "length"
     default: {value: 0.04, status: to_verify, note: "Illustrative default, to verify."}
@@ -175,6 +182,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.2
+    description: "Height of the top track, measured upwards from the top edge of the shutter set, in metres."
   parking_space:
     type: "length"
     default: {value: 0.8, status: to_verify, note: "A project value, not a norm; illustrative default, to verify."}
@@ -204,6 +212,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.15
+    description: "Vertical spacing between the centres of neighbouring louvre slats, in metres. The number of slats is the inner height of the leaf divided by this, rounded down."
   slat_tilt:
     type: "angle"
     default: {value: 35, status: to_verify, note: "Illustrative default, to verify."}
@@ -213,6 +222,7 @@ parameters:
     limits:
       min: 0
       max: 60
+    description: "Angle of each louvre slat from level, in degrees. 0 is a flat, horizontal slat."
   hole_pitch:
     type: "length"
     default: {value: 0.1, status: to_verify, note: "Illustrative default, to verify."}
@@ -222,6 +232,7 @@ parameters:
     limits:
       min: 0.03
       max: 0.5
+    description: "Centre-to-centre spacing of the round holes, in both directions, in metres. It sets how many rows and columns fit in the leaf."
   hole_diameter:
     type: "length"
     default: {value: 0.04, status: to_verify, note: "Illustrative default, to verify."}
@@ -238,12 +249,14 @@ parameters:
     label: "Leaves"
     group: "Materials"
     options: "materials"
+    description: "Material of the leaves: frames and infill."
   hardware_material:
     type: "material"
     default: "steel"
     label: "Hinges and track"
     group: "Materials"
     options: "materials"
+    description: "Material of the hinges and, for sliding shutters, the top track."
 values:
   hinge_inset: {value: 0.15, status: illustrative, note: "Distance from the top and bottom of the leaf to the first and last hinge; illustrative position, no maker table entered."}
   hinge_pin_radius: {value: 0.012, status: illustrative, note: "Radius of a hinge pin as drawn, also the distance of its centre from the front face of the stile; illustrative size, not a maker value."}
@@ -279,8 +292,12 @@ rules:
       expr: "if is_sliding then [] else flatten(for c in leaf_defs return for z in hinge_zs return {x: (if c.x0 = c.hx then c.hx + fw / 2 else c.hx - fw / 2), y: leaf_front + hinge_pin_radius, z: z, hx: c.hx, ang: c.ang, mx: c.mx, my: c.my})"
       note: "Hinge pin centres in the closed position, three to a leaf: on the hinge-side stile, touching its front face (pin radius 0.012). With hx, ang, mx and my of the leaf, so each pin turns and moves with its leaf."
     slat_n: "max(1, floor((leaf_height - 2 * fw) / slat_pitch))"
-    slat_zs: "for k in 0..(slat_n - 1) return z0 + fw + (k + 0.5) * (leaf_height - 2 * fw) / slat_n"
     slat_chord: "leaf_thickness * slat_chord_share / cos(slat_tilt)"
+    slat_reach:
+      expr: "slat_chord / 2 * abs(sin(slat_tilt)) + slat_half_thickness * abs(cos(slat_tilt))"
+      note: "How far a tilted louvre slat reaches above and below its centre line."
+    slat_inset: "max((leaf_height - 2 * fw) / slat_n / 2, slat_reach)"
+    slat_zs: "for k in 0..(slat_n - 1) return if slat_n = 1 then z0 + leaf_height / 2 else z0 + fw + slat_inset + k * (leaf_height - 2 * fw - 2 * slat_inset) / (slat_n - 1)"
     hole_cols: "max(1, floor((leaf_width - 2 * fw) / hole_pitch))"
     hole_rows: "max(1, floor((leaf_height - 2 * fw) / hole_pitch))"
     hole_xs: "for i in 0..(hole_cols - 1) return (i + 0.5) * (leaf_width - 2 * fw) / hole_cols"

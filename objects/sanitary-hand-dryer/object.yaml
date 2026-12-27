@@ -1,0 +1,281 @@
+id: sanitary-hand-dryer
+name: Hand dryer
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: F-32
+description: 'Electric hand dryer for a washroom, in two kinds: a standard casing on the wall with a downward nozzle and a sensor window, and a taller hands-in casing with a slot open at the front and an air blade inside. The casing sits with its back on the wall face at a height above the floor and has a cable entry port at the back. The plan shows the casing, the slot or nozzle and a clearance in front. Electrical power is a data field only. All sizes and clearances are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify.'
+tags:
+- sanitary
+- hand dryer
+- washroom
+- electrical
+template: IfcElectricAppliance
+sheet:
+  scope: 'Standard and hands-in hand dryer on the wall: casing, nozzle, sensor window, hands slot with an air blade, cable entry port, clearance in front in the plan.'
+  not_in_scope:
+  - the electrical circuit and the cable behind the wall (separate objects)
+  - paper towel and soap dispensers (the bathroom accessories object)
+  - 'accessibility mounting heights of a country (to_verify: none cited)'
+  - 'maker catalogue sizes (to_verify: none cited)'
+  ifc: IfcElectricAppliance · HANDDRYER
+  based_on: — · IFC.
+  inputs: Point on the wall face; the back of the casing on the wall face.
+  parameters: '`kind` standard | hands_in · `width`, `depth`, `height` (0 = typical) · `mount_height` (0 = typical) · `clearance_front` · `power` (data).'
+  rules: Hands slot fits the casing (error) · sensor window fits, storey height (warning).
+  sizes: Typical sizes by kind, to_verify against maker data.
+  lod: 'Plan: outline (low), plus slot and clearance (medium), plus nozzle (high) · model: envelope, casing and nozzle, cable entry.'
+parameters:
+  kind:
+    type: choice
+    default: standard
+    label: Kind
+    group: Type
+    options:
+    - standard
+    - hands_in
+    option_labels: {standard: Hand dryer with a downward nozzle, hands_in: Hands-in dryer (slot with blades)}
+    description: A standard dryer is a casing on the wall with a nozzle below it. A hands-in dryer is a taller casing with a slot open at the front, where the hands are held between the air blades.
+  width:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Casing width
+    group: Size
+    limits: {min: 0, max: 1}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  depth:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Casing depth (wall to front)
+    group: Size
+    limits: {min: 0, max: 1}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Casing height
+    group: Size
+    limits: {min: 0, max: 1.5}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  mount_height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical height of the kind, entered under values and to be verified.'}
+    label: Underside of the casing above the floor
+    group: Placement
+    limits: {min: 0, max: 2.5}
+    description: 0 = typical for the kind.
+  clearance_front:
+    type: length
+    default: {value: 0.6, status: to_verify, note: 'Clearance depends on the maker''s installation instructions and the project''s accessibility rules; this default is illustrative, to verify.'}
+    label: Clearance, front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only. Project or maker value.
+  power:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
+    label: Electrical power (W)
+    group: Data
+    limits: {min: 0, max: 10000}
+    description: Data only, in W. 0 means not given.
+  symbol_code: {type: text, default: HD, label: Plan symbol code, group: Drawing}
+  casing_material: {type: material, default: sheet_metal, label: Casing, group: Materials, options: materials}
+  nozzle_material: {type: material, default: stainless_steel, label: Nozzle and blades, group: Materials, options: materials}
+values:
+  std_width: {value: 0.25, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  std_depth: {value: 0.2, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  std_height: {value: 0.26, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  std_mount: {value: 1.0, status: to_verify, note: 'Typical height of the underside above the floor, not from a norm or a maker; the project sets it, to verify.'}
+  hands_width: {value: 0.3, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  hands_depth: {value: 0.2, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  hands_height: {value: 0.65, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  hands_mount: {value: 0.9, status: to_verify, note: 'Typical height of the underside above the floor, not from a norm or a maker; the project sets it, to verify.'}
+  nozzle_r: {value: 0.03, status: illustrative, note: Radius of the nozzle as drawn; drawing size.}
+  nozzle_len: {value: 0.04, status: illustrative, note: Length of the nozzle below the casing as drawn; drawing size.}
+  sensor_w: {value: 0.04, status: illustrative, note: Width of the sensor window on the front as drawn; drawing size.}
+  sensor_t: {value: 0.005, status: illustrative, note: Projection of the sensor window as drawn; drawing size.}
+  slot_w: {value: 0.2, status: illustrative, note: Width of the hands slot as drawn; drawing size.}
+  slot_back: {value: 0.06, status: illustrative, note: Depth of the casing kept behind the hands slot as drawn; drawing size.}
+  slot_from: {value: 0.12, status: illustrative, note: Height of the hands slot above the underside of the casing as drawn; drawing size.}
+  slot_h: {value: 0.3, status: illustrative, note: Height of the hands slot as drawn; drawing size.}
+  blade_t: {value: 0.006, status: illustrative, note: Thickness of an air blade as drawn; drawing size.}
+  cable_size: {value: 0.02, status: illustrative, note: Outside diameter of the cable entry as drawn; drawing size.}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_hands: kind = "hands_in"
+    w: if width > 0 then width else if is_hands then hands_width else std_width
+    d: if depth > 0 then depth else if is_hands then hands_depth else std_depth
+    h: if height > 0 then height else if is_hands then hands_height else std_height
+    bottom: if mount_height > 0 then mount_height else if is_hands then hands_mount else std_mount
+    top: bottom + h
+    slot_z0: bottom + slot_from
+    slot_z1: bottom + slot_from + slot_h
+    port_at: '[0, -0.05, bottom + h / 2]'
+  checks:
+    slot_fits:
+      expr: not(is_hands) or (slot_w < w and slot_back < d and slot_z1 < top)
+      severity: error
+      message: The hands slot does not fit in the casing.
+    sensor_fits:
+      expr: sensor_w <= w
+      severity: warning
+      message: The sensor window is wider than the casing.
+    fits_storey:
+      expr: top <= level.height
+      severity: warning
+      message: The dryer reaches above the storey height.
+  rulesets: {}
+recipe:
+  casing_box:
+    op: box
+    args: {min: '[-w / 2, 0, bottom]', max: '[w / 2, d, top]'}
+  slot_box:
+    op: box
+    when: is_hands
+    args: {min: '[-slot_w / 2, slot_back, slot_z0]', max: '[slot_w / 2, d + 0.01, slot_z1]'}
+  casing:
+    op: difference
+    args: {a: '[casing_box]', b: '[slot_box]'}
+  nozzle:
+    op: cylinder
+    when: not(is_hands)
+    args: {start: '[0, d * 0.6, bottom]', end: '[0, d * 0.6, bottom - nozzle_len]', radius: nozzle_r}
+  blade_a:
+    op: box
+    when: is_hands
+    args: {min: '[-slot_w / 2, slot_back, slot_z0 + slot_h * 0.3]', max: '[slot_w / 2, slot_back + blade_t, slot_z0 + slot_h * 0.7]'}
+  sensor:
+    op: box
+    when: not(is_hands)
+    args: {min: '[-sensor_w / 2, d, bottom + h * 0.6]', max: '[sensor_w / 2, d + sensor_t, bottom + h * 0.6 + sensor_w]'}
+  fittings:
+    op: union
+    args: {items: '[nozzle, blade_a, sensor]'}
+  cable:
+    op: cylinder
+    args: {start: '[0, 0, bottom + h / 2]', end: '[0, -0.05, bottom + h / 2]', radius: cable_size / 2}
+  envelope:
+    op: box
+    args: {min: '[-w / 2, 0, if is_hands then bottom else bottom - nozzle_len]', max: '[w / 2, d + (if is_hands then 0 else sensor_t), top]'}
+  plan_casing:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, 0]', max: '[w / 2, d]'}
+  plan_slot:
+    op: rectangle
+    plane: xy
+    when: is_hands
+    args: {min: '[-slot_w / 2, slot_back]', max: '[slot_w / 2, d]'}
+  plan_nozzle:
+    op: circle
+    plane: xy
+    when: not(is_hands)
+    args: {center: '[0, d * 0.6]', radius: nozzle_r}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2 - 0.15, d]', max: '[w / 2 + 0.15, d + clearance_front]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, d * 0.25]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: casing_material
+      part: Casing
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: casing
+      material: casing_material
+      part: Casing
+    - geometry: fittings
+      material: nozzle_material
+      part: Nozzle
+    - geometry: cable
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: casing
+      material: casing_material
+      part: Casing
+    - geometry: fittings
+      material: nozzle_material
+      part: Nozzle
+    - geometry: cable
+      material: casing_material
+      part: Cable entry
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_casing, class: projected}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_casing, class: projected}
+    - {geometry: plan_slot, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_casing, class: projected}
+    - {geometry: plan_slot, class: projected}
+    - {geometry: plan_nozzle, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {wall_hung: 'on_face: back of the casing on the wall face (y = 0), underside at mount_height'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the back edge on the wall face, floor level; y points away from the wall.'}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: power, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: cable_size, position: port_at, direction: '[0, -1, 0]'}
+handles:
+- {parameter: width, view: [plan, model], at: '[w / 2, d / 2, top]', axis: x, symmetric: true}
+- {parameter: mount_height, view: [elevation, model], at: '[0, d / 2, bottom]', axis: z}
+materials:
+- sheet_metal
+- stainless_steel
+ifc: {class: IfcElectricAppliance, predefinedType: HANDDRYER, parameter_pset: OPO_Parameters}

@@ -82,6 +82,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.2
+    description: "Thickness of the car walls and ceiling, in metres. It is added outside the clear width, depth and height of the car."
   door_width:
     type: "length"
     default: {value: 0.9, status: to_verify, note: "Illustrative value, to verify against EN 81-70."}
@@ -99,6 +100,7 @@ parameters:
     limits:
       min: 1.9
       max: 2.6
+    description: "Height of the door opening, in metres, from the car floor (and from each landing floor for the landing doors) up to the underside of the door head."
   door_type:
     type: "choice"
     default: "centre_opening"
@@ -110,6 +112,7 @@ parameters:
     option_labels:
       side_opening: "Side opening"
       centre_opening: "Centre opening"
+    description: "How the door leaves open: side opening has one leaf that slides to one side; centre opening has two leaves that part in the middle."
   door_position:
     type: "choice"
     default: "centred"
@@ -121,6 +124,7 @@ parameters:
     option_labels:
       centred: "Centred"
       side: "To one side (+x)"
+    description: "Where the door opening sits across the front of the car: centred, or set towards the +x side with the wall width given below."
   side_margin:
     type: "length"
     default: {value: 0.05, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
@@ -130,6 +134,7 @@ parameters:
     limits:
       min: 0
       max: 0.5
+    description: "Width of car wall, in metres, left between the door opening and the inner face of the +x side wall. Used only when the door is at one side."
   entrances:
     type: "choice"
     default: "front"
@@ -150,6 +155,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.15
+    description: "Thickness of each door leaf, in metres. The car doors and the landing doors use the same thickness."
   door_gap:
     type: "length"
     default: {value: 0.03, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
@@ -158,6 +164,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.2
+    description: "Distance, in metres, from the outer face of the car front wall to the back of the landing door."
   frame_width:
     type: "length"
     default: {value: 0.1, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
@@ -166,6 +173,7 @@ parameters:
     limits:
       min: 0.03
       max: 0.3
+    description: "Width of each landing door frame member, in metres: the two sides beside the opening and the head above it."
   shaft_mode:
     type: "choice"
     default: "derived"
@@ -177,6 +185,7 @@ parameters:
     option_labels:
       derived: "From the car and the clearances"
       entered: "Entered"
+    description: "Whether the shaft size is worked out from the car size and the clearances, or typed in as a width and depth."
   shaft_clear_side:
     type: "length"
     default: {value: 0.15, status: to_verify, note: "Illustrative value, to verify against ISO 4190-1."}
@@ -186,6 +195,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.6
+    description: "Clear space, in metres, between each side of the car and the shaft side wall. It is added on both sides of the car clear width."
   shaft_clear_front:
     type: "length"
     default: {value: 0.1, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
@@ -204,6 +214,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.8
+    description: "Clear space, in metres, between the back of the car clear depth and the back wall of the shaft. Used for a lift with a front entrance only."
   shaft_width_in:
     type: "length"
     default: {value: 1.6, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
@@ -213,6 +224,7 @@ parameters:
     limits:
       min: 0.8
       max: 5.0
+    description: "Clear width of the shaft space, in metres, measured across between the inner faces of the side walls."
   shaft_depth_in:
     type: "length"
     default: {value: 1.9, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
@@ -222,6 +234,7 @@ parameters:
     limits:
       min: 0.8
       max: 5.0
+    description: "Clear depth of the shaft space, in metres, measured front to back between the inner faces of the front and back walls."
   shaft_walls:
     type: "boolean"
     default: false
@@ -237,6 +250,7 @@ parameters:
     limits:
       min: 0.1
       max: 0.6
+    description: "Thickness of each shaft wall, in metres. The walls are drawn outside the shaft space."
   pit_depth:
     type: "length"
     default: {value: 1.2, status: to_verify, note: "Illustrative value, to verify: it depends on the speed class (ISO 4190-1)."}
@@ -245,6 +259,7 @@ parameters:
     limits:
       min: 0.3
       max: 3.0
+    description: "Depth of the pit floor below the floor of the lowest level, in metres."
   headroom:
     type: "length"
     default: {value: 3.6, status: to_verify, note: "Illustrative value, to verify: it depends on the speed class (ISO 4190-1)."}
@@ -271,6 +286,7 @@ parameters:
     limits:
       min: 2
       max: 30
+    description: "Number of levels the lift serves, counted from the lowest. They are spaced by the level spacing above."
   clearance_front:
     type: "length"
     default: {value: 1.5, status: to_verify, note: "Illustrative value, to verify; the size comes from the accessibility rule set when one is active."}
@@ -309,18 +325,21 @@ parameters:
     default: "LIFT"
     label: "Plan symbol code"
     group: "Drawing"
+    description: "Short text printed at the middle of the car in the plan symbol. Leave it empty for no text."
   car_material:
     type: "material"
     default: "stainless_steel"
     label: "Car"
     group: "Materials"
     options: "materials"
+    description: "Material of the car: its floor, walls and ceiling."
   door_material:
     type: "material"
     default: "stainless_steel"
     label: "Doors"
     group: "Materials"
     options: "materials"
+    description: "Material of the car doors and the landing doors."
   shaft_wall_material:
     type: "material"
     default: "reinforced_concrete"
@@ -328,12 +347,14 @@ parameters:
     group: "Materials"
     options: "materials"
     visible: "shaft_walls = true"
+    description: "Material of the shaft walls. Used only when the shaft walls are drawn."
   frame_material:
     type: "material"
     default: "steel"
     label: "Landing door frames"
     group: "Materials"
     options: "materials"
+    description: "Material of the landing door frames."
 values:
   type_1_car_width: {value: 1.0, status: to_verify, note: "Least car width of an EN 81-70 type 1 lift as entered from the sheet. Check against EN 81-70."}
   type_1_car_depth: {value: 1.25, status: to_verify, note: "Least car depth of an EN 81-70 type 1 lift as entered from the sheet. Check against EN 81-70."}
@@ -364,6 +385,9 @@ rules:
     through: "entrances = \"front_rear\""
     shaft_w: "if shaft_mode = \"derived\" then car_width + 2 * shaft_clear_side else shaft_width_in"
     door_clear: "door_gap + car_wall"
+    frame_ov:
+      expr: "min(frame_overlap, door_gap)"
+      note: "How far the landing door frame reaches past the door leaf: the chosen overlap, but never into the car wall, so no more than the gap between car and landing door."
     shaft_y0: "-(door_clear + panel_thickness + shaft_clear_front)"
     shaft_back: "if through then shaft_clear_front + door_clear + panel_thickness else shaft_clear_back"
     shaft_d: "if shaft_mode = \"derived\" then car_depth + (door_clear + panel_thickness + shaft_clear_front) + shaft_back else shaft_depth_in"
@@ -515,14 +539,14 @@ recipe:
     args:
       items: "for j in 1..stops return (j - 1) * level_height"
       as: "z"
-      do: "union(box([dx0 - frame_width, -door_clear - panel_thickness - frame_overlap, z], [dx0, -door_clear + frame_overlap, z + door_height + frame_width]), box([dx1, -door_clear - panel_thickness - frame_overlap, z], [dx1 + frame_width, -door_clear + frame_overlap, z + door_height + frame_width]), box([dx0, -door_clear - panel_thickness - frame_overlap, z + door_height], [dx1, -door_clear + frame_overlap, z + door_height + frame_width]))"
+      do: "union(box([dx0 - frame_width, -door_clear - panel_thickness - frame_ov, z], [dx0, -door_clear + frame_ov, z + door_height + frame_width]), box([dx1, -door_clear - panel_thickness - frame_ov, z], [dx1 + frame_width, -door_clear + frame_ov, z + door_height + frame_width]), box([dx0, -door_clear - panel_thickness - frame_ov, z + door_height], [dx1, -door_clear + frame_ov, z + door_height + frame_width]))"
   landing_frames_rear:
     op: "for_each"
     when: "through"
     args:
       items: "for j in 1..stops return (j - 1) * level_height"
       as: "z"
-      do: "union(box([dx0 - frame_width, car_depth + door_clear - frame_overlap, z], [dx0, car_depth + door_clear + panel_thickness + frame_overlap, z + door_height + frame_width]), box([dx1, car_depth + door_clear - frame_overlap, z], [dx1 + frame_width, car_depth + door_clear + panel_thickness + frame_overlap, z + door_height + frame_width]), box([dx0, car_depth + door_clear - frame_overlap, z + door_height], [dx1, car_depth + door_clear + panel_thickness + frame_overlap, z + door_height + frame_width]))"
+      do: "union(box([dx0 - frame_width, car_depth + door_clear - frame_ov, z], [dx0, car_depth + door_clear + panel_thickness + frame_ov, z + door_height + frame_width]), box([dx1, car_depth + door_clear - frame_ov, z], [dx1 + frame_width, car_depth + door_clear + panel_thickness + frame_ov, z + door_height + frame_width]), box([dx0, car_depth + door_clear - frame_ov, z + door_height], [dx1, car_depth + door_clear + panel_thickness + frame_ov, z + door_height + frame_width]))"
   shaft_wall_front:
     op: "difference"
     when: "shaft_walls = true"
@@ -632,28 +656,28 @@ recipe:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[dx0 - frame_width, -door_clear - panel_thickness - frame_overlap]"
-      max: "[dx0, -door_clear + frame_overlap]"
+      min: "[dx0 - frame_width, -door_clear - panel_thickness - frame_ov]"
+      max: "[dx0, -door_clear + frame_ov]"
   plan_frame_right:
     op: "rectangle"
     plane: "xy"
     args:
-      min: "[dx1, -door_clear - panel_thickness - frame_overlap]"
-      max: "[dx1 + frame_width, -door_clear + frame_overlap]"
+      min: "[dx1, -door_clear - panel_thickness - frame_ov]"
+      max: "[dx1 + frame_width, -door_clear + frame_ov]"
   plan_frame_left_rear:
     op: "rectangle"
     plane: "xy"
     when: "through"
     args:
-      min: "[dx0 - frame_width, car_depth + door_clear - frame_overlap]"
-      max: "[dx0, car_depth + door_clear + panel_thickness + frame_overlap]"
+      min: "[dx0 - frame_width, car_depth + door_clear - frame_ov]"
+      max: "[dx0, car_depth + door_clear + panel_thickness + frame_ov]"
   plan_frame_right_rear:
     op: "rectangle"
     plane: "xy"
     when: "through"
     args:
-      min: "[dx1, car_depth + door_clear - frame_overlap]"
-      max: "[dx1 + frame_width, car_depth + door_clear + panel_thickness + frame_overlap]"
+      min: "[dx1, car_depth + door_clear - frame_ov]"
+      max: "[dx1 + frame_width, car_depth + door_clear + panel_thickness + frame_ov]"
   plan_clearance:
     op: "rectangle"
     plane: "xy"
