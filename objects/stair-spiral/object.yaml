@@ -745,17 +745,25 @@ recipe:
     op: "text"
     plane: "xy"
     args:
-      at: "[(r_walk + r_out) / 2 * cos(sa - turn_sign * ta / 2), (r_walk + r_out) / 2 * sin(sa - turn_sign * ta / 2)]"
+      at: "[(r_in + r_walk) / 2 * cos(sa + turn_sign * ta / 2), (r_in + r_walk) / 2 * sin(sa + turn_sign * ta / 2)]"
       value: "arrow_label"
       height: "0.0025"
   step_numbers:
     op: "for_each"
     plane: "xy"
     args:
+      items: "flatten(for j in 1..treads return if j - round(360 / ta) < 1 then [j] else [])"
+      as: "j"
+      do: "text([(r_walk + r_out) / 2 * cos(sa + turn_sign * (j - 0.5) * ta), (r_walk + r_out) / 2 * sin(sa + turn_sign * (j - 0.5) * ta)], j, 0.002)"
+    note: "Tread numbers of the plan of the stair's own floor, counted up the stair. The plan is cut about 1.2 m up, so the lower turn is what is seen: a step that lies one turn over a lower step has no number, so a stair of more than one turn prints each number once."
+  step_numbers_above:
+    op: "for_each"
+    plane: "xy"
+    args:
       items: "flatten(for j in 1..treads return if j + round(360 / ta) > treads then [j] else [])"
       as: "j"
       do: "text([(r_walk + r_out) / 2 * cos(sa + turn_sign * (j - 0.5) * ta), (r_walk + r_out) / 2 * sin(sa + turn_sign * (j - 0.5) * ta)], j, 0.002)"
-    note: "Tread numbers, counted up the stair. A step that a later step of the next turn lies over has no number, so a stair of more than one turn prints each number once."
+    note: "Tread numbers of the plan of the floor the stair arrives at: seen from above, the upper turn hides the lower one, so a step with another step one turn over it has no number."
 representations:
   model.low:
     context: "model"
@@ -933,7 +941,7 @@ representations:
         role: "walking_line"
       - geometry: "label_down"
         class: "annotation"
-      - geometry: "step_numbers"
+      - geometry: "step_numbers_above"
         class: "annotation"
         role: "step_numbers"
   plan_above.high:
@@ -959,7 +967,7 @@ representations:
         role: "walking_line"
       - geometry: "label_down"
         class: "annotation"
-      - geometry: "step_numbers"
+      - geometry: "step_numbers_above"
         class: "annotation"
         role: "step_numbers"
   plan.low:
