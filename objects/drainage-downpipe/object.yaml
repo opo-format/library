@@ -54,6 +54,7 @@ parameters:
     label: Object type (user-defined)
     group: IFC
     visible: predefined_type = "USERDEFINED"
+    description: "Free-text kind of pipe recorded in the IFC data. It is used only when the predefined type is user-defined, and does not change the geometry."
   section:
     type: choice
     default: round
@@ -65,6 +66,7 @@ parameters:
     option_labels:
       round: Round
       square: Square
+    description: "Cross-section of the downpipe: round or square. The width setting is the diameter for round and the side for square."
   width:
     type: length
     default:
@@ -76,6 +78,7 @@ parameters:
     limits:
       min: 0.03
       max: 0.4
+    description: "Outside diameter of a round downpipe, or the outside side of a square one, in metres."
   wall_thickness:
     type: length
     default:
@@ -87,6 +90,7 @@ parameters:
     limits:
       min: 0.0005
       max: 0.02
+    description: "Thickness of the pipe wall, in metres, taken inwards from the outside size. It is the wall of the pipe itself, not of any host wall."
   material:
     type: material
     default:
@@ -96,11 +100,13 @@ parameters:
     label: Material
     group: Materials
     options: materials
+    description: "Material of the downpipe wall."
   load_bearing:
     type: boolean
     default: false
     label: Load bearing
     group: Data
+    description: "Data only: records whether the downpipe is load bearing. It does not change the geometry."
   Pset_PipeConnectionFlanged:
     type: property_set
     default: {}
