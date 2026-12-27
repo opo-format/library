@@ -1,0 +1,315 @@
+id: plumbing-hot-water-cylinder
+name: Hot water cylinder
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-17
+description: 'Upright hot water storage cylinder for a cupboard or a plant room: an insulated body standing on the floor (the steel vessel inside the jacket is drawn only as a dashed circle in the plan), with pipe stubs and ports for the cold feed, the hot outlet on the top, an optional circulation return, the relief discharge and the drain, and for an indirect cylinder the heating coil flow and return. The side stubs leave in one direction in plan. Capacity and heater power are data fields only. All sizes, jacket thicknesses and connection heights are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify.'
+tags: [plumbing, hot water, cylinder, storage, domestic hot water]
+template: IfcTank
+sheet:
+  scope: 'Upright hot water cylinder, direct or indirect: insulated body, pipe stubs with ports, service clearance in the plan, vessel circle inside the jacket.'
+  not_in_scope: ['the steel vessel and its jacket as separate solids in 3D (the engine cannot yet cut a round hole out of a round solid exactly; the body is one solid and the vessel is only a circle in the plan)', 'sizing, heat-up time, heat loss rating and stored volume (capacity is data only)', 'expansion vessel, valves, pumps, immersion heater and controls (separate objects)', 'unvented safety discharge pipework and tundish (the pipework is routed by MEP tools)', 'wall-hung and horizontal cylinders, thermal stores and heat pump cylinders (later kinds)', 'maker catalogue sizes and clearances (to_verify: none cited)']
+  ifc: IfcTank · STORAGE
+  based_on: — · IFC.
+  inputs: 'Point on the floor of a cupboard or plant room, the middle of the cylinder.'
+  parameters: '`kind` direct | indirect · `diameter` (outer, with jacket), `height` · `jacket_thickness` · `circulation` · `connection_angle` · `pipe_size`, `relief_size`, `drain_size` · `clearance_front`, `clearance_side` · `capacity`, `heater_power` (data).'
+  rules: Connection heights are apart (warning) · jacket leaves room for the vessel circle (error) · reaches the storey height (warning).
+  sizes: Typical size, to_verify against maker data.
+  lod: 'Plan: outline (low), plus clearance zone (medium), plus vessel and connection circle (high) · model: insulated body (low and medium), plus pipe stubs (high).'
+parameters:
+  kind:
+    type: choice
+    default: indirect
+    label: Kind
+    group: Type
+    options: [direct, indirect]
+    option_labels: {direct: Direct (heated by an immersion heater), indirect: Indirect (heated by a coil from the boiler)}
+    description: An indirect cylinder has a heating coil with a flow and a return connection; a direct cylinder has none.
+  diameter:
+    type: length
+    default: {value: 0.55, status: to_verify, note: 'Illustrative outer diameter, not from a maker or a norm; replace with the maker''s size.'}
+    label: Outer diameter
+    group: Size
+    limits: {min: 0.3, max: 1.5}
+    description: Diameter over the insulation jacket.
+  height:
+    type: length
+    default: {value: 1.5, status: to_verify, note: 'Illustrative height, not from a maker or a norm; replace with the maker''s size.'}
+    label: Height
+    group: Size
+    limits: {min: 0.6, max: 3}
+    description: Height over the insulation jacket, from the floor.
+  jacket_thickness:
+    type: length
+    default: {value: 0.05, status: to_verify, note: 'Illustrative thickness of the insulation jacket, not from a maker or a norm.'}
+    label: Insulation jacket thickness
+    group: Size
+    limits: {min: 0.01, max: 0.15}
+  circulation:
+    type: boolean
+    default: false
+    label: Circulation return
+    group: Connection
+    description: 'On: a connection for a hot water circulation return is added on the side.'
+  connection_angle:
+    type: angle
+    default: 90
+    label: Direction of the side connections
+    group: Connection
+    limits: {min: -180, max: 180}
+    description: 'The direction in plan in which the side stubs leave, in degrees from the +x axis (90 = towards the front, +y; -90 = towards the back, the wall).'
+  pipe_size:
+    type: length
+    default: {value: 0.022, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Water and coil connection outside diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.1}
+  relief_size:
+    type: length
+    default: {value: 0.015, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Relief connection outside diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.1}
+  drain_size:
+    type: length
+    default: {value: 0.015, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Drain outside diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.1}
+  clearance_front:
+    type: length
+    default: {value: 0.6, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance, front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only. Project or maker value.
+  clearance_side:
+    type: length
+    default: {value: 0.1, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Service clearance, sides
+    group: Clearance
+    limits: {min: 0, max: 2}
+    description: Plan annotation only. Project or maker value.
+  capacity:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
+    label: Capacity (litres)
+    group: Data
+    description: Data only, stored volume in litres. 0 means not given.
+    limits: {min: 0, max: 5000}
+  heater_power:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
+    label: Heater power (W)
+    group: Data
+    description: Data only, in W. 0 means not given.
+    limits: {min: 0, max: 100000}
+  symbol_code: {type: text, default: HWC, label: Plan symbol code, group: Drawing}
+  jacket_material: {type: material, default: mineral_wool, label: Insulated body, group: Materials, options: materials}
+  connection_material: {type: material, default: copper, label: Connections, group: Materials, options: materials}
+values:
+  stub_length: {value: 0.08, status: illustrative, note: Length of a side connection stub as drawn; drawing size.}
+  hot_stub_length: {value: 0.1, status: illustrative, note: Length of the hot outlet stub on the top as drawn; drawing size.}
+  drain_z: {value: 0.06, status: to_verify, note: 'Height of the drain above the floor; typical layout, check the maker''s data.'}
+  cold_z: {value: 0.2, status: to_verify, note: 'Height of the cold feed above the floor; typical layout, check the maker''s data.'}
+  coil_return_share: {value: 0.3, status: to_verify, note: 'Height of the coil return as a share of the height; typical layout, check the maker''s data.'}
+  coil_flow_share: {value: 0.55, status: to_verify, note: 'Height of the coil flow as a share of the height; typical layout, check the maker''s data.'}
+  circ_share: {value: 0.7, status: to_verify, note: 'Height of the circulation return as a share of the height; typical layout, check the maker''s data.'}
+  relief_share: {value: 0.85, status: to_verify, note: 'Height of the relief connection as a share of the height; typical layout, check the maker''s data.'}
+  min_pitch: {value: 0.05, status: illustrative, note: Smallest vertical distance between two side connections before the pipes touch as drawn; drawing choice.}
+  power_size: {value: 0.02, status: illustrative, note: Nominal size of the power cable port; drawing size.}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_indirect: kind = "indirect"
+    r: diameter / 2
+    rv: r - jacket_thickness
+    h: height
+    jt: jacket_thickness
+    ux: cos(connection_angle)
+    uy: sin(connection_angle)
+    coil_return_z: coil_return_share * h
+    coil_flow_z: coil_flow_share * h
+    circ_z: circ_share * h
+    relief_z: relief_share * h
+    drain_from: '[ux * r, uy * r, drain_z]'
+    drain_to: '[ux * (r + stub_length), uy * (r + stub_length), drain_z]'
+    cold_from: '[ux * r, uy * r, cold_z]'
+    cold_to: '[ux * (r + stub_length), uy * (r + stub_length), cold_z]'
+    coil_return_from: '[ux * r, uy * r, coil_return_z]'
+    coil_return_to: '[ux * (r + stub_length), uy * (r + stub_length), coil_return_z]'
+    coil_flow_from: '[ux * r, uy * r, coil_flow_z]'
+    coil_flow_to: '[ux * (r + stub_length), uy * (r + stub_length), coil_flow_z]'
+    circ_from: '[ux * r, uy * r, circ_z]'
+    circ_to: '[ux * (r + stub_length), uy * (r + stub_length), circ_z]'
+    relief_from: '[ux * r, uy * r, relief_z]'
+    relief_to: '[ux * (r + stub_length), uy * (r + stub_length), relief_z]'
+    hot_from: '[0, 0, h]'
+    hot_to: '[0, 0, h + hot_stub_length]'
+    side_dir: '[ux, uy, 0]'
+    pitch_ok: 'drain_z + min_pitch <= cold_z and (cold_z + min_pitch <= coil_return_z or not(is_indirect)) and ((coil_return_z + min_pitch <= coil_flow_z) or not(is_indirect)) and (not(circulation) or relief_z - circ_z >= min_pitch) and relief_z + pipe_size / 2 < h'
+  checks:
+    jacket_fits:
+      expr: 'rv > 0.1 and h > 2 * jt + 0.3'
+      severity: error
+      message: The insulation jacket leaves no room for the vessel.
+    pitch:
+      expr: pitch_ok
+      severity: warning
+      message: Two connections on the side are closer than 0.05 m or the relief is too near the top; check the connection heights.
+    fits_storey:
+      expr: 'h + hot_stub_length <= level.height'
+      severity: warning
+      message: The cylinder or its hot outlet reaches above the storey height.
+  rulesets: {}
+recipe:
+  body:
+    op: cylinder
+    args: {start: '[0, 0, 0]', end: '[0, 0, h]', radius: r}
+  drain_stub:
+    op: cylinder
+    args: {start: drain_from, end: drain_to, radius: drain_size / 2}
+  cold_stub:
+    op: cylinder
+    args: {start: cold_from, end: cold_to, radius: pipe_size / 2}
+  coil_return_stub:
+    op: cylinder
+    when: is_indirect
+    args: {start: coil_return_from, end: coil_return_to, radius: pipe_size / 2}
+  coil_flow_stub:
+    op: cylinder
+    when: is_indirect
+    args: {start: coil_flow_from, end: coil_flow_to, radius: pipe_size / 2}
+  circ_stub:
+    op: cylinder
+    when: circulation
+    args: {start: circ_from, end: circ_to, radius: pipe_size / 2}
+  relief_stub:
+    op: cylinder
+    args: {start: relief_from, end: relief_to, radius: relief_size / 2}
+  hot_stub:
+    op: cylinder
+    args: {start: hot_from, end: hot_to, radius: pipe_size / 2}
+  plan_body:
+    op: circle
+    plane: xy
+    args: {center: '[0, 0]', radius: r}
+  plan_vessel:
+    op: circle
+    plane: xy
+    args: {center: '[0, 0]', radius: rv}
+  plan_hot:
+    op: circle
+    plane: xy
+    args: {center: '[0, 0]', radius: pipe_size / 2}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: '[-r - clearance_side, r]', max: '[r + clearance_side, r + clearance_front]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, -r * 0.4]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body, material: jacket_material, part: Body}
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body, material: jacket_material, part: Insulated body}
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body, material: jacket_material, part: Insulated body}
+    - {geometry: drain_stub, material: connection_material, part: Connections}
+    - {geometry: cold_stub, material: connection_material, part: Connections}
+    - {geometry: coil_return_stub, material: connection_material, part: Connections}
+    - {geometry: coil_flow_stub, material: connection_material, part: Connections}
+    - {geometry: circ_stub, material: connection_material, part: Connections}
+    - {geometry: relief_stub, material: connection_material, part: Connections}
+    - {geometry: hot_stub, material: connection_material, part: Connections}
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_clearance, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_vessel, class: hidden}
+    - {geometry: plan_hot, class: overhead}
+    - {geometry: plan_clearance, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {floor: 'free: stands on the floor; the side connections point in the direction set by connection_angle'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the cylinder in plan, at floor level; y points away from the wall (the front).'}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: cold_feed, system_type: DOMESTICCOLDWATER, flow_direction: SINK, port_type: PIPE, nominal_size: pipe_size, position: cold_to, direction: side_dir}
+- {name: hot_outlet, system_type: DOMESTICHOTWATER, flow_direction: SOURCE, port_type: PIPE, nominal_size: pipe_size, position: hot_to, direction: '[0, 0, 1]'}
+- {name: circulation_return, system_type: DOMESTICHOTWATER, flow_direction: SINK, port_type: PIPE, nominal_size: pipe_size, position: circ_to, direction: side_dir, when: circulation}
+- {name: coil_flow, system_type: HEATING, flow_direction: SINK, port_type: PIPE, nominal_size: pipe_size, position: coil_flow_to, direction: side_dir, when: is_indirect}
+- {name: coil_return, system_type: HEATING, flow_direction: SOURCE, port_type: PIPE, nominal_size: pipe_size, position: coil_return_to, direction: side_dir, when: is_indirect}
+- {name: relief, system_type: DRAINAGE, flow_direction: SOURCE, port_type: PIPE, nominal_size: relief_size, position: relief_to, direction: side_dir}
+- {name: drain, system_type: DRAINAGE, flow_direction: SOURCE, port_type: PIPE, nominal_size: drain_size, position: drain_to, direction: side_dir}
+- {name: power, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: power_size, position: '[0, 0, h * 0.75]', direction: '[0, 0, 1]', when: not(is_indirect)}
+handles:
+- parameter: diameter
+  view: [plan, model]
+  at: '[r, 0, h]'
+  axis: x
+  symmetric: true
+- parameter: height
+  view: [elevation, model]
+  at: '[0, 0, h]'
+  axis: z
+materials: [mineral_wool, copper]
+ifc: {class: IfcTank, predefinedType: STORAGE, parameter_pset: OPO_Parameters}
