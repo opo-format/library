@@ -46,6 +46,7 @@ parameters:
     label: Insulation jacket thickness
     group: Size
     limits: {min: 0.01, max: 0.15}
+    description: 'Thickness of the insulation jacket round the vessel, in metres. The overall diameter and height are measured over the jacket.'
   circulation:
     type: boolean
     default: false
@@ -65,18 +66,21 @@ parameters:
     label: Water and coil connection outside diameter
     group: Connection
     limits: {min: 0.008, max: 0.1}
+    description: 'Outside diameter, in metres, of the cold feed, the hot outlet, the circulation return and the heating coil connections.'
   relief_size:
     type: length
     default: {value: 0.015, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
     label: Relief connection outside diameter
     group: Connection
     limits: {min: 0.008, max: 0.1}
+    description: 'Outside diameter, in metres, of the relief connection (the discharge from the safety valve).'
   drain_size:
     type: length
     default: {value: 0.015, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
     label: Drain outside diameter
     group: Connection
     limits: {min: 0.008, max: 0.1}
+    description: 'Outside diameter, in metres, of the drain connection at the bottom of the cylinder.'
   clearance_front:
     type: length
     default: {value: 0.6, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
@@ -105,9 +109,12 @@ parameters:
     group: Data
     description: Data only, in W. 0 means not given.
     limits: {min: 0, max: 100000}
-  symbol_code: {type: text, default: HWC, label: Plan symbol code, group: Drawing}
-  jacket_material: {type: material, default: mineral_wool, label: Insulated body, group: Materials, options: materials}
-  connection_material: {type: material, default: copper, label: Connections, group: Materials, options: materials}
+  symbol_code: {type: text, default: HWC, label: Plan symbol code, group: Drawing,
+    description: Text written in the plan symbol of the cylinder. Leave empty for no text.}
+  jacket_material: {type: material, default: mineral_wool, label: Insulated body, group: Materials, options: materials,
+    description: Material of the insulated body of the cylinder.}
+  connection_material: {type: material, default: copper, label: Connections, group: Materials, options: materials,
+    description: Material of the pipe connections.}
 values:
   stub_length: {value: 0.08, status: illustrative, note: Length of a side connection stub as drawn; drawing size.}
   hot_stub_length: {value: 0.1, status: illustrative, note: Length of the hot outlet stub on the top as drawn; drawing size.}
