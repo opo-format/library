@@ -279,8 +279,12 @@ rules:
       expr: "if is_sliding then [] else flatten(for c in leaf_defs return for z in hinge_zs return {x: (if c.x0 = c.hx then c.hx + fw / 2 else c.hx - fw / 2), y: leaf_front + hinge_pin_radius, z: z, hx: c.hx, ang: c.ang, mx: c.mx, my: c.my})"
       note: "Hinge pin centres in the closed position, three to a leaf: on the hinge-side stile, touching its front face (pin radius 0.012). With hx, ang, mx and my of the leaf, so each pin turns and moves with its leaf."
     slat_n: "max(1, floor((leaf_height - 2 * fw) / slat_pitch))"
-    slat_zs: "for k in 0..(slat_n - 1) return z0 + fw + (k + 0.5) * (leaf_height - 2 * fw) / slat_n"
     slat_chord: "leaf_thickness * slat_chord_share / cos(slat_tilt)"
+    slat_reach:
+      expr: "slat_chord / 2 * abs(sin(slat_tilt)) + slat_half_thickness * abs(cos(slat_tilt))"
+      note: "How far a tilted louvre slat reaches above and below its centre line."
+    slat_inset: "max((leaf_height - 2 * fw) / slat_n / 2, slat_reach)"
+    slat_zs: "for k in 0..(slat_n - 1) return if slat_n = 1 then z0 + leaf_height / 2 else z0 + fw + slat_inset + k * (leaf_height - 2 * fw - 2 * slat_inset) / (slat_n - 1)"
     hole_cols: "max(1, floor((leaf_width - 2 * fw) / hole_pitch))"
     hole_rows: "max(1, floor((leaf_height - 2 * fw) / hole_pitch))"
     hole_xs: "for i in 0..(hole_cols - 1) return (i + 0.5) * (leaf_width - 2 * fw) / hole_cols"

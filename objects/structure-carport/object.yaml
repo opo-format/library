@@ -1,0 +1,379 @@
+id: structure-carport
+name: "Carport"
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: K-12
+description: "Carport for one or more parking bays: a mono-pitch roof panel on rafters between a front and a back beam, carried by posts along the front and the back, or attached to a wall face with no back posts and the rafters resting on the wall. The number of bays, bay width, length, clear height at the front and the fall of the roof towards the front are options, with the rafters spread evenly at a largest spacing. The roof panel is sheet metal by default. The plan draws the roof outline, beams and rafters (on their centre lines) as solid lines, the bay lines dashed and the posts as filled squares. All sizes are illustrative design values, not norm or maker values; none is cited, so every size is to_verify. Structural design, drainage of the roof, doors and gates, and the parking bay markings on the ground are not in scope."
+tags:
+- structure
+- carport
+- parking
+- roof
+template: IfcElementAssembly
+sheet:
+  scope: "Carport: bays side by side, posts, beams, evenly spread rafters, mono-pitch roof panel; free-standing or attached to a wall face."
+  not_in_scope:
+  - "structural design, wind and snow loads and foundations (foundation objects, the engineer)"
+  - "roof drainage (gutter and downpipe objects)"
+  - "gates, doors, storage rooms and walls on the sides"
+  - "parking bay markings and the dimensions of bays in the national rules (the parking bay object; to_verify: none cited)"
+  - "maker catalogue sizes (to_verify: none cited)"
+  ifc: "IfcElementAssembly · USERDEFINED CARPORT"
+  based_on: "— · IFC · generic geometry (illustrative)."
+  inputs: "Point in the middle of the width on the back edge, at ground level; rotation. Attached: on the wall face (y points away from the wall)."
+  parameters: "`bays`, `bay_width`, `length`, `clear_height`, `fall` · `placement` free | attached · `post_size`, `rafter_spacing`, `rafter_width`, `beam_width`, `beam_depth` · `roof_thickness` · materials."
+  rules: "Beams fit the length (error) · posts fit the beams (error) · bay wide enough for the posts (error)."
+  sizes: "Illustrative: bay 3.0 m wide, 5.5 m long, 2.4 m clear at the front, fall 5 degrees; to_verify."
+  lod: "Plan: roof outline and posts as filled squares (low), plus beams and bay lines (medium), plus rafters as lines (high) · model: envelope (low), parts (medium and high)."
+parameters:
+  bays:
+    type: integer
+    default: 1
+    label: "Bays"
+    group: Size
+    limits: {min: 1, max: 6}
+    description: "Number of parking bays side by side along x."
+  bay_width:
+    type: length
+    default: {value: 3.0, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Bay width"
+    group: Size
+    limits: {min: 2, max: 6}
+    description: "Width of one bay, post to post."
+  length:
+    type: length
+    default: {value: 5.5, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
+    label: "Length (back to front)"
+    group: Size
+    limits: {min: 3, max: 12}
+    description: "Along y."
+  clear_height:
+    type: length
+    default: {value: 2.4, status: illustrative, note: "Design choice; clear heights of carports depend on the project and the rules of the country (to_verify: none cited)."}
+    label: "Clear height at the front"
+    group: Size
+    limits: {min: 1.8, max: 4}
+    description: "Underside of the front beam above the ground."
+  fall:
+    type: angle
+    default: 5
+    label: "Fall of the roof towards the front"
+    group: Size
+    limits: {min: 0, max: 25}
+    description: "Angle of the roof, in degrees: high at the back, low at the front. 0 for flat."
+  placement:
+    type: choice
+    default: free
+    label: "Placement"
+    group: Placement
+    options:
+    - free
+    - attached
+    option_labels: {free: "Free-standing (posts on all four sides)", attached: "Attached (back on a wall face, no back posts)"}
+    description: "Attached: the back edge sits on the face of the wall and the rafters rest on the wall; free: posts and a beam at the back too."
+  post_size:
+    type: length
+    default: {value: 0.12, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Post section (square)"
+    group: Frame
+    limits: {min: 0.06, max: 0.4}
+  rafter_spacing:
+    type: length
+    default: {value: 0.8, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Rafter spacing (largest)"
+    group: Frame
+    limits: {min: 0.3, max: 2}
+    description: "The rafters are spread evenly with a spacing of at most this."
+  rafter_width:
+    type: length
+    default: {value: 0.08, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Rafter width"
+    group: Frame
+    limits: {min: 0.04, max: 0.3}
+  beam_width:
+    type: length
+    default: {value: 0.14, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Beam width (back to front)"
+    group: Frame
+    limits: {min: 0.06, max: 0.4}
+  beam_depth:
+    type: length
+    default: {value: 0.24, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Beam and rafter depth"
+    group: Frame
+    limits: {min: 0.08, max: 0.6}
+  roof_thickness:
+    type: length
+    default: {value: 0.05, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Roof panel thickness"
+    group: Roof
+    limits: {min: 0.01, max: 0.2}
+  symbol_code: {type: text, default: "", label: "Plan symbol code", group: Drawing}
+  frame_material: {type: material, default: steel, label: "Posts, beams and rafters", group: Materials, options: materials}
+  roof_material: {type: material, default: sheet_metal, label: "Roof panel", group: Materials, options: materials}
+values:
+  text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code in the plan; drawing size."}
+rules:
+  derived:
+    width: "bays * bay_width"
+    free: "placement = \"free\""
+    tf: "tan(fall)"
+    zf:
+      expr: "clear_height"
+      note: "Underside of the frame at the front edge."
+    zb:
+      expr: "clear_height + length * tf"
+      note: "Underside of the frame at the back edge."
+    fb:
+      expr: "length - beam_width"
+      note: "Back edge of the front beam."
+    zfb: "clear_height + beam_width * tf"
+    zbb:
+      expr: "clear_height + (length - beam_width) * tf"
+      note: "Underside at the front edge of the back beam."
+    ry0:
+      expr: "if free then beam_width else 0"
+      note: "Where the rafters start at the back."
+    zry0: "if free then zbb else zb"
+    top_f: "zf + beam_depth"
+    top_b: "zb + beam_depth"
+    roof_f: "top_f + roof_thickness"
+    roof_b: "top_b + roof_thickness"
+    n_raf: "max(2, ceiling((width - rafter_width) / rafter_spacing) + 1)"
+    rafter_xs: "for i in 1..n_raf return 0 - (width - rafter_width) / 2 + (i - 1) * (width - rafter_width) / (n_raf - 1)"
+    post_xs: "for j in 1..(bays + 1) return 0 - (width - post_size) / 2 + (j - 1) * (width - post_size) / bays"
+  checks:
+    beam_fits:
+      expr: "2 * beam_width < length"
+      severity: error
+      message: "The beams are wider than the carport is long."
+    post_fits:
+      expr: "post_size <= beam_width"
+      severity: error
+      message: "The posts are wider than the beams."
+    post_pitch:
+      expr: "bay_width > post_size + 0.5"
+      severity: error
+      message: "The bay is too narrow for the posts."
+  rulesets: {}
+recipe:
+  front_prof:
+    op: polygon
+    plane: yz
+    args: {points: "[[fb, zfb], [length, zf], [length, top_f], [fb, zfb + beam_depth]]"}
+  front_beam:
+    op: extrude
+    plane: yz
+    args: {profile: "front_prof", from: "0 - width / 2", to: "width / 2"}
+  back_prof:
+    op: polygon
+    plane: yz
+    when: "free"
+    args: {points: "[[0, zb], [beam_width, zbb], [beam_width, zbb + beam_depth], [0, top_b]]"}
+  back_beam:
+    op: extrude
+    plane: yz
+    when: "free"
+    args: {profile: "back_prof", from: "0 - width / 2", to: "width / 2"}
+  rafter_prof:
+    op: polygon
+    plane: yz
+    args: {points: "[[ry0, zry0], [fb, zfb], [fb, zfb + beam_depth], [ry0, zry0 + beam_depth]]"}
+  rafter_all:
+    op: for_each
+    plane: yz
+    args: {items: "rafter_xs", as: "x", do: "extrude(rafter_prof, x - rafter_width / 2, x + rafter_width / 2)"}
+  roof_prof:
+    op: polygon
+    plane: yz
+    args: {points: "[[0, top_b], [length, top_f], [length, roof_f], [0, roof_b]]"}
+  roof:
+    op: extrude
+    plane: yz
+    args: {profile: "roof_prof", from: "0 - width / 2", to: "width / 2"}
+  front_post_prof:
+    op: polygon
+    plane: yz
+    args: {points: "[[length - post_size, 0], [length, 0], [length, zf], [length - post_size, zf + post_size * tf]]"}
+  front_posts:
+    op: for_each
+    plane: yz
+    args: {items: "post_xs", as: "x", do: "extrude(front_post_prof, x - post_size / 2, x + post_size / 2)"}
+  back_post_prof:
+    op: polygon
+    plane: yz
+    when: "free"
+    args: {points: "[[0, 0], [post_size, 0], [post_size, zb - post_size * tf], [0, zb]]"}
+  back_posts:
+    op: for_each
+    plane: yz
+    when: "free"
+    args: {items: "post_xs", as: "x", do: "extrude(back_post_prof, x - post_size / 2, x + post_size / 2)"}
+  envelope:
+    op: box
+    args: {min: "[-width / 2, 0, 0]", max: "[width / 2, length, roof_b]"}
+  plan_roof:
+    op: rectangle
+    plane: xy
+    args: {min: "[-width / 2, 0]", max: "[width / 2, length]"}
+  plan_front_beam:
+    op: rectangle
+    plane: xy
+    args: {min: "[-width / 2, fb]", max: "[width / 2, length]"}
+  plan_back_beam:
+    op: rectangle
+    plane: xy
+    when: "free"
+    args: {min: "[-width / 2, 0]", max: "[width / 2, beam_width]"}
+  plan_rafters:
+    op: for_each
+    plane: xy
+    args: {items: "rafter_xs", as: "x", do: "line([x, ry0], [x, fb])"}
+  plan_front_posts:
+    op: for_each
+    plane: xy
+    args: {items: "post_xs", as: "x", do: "rectangle([x - post_size / 2, length - post_size], [x + post_size / 2, length])"}
+  plan_back_posts:
+    op: for_each
+    plane: xy
+    when: "free"
+    args: {items: "post_xs", as: "x", do: "rectangle([x - post_size / 2, 0], [x + post_size / 2, post_size])"}
+  plan_bays:
+    op: for_each
+    plane: xy
+    when: "bays > 1"
+    args: {items: "for j in 2..bays return 0 - width / 2 + (j - 1) * bay_width", as: "x", do: "line([x, 0], [x, length])"}
+  plan_code:
+    op: text
+    plane: xy
+    when: "symbol_code != \"\""
+    args: {at: "[0, length / 2]", value: "symbol_code", height: "text_height"}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: frame_material
+      part: "Envelope"
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: front_beam
+      material: frame_material
+      part: "Front beam"
+    - geometry: back_beam
+      material: frame_material
+      part: "Back beam"
+    - geometry: rafter_all
+      material: frame_material
+      part: "Rafters"
+    - geometry: front_posts
+      material: frame_material
+      part: "Posts"
+    - geometry: back_posts
+      material: frame_material
+      part: "Back posts"
+    - geometry: roof
+      material: roof_material
+      part: "Roof panel"
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: front_beam
+      material: frame_material
+      part: "Front beam"
+    - geometry: back_beam
+      material: frame_material
+      part: "Back beam"
+    - geometry: rafter_all
+      material: frame_material
+      part: "Rafters"
+    - geometry: front_posts
+      material: frame_material
+      part: "Posts"
+    - geometry: back_posts
+      material: frame_material
+      part: "Back posts"
+    - geometry: roof
+      material: roof_material
+      part: "Roof panel"
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_roof, class: projected, role: outline}
+    - {geometry: plan_front_posts, class: cut, hatch: frame_material}
+    - {geometry: plan_back_posts, class: cut, hatch: frame_material}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_roof, class: projected, role: outline}
+    - {geometry: plan_front_posts, class: cut, hatch: frame_material}
+    - {geometry: plan_back_posts, class: cut, hatch: frame_material}
+    - {geometry: plan_front_beam, class: projected}
+    - {geometry: plan_back_beam, class: projected}
+    - {geometry: plan_bays, class: overhead}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_roof, class: projected, role: outline}
+    - {geometry: plan_front_posts, class: cut, hatch: frame_material}
+    - {geometry: plan_back_posts, class: cut, hatch: frame_material}
+    - {geometry: plan_front_beam, class: projected}
+    - {geometry: plan_back_beam, class: projected}
+    - {geometry: plan_rafters, class: projected}
+    - {geometry: plan_bays, class: overhead}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  hosts:
+  - IfcWall
+  mounting: {free: 'free: stands on the ground on posts', attached: 'on_face: back edge on the wall face (y = 0), rafters resting on the wall'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the width on the back edge at ground level; attached, on the wall face (y points away from the wall).'}
+  clearance: none
+ports: []
+materials:
+- steel
+- sheet_metal
+ifc:
+  class: IfcElementAssembly
+  predefinedType: "\"USERDEFINED\""
+  objectType: "\"CARPORT\""
+  parameter_pset: OPO_Parameters
