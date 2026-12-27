@@ -265,6 +265,45 @@ parameters:
     label: "Frame round the edge"
     group: "Members"
     description: "Off leaves the jambs, the head and the sill out. Corner posts stay."
+  frame_at_base:
+    type: "choice"
+    default: "centred"
+    label: "Frame at the base"
+    group: "Members"
+    visible: "has_edge_frame"
+    options:
+      - "centred"
+      - "inside"
+    option_labels:
+      centred: "Centred on the base line"
+      inside: "Inside the outline"
+    description: "Where the sill stands against the base line of the wall. Centred: half the sill is below the line (it reaches into the slab or floor the wall stands on). Inside: the outer face of the sill is on the line, so the wall is no lower than its base. The panes in between keep their size; only the panes at the edge lose half a frame width. Off (centred) is how the wall has always been drawn."
+  frame_at_top:
+    type: "choice"
+    default: "centred"
+    label: "Frame at the top"
+    group: "Members"
+    visible: "has_edge_frame"
+    options:
+      - "centred"
+      - "inside"
+    option_labels:
+      centred: "Centred on the top line"
+      inside: "Inside the outline"
+    description: "Where the head stands against the top line of the wall. Inside: the outer face of the head is on the line (or, on a face with a sloping top, on the sloping edge), so the frame does not reach into the ceiling or the roof over it. A door or window under a sloping top keeps the clear distance from the frame's real position."
+  frame_at_ends:
+    type: "choice"
+    default: "centred"
+    label: "Frame at the ends"
+    group: "Members"
+    visible: "has_edge_frame"
+    options:
+      - "centred"
+      - "inside"
+    option_labels:
+      centred: "Centred on the end lines"
+      inside: "Inside the outline"
+    description: "Where the jambs at the two ends stand against the end lines. Centred is right where two walls meet at a corner and share a post on the line; inside keeps the frame within the outline of a wall that stops at a column or a wall."
   edge_profile:
     type: "boolean"
     default: false
@@ -1025,6 +1064,15 @@ rules:
     transom_w: "if has_transoms then tw else 0"
     edge_w_v: "if has_edge_frame then (if edge_profile then ew else mw) else 0"
     edge_w_h: "if has_edge_frame then (if edge_profile then ew else tw) else 0"
+    inset_base:
+      expr: "if frame_at_base = \"inside\" then edge_w_h / 2 else 0"
+      note: "How far the border at the base moves in: half the sill's width, so its outer face is on the line (proposal 0065)."
+    inset_top:
+      expr: "if frame_at_top = \"inside\" then edge_w_h / 2 else 0"
+      note: "How far the border at the top moves in (half the head's width). Also on a sloping top edge of a face."
+    inset_ends:
+      expr: "if frame_at_ends = \"inside\" then edge_w_v / 2 else 0"
+      note: "How far the borders at the two ends move in (half the jamb's width)."
     edge_d_v: "if edge_profile then ed else md"
     edge_d_h: "if edge_profile then ed else td"
     glass_t:
@@ -1199,6 +1247,7 @@ recipe:
       join: "join"
       overrides: "overrides"
       holes: "holes"
+      inset: "if inset_base + inset_top + inset_ends > 0 then {base: inset_base, top: inset_top, start: inset_ends, end: inset_ends, member: max(mw, tw)} else null"
       hole_lines: "if lines_at_holes then {holes: holes, offset_u: if has_mullions then mw / 2 else 0, offset_v: if has_transoms then tw / 2 else 0, snap: 0.1, keep_inside: has_transoms} else null"
       supports: "for d in support_defs return {direction: d.dir, layout: {pattern: [{size: if d.middle then d.spacing else 1000}], distribution: \"max_spacing\"}, ends: (if d.start and d.end then \"both\" else if d.start then \"start\" else if d.end then \"end\" else false), inset: (if d.dir = \"level\" then max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap + d.depth else 0), offset_along: d.along, offset_across: max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap, turn: d.turn}"
       classes:
