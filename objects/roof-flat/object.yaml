@@ -1,6 +1,6 @@
 id: roof-flat
 name: Flat roof (falls, parapet and upstand)
-version: 0.1.0
+version: 0.2.0
 status: draft
 priority: P2
 description: Flat roof over a closed boundary of straight edges, with a fall in one plane to a low edge, an optional parapet round the whole boundary and an optional waterproofing upstand against its inside face. The roof is one solid with a level underside and a top that falls to the low edge; its layers (membrane, insulation, deck, ...) are hatches where it is cut and layer solids for the engine only, never 3D geometry (decision 0031). The first insulation layer takes up the fall, so it is thinnest at the low edge. The parapet and the upstand are separate parts that touch the deck exactly, so the deck, parapet and upstand have no overlap. Holes (roof drains, rooflights) are cut straight down through every layer. Sizes, the fall and the build-up are illustrative defaults, not maker or norm values; none is cited. Pitched roofs are the object roof-pitched, not this one.
@@ -716,7 +716,9 @@ ifc:
   predefinedType: if predefined_type = "USERDEFINED" or predefined_type = "NOTDEFINED" then predefined_type else predefined_type
   objectType: if predefined_type = "USERDEFINED" then object_type else null
   property_sets: all parameters of type property_set, with the values set by `value` formulas
-  properties: {}
+  properties:
+    Pset_RoofCommon.LoadBearing: load_bearing
+    Pset_RoofCommon.IsExternal: is_external
   quantities:
     Qto_RoofBaseQuantities:
       values:
