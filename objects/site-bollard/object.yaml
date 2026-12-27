@@ -1,0 +1,392 @@
+id: "site-bollard"
+name: "Bollard"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "G-10"
+description: "Fixed bollard: a round or square post of the given size and height above the ground, in a row of one or more at a set spacing along x, with an optional marking band of another material and an optional concrete foundation below the ground. The origin is at the ground, on the centre of the row; z = 0 is the ground. Post, band and foundation touch exactly where they meet. Sizes and spacings are illustrative design values, not norm or maker values: vehicle-stopping bollards are tested products and their sizes come from the maker, so every size is to_verify or illustrative."
+tags:
+- "site"
+- "bollard"
+- "post"
+- "barrier"
+template: "IfcFurniture"
+sheet:
+  scope: "Fixed bollard post (round or square), single or in a row, optional marking band and foundation. Simple solids with the parameters that matter for layout. Site-furniture also holds a simple bollard row; this object has the options a bollard needs."
+  not_in_scope:
+  - "impact rating and testing of the bollard (a maker value, not entered)"
+  - "removable, retractable and folding bollards, lighting and chains"
+  - "domed or chamfered tops, bases and sleeves"
+  - "the hole in paving or slab round the post (the paving takes a hole of its own)"
+  ifc: "IfcFurniture · USERDEFINED (`ObjectType` BOLLARD), as site-furniture: IFC 4 and IFC 4.3 have no bollard type for a site post (IfcMooringDevice BOLLARD is for quays)."
+  based_on: "— · IFC. No norm value is entered."
+  inputs: "Point and direction (the row runs along x); the ground is z = 0."
+  parameters: "`shape`, `width`, `height` · `count`, `spacing` · `band`, `band_start`, `band_height` · `foundation`, `foundation_width`, `foundation_depth` · materials."
+  sizes: "Defaults: round 0.15 m, 0.9 m above ground, one post, no band, foundation 0.3 m wide and 0.5 m deep. Illustrative or to_verify."
+  rules: "Band inside the post height, foundation not narrower than the post, posts clear of each other (errors)."
+  open_questions:
+  - "All sizes are illustrative: check against a maker catalogue or the project."
+  lod: "Plan: post outline (low) · plus foundation dashed (medium, high) · 3D: posts (low) · posts, band and foundation (medium, high)."
+parameters:
+  shape:
+    type: "choice"
+    default: "round"
+    label: "Shape"
+    group: "Type"
+    options:
+    - "round"
+    - "square"
+    option_labels:
+      round: "Round post"
+      square: "Square post"
+  width:
+    type: "length"
+    default:
+      value: 0.15
+      status: "to_verify"
+      note: "Diameter (round) or side (square) of the post. Illustrative; check against a maker catalogue."
+    label: "Width (diameter or side)"
+    group: "Size"
+    limits:
+      min: 0.05
+      max: 0.6
+  height:
+    type: "length"
+    default:
+      value: 0.9
+      status: "to_verify"
+      note: "Height of the post above the ground. Illustrative; check against a maker catalogue or the project."
+    label: "Height above ground"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 1.5
+  count:
+    type: "integer"
+    default: 1
+    label: "Number of posts in the row"
+    group: "Row"
+    limits:
+      min: 1
+      max: 50
+    description: "Posts along the local x axis, centred on the insertion point."
+  spacing:
+    type: "length"
+    default:
+      value: 1.5
+      status: "illustrative"
+      note: "Spacing of the posts, centre to centre. A design choice; the project sets it (for example to stop vehicles)."
+    label: "Spacing, centre to centre"
+    group: "Row"
+    visible: "count > 1"
+    limits:
+      min: 0.2
+      max: 10
+  band:
+    type: "boolean"
+    default: false
+    label: "Marking band"
+    group: "Band"
+    description: "A band of another material round the post (for example a reflective band)."
+  band_start:
+    type: "length"
+    default:
+      value: 0.6
+      status: "illustrative"
+      note: "Height of the underside of the band above the ground. Drawing choice."
+    label: "Band start height"
+    group: "Band"
+    visible: "band"
+    limits:
+      min: 0.05
+      max: 1.5
+  band_height:
+    type: "length"
+    default:
+      value: 0.1
+      status: "illustrative"
+      note: "Height of the band. Drawing choice."
+    label: "Band height"
+    group: "Band"
+    visible: "band"
+    limits:
+      min: 0.02
+      max: 0.5
+  foundation:
+    type: "boolean"
+    default: true
+    label: "Foundation"
+    group: "Foundation"
+    description: "A concrete foundation under the post, its top at the ground."
+  foundation_width:
+    type: "length"
+    default:
+      value: 0.3
+      status: "to_verify"
+      note: "Diameter (round post) or side (square post) of the foundation. Illustrative, to_verify."
+    label: "Foundation width"
+    group: "Foundation"
+    visible: "foundation"
+    limits:
+      min: 0.1
+      max: 1.5
+  foundation_depth:
+    type: "length"
+    default:
+      value: 0.5
+      status: "to_verify"
+      note: "Depth of the foundation below the ground. Illustrative, to_verify."
+    label: "Foundation depth"
+    group: "Foundation"
+    visible: "foundation"
+    limits:
+      min: 0.1
+      max: 2
+  material:
+    type: "material"
+    default: "steel"
+    label: "Post material"
+    group: "Materials"
+    options: "materials"
+  band_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Band material"
+    group: "Materials"
+    options: "materials"
+  foundation_material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Foundation material"
+    group: "Materials"
+    options: "materials"
+values: {}
+rules:
+  derived:
+    is_round: "shape = \"round\""
+    xs:
+      expr: "for i in 0..(count - 1) return (i - (count - 1) / 2) * spacing"
+      note: "x of each post."
+    band_top: "band_start + band_height"
+    has_foundation: "foundation"
+    top_z: "height"
+    foot:
+      expr: "if foundation then foundation_width / 2 else width / 2"
+      note: "Half the overall footprint of one post."
+  checks:
+    band_fits:
+      expr: "not(band) or band_top <= height"
+      severity: "error"
+      message: "The band reaches above the top of the post."
+    foundation_holds_post:
+      expr: "not(foundation) or foundation_width >= width"
+      severity: "error"
+      message: "The foundation is narrower than the post."
+    posts_apart:
+      expr: "count = 1 or spacing > max(width, if foundation then foundation_width else 0)"
+      severity: "error"
+      message: "The posts or their foundations overlap: the spacing is not larger than one post."
+recipe:
+  posts:
+    op: "for_each"
+    when: "not(band)"
+    args:
+      items: "xs"
+      as: "x"
+      do: "if is_round then cylinder([x, 0, 0], [x, 0, height], width / 2) else box([x - width / 2, -width / 2, 0], [x + width / 2, width / 2, height])"
+  posts_lower:
+    op: "for_each"
+    when: "band"
+    args:
+      items: "xs"
+      as: "x"
+      do: "if is_round then cylinder([x, 0, 0], [x, 0, band_start], width / 2) else box([x - width / 2, -width / 2, 0], [x + width / 2, width / 2, band_start])"
+  bands:
+    op: "for_each"
+    when: "band"
+    args:
+      items: "xs"
+      as: "x"
+      do: "if is_round then cylinder([x, 0, band_start], [x, 0, band_top], width / 2) else box([x - width / 2, -width / 2, band_start], [x + width / 2, width / 2, band_top])"
+  posts_upper:
+    op: "for_each"
+    when: "band and band_top < height"
+    args:
+      items: "xs"
+      as: "x"
+      do: "if is_round then cylinder([x, 0, band_top], [x, 0, height], width / 2) else box([x - width / 2, -width / 2, band_top], [x + width / 2, width / 2, height])"
+  foundations:
+    op: "for_each"
+    when: "foundation"
+    args:
+      items: "xs"
+      as: "x"
+      do: "if is_round then cylinder([x, 0, -foundation_depth], [x, 0, 0], foundation_width / 2) else box([x - foundation_width / 2, -foundation_width / 2, -foundation_depth], [x + foundation_width / 2, foundation_width / 2, 0])"
+  plan_post_proj:
+    op: "for_each"
+    plane: "xy"
+    when: "view.cut_height >= top_z"
+    args:
+      items: "xs"
+      as: "x"
+      do: "if is_round then circle([x, 0], width / 2) else rectangle([x - width / 2, -width / 2], [x + width / 2, width / 2])"
+  plan_post_cut:
+    op: "for_each"
+    plane: "xy"
+    when: "view.cut_height > 0 and view.cut_height < top_z"
+    args:
+      items: "xs"
+      as: "x"
+      do: "if is_round then circle([x, 0], width / 2) else rectangle([x - width / 2, -width / 2], [x + width / 2, width / 2])"
+  plan_post_over:
+    op: "for_each"
+    plane: "xy"
+    when: "view.cut_height <= 0"
+    args:
+      items: "xs"
+      as: "x"
+      do: "if is_round then circle([x, 0], width / 2) else rectangle([x - width / 2, -width / 2], [x + width / 2, width / 2])"
+  plan_foundations:
+    op: "for_each"
+    plane: "xy"
+    when: "foundation"
+    args:
+      items: "xs"
+      as: "x"
+      do: "if is_round then circle([x, 0], foundation_width / 2) else rectangle([x - foundation_width / 2, -foundation_width / 2], [x + foundation_width / 2, foundation_width / 2])"
+representations:
+  "model.low":
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "posts"
+      material: "material"
+      part: "Post"
+    - geometry: "posts_lower"
+      material: "material"
+      part: "Post"
+    - geometry: "bands"
+      material: "band_material"
+      part: "Band"
+    - geometry: "posts_upper"
+      material: "material"
+      part: "Post upper"
+  "model.medium":
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "posts"
+      material: "material"
+      part: "Post"
+    - geometry: "posts_lower"
+      material: "material"
+      part: "Post"
+    - geometry: "bands"
+      material: "band_material"
+      part: "Band"
+    - geometry: "posts_upper"
+      material: "material"
+      part: "Post upper"
+    - geometry: "foundations"
+      material: "foundation_material"
+      part: "Foundation"
+  "model.high":
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "posts"
+      material: "material"
+      part: "Post"
+    - geometry: "posts_lower"
+      material: "material"
+      part: "Post"
+    - geometry: "bands"
+      material: "band_material"
+      part: "Band"
+    - geometry: "posts_upper"
+      material: "material"
+      part: "Post upper"
+    - geometry: "foundations"
+      material: "foundation_material"
+      part: "Foundation"
+  "plan.low":
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_post_cut"
+      class: "cut"
+    - geometry: "plan_post_proj"
+      class: "projected"
+    - geometry: "plan_post_over"
+      class: "overhead"
+  "plan.medium":
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_post_cut"
+      class: "cut"
+    - geometry: "plan_post_proj"
+      class: "projected"
+    - geometry: "plan_post_over"
+      class: "overhead"
+    - geometry: "plan_foundations"
+      class: "hidden"
+  "plan.high":
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_post_cut"
+      class: "cut"
+    - geometry: "plan_post_proj"
+      class: "projected"
+    - geometry: "plan_post_over"
+      class: "overhead"
+    - geometry: "plan_foundations"
+      class: "hidden"
+materials:
+- "steel"
+- "painted_timber"
+- "reinforced_concrete"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "\"USERDEFINED\""
+  objectType: "\"BOLLARD\""
+  parameter_pset: "OPO_Parameters"
