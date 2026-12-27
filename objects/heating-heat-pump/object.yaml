@@ -62,12 +62,14 @@ parameters:
     group: Size
     limits: {min: 0.2, max: 1.2}
     visible: kind = "outdoor"
+    description: 'Diameter of each round fan grille on the front face of the outdoor unit, in metres. Used only for the outdoor kind.'
   pipe_size:
     type: length
     default: {value: 0.028, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
     label: Heating flow and return outside diameter
     group: Connection
     limits: {min: 0.008, max: 0.2}
+    description: 'Outside diameter, in metres, of the heating flow and return connections.'
   clearance_front:
     type: length
     default: {value: 1.0, status: to_verify, note: 'Service clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
@@ -96,9 +98,12 @@ parameters:
     group: Data
     description: Data only, in W at the maker's rating conditions. 0 means not given.
     limits: {min: 0, max: 2000000}
-  symbol_code: {type: text, default: HP, label: Plan symbol code, group: Drawing}
-  casing_material: {type: material, default: sheet_metal, label: Casing, group: Materials, options: materials}
-  connection_material: {type: material, default: copper, label: Connections, group: Materials, options: materials}
+  symbol_code: {type: text, default: HP, label: Plan symbol code, group: Drawing,
+    description: Text written in the plan symbol of the heat pump. Leave empty for no text.}
+  casing_material: {type: material, default: sheet_metal, label: Casing, group: Materials, options: materials,
+    description: Material of the casing of the unit.}
+  connection_material: {type: material, default: copper, label: Connections, group: Materials, options: materials,
+    description: Material of the heating flow and return connections.}
 values:
   out_width: {value: 1.1, source: hisense-ahz-080hcds1, status: to_verify, note: "Public monobloc 8 kW outdoor unit: 1270 mm wide, 340 mm deep, 815 mm high (Hisense AHZ-080HCDS1, uk.hisense.com, read 27 Dec 2026). Ours is 1.1 x 0.45 x 0.85 m, so it differs; sizes vary by maker and output."}
   out_depth: {value: 0.45, source: hisense-ahz-080hcds1, status: to_verify, note: "Public monobloc 8 kW outdoor unit is 340 mm deep (Hisense AHZ-080HCDS1, read 27 Dec 2026); ours 0.45 m. Settle with the unit chosen."}
