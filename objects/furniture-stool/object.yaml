@@ -1,0 +1,458 @@
+id: "furniture-stool"
+name: "Stool / bar stool"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "E-12"
+description: "Stool with a round or square seat, on four legs (with an optional foot rail) or on a central post with a round foot. Two kinds set the default seat height: a stool and a bar stool. Plan shows the seat outline with the supports hidden beneath. Sizes and heights are illustrative design values, not maker or norm values; none is cited."
+tags:
+  - "furniture"
+  - "stool"
+  - "bar stool"
+  - "seating"
+template: "IfcFurniture"
+sheet:
+  scope: "Backless stool or bar stool, round or square seat, four legs with a foot rail or a central post with a foot. Simple solids."
+  not_in_scope:
+    - "backs, arms and swivel bases (use furniture-chair for a stool with a back)"
+    - "upholstery"
+    - "maker catalogue sizes (to_verify: no source entered)"
+  ifc: "IfcFurniture \u00b7 CHAIR (IFC has no separate stool type)"
+  based_on: "\u2014 \u00b7 IFC."
+  inputs: "Insertion point at the middle of the seat in plan, at floor level; rotation."
+  parameters: "`kind` stool | bar_stool \u00b7 `seat_height` (0: from the kind) \u00b7 `seat_shape` round | square \u00b7 `seat_size` \u00b7 `seat_thickness` \u00b7 `support` legs | post \u00b7 `leg_size`, `footrest` and `footrest_height` \u00b7 materials of seat and supports."
+  rules: "Legs fit under the seat (error) \u00b7 foot rail under the seat (error) \u00b7 seat thicker than the stool is high (error) \u00b7 under the storey height (error)."
+  sizes: "Defaults: stool 0.45 m, bar stool 0.75 m high, seat 0.36 m across: all to_verify against market or norm sizes before the object is stable. Limits are design limits, not norm values."
+  lod: "Plan: seat (low); with hidden supports (medium, high) \u00b7 model: seat, supports, foot rail."
+parameters:
+  kind:
+    type: "choice"
+    default: "stool"
+    label: "Kind"
+    group: "Size"
+    options:
+      - "stool"
+      - "bar_stool"
+    option_labels:
+      stool: "Stool"
+      bar_stool: "Bar stool"
+    description: "Sets the seat height when seat_height is 0."
+  seat_height:
+    type: "length"
+    default: {value: 0.0, status: illustrative, note: "0 takes the height of the kind (values stool_height, bar_height), both to_verify."}
+    label: "Seat height (0: from the kind)"
+    group: "Size"
+    limits:
+      min: 0
+      max: 1.0
+  seat_shape:
+    type: "choice"
+    default: "round"
+    label: "Seat shape"
+    group: "Seat"
+    options:
+      - "round"
+      - "square"
+    option_labels:
+      round: "Round"
+      square: "Square"
+  seat_size:
+    type: "length"
+    default: {value: 0.36, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Seat diameter or side"
+    group: "Seat"
+    limits:
+      min: 0.2
+      max: 0.6
+  seat_thickness:
+    type: "length"
+    default: {value: 0.04, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Seat thickness"
+    group: "Seat"
+    limits:
+      min: 0.015
+      max: 0.15
+  support:
+    type: "choice"
+    default: "legs"
+    label: "Support"
+    group: "Supports"
+    options:
+      - "legs"
+      - "post"
+    option_labels:
+      legs: "Four legs"
+      post: "Central post with a foot"
+  leg_size:
+    type: "length"
+    default: {value: 0.035, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Leg size"
+    group: "Supports"
+    visible: "support = \"legs\""
+    limits:
+      min: 0.02
+      max: 0.1
+    description: "Side of a square leg."
+  leg_inset:
+    type: "length"
+    default: {value: 0.03, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Leg inset from the seat edge"
+    group: "Supports"
+    visible: "support = \"legs\""
+    limits:
+      min: 0
+      max: 0.2
+  footrest:
+    type: "boolean"
+    default: true
+    label: "Foot rail"
+    group: "Supports"
+    visible: "support = \"legs\""
+    description: "A rectangular rail between the legs."
+  footrest_height:
+    type: "length"
+    default: {value: 0.0, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Foot rail height (0: automatic)"
+    group: "Supports"
+    visible: "support = \"legs\" and footrest"
+    limits:
+      min: 0
+      max: 0.9
+    description: "0 puts the rail at 40% of the seat height."
+  seat_material:
+    type: "material"
+    default: "timber"
+    label: "Seat"
+    group: "Materials"
+    options: "materials"
+  support_material:
+    type: "material"
+    default: "steel"
+    label: "Legs, post and foot"
+    group: "Materials"
+    options: "materials"
+slots: {}
+values:
+  stool_height: {value: 0.45, status: to_verify, note: "Seat height of a stool when seat_height is 0; typical market size, no maker table or norm entered."}
+  bar_height: {value: 0.75, status: to_verify, note: "Seat height of a bar stool when seat_height is 0; typical market size, no maker table or norm entered."}
+  post_diameter: {value: 0.05, status: illustrative, note: "Diameter of the central post. Illustrative drawn size."}
+  foot_ratio: {value: 0.9, status: illustrative, note: "Foot diameter as a fraction of the seat size. Illustrative drawn size."}
+  foot_thickness: {value: 0.02, status: illustrative, note: "Thickness of the foot disc. Illustrative drawn size."}
+  footrest_ratio: {value: 0.4, status: illustrative, note: "Automatic foot rail height as a fraction of the seat height. Illustrative drawn size."}
+  rail_height: {value: 0.02, status: illustrative, note: "Height of the foot rail section. Illustrative drawn size."}
+rules:
+  derived:
+    is_round: "seat_shape = \"round\""
+    sh:
+      expr: "if seat_height > 0 then seat_height else if kind = \"bar_stool\" then bar_height else stool_height"
+      note: "Seat height: given, or from the kind."
+    under_h: "sh - seat_thickness"
+    lr:
+      expr: "if is_round then (seat_size / 2 - leg_inset) / sqrt(2) else seat_size / 2 - leg_inset"
+      note: "Outer edge of the legs from the centre. Under a round seat the legs stand on the 45 degree diagonals so each outer corner stays inside the circle."
+    rz: "if footrest_height > 0 then footrest_height else sh * footrest_ratio"
+    has_rail: "support = \"legs\" and footrest"
+    foot_r: "seat_size * foot_ratio / 2"
+  checks:
+    legs_fit:
+      expr: "support = \"post\" or lr > 2 * leg_size"
+      severity: "error"
+      message: "The legs do not fit under the seat."
+    rail_under_seat:
+      expr: "not(has_rail) or rz + rail_height < under_h"
+      severity: "error"
+      message: "The foot rail reaches the seat."
+    seat_thinner_than_stool:
+      expr: "seat_thickness < sh"
+      severity: "error"
+      message: "The seat is as thick as the stool is high."
+    under_ceiling:
+      expr: "sh < level.height"
+      severity: "error"
+      message: "The stool is as tall as the storey or taller."
+  rulesets: {}
+recipe:
+  seat_sq:
+    op: "box"
+    when: "not(is_round)"
+    args:
+      min: "[-seat_size / 2, -seat_size / 2, under_h]"
+      max: "[seat_size / 2, seat_size / 2, sh]"
+  seat_rd:
+    op: "cylinder"
+    when: "is_round"
+    args:
+      start: "[0, 0, under_h]"
+      end: "[0, 0, sh]"
+      radius: "seat_size / 2"
+  legs_four:
+    op: "for_each"
+    when: "support = \"legs\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "box([if c[1] < 0 then -lr else lr - leg_size, if c[2] < 0 then -lr else lr - leg_size, 0], [if c[1] < 0 then -lr + leg_size else lr, if c[2] < 0 then -lr + leg_size else lr, under_h])"
+  rail_x_front:
+    op: "box"
+    when: "has_rail"
+    args:
+      min: "[-lr + leg_size, -lr, rz]"
+      max: "[lr - leg_size, -lr + leg_size, rz + rail_height]"
+  rail_x_back:
+    op: "box"
+    when: "has_rail"
+    args:
+      min: "[-lr + leg_size, lr - leg_size, rz]"
+      max: "[lr - leg_size, lr, rz + rail_height]"
+  rail_y_left:
+    op: "box"
+    when: "has_rail"
+    args:
+      min: "[-lr, -lr + leg_size, rz]"
+      max: "[-lr + leg_size, lr - leg_size, rz + rail_height]"
+  rail_y_right:
+    op: "box"
+    when: "has_rail"
+    args:
+      min: "[lr - leg_size, -lr + leg_size, rz]"
+      max: "[lr, lr - leg_size, rz + rail_height]"
+  post:
+    op: "cylinder"
+    when: "support = \"post\""
+    args:
+      start: "[0, 0, foot_thickness]"
+      end: "[0, 0, under_h]"
+      radius: "post_diameter / 2"
+  foot:
+    op: "cylinder"
+    when: "support = \"post\""
+    args:
+      start: "[0, 0, 0]"
+      end: "[0, 0, foot_thickness]"
+      radius: "foot_r"
+  plan_seat_sq:
+    op: "rectangle"
+    when: "not(is_round)"
+    plane: "xy"
+    args:
+      min: "[-seat_size / 2, -seat_size / 2]"
+      max: "[seat_size / 2, seat_size / 2]"
+  plan_seat_rd:
+    op: "circle"
+    when: "is_round"
+    plane: "xy"
+    args:
+      center: "[0, 0]"
+      radius: "seat_size / 2"
+  plan_legs_four:
+    op: "for_each"
+    when: "support = \"legs\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "rectangle([if c[1] < 0 then -lr else lr - leg_size, if c[2] < 0 then -lr else lr - leg_size], [if c[1] < 0 then -lr + leg_size else lr, if c[2] < 0 then -lr + leg_size else lr])"
+  plan_foot:
+    op: "circle"
+    when: "support = \"post\""
+    plane: "xy"
+    args:
+      center: "[0, 0]"
+      radius: "foot_r"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "seat_sq"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "seat_rd"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "legs_four"
+        material: "support_material"
+        part: "Legs"
+      - geometry: "rail_x_front"
+        material: "support_material"
+        part: "Foot rail"
+      - geometry: "rail_x_back"
+        material: "support_material"
+        part: "Foot rail"
+      - geometry: "rail_y_left"
+        material: "support_material"
+        part: "Foot rail"
+      - geometry: "rail_y_right"
+        material: "support_material"
+        part: "Foot rail"
+      - geometry: "post"
+        material: "support_material"
+        part: "Post"
+      - geometry: "foot"
+        material: "support_material"
+        part: "Foot"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "seat_sq"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "seat_rd"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "legs_four"
+        material: "support_material"
+        part: "Legs"
+      - geometry: "rail_x_front"
+        material: "support_material"
+        part: "Foot rail"
+      - geometry: "rail_x_back"
+        material: "support_material"
+        part: "Foot rail"
+      - geometry: "rail_y_left"
+        material: "support_material"
+        part: "Foot rail"
+      - geometry: "rail_y_right"
+        material: "support_material"
+        part: "Foot rail"
+      - geometry: "post"
+        material: "support_material"
+        part: "Post"
+      - geometry: "foot"
+        material: "support_material"
+        part: "Foot"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "seat_sq"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "seat_rd"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "legs_four"
+        material: "support_material"
+        part: "Legs"
+      - geometry: "rail_x_front"
+        material: "support_material"
+        part: "Foot rail"
+      - geometry: "rail_x_back"
+        material: "support_material"
+        part: "Foot rail"
+      - geometry: "rail_y_left"
+        material: "support_material"
+        part: "Foot rail"
+      - geometry: "rail_y_right"
+        material: "support_material"
+        part: "Foot rail"
+      - geometry: "post"
+        material: "support_material"
+        part: "Post"
+      - geometry: "foot"
+        material: "support_material"
+        part: "Foot"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_seat_sq"
+        class: "projected"
+      - geometry: "plan_seat_rd"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_seat_sq"
+        class: "projected"
+      - geometry: "plan_seat_rd"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+      - geometry: "plan_foot"
+        class: "hidden"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_seat_sq"
+        class: "projected"
+      - geometry: "plan_seat_rd"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+      - geometry: "plan_foot"
+        class: "hidden"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the seat in plan, at floor level."
+  clearance: "none"
+ports: []
+materials:
+  - "timber"
+  - "steel"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "CHAIR"
+  parameter_pset: "OPO_Parameters"

@@ -1,0 +1,314 @@
+id: sanitary-drinking-fountain
+name: Drinking fountain
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: F-30
+description: 'Drinking fountain for a school, an office or a public building, wall-hung or on a pedestal: a stainless steel basin, a valve housing with a push button on the wall above the rim, a spout over the basin, a supply behind the wall and a waste below the basin (wall-hung) or at the back of the pedestal. The plan shows the basin, the housing and spout and an approach clearance in front. The rim height defaults to an adult height; a lower accessible rim is a parameter value. All sizes are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify.'
+tags:
+- sanitary
+- drinking fountain
+- school
+- office
+template: IfcSanitaryTerminal
+sheet:
+  scope: 'Wall-hung and pedestal drinking fountain: basin, pedestal, valve housing, spout, push button, supply and waste with ports, approach clearance in the plan.'
+  not_in_scope:
+  - water coolers with a tank and bottle fillers (appliances)
+  - 'accessibility dimensions and the approach rules of a country (to_verify: none cited)'
+  - 'maker catalogue sizes (to_verify: none cited)'
+  - the pipes behind the wall (separate objects)
+  ifc: IfcSanitaryTerminal · SANITARYFOUNTAIN
+  based_on: — · IFC.
+  inputs: Point on the wall face; the basin back on the wall face.
+  parameters: '`kind` wall_hung | pedestal · `width`, `projection` (0 = typical) · `rim_height` · `clearance_front` · `supply_size`, `waste_size`.'
+  rules: Pedestal fits the basin (error) · basin fits the rim height (error) · reaches the storey height (warning).
+  sizes: Typical sizes by kind, to_verify against maker data.
+  lod: 'Plan: basin (low), plus cavity, housing and clearance (medium), plus pedestal and spout (high) · model: envelope, basin and housing, supply and waste.'
+parameters:
+  kind:
+    type: choice
+    default: wall_hung
+    label: Kind
+    group: Type
+    options:
+    - wall_hung
+    - pedestal
+    option_labels: {wall_hung: Wall-hung fountain, pedestal: Fountain on a pedestal}
+    description: A wall-hung fountain has its basin fixed to the wall at `rim_height`; a pedestal fountain stands on the floor with its back against the wall.
+  width:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Basin width
+    group: Size
+    limits: {min: 0, max: 1}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  projection:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Projection (wall to front of the basin)
+    group: Size
+    limits: {min: 0, max: 1}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  rim_height:
+    type: length
+    default: {value: 0.9, status: to_verify, note: 'Illustrative default; a lower rim for accessible use follows the accessibility rules of the project, to verify.'}
+    label: Rim height above the floor
+    group: Size
+    limits: {min: 0.5, max: 1.2}
+    description: Front lip of the basin.
+  clearance_front:
+    type: length
+    default: {value: 0.9, status: to_verify, note: 'Approach clearance depends on the project''s accessibility rules; this default is illustrative, to verify.'}
+    label: Approach clearance, front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only. Project value.
+  supply_size:
+    type: length
+    default: {value: 0.015, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Supply outside diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.1}
+  waste_size:
+    type: length
+    default: {value: 0.032, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Waste outside diameter
+    group: Connection
+    limits: {min: 0.02, max: 0.1}
+  symbol_code: {type: text, default: DF, label: Plan symbol code, group: Drawing}
+  basin_material: {type: material, default: stainless_steel, label: Basin and pedestal, group: Materials, options: materials}
+  fitting_material: {type: material, default: steel, label: Spout and push button, group: Materials, options: materials}
+values:
+  wall_width: {value: 0.4, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_projection: {value: 0.4, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  bowl_h: {value: 0.15, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  pedestal_width: {value: 0.4, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  pedestal_projection: {value: 0.4, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  column_w: {value: 0.2, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  column_d: {value: 0.25, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_t: {value: 0.02, status: illustrative, note: Wall thickness of the basin as drawn; drawing size.}
+  box_w: {value: 0.1, status: illustrative, note: Width of the valve housing above the rim as drawn; drawing size.}
+  box_d: {value: 0.05, status: illustrative, note: Depth of the valve housing as drawn; drawing size.}
+  box_h: {value: 0.1, status: illustrative, note: Height of the valve housing above the rim as drawn; drawing size.}
+  spout_r: {value: 0.008, status: illustrative, note: Radius of the spout as drawn; drawing size.}
+  spout_len: {value: 0.08, status: illustrative, note: Length of the spout in front of the housing as drawn; drawing size.}
+  spout_z: {value: 0.07, status: illustrative, note: Height of the spout above the rim as drawn; drawing size.}
+  button_w: {value: 0.04, status: illustrative, note: Width of the push button as drawn; drawing size.}
+  button_t: {value: 0.006, status: illustrative, note: Projection of the push button as drawn; drawing size.}
+  stub_length: {value: 0.05, status: illustrative, note: Length of a connection stub as drawn; drawing size.}
+  waste_low: {value: 0.1, status: illustrative, note: Height of the waste stub of a pedestal fountain above the floor; typical layout.}
+  waste_length: {value: 0.1, status: illustrative, note: Length of the waste stub below a wall-hung basin as drawn; drawing size.}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_ped: kind = "pedestal"
+    w: if width > 0 then width else if is_ped then pedestal_width else wall_width
+    d: if projection > 0 then projection else if is_ped then pedestal_projection else wall_projection
+    rim: rim_height
+    bowl_bottom: rim - bowl_h
+    sup_z: rim + box_h / 2
+    spout_zc: rim + spout_z
+    top: rim + box_h
+    supply_pos: '[0, -stub_length, sup_z]'
+    waste_pos: if is_ped then [0, -stub_length, waste_low] else [0, d / 2, bowl_bottom - waste_length]
+    waste_dir: if is_ped then [0, -1, 0] else [0, 0, -1]
+  checks:
+    column_fits:
+      expr: not(is_ped) or (column_w <= w and column_d <= d)
+      severity: error
+      message: The pedestal is wider or deeper than the basin.
+    bowl_fits:
+      expr: bowl_h < rim and 2 * wall_t < w and 2 * wall_t < d
+      severity: error
+      message: The basin does not fit under the rim height.
+    housing_fits:
+      expr: box_w <= w and box_d + spout_len < d
+      severity: warning
+      message: The valve housing or spout does not fit over the basin.
+    fits_storey:
+      expr: top <= level.height
+      severity: warning
+      message: The fountain reaches above the storey height.
+  rulesets: {}
+recipe:
+  body_box:
+    op: box
+    args: {min: '[-w / 2, 0, bowl_bottom]', max: '[w / 2, d, rim]'}
+  cavity_box:
+    op: box
+    args: {min: '[-w / 2 + wall_t, wall_t, bowl_bottom + wall_t]', max: '[w / 2 - wall_t, d - wall_t, rim + 0.01]'}
+  bowl:
+    op: difference
+    args: {a: '[body_box]', b: '[cavity_box]'}
+  column:
+    op: box
+    when: is_ped
+    args: {min: '[-column_w / 2, 0, 0]', max: '[column_w / 2, column_d, bowl_bottom]'}
+  housing:
+    op: box
+    args: {min: '[-box_w / 2, 0, rim]', max: '[box_w / 2, box_d, rim + box_h]'}
+  spout:
+    op: cylinder
+    args: {start: '[0, box_d, spout_zc]', end: '[0, box_d + spout_len, spout_zc]', radius: spout_r}
+  button:
+    op: box
+    args: {min: '[-button_w / 2, box_d, rim + box_h * 0.15]', max: '[button_w / 2, box_d + button_t, rim + box_h * 0.15 + button_w]'}
+  fittings:
+    op: union
+    args: {items: '[spout, button]'}
+  supply:
+    op: cylinder
+    args: {start: '[0, 0, sup_z]', end: supply_pos, radius: supply_size / 2}
+  waste:
+    op: cylinder
+    args: {start: 'if is_ped then [0, 0, waste_low] else [0, d / 2, bowl_bottom]', end: waste_pos, radius: waste_size / 2}
+  envelope:
+    op: box
+    args: {min: '[-w / 2, 0, if is_ped then 0 else bowl_bottom]', max: '[w / 2, d, top]'}
+  plan_bowl:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, 0]', max: '[w / 2, d]'}
+  plan_cavity:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2 + wall_t, wall_t]', max: '[w / 2 - wall_t, d - wall_t]'}
+  plan_column:
+    op: rectangle
+    plane: xy
+    when: is_ped
+    args: {min: '[-column_w / 2, 0]', max: '[column_w / 2, column_d]'}
+  plan_housing:
+    op: rectangle
+    plane: xy
+    args: {min: '[-box_w / 2, 0]', max: '[box_w / 2, box_d]'}
+  plan_spout:
+    op: rectangle
+    plane: xy
+    args: {min: '[-spout_r, box_d]', max: '[spout_r, box_d + spout_len]'}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, d]', max: '[w / 2, d + clearance_front]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, d * 0.82]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: basin_material
+      part: Basin
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: bowl
+      material: basin_material
+      part: Basin
+    - geometry: column
+      material: basin_material
+      part: Pedestal
+    - geometry: housing
+      material: basin_material
+      part: Valve housing
+    - geometry: fittings
+      material: fitting_material
+      part: Spout
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: bowl
+      material: basin_material
+      part: Basin
+    - geometry: column
+      material: basin_material
+      part: Pedestal
+    - geometry: housing
+      material: basin_material
+      part: Valve housing
+    - geometry: fittings
+      material: fitting_material
+      part: Spout
+    - geometry: supply
+      material: fitting_material
+      part: Supply
+    - geometry: waste
+      material: basin_material
+      part: Waste
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_bowl, class: projected}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_bowl, class: projected}
+    - {geometry: plan_cavity, class: projected}
+    - {geometry: plan_housing, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_bowl, class: projected}
+    - {geometry: plan_cavity, class: projected}
+    - {geometry: plan_column, class: projected}
+    - {geometry: plan_housing, class: projected}
+    - {geometry: plan_spout, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {wall_hung: 'on_face: back of the basin on the wall face (y = 0), rim at rim_height', pedestal: 'free: stands on the floor, back against the wall face'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the back edge on the wall face, floor level; y points away from the wall.'}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: cold_water, system_type: DOMESTICCOLDWATER, flow_direction: SINK, port_type: PIPE, nominal_size: supply_size, position: supply_pos, direction: '[0, -1, 0]'}
+- {name: waste, system_type: WASTEWATER, flow_direction: SOURCE, port_type: PIPE, nominal_size: waste_size, position: waste_pos, direction: waste_dir}
+handles:
+- {parameter: width, view: [plan, model], at: '[w / 2, d / 2, rim]', axis: x, symmetric: true}
+- {parameter: rim_height, view: [elevation, model], at: '[0, d, rim]', axis: z}
+materials:
+- stainless_steel
+- steel
+ifc: {class: IfcSanitaryTerminal, predefinedType: SANITARYFOUNTAIN, parameter_pset: OPO_Parameters}

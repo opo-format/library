@@ -1,0 +1,395 @@
+id: "furniture-bench"
+name: "Bench"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "E-11"
+description: "Bench: a seat board on four legs or on two end panels, with an optional low back. It stands free or with the back edge of the seat on a wall face (changing rooms, halls, gardens). Plan shows the seat outline with the supports hidden beneath; the model has a seat, supports and back with their own materials. Sizes and heights are illustrative design values, not maker or norm values; none is cited."
+tags:
+  - "furniture"
+  - "bench"
+  - "seating"
+template: "IfcFurniture"
+sheet:
+  scope: "Seat bench with four legs or two end panels, a seat of a set thickness and an optional back; free-standing or against a wall. Simple solids; the plan symbol is the seat outline with the supports hidden."
+  not_in_scope:
+    - "storage benches with a lid, upholstery and cushions (later)"
+    - "armrests, curved and corner benches"
+    - "fixings to the wall or the floor"
+    - "maker catalogue sizes (to_verify: no source entered)"
+  ifc: "IfcFurniture \u00b7 USERDEFINED (BENCH); IFC has no predefined type for a bench"
+  based_on: "\u2014 \u00b7 IFC."
+  inputs: "Insertion point at the middle of the back edge of the seat; the seat runs from there towards +y, so at rotation 0 the bench faces +y. Placed against a wall, the back edge sits on the wall face of the host wall (y points away from the wall); rotation."
+  parameters: "`length`, `depth` \u00b7 `seat_height` \u00b7 `seat_thickness` \u00b7 `support` legs | ends \u00b7 `back_height` (0 for a backless bench), `back_thickness` \u00b7 `placement` free | against_wall \u00b7 materials of seat, supports and back."
+  rules: "Legs fit under the seat (error) \u00b7 end panels fit (error) \u00b7 back thinner than the seat is deep (error) \u00b7 under the storey height (error)."
+  sizes: "Defaults 1.5 \u00d7 0.4 m, seat 0.45 m high, backless: all to_verify against market or norm sizes before the object is stable. Limits are design limits, not norm values."
+  lod: "Plan: seat (low); with the back and the hidden supports (medium, high) \u00b7 model: seat, supports and back."
+parameters:
+  length:
+    type: "length"
+    default: {value: 1.5, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Length"
+    group: "Size"
+    limits:
+      min: 0.4
+      max: 4
+    description: "Length of the seat along x."
+  depth:
+    type: "length"
+    default: {value: 0.4, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Seat depth"
+    group: "Size"
+    limits:
+      min: 0.2
+      max: 1.0
+  seat_height:
+    type: "length"
+    default: {value: 0.45, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Seat height"
+    group: "Size"
+    limits:
+      min: 0.25
+      max: 0.7
+    description: "Floor to the top of the seat."
+  seat_thickness:
+    type: "length"
+    default: {value: 0.04, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Seat thickness"
+    group: "Size"
+    limits:
+      min: 0.015
+      max: 0.15
+  support:
+    type: "choice"
+    default: "legs"
+    label: "Support"
+    group: "Supports"
+    options:
+      - "legs"
+      - "ends"
+    option_labels:
+      legs: "Four legs"
+      ends: "Two end panels"
+  leg_size:
+    type: "length"
+    default: {value: 0.05, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Leg size"
+    group: "Supports"
+    visible: "support = \"legs\""
+    limits:
+      min: 0.02
+      max: 0.2
+    description: "Side of a square leg."
+  leg_inset:
+    type: "length"
+    default: {value: 0.04, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Support inset from the seat end and edges"
+    group: "Supports"
+    limits:
+      min: 0
+      max: 0.3
+  end_thickness:
+    type: "length"
+    default: {value: 0.03, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "End panel thickness"
+    group: "Supports"
+    visible: "support = \"ends\""
+    limits:
+      min: 0.01
+      max: 0.1
+  end_inset:
+    type: "length"
+    default: {value: 0.04, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "End panel inset from the front and back edge"
+    group: "Supports"
+    visible: "support = \"ends\""
+    limits:
+      min: 0
+      max: 0.2
+  back_height:
+    type: "length"
+    default: {value: 0.0, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Back height above the seat"
+    group: "Back"
+    limits:
+      min: 0
+      max: 1.2
+    description: "0 for a backless bench."
+  back_thickness:
+    type: "length"
+    default: {value: 0.03, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Back thickness"
+    group: "Back"
+    visible: "back_height > 0"
+    limits:
+      min: 0.01
+      max: 0.1
+  placement:
+    type: "choice"
+    default: "free"
+    label: "Placement"
+    group: "Placement"
+    options:
+      - "free"
+      - "against_wall"
+    option_labels:
+      free: "Free-standing"
+      against_wall: "Back edge on a wall face"
+    description: "Against a wall, the back edge of the seat sits on the face of the host wall."
+  seat_material:
+    type: "material"
+    default: "timber"
+    label: "Seat and back"
+    group: "Materials"
+    options: "materials"
+  support_material:
+    type: "material"
+    default: "timber"
+    label: "Legs or end panels"
+    group: "Materials"
+    options: "materials"
+slots: {}
+rules:
+  derived:
+    against: "placement = \"against_wall\""
+    fy:
+      expr: "if against then host.face_front else 0"
+      note: "Front face of the host wall; the back edge of the seat sits on it. Only the against_wall placement uses it."
+    support_height: "seat_height - seat_thickness"
+    has_back: "back_height > 0"
+  checks:
+    legs_fit:
+      expr: "support = \"ends\" or 2 * (leg_inset + leg_size) < min(length, depth)"
+      severity: "error"
+      message: "The legs do not fit under the seat."
+    ends_fit:
+      expr: "support = \"legs\" or (2 * (leg_inset + end_thickness) < length and 2 * end_inset < depth)"
+      severity: "error"
+      message: "The end panels do not fit under the seat."
+    seat_thinner_than_bench:
+      expr: "seat_thickness < seat_height"
+      severity: "error"
+      message: "The seat is as thick as the bench is high."
+    back_thinner_than_seat:
+      expr: "back_thickness < depth"
+      severity: "error"
+      message: "The back is as thick as the seat is deep."
+    under_ceiling:
+      expr: "seat_height + back_height < level.height"
+      severity: "error"
+      message: "The bench is as tall as the storey or taller."
+  rulesets: {}
+recipe:
+  seat:
+    op: "box"
+    args:
+      min: "[-length / 2, fy, support_height]"
+      max: "[length / 2, fy + depth, seat_height]"
+  legs_four:
+    op: "for_each"
+    when: "support = \"legs\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "box([if c[1] < 0 then -length / 2 + leg_inset else length / 2 - leg_inset - leg_size, if c[2] < 0 then fy + leg_inset else fy + depth - leg_inset - leg_size, 0], [if c[1] < 0 then -length / 2 + leg_inset + leg_size else length / 2 - leg_inset, if c[2] < 0 then fy + leg_inset + leg_size else fy + depth - leg_inset, support_height])"
+  ends_two:
+    op: "for_each"
+    when: "support = \"ends\""
+    args:
+      items: "[-1, 1]"
+      as: "c"
+      do: "box([if c < 0 then -length / 2 + leg_inset else length / 2 - leg_inset - end_thickness, fy + end_inset, 0], [if c < 0 then -length / 2 + leg_inset + end_thickness else length / 2 - leg_inset, fy + depth - end_inset, support_height])"
+  back:
+    op: "box"
+    when: "has_back"
+    args:
+      min: "[-length / 2, fy, seat_height]"
+      max: "[length / 2, fy + back_thickness, seat_height + back_height]"
+  plan_seat:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-length / 2, fy]"
+      max: "[length / 2, fy + depth]"
+  plan_back:
+    op: "rectangle"
+    when: "has_back"
+    plane: "xy"
+    args:
+      min: "[-length / 2, fy]"
+      max: "[length / 2, fy + back_thickness]"
+  plan_legs_four:
+    op: "for_each"
+    when: "support = \"legs\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "rectangle([if c[1] < 0 then -length / 2 + leg_inset else length / 2 - leg_inset - leg_size, if c[2] < 0 then fy + leg_inset else fy + depth - leg_inset - leg_size], [if c[1] < 0 then -length / 2 + leg_inset + leg_size else length / 2 - leg_inset, if c[2] < 0 then fy + leg_inset + leg_size else fy + depth - leg_inset])"
+  plan_ends_two:
+    op: "for_each"
+    when: "support = \"ends\""
+    args:
+      items: "[-1, 1]"
+      as: "c"
+      do: "rectangle([if c < 0 then -length / 2 + leg_inset else length / 2 - leg_inset - end_thickness, fy + end_inset], [if c < 0 then -length / 2 + leg_inset + end_thickness else length / 2 - leg_inset, fy + depth - end_inset])"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "seat"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "legs_four"
+        material: "support_material"
+        part: "Legs"
+      - geometry: "ends_two"
+        material: "support_material"
+        part: "End panels"
+      - geometry: "back"
+        material: "seat_material"
+        part: "Back"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "seat"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "legs_four"
+        material: "support_material"
+        part: "Legs"
+      - geometry: "ends_two"
+        material: "support_material"
+        part: "End panels"
+      - geometry: "back"
+        material: "seat_material"
+        part: "Back"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "seat"
+        material: "seat_material"
+        part: "Seat"
+      - geometry: "legs_four"
+        material: "support_material"
+        part: "Legs"
+      - geometry: "ends_two"
+        material: "support_material"
+        part: "End panels"
+      - geometry: "back"
+        material: "seat_material"
+        part: "Back"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_seat"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_seat"
+        class: "projected"
+      - geometry: "plan_back"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+      - geometry: "plan_ends_two"
+        class: "hidden"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_seat"
+        class: "projected"
+      - geometry: "plan_back"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+      - geometry: "plan_ends_two"
+        class: "hidden"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  hosts:
+    - "IfcWall"
+  inputs:
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+  mounting:
+    free: "free: stands on the floor"
+    against_wall: "on_face: the back edge of the seat on the wall face"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the back edge of the seat at floor level; against a wall, on the wall axis, with the back edge on the wall face (y points away from the wall)."
+  clearance: "none"
+ports: []
+materials:
+  - "timber"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "USERDEFINED"
+  objectType: "\"BENCH\""
+  parameter_pset: "OPO_Parameters"
