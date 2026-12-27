@@ -61,6 +61,7 @@ check: build
     just layered-one-solid
     just opo={{opo}} spiral-waist
     just opo={{opo}} rail-height
+    just opo={{opo}} desk-modesty
     just opo={{opo}} sections
     just changelog-check
 
@@ -98,6 +99,10 @@ spiral-waist:
 # Every object that places a railing-guard stands the rail at the height set (not twice).
 rail-height:
     OPO={{opo}} python3 ci/check_rail_height.py build
+
+# The desk's modesty panel ends at a fixed pedestal (no shared space when both are on).
+desk-modesty:
+    OPO={{opo}} python3 ci/check_desk_modesty.py
 
 # Regression guard: the generated templates equal the frozen fixtures of the conformance suite
 # in the standard repository (checked out at the commit in opo-spec-version into ./opo-spec).
