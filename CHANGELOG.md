@@ -4,6 +4,7 @@ Changes that alter existing files or drawings, newest first. Options that are of
 
 ## 27 December
 
+- **window-sliding 0.2.5, elevation only:** the outline of the glass and of the sashes was drawn as a dashed line, which reads as a hidden line or an opening line. It is now a thin solid line. The opening arrows and symbols stay dashed. Plans, sections, 3D and IFC are unchanged.
 - **window-hung 0.3.2, elevation only:** the outline of the glass and of the sashes was drawn as a dashed line, which reads as a hidden line or an opening line. It is now a thin solid line. The opening arrows and symbols stay dashed. Plans, sections, 3D and IFC are unchanged.
 - **window-fixed 0.4.2, elevation only:** the outline of the glass was drawn as a dashed line, which reads as a hidden line or an opening line. It is now a thin solid line. The opening arrows and symbols stay dashed. Plans, sections, 3D and IFC are unchanged.
 - **window-casement 0.11.4, plan at 1:100 only:** the window is drawn so that it reads when the wall is a solid black band: the glass line sits where the window really stands in the wall and is drawn heavier (it is cut), and the sill edges on the outside and inside are thin lines (they lie below the cut), left out where one would come closer than 0.7 mm on paper to the glass line. Before, the glass line and the frame sides were all one hairline in the gap. 1:50 and 1:20 plans, elevation, section, 3D and IFC are unchanged.
