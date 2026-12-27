@@ -1,6 +1,6 @@
 id: drainage-roof-drain
 name: Roof drain
-version: 0.2.0
+version: 0.2.1
 status: draft
 priority: P2
 description: 'Round roof drain (outlet) set in a roof: a flat flange lying on the roof surface, a grate in its middle, a sump under it and an outlet stub below. The top of the flange and grate is at z = 0, the roof surface at the drain; the sump and outlet go down through the roof. Every part touches the next exactly. The plan shows the flange, the grate and a cross with the symbol code. Sizes are illustrative defaults, not maker or norm values; none is cited.'
@@ -215,13 +215,25 @@ recipe:
       start: '[0, 0, outlet_bottom]'
       end: '[0, 0, sump_bottom]'
       radius: outlet_diameter / 2
-  void:
+  void_hole:
     op: cylinder
     args:
       start: '[0, 0, roof_z - host.host_thickness - 0.01]'
       end: '[0, 0, roof_z + 0.01]'
       radius: sump_radius
-    note: 'The hole the drain makes in the roof it is placed in: the round of the sump, through the whole thickness of the roof (a little beyond each face). With no roof it cuts nothing.'
+    note: The round of the sump, through the whole thickness of the roof (a little beyond each face).
+  void_recess:
+    op: cylinder
+    args:
+      start: '[0, 0, flange_bottom]'
+      end: '[0, 0, roof_z + 0.05]'
+      radius: flange_diameter / 2
+    note: 'A shallow recess for the flange: the roof falls to the drain, so it rises away from the flange, which lies level, and would stand inside the top layer in a ring round the hole. The recess takes the roof away over the flange, from its underside up to 50 mm above the roof surface at the drain.'
+  void:
+    op: union
+    args:
+      items: '[void_hole, void_recess]'
+    note: 'The hole the drain makes in the roof it is placed in: the round of the sump through the whole thickness of the roof, and a shallow recess for the flange. With no roof it cuts nothing.'
   plan_flange:
     op: circle
     plane: xy
