@@ -36,6 +36,7 @@ parameters:
     limits:
       min: 0.3
       max: 1.2
+    description: "Size of each floor panel along the y axis, in metres. Panels at the boundary are cut to fit."
   panel_thickness:
     type: "length"
     default: {value: 0.03, status: "to_verify", note: "Panel thickness: check against EN 12825 and maker data sheets."}
@@ -44,6 +45,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.06
+    description: "Thickness of each floor panel, in metres. The panel top is at the finished floor height, so the void below is the finished height minus this."
   finished_height:
     type: "length"
     default: {value: 0.15, status: "illustrative", note: "Sheet default 0.15 m; a design choice, to check against EN 12825 and maker data sheets."}
@@ -73,6 +75,7 @@ parameters:
     default: 0.0
     label: "Grid origin y"
     group: "Grid"
+    description: "The y coordinate of a grid node, in metres, in the object's own coordinates. Together with the x origin it sets where the panel joints fall."
   pedestals:
     type: "boolean"
     default: true
@@ -88,6 +91,7 @@ parameters:
     limits:
       min: 0.05
       max: 0.2
+    description: "Side of the square base plate under each pedestal, in metres. The plate rests on the slab."
   base_thickness:
     type: "length"
     default: {value: 0.004, status: "to_verify", note: "Base plate thickness: check against maker data sheets."}
@@ -97,6 +101,7 @@ parameters:
     limits:
       min: 0.002
       max: 0.02
+    description: "Thickness of the pedestal base plate, in metres. The stem starts on top of it."
   stem_radius:
     type: "length"
     default: {value: 0.01, status: "to_verify", note: "Pedestal stem radius: check against maker data sheets."}
@@ -106,6 +111,7 @@ parameters:
     limits:
       min: 0.005
       max: 0.04
+    description: "Radius of the round pedestal stem, in metres."
   head_size:
     type: "length"
     default: {value: 0.08, status: "to_verify", note: "Pedestal head plate: check against maker data sheets."}
@@ -125,6 +131,7 @@ parameters:
     limits:
       min: 0.002
       max: 0.02
+    description: "Thickness of the pedestal head plate, in metres. The plate sits directly under the panels."
   elevation_offset:
     type: "length"
     default: 0.0
@@ -147,11 +154,13 @@ parameters:
     label: "Pedestal material"
     group: "Materials"
     options: "materials"
+    description: "Material of the pedestals: base plate, stem and head plate."
   is_external:
     type: "boolean"
     default: false
     label: "External"
     group: "Data"
+    description: "Marks the floor as outside (on) or inside (off) in its data. It does not change the geometry."
   Pset_CoveringCommon:
     type: "property_set"
     default: {}
