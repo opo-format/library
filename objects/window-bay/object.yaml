@@ -1,10 +1,10 @@
 id: window-bay
 name: Bay window
-version: "0.2.0"
+version: "0.3.0"
 status: draft
 priority: P2
 catalogue_id: O-13
-description: 'Bay window: a rectangular opening in one straight wall with a glazed bay projecting from the outside face, made of a front pane and two side panes. The side panes are splayed at an angle you choose (45 degrees and 30 degrees are common); 90 degrees makes a box bay. The frame is one mitred ring round the three panes, each pane is a sheet of glass in its own hole in the frame, with a floor board under the bay, a flat roof over it and, if wanted, a solid base below. Every default is illustrative (status field), not a maker or norm value. For straight walls: on a curved wall the flat back of the bay would not fit the wall face. A bay hosted in two walls (a corner window) is not covered: it needs a proposal.'
+description: 'Bay window: a rectangular opening in one straight wall with a glazed bay projecting from the outside face, made of a front pane and two side panes. The side panes are splayed at an angle you choose (45 degrees and 30 degrees are common); 90 degrees makes a box bay. The frame is one mitred ring round the three panes, each pane is a sheet of glass in its own hole in the frame, with a floor board under the bay, a flat roof over it and, if wanted, a solid base below. Every default is illustrative (status field), not a maker or norm value. For straight walls: on a curved wall the flat back of the bay would not fit the wall face, so the object is refused there (it reads the curve of the wall, proposal 0073). A bay hosted in two walls (a corner window) is not covered: it needs a proposal.'
 tags:
 - window
 - bay
@@ -233,6 +233,10 @@ rules:
       expr: "not(opens) or (seg_len[1] - 2 * fw - 2 * sclear - 2 * sww > 0.1 and height - 2 * fw - 2 * sclear - 2 * sww > 0.1)"
       severity: error
       message: "The side panes are too small for a sash of this width. Make the panes larger or the sash narrower."
+    straight_wall:
+      expr: "host.radius = null"
+      severity: error
+      message: "A bay window has a flat back and stands on a straight wall; the wall here bends. Use a straight stretch of wall."
   rulesets: {}
 recipe:
   void:
