@@ -1,6 +1,6 @@
 id: "stair-straight"
 name: "Straight stair"
-version: "0.1.1"
+version: "0.1.3"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-01"
@@ -133,6 +133,24 @@ parameters:
       min: 0.0
       max: 0.06
     description: "Tread overhang over the riser below."
+  headroom:
+    type: "length"
+    default: 2.0
+    label: "Headroom"
+    group: "Slab opening"
+    limits:
+      min: 1.8
+      max: 2.5
+    description: "Clear height above the steps that the opening in the floor above must give (proposal 0068). 2.0 m is a design value, to_verify against the headroom of the rule set in force (a rule set value replaces it)."
+  floor_thickness:
+    type: "length"
+    default: 0.2
+    label: "Floor thickness above"
+    group: "Slab opening"
+    limits:
+      min: 0.05
+      max: 0.6
+    description: "Thickness of the floor the stair arrives at, with its finish, used only to find where the opening in that floor starts (proposal 0068). 0.2 m is illustrative, to_verify."
   structure:
     type: "choice"
     default: "waist"
@@ -537,6 +555,16 @@ rules:
     rail_off:
       expr: "if structure = \"timber_stringers\" or structure = \"steel_stringers\" then -0.025 else 0.05"
       note: "How far the handrail line stands in from the edge: 0.05 m, or outside the stringer (half a post beyond its outer face, so the guard is fixed to the side of the stringer and nothing stands in it)."
+    z_line:
+      expr: "total_rise - floor_thickness - headroom"
+      note: "Height of the line below which the steps are under the floor above: a tread whose top is above it needs the opening (proposal 0068)."
+    so_j1: "max(1, floor(z_line / riser) + 1)"
+    so_left:
+      expr: "if railing_left then max(hw, hw - rail_off + (if railing_left_fixing = \"wall\" then 0.1 else 0.05)) else hw"
+      note: "Half the opening's width on the left: the steps, or the handrail and its posts (and, on a wall fixing, the stand-off) where they stand beyond them. The railing-guard's post and rail are 0.05 m wide by default."
+    so_right:
+      expr: "if railing_right then max(hw, hw - rail_off + (if railing_right_fixing = \"wall\" then 0.1 else 0.05)) else hw"
+      note: "The same on the right."
     rail_path_left:
       expr: "concatenate(for j in 1..min(k, treads) return [tread_x[j], hw - rail_off, j * riser + handrail_height], if landing then [[land_end - min(tread_going, landing_depth / 2), hw - rail_off, z_land + handrail_height]] else [], if landing then for j in k + 1..treads return [tread_x[j], hw - rail_off, j * riser + handrail_height] else [], [[run, hw - rail_off, total_rise + handrail_height]])"
       note: "Handrail over the nosings, level along the landing."
@@ -545,15 +573,19 @@ rules:
     rail_zb_1: "(j_cut + 0.5) * riser + handrail_height - 0.145 * riser / going"
     sk_0: "flatten(for k in 1..count(rail_path_left) return if rail_path_left[k][3] <= rail_zb_0 then [k] else [])"
     rs_0: "concatenate(for k in sk_0 return [rail_path_left[k][1], rail_path_left[k][2]], if count(sk_0) >= 1 and count(sk_0) < count(rail_path_left) then [[rail_path_left[count(sk_0)][1] + (rail_zb_0 - rail_path_left[count(sk_0)][3]) / (rail_path_left[count(sk_0) + 1][3] - rail_path_left[count(sk_0)][3]) * (rail_path_left[count(sk_0) + 1][1] - rail_path_left[count(sk_0)][1]), rail_path_left[count(sk_0)][2] + (rail_zb_0 - rail_path_left[count(sk_0)][3]) / (rail_path_left[count(sk_0) + 1][3] - rail_path_left[count(sk_0)][3]) * (rail_path_left[count(sk_0) + 1][2] - rail_path_left[count(sk_0)][2])]] else [])"
-    rd_0: "concatenate(if count(sk_0) >= 1 and count(sk_0) < count(rail_path_left) then [[rail_path_left[count(sk_0)][1] + (rail_zb_0 - rail_path_left[count(sk_0)][3]) / (rail_path_left[count(sk_0) + 1][3] - rail_path_left[count(sk_0)][3]) * (rail_path_left[count(sk_0) + 1][1] - rail_path_left[count(sk_0)][1]), rail_path_left[count(sk_0)][2] + (rail_zb_0 - rail_path_left[count(sk_0)][3]) / (rail_path_left[count(sk_0) + 1][3] - rail_path_left[count(sk_0)][3]) * (rail_path_left[count(sk_0) + 1][2] - rail_path_left[count(sk_0)][2])]] else [], for k in count(sk_0) + 1..count(rail_path_left) return [rail_path_left[k][1], rail_path_left[k][2]])"
+    rd_0: "concatenate(if count(sk_0) >= 1 and count(sk_0) < count(rail_path_left) then [[rail_path_left[count(sk_0)][1] + (rail_zb_0 - rail_path_left[count(sk_0)][3]) / (rail_path_left[count(sk_0) + 1][3] - rail_path_left[count(sk_0)][3]) * (rail_path_left[count(sk_0) + 1][1] - rail_path_left[count(sk_0)][1]), rail_path_left[count(sk_0)][2] + (rail_zb_0 - rail_path_left[count(sk_0)][3]) / (rail_path_left[count(sk_0) + 1][3] - rail_path_left[count(sk_0)][3]) * (rail_path_left[count(sk_0) + 1][2] - rail_path_left[count(sk_0)][2])]] else [], if count(sk_0) + 1 <= count(rail_path_left) then (for k in count(sk_0) + 1..count(rail_path_left) return [rail_path_left[k][1], rail_path_left[k][2]]) else [])"
     sk_1: "flatten(for k in 1..count(rail_path_right) return if rail_path_right[k][3] <= rail_zb_1 then [k] else [])"
     rs_1: "concatenate(for k in sk_1 return [rail_path_right[k][1], rail_path_right[k][2]], if count(sk_1) >= 1 and count(sk_1) < count(rail_path_right) then [[rail_path_right[count(sk_1)][1] + (rail_zb_1 - rail_path_right[count(sk_1)][3]) / (rail_path_right[count(sk_1) + 1][3] - rail_path_right[count(sk_1)][3]) * (rail_path_right[count(sk_1) + 1][1] - rail_path_right[count(sk_1)][1]), rail_path_right[count(sk_1)][2] + (rail_zb_1 - rail_path_right[count(sk_1)][3]) / (rail_path_right[count(sk_1) + 1][3] - rail_path_right[count(sk_1)][3]) * (rail_path_right[count(sk_1) + 1][2] - rail_path_right[count(sk_1)][2])]] else [])"
-    rd_1: "concatenate(if count(sk_1) >= 1 and count(sk_1) < count(rail_path_right) then [[rail_path_right[count(sk_1)][1] + (rail_zb_1 - rail_path_right[count(sk_1)][3]) / (rail_path_right[count(sk_1) + 1][3] - rail_path_right[count(sk_1)][3]) * (rail_path_right[count(sk_1) + 1][1] - rail_path_right[count(sk_1)][1]), rail_path_right[count(sk_1)][2] + (rail_zb_1 - rail_path_right[count(sk_1)][3]) / (rail_path_right[count(sk_1) + 1][3] - rail_path_right[count(sk_1)][3]) * (rail_path_right[count(sk_1) + 1][2] - rail_path_right[count(sk_1)][2])]] else [], for k in count(sk_1) + 1..count(rail_path_right) return [rail_path_right[k][1], rail_path_right[k][2]])"
+    rd_1: "concatenate(if count(sk_1) >= 1 and count(sk_1) < count(rail_path_right) then [[rail_path_right[count(sk_1)][1] + (rail_zb_1 - rail_path_right[count(sk_1)][3]) / (rail_path_right[count(sk_1) + 1][3] - rail_path_right[count(sk_1)][3]) * (rail_path_right[count(sk_1) + 1][1] - rail_path_right[count(sk_1)][1]), rail_path_right[count(sk_1)][2] + (rail_zb_1 - rail_path_right[count(sk_1)][3]) / (rail_path_right[count(sk_1) + 1][3] - rail_path_right[count(sk_1)][3]) * (rail_path_right[count(sk_1) + 1][2] - rail_path_right[count(sk_1)][2])]] else [], if count(sk_1) + 1 <= count(rail_path_right) then (for k in count(sk_1) + 1..count(rail_path_right) return [rail_path_right[k][1], rail_path_right[k][2]]) else [])"
   checks:
     min_risers:
       expr: "risers >= 2"
       severity: "error"
       message: "A stair needs at least two risers."
+    riser_clash:
+      expr: "riser <= 0.25"
+      severity: "warning"
+      message: "A riser above 0.25 m is a very steep stair; its railing may clash with the stair (found by testing, not a norm value)."
     riser_range:
       expr: "rules.stairs = null or (riser >= rules.stairs.riser_min and riser <= rules.stairs.riser_max)"
       severity: "warning"
@@ -762,6 +794,12 @@ recipe:
       values: "if railing_right_fixing = \"wall\" then {predefined_type: \"HANDRAIL\", height: handrail_height, mount: \"wall\", outside: \"right\", wall_distance: 0.05, top_is_handrail: true} else {predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true}"
       inputs: "{path: for e in flatten(for k in 1..count(rail_path_right) return if k = 1 or k = count(rail_path_right) or (((rail_path_right[k][2] - rail_path_right[k - 1][2]) * (rail_path_right[k + 1][3] - rail_path_right[k][3]) - (rail_path_right[k][3] - rail_path_right[k - 1][3]) * (rail_path_right[k + 1][2] - rail_path_right[k][2])) * ((rail_path_right[k][2] - rail_path_right[k - 1][2]) * (rail_path_right[k + 1][3] - rail_path_right[k][3]) - (rail_path_right[k][3] - rail_path_right[k - 1][3]) * (rail_path_right[k + 1][2] - rail_path_right[k][2])) + ((rail_path_right[k][3] - rail_path_right[k - 1][3]) * (rail_path_right[k + 1][1] - rail_path_right[k][1]) - (rail_path_right[k][1] - rail_path_right[k - 1][1]) * (rail_path_right[k + 1][3] - rail_path_right[k][3])) * ((rail_path_right[k][3] - rail_path_right[k - 1][3]) * (rail_path_right[k + 1][1] - rail_path_right[k][1]) - (rail_path_right[k][1] - rail_path_right[k - 1][1]) * (rail_path_right[k + 1][3] - rail_path_right[k][3])) + ((rail_path_right[k][1] - rail_path_right[k - 1][1]) * (rail_path_right[k + 1][2] - rail_path_right[k][2]) - (rail_path_right[k][2] - rail_path_right[k - 1][2]) * (rail_path_right[k + 1][1] - rail_path_right[k][1])) * ((rail_path_right[k][1] - rail_path_right[k - 1][1]) * (rail_path_right[k + 1][2] - rail_path_right[k][2]) - (rail_path_right[k][2] - rail_path_right[k - 1][2]) * (rail_path_right[k + 1][1] - rail_path_right[k][1])) > 0.0001 * ((rail_path_right[k][1] - rail_path_right[k - 1][1]) * (rail_path_right[k][1] - rail_path_right[k - 1][1]) + (rail_path_right[k][2] - rail_path_right[k - 1][2]) * (rail_path_right[k][2] - rail_path_right[k - 1][2]) + (rail_path_right[k][3] - rail_path_right[k - 1][3]) * (rail_path_right[k][3] - rail_path_right[k - 1][3])) * ((rail_path_right[k + 1][1] - rail_path_right[k][1]) * (rail_path_right[k + 1][1] - rail_path_right[k][1]) + (rail_path_right[k + 1][2] - rail_path_right[k][2]) * (rail_path_right[k + 1][2] - rail_path_right[k][2]) + (rail_path_right[k + 1][3] - rail_path_right[k][3]) * (rail_path_right[k + 1][3] - rail_path_right[k][3]))) then [{p: [rail_path_right[k][1], rail_path_right[k][2], rail_path_right[k][3] - handrail_height]}] else []) return e.p, ground: for e in concatenate(flatten(for k in 1..count(rail_path_right) - 1 return [{p: [rail_path_right[k][1], rail_path_right[k][2], rail_path_right[k][3] - handrail_height]}, {p: [rail_path_right[k + 1][1], rail_path_right[k + 1][2], rail_path_right[k][3] - handrail_height]}]), [{p: [rail_path_right[count(rail_path_right)][1], rail_path_right[count(rail_path_right)][2], rail_path_right[count(rail_path_right)][3] - handrail_height]}]) return e.p}"
     note: "The guard follows the nosing line and stands on the steps: the stair passes its treads as the ground, so every post and baluster reaches the tread under it."
+  slab_opening_upper:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if so_j1 <= treads then rectangle([tread_x[so_j1], -so_right], [run, so_left]) else null]"
+    note: "The plan area the stair needs in the floor above (proposal 0068): from the first tread whose top is above the headroom line to the arrival edge, as wide as the steps, the handrails and their posts. Square corners; a clearance is added by the application. Empty for a stair too low to reach the line."
   rail_solid_plan:
     op: "union"
     plane: "xy"
@@ -1228,7 +1266,8 @@ host:
   is_host: false
   level: "Base on a storey, top at the next storey (or a set rise)."
   slab_opening:
-    note: "The application cuts the upper slab over the run plus headroom; the stairs rule set headroom value is the target."
+    upper: "slab_opening_upper"
+    note: "The outline of the opening in the floor above: from the first step whose top is above the headroom line to the arrival edge, with the handrails (geometry slab_opening_upper, proposal 0068). The application adds its clearance."
   nested:
     objects:
       - "opo-format.org/library/objects/railing-guard"
