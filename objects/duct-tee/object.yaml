@@ -3,7 +3,7 @@ name: Duct tee
 version: 0.1.0
 status: draft
 priority: P3
-description: 'Hollow duct tee: a straight run with a branch standing out to the left (+y) from its middle, with a duct port at each of the three ends. Sizes, wall thickness and stub lengths are illustrative, not maker or norm values; sizes are to_verify. Port 1 (run start) is at the origin pointing along -x. A round tee is a closed solid, its bore is not modelled (the engine cannot yet cut one round bore from another exactly); a rectangular tee is hollow.'
+description: 'Hollow duct tee: a straight run with a branch standing out to the left (+y) from its middle, with a duct port at each of the three ends. Sizes, wall thickness and stub lengths are illustrative, not maker or norm values; sizes are to_verify. Port 1 (run start) is at the origin pointing along -x. Round and rectangular tees are both hollow and open at the three ends.'
 tags:
 - duct
 - fitting
@@ -25,7 +25,6 @@ sheet:
   rules: The branch fits along the run (error) · a branch wider than the run (warning).
   open_questions:
   - Sizes and stub lengths are illustrative, to_verify against maker data.
-  - 'The bore of a round tee is not modelled: the exact engine has no cut between two round bores yet.'
   lod: 'Plan: single line (low), double line (medium), double line and centre line (high); dashed above the cut, solid below it, cut where the cut passes through · 3D: hollow body.'
 parameters:
   predefined_type:
@@ -203,9 +202,9 @@ parameters:
 slots: {}
 values:
   over:
-    value: 0.001
+    value: 0.01
     status: illustrative
-    note: 'Cutter overshoot: the void cutter reaches this far past the outer faces so that no cut face coincides with an outer face.'
+    note: 'Cutter overshoot: the bores reach this far past the outer ends so that no cut face coincides with an outer face (every end of the tee is open).'
 rules:
   derived:
     is_round: section = "round"
@@ -300,11 +299,26 @@ recipe:
     args:
       a: '[outer_run_b, outer_branch_b]'
       b: void_rect
-  body_round:
-    op: union
+  bore_run_r:
+    op: cylinder
     when: is_round
     args:
-      items: '[outer_run_r, outer_branch_r]'
+      start: '[-over, 0, elevation]'
+      end: '[run_length + over, 0, elevation]'
+      radius: width / 2 - wall
+  bore_branch_r:
+    op: cylinder
+    when: is_round
+    args:
+      start: '[run_mid, 0, elevation]'
+      end: '[run_mid, branch_length + over, elevation]'
+      radius: branch_width / 2 - wall
+  body_round:
+    op: difference
+    when: is_round
+    args:
+      a: '[outer_run_r, outer_branch_r]'
+      b: '[bore_run_r, bore_branch_r]'
   body:
     op: union
     args:

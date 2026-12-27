@@ -1,6 +1,6 @@
 id: roof-flat
 name: Flat roof (falls, parapet and upstand)
-version: 0.2.0
+version: 0.3.0
 status: draft
 priority: P2
 description: Flat roof over a closed boundary of straight edges, with a fall in one plane to a low edge, an optional parapet round the whole boundary and an optional waterproofing upstand against its inside face. The roof is one solid with a level underside and a top that falls to the low edge; its layers (membrane, insulation, deck, ...) are hatches where it is cut and layer solids for the engine only, never 3D geometry (decision 0031). The first insulation layer takes up the fall, so it is thinnest at the low edge. The parapet and the upstand are separate parts that touch the deck exactly, so the deck, parapet and upstand have no overlap. Holes (roof drains, rooflights) are cut straight down through every layer. Sizes, the fall and the build-up are illustrative defaults, not maker or norm values; none is cited. Pitched roofs are the object roof-pitched, not this one.
@@ -21,15 +21,16 @@ references:
 sheet:
   scope: 'Flat roof on a boundary of straight edges: layers as hatches, one plane of fall to a low edge, optional level-topped parapet with its outside face on the boundary, optional upstand turned up against the parapet, holes for drains. Roof drains, gutters and downpipes are the objects drainage-roof-drain, drainage-gutter and drainage-downpipe.'
   not_in_scope:
-  - falls in two planes, to a valley or from a ridge, and crickets
+  - falls in two planes in the default mode (`fall_mode: drains` gives falls to drain points, with the engine step `falls_solid`), crickets, and drain lines (gutter lines and valleys) in the library object (the engine step has them)
   - curved boundaries (arcs)
   - a parapet whose top follows the fall, copings, drip edges and parapet flashings
   - upstands at rooflight kerbs and plant bases
   - a parapet and deck as one solid (they are separate touching parts)
+  - the waterproofing upstand with `fall_mode: drains` (it is left out there)
   ifc: IfcRoof · FLAT_ROOF
   based_on: — · EN 12056-3 named for checking falls and outlets; no value is taken from it.
   inputs: Boundary and holes in plan · level and offset.
-  parameters: '`layers` · `reference`, `elevation_offset` · `fall`, `fall_direction` · `parapet`, `parapet_height`, `parapet_thickness`, `parapet_material` · `upstand`, `upstand_height`, `upstand_thickness`, `upstand_material`.'
+  parameters: '`layers` · `reference`, `elevation_offset` · `fall_mode`, `fall`, `fall_direction` · `parapet`, `parapet_height`, `parapet_thickness`, `parapet_material` · `upstand`, `upstand_height`, `upstand_thickness`, `upstand_material`.'
   rules: A boundary of straight edges (error) · a fall above zero (warning) · the parapet and upstand fit in the roof (error).
   open_questions:
   - The fall (2 %), parapet height (0.3 m) and thickness (0.2 m), upstand height (0.15 m) and thickness (0.005 m) are illustrative, to_verify.
@@ -115,6 +116,15 @@ parameters:
       min: 0
       max: 0.2
     description: Fall of the finished top surface, in metres of rise per metre of run, across the whole roof in one plane. The finished top is lowest along the low edge, where the reference face is, and rises by this much for every metre away from it. 0 = level (a warning).
+  fall_mode:
+    type: choice
+    default: edge
+    label: How the roof falls
+    group: Falls
+    options:
+    - edge
+    - drains
+    description: '`edge` (the default): one plane falling to the low edge, in the direction `fall_direction`. `drains`: the top falls to the drain points of the slot `drains`, in flat faces that meet in exact lines (valleys from each drain to the corners, ridges between drains), at the slope `fall` everywhere; the first insulation layer takes up the fall, layers above follow the top, layers below are level (proposal 0064). Needs at least one drain. The upstand is left out in this mode.'
   fall_direction:
     type: angle
     default: 270.0
@@ -124,6 +134,7 @@ parameters:
       min: -360
       max: 360
     description: 'Direction in plan, degrees counter-clockwise from +x, in which the water runs: towards the low edge, where the gutter or the drains are. The default 270 runs towards -y, the front edge of the default boundary.'
+    visible: fall_mode = "edge"
   parapet:
     type: boolean
     default: true
@@ -386,6 +397,12 @@ slots:
     rules:
       inside: boundary
     description: 'Holes through the roof deck, for example for roof drains and rooflights: cut straight down through every layer. They are cut from the deck only.'
+  drains:
+    type: points
+    default:
+    - - 3.0
+      - 2.0
+    description: 'The drain points when `fall_mode` is `drains`: a list of [x, y] in the roof''s coordinates (the default is the middle of the default boundary, used only with `fall_mode: drains`), each on or inside the boundary (not farther than 1 mm outside). The finished top is at its lowest, at the height of the reference face, at each drain. Water falls to the drain whose funnel is lowest; an L-shaped or other concave roof needs a drain that every part of it can see (the engine says where one is missing).'
   solids:
     type: solid_list
     optional: true
@@ -441,9 +458,12 @@ rules:
       expr: max(for p in bpts return p[1] * wx + p[2] * wy)
       note: 'Furthest position along the direction the water runs: the low edge.'
     s_min: min(for p in bpts return p[1] * wx + p[2] * wy)
+    rise_max_drains:
+      expr: if fall_mode = "drains" and count(drains) > 0 and n_pts >= 3 then min(for d in drains return max(for p in bpts return fall * max(for i in 1..n_pts return -(nx[i] * (p[1] - d[1]) + ny[i] * (p[2] - d[2]))))) else 0
+      note: An upper bound of how high the finished surface rises above the drains, with `fall_mode` drains. For each drain, the highest corner of its funnel (the funnel is convex, so its highest point is at a corner); the lowest such value of the drains. With several drains the true highest point can be lower (a ridge between drains), so the parapet may stand a little higher above the surface than `parapet_height`.
     rise_max:
-      expr: fall * (s_max - s_min)
-      note: How much higher the finished surface is at the high edge than at the low edge.
+      expr: if fall_mode = "drains" then rise_max_drains else fall * (s_max - s_min)
+      note: How much higher the finished surface is at its highest than at the low place (the low edge, or the drains).
     taper_index:
       expr: if count(index_of(layers.function, "insulation")) > 0 then index_of(layers.function, "insulation")[1] else 1
       note: The layer that takes up the fall.
@@ -482,6 +502,10 @@ rules:
       expr: n_pts >= 3
       severity: error
       message: The flat roof needs a boundary of straight edges given as a list of points (no arcs yet).
+    drains_given:
+      expr: fall_mode = "edge" or count(drains) >= 1
+      severity: error
+      message: With fall_mode drains the roof needs at least one drain point in the slot drains.
     has_fall:
       expr: fall > 0
       severity: warning
@@ -508,6 +532,7 @@ recipe:
       do: extrude(region(hole), cut_low, cut_high)
   body:
     op: difference
+    when: fall_mode = "edge"
     args:
       a: loft([for p in inset_1 return [p[1], p[2], top_z + fall * (s_max - (p[1] * wx + p[2] * wy))], for p in inset_1 return [p[1], p[2], bottom_z]])
       b: if count(holes) > 0 then hole_cutters else []
@@ -515,6 +540,7 @@ recipe:
   layer_solids:
     op: for_each
     plane: xy
+    when: fall_mode = "edge"
     args:
       items: layers
       as: layer
@@ -532,12 +558,69 @@ recipe:
   upstand_body:
     op: for_each
     plane: xy
-    when: parapet and upstand
+    when: parapet and upstand and fall_mode = "edge"
     args:
       items: for k in 1..n_pts return k
       as: k
       do: loft([up_sec[k], up_sec[modulo(k, n_pts) + 1]])
     note: The upstand as one piece along each edge, cut at the mitre lines of the corners so neighbours touch exactly.
+  body_drains:
+    op: falls_solid
+    when: fall_mode = "drains"
+    args:
+      outline: inset_1
+      lows: drains
+      top: top_z
+      bottom: bottom_z
+      fall: fall
+      holes: holes
+    note: 'The roof deck with `fall_mode` drains, as one solid of flat faces (engine step falls_solid, proposal 0064): a level underside and a top that falls to the drains, inside the parapet, holes cut straight down.'
+  layer_solids_drains:
+    op: for_each
+    plane: xy
+    when: fall_mode = "drains"
+    args:
+      items: layers
+      as: layer
+      index: i
+      do: 'falls_solid(inset_1, drains, top_z, null, fall, null, holes, {kind: if i < taper_index then "follow" else if i = taper_index then "taper" else "level", above: layer_start[i], thickness: layer.thickness}, null)'
+    note: 'One solid for each layer with `fall_mode` drains, for hatches, cuts and quantities only (role layer_solid): the layers above the taper layer follow the top at constant thickness, the taper layer is `thickness` thick at the drains, layers below are level. They add up to the deck exactly.'
+  drain_arrows:
+    op: falls_solid
+    plane: xy
+    when: fall_mode = "drains"
+    args:
+      outline: inset_1
+      lows: drains
+      top: top_z
+      fall: fall
+      holes: holes
+      draw: '"arrows"'
+    note: A fall arrow on each sloping face, pointing downhill.
+  drain_creases:
+    op: falls_solid
+    plane: xy
+    when: fall_mode = "drains"
+    args:
+      outline: inset_1
+      lows: drains
+      top: top_z
+      fall: fall
+      holes: holes
+      draw: '"creases"'
+    note: The valley and ridge lines, where two sloping faces meet.
+  drain_marks:
+    op: falls_solid
+    plane: xy
+    when: fall_mode = "drains"
+    args:
+      outline: inset_1
+      lows: drains
+      top: top_z
+      fall: fall
+      holes: holes
+      draw: '"lows"'
+    note: The drains.
   edges:
     op: boundary_curves
     plane: xy
@@ -552,6 +635,7 @@ recipe:
   fall_arrow:
     op: union
     plane: xy
+    when: fall_mode = "edge"
     args:
       items: '[polyline([arrow_tail, arrow_tip]), polyline([[arrow_tip[1] - 0.15 * arrow_len * wx - 0.08 * arrow_len * wy, arrow_tip[2] - 0.15 * arrow_len * wy + 0.08 * arrow_len * wx], arrow_tip, [arrow_tip[1] - 0.15 * arrow_len * wx + 0.08 * arrow_len * wy, arrow_tip[2] - 0.15 * arrow_len * wy - 0.08 * arrow_len * wx]])]'
     note: An arrow across the middle of the roof showing the direction the water runs.
@@ -567,6 +651,8 @@ representations:
       targetView: MODEL_VIEW
     items:
     - geometry: body
+      material: layers[core_index].material
+    - geometry: body_drains
       material: layers[core_index].material
     - geometry: parapet_body
       material: parapet_material
@@ -584,6 +670,8 @@ representations:
     items:
     - geometry: body
       material: layers[core_index].material
+    - geometry: body_drains
+      material: layers[core_index].material
     - geometry: parapet_body
       material: parapet_material
       part: Parapet
@@ -591,6 +679,10 @@ representations:
       material: upstand_material
       part: Upstand
     - geometry: layer_solids
+      material: each.material
+      part: Layer
+      role: layer_solid
+    - geometry: layer_solids_drains
       material: each.material
       part: Layer
       role: layer_solid
@@ -606,6 +698,8 @@ representations:
     items:
     - geometry: body
       material: layers[core_index].material
+    - geometry: body_drains
+      material: layers[core_index].material
     - geometry: parapet_body
       material: parapet_material
       part: Parapet
@@ -613,6 +707,10 @@ representations:
       material: upstand_material
       part: Upstand
     - geometry: layer_solids
+      material: each.material
+      part: Layer
+      role: layer_solid
+    - geometry: layer_solids_drains
       material: each.material
       part: Layer
       role: layer_solid
@@ -647,6 +745,12 @@ representations:
       class: projected
     - geometry: fall_arrow
       class: annotation
+    - geometry: drain_creases
+      class: projected
+    - geometry: drain_arrows
+      class: annotation
+    - geometry: drain_marks
+      class: annotation
     note: 'A roof lies above the plan cut: its edge, the inside of the parapet and an arrow for the fall are drawn as projected lines.'
   plan.high:
     context: plan
@@ -663,6 +767,12 @@ representations:
     - geometry: parapet_edges
       class: projected
     - geometry: fall_arrow
+      class: annotation
+    - geometry: drain_creases
+      class: projected
+    - geometry: drain_arrows
+      class: annotation
+    - geometry: drain_marks
       class: annotation
   section:
     context: section

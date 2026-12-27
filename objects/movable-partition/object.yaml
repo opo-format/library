@@ -29,7 +29,7 @@ sheet:
   parameters: '`kind` folding | sliding · `length` · `panel_width` · `panel_thickness` · `height` (0 = floor to track) · `open` (0 to 1) · `stack` left | right · `lanes` (sliding) · `track_height` · `rw` (data).'
   rules: At least one panel (error) · room for the panels under the track (error) · track in the ceiling (warning).
   sizes: Typical sizes, to_verify against maker data.
-  lod: 'Plan: panels (low), plus track (medium and high) · model: panels and track (low to high); high adds nothing.'
+  lod: 'Plan: panels cut and hatched, folds and stack as drawn (low), plus track (medium and high) · model: panels and track (low to high); high adds nothing.'
 parameters:
   kind:
     type: choice
@@ -333,6 +333,7 @@ representations:
     items:
     - geometry: plan_panels
       class: cut
+      hatch: panel_material
     - geometry: plan_code
       class: annotation
   plan.medium:
@@ -348,6 +349,7 @@ representations:
     items:
     - geometry: plan_panels
       class: cut
+      hatch: panel_material
     - geometry: plan_track
       class: overhead
     - geometry: plan_code
@@ -364,6 +366,7 @@ representations:
     items:
     - geometry: plan_panels
       class: cut
+      hatch: panel_material
     - geometry: plan_track
       class: overhead
     - geometry: plan_code
