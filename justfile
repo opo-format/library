@@ -58,6 +58,7 @@ check: build
     just opo={{opo}} golden
     just layered-one-solid
     just opo={{opo}} spiral-waist
+    just opo={{opo}} rail-height
     just opo={{opo}} sections
 
 # Hosted objects (windows, doors, openings) in walls of several kinds, with every head shape,
@@ -82,6 +83,10 @@ layered-one-solid:
 # The concrete spiral stair with a smooth underside keeps its waist_thickness at the far edge of each step.
 spiral-waist:
     OPO={{opo}} python3 ci/check_spiral_waist.py build
+
+# Every object that places a railing-guard stands the rail at the height set (not twice).
+rail-height:
+    OPO={{opo}} python3 ci/check_rail_height.py build
 
 # Regression guard: the generated templates equal the frozen fixtures of the conformance suite
 # in the standard repository (checked out at the commit in opo-spec-version into ./opo-spec).
