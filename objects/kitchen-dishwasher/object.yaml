@@ -4,7 +4,7 @@ version: 0.1.0
 status: draft
 priority: P3
 catalogue_id: F-37
-description: 'Front-loading dishwasher unit in a kitchen, in two kinds: a domestic dishwasher (body with a plinth, a drop-down door with a control strip and a short handle) and a commercial undercounter dishwasher (a larger body, a drop-down door with a full-width handle bar). The door is closed or open: open lowers it about its bottom hinge edge until it lies flat in front of the unit. The back of the body stands on the wall face, with ports for cold water, waste water and power. The plan shows the footprint, the door (as a line when closed, as the lowered door when open), the zone in front for the door and a symbol code beside the unit. All sizes are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify. Racks, spray arms and the tub are not modelled. Product bindings provide real models.'
+description: 'Front-loading dishwasher unit in a kitchen, in two kinds: a domestic dishwasher (body with a plinth, a drop-down door with a control strip and a short handle) and a commercial undercounter dishwasher (a larger body, a drop-down door with a full-width handle bar). The door is closed or open: open lowers it about its bottom hinge edge until it lies flat in front of the unit. The back of the body stands on the wall face, with ports for cold water, waste water and power. The plan shows the footprint, the door (as a line when closed, as the lowered door when open), the zone in front for the door and a symbol code in front of the unit (on the lowered door when it is open). All sizes are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify. Racks, spray arms and the tub are not modelled. Product bindings provide real models.'
 tags:
 - kitchen
 - dishwasher
@@ -102,7 +102,7 @@ parameters:
     group: Connection
     limits: {min: 0.005, max: 0.2}
     description: Diameter of the power cable entry, in metres. Data for the port.
-  symbol_code: {type: text, default: DW, label: Plan symbol code, group: Drawing, description: 'Short code written beside the unit in the plan. Empty for none.'}
+  symbol_code: {type: text, default: DW, label: Plan symbol code, group: Drawing, description: 'Short code written in front of the unit in the plan. Empty for none.'}
   body_material: {type: material, default: sheet_metal, label: Body, group: Materials, options: materials, description: 'Material of the body.'}
   door_material: {type: material, default: stainless_steel, label: Door, group: Materials, options: materials, description: 'Material of the door panel.'}
   handle_material: {type: material, default: stainless_steel, label: Handle and control strip, group: Materials, options: materials, description: 'Material of the handle and the control strip on the door.'}
@@ -123,9 +123,9 @@ values:
   strip_t: {value: 0.01, status: illustrative, note: 'How far the control strip stands out from the door as drawn; drawing size.'}
   top_gap: {value: 0.03, status: illustrative, note: 'Distance from the top edge of the door to the control strip or the handle; drawing size.'}
   zone_extra: {value: 0.1, status: illustrative, note: 'Margin added to the door height for the zone in front when clearance_front is 0; drawing choice.'}
-  label_gap: {value: 0.05, status: illustrative, note: 'Smallest clear distance, in model metres, between the symbol code and the unit in the plan; drawing size.'}
+  label_gap: {value: 0.05, status: illustrative, note: 'Smallest clear distance, in model metres, between the symbol code and the lines round it in the plan; drawing size.'}
   label_scale: {value: 100, status: illustrative, note: 'Largest plan scale (1:100) the symbol code is placed for; the code clears the lines at that scale and so at every smaller one; drawing choice.'}
-  label_chars: {value: 3, status: illustrative, note: 'Number of letters of the symbol code the space beside the unit is kept for; drawing choice.'}
+  label_chars: {value: 3, status: illustrative, note: 'Number of letters of the symbol code the space in front of the unit is kept for; drawing choice.'}
   text_height: {value: 0.0025, status: illustrative, note: 'Height of the symbol code in the plan, in model metres per drawing unit; drawing size.'}
 rules:
   derived:
@@ -140,10 +140,11 @@ rules:
     strip_z0: h - top_gap - strip_h
     handle_z1: if dom then strip_z0 - top_gap else h - top_gap
     handle_z0: handle_z1 - handle_h
+    zy0: if isopen then d else d + door_t
     zone: if clearance_front > 0 then clearance_front else door_h + zone_extra
     label_h: text_height * label_scale
     label_w: 0.6 * label_h * label_chars
-    label_x: w / 2 + label_gap + label_w / 2
+    label_y: if isopen then d + door_h / 2 else zy0 + zone / 2
     open_y1: d + door_h
   checks:
     door_above_floor:
@@ -154,6 +155,10 @@ rules:
       expr: handle_z0 > foot_height
       severity: error
       message: 'The handle and control strip do not fit on the door: increase the height.'
+    label_fits:
+      expr: symbol_code = "" or (w >= label_w + 2 * label_gap and (if isopen then door_h else zone) >= label_h + 2 * label_gap)
+      severity: warning
+      message: 'The symbol code does not fit in front of the unit in the plan: shorten the code or widen the zone.'
     fits_storey:
       expr: h <= level.height
       severity: warning
@@ -243,14 +248,14 @@ recipe:
     op: rectangle
     plane: 'xy'
     args:
-      min: '[-w / 2, d]'
-      max: '[w / 2, d + zone]'
+      min: '[-w / 2, zy0]'
+      max: '[w / 2, zy0 + zone]'
   plan_code:
     op: text
     plane: 'xy'
     when: 'symbol_code != ""'
     args:
-      at: '[label_x, d / 2]'
+      at: '[0, label_y]'
       value: 'symbol_code'
       height: 'text_height'
 representations:
