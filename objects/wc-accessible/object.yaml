@@ -66,6 +66,7 @@ parameters:
     limits:
       min: 0.3
       max: 1.0
+    description: "Distance from the centre line of the WC to the side wall next to it, in metres. The transfer space is on the other side of the WC."
   wc_mounting:
     type: "choice"
     default: "floor"
@@ -77,6 +78,7 @@ parameters:
     option_labels:
       floor: "Floor-standing"
       wall_hung: "Wall-hung"
+    description: "Whether the WC pan stands on the floor or hangs from the wall. It is passed to the nested WC."
   wc_cistern:
     type: "choice"
     default: "close_coupled"
@@ -90,6 +92,7 @@ parameters:
       concealed: "Concealed (in the wall)"
       close_coupled: "Close-coupled (on the pan)"
       high_level: "High-level (on the wall)"
+    description: "Where the cistern of the WC is: concealed in the wall, close-coupled on the pan or high-level on the wall. It is passed to the nested WC."
   wc_projection:
     type: "length"
     default: {value: 0.7, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
@@ -107,6 +110,7 @@ parameters:
     limits:
       min: 0.4
       max: 0.55
+    description: "Height of the top of the WC seat above the floor, in metres. It is passed to the nested WC."
   transfer_width:
     type: "length"
     default: {value: 0.8, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
@@ -142,6 +146,7 @@ parameters:
     limits:
       min: 0.3
       max: 1.5
+    description: "Length of the wall grab rail along the side wall, in metres, measured from its start towards the front wall."
   support_rail:
     type: "boolean"
     default: true
@@ -183,6 +188,7 @@ parameters:
     limits:
       min: 0.2
       max: 0.6
+    description: "Distance from the centre line of the WC to the centre of the support rail, towards the transfer side, in metres. The rail is moved further out if needed so that it and its wall plate clear the pan."
   support_length:
     type: "length"
     default: {value: 0.75, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
@@ -192,6 +198,7 @@ parameters:
     limits:
       min: 0.3
       max: 1.2
+    description: "Length of the support rail, in metres. A rail that is down is measured out from the back wall; a rail folded up keeps this length and stands upright."
   support_height:
     type: "length"
     default: {value: 0.8, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
@@ -201,6 +208,7 @@ parameters:
     limits:
       min: 0.5
       max: 1.0
+    description: "Height of the support rail above the floor, in metres. A rail folded up starts at this height. The wall plate is centred on it."
   basin_width:
     type: "length"
     default: {value: 0.6, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
@@ -209,6 +217,7 @@ parameters:
     limits:
       min: 0.4
       max: 1.0
+    description: "Width of the wall-hung washbasin, in metres. It is passed to the nested washbasin."
   basin_rim:
     type: "length"
     default: {value: 0.8, source: ada-2010-standards-ch6, status: "to_verify", note: "US ADA 606.3: lavatory rim at most 34 in (865 mm). Ours 0.8 m is inside. A European value needs a paid norm."}
@@ -217,6 +226,7 @@ parameters:
     limits:
       min: 0.6
       max: 1.0
+    description: "Height of the top of the basin rim above the floor, in metres. It is passed to the nested washbasin."
   basin_to_wall:
     type: "length"
     default: {value: 0.35, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
@@ -225,6 +235,7 @@ parameters:
     limits:
       min: 0.3
       max: 1.0
+    description: "Distance from the centre of the basin to the side wall on the transfer side, in metres."
   turning_diameter:
     type: "length"
     default: {value: 1.5, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
@@ -242,6 +253,7 @@ parameters:
     limits:
       min: 0.7
       max: 1.4
+    description: "Width of the door leaf, in metres. It is also the radius of the swing drawn in plan."
   door_height:
     type: "length"
     default: {value: 2.1, status: "to_verify", note: "Illustrative design value; the accessible size comes from a paid standard (ISO 21542, EN 17210 or the market's code) and is not entered. To verify."}
@@ -250,6 +262,7 @@ parameters:
     limits:
       min: 1.9
       max: 2.6
+    description: "Height of the top of the door leaf above the floor, in metres. The leaf stops 0.01 m above the floor."
   door_offset:
     type: "length"
     default: 0.0
@@ -291,23 +304,27 @@ parameters:
     limits:
       min: 0.02
       max: 0.08
+    description: "Thickness of the door leaf, in metres. The leaf stands in the front wall line, starting at the inside face of the front wall."
   rail_material:
     type: "material"
     default: "stainless_steel"
     label: "Rails"
     group: "Materials"
     options: "materials"
+    description: "Material of the grab rail and the support rail with its wall plate."
   door_material:
     type: "material"
     default: "timber"
     label: "Door leaf"
     group: "Materials"
     options: "materials"
+    description: "Material of the door leaf."
   symbol_code:
     type: "text"
     default: "AWC"
     label: "Plan symbol code"
     group: "Drawing"
+    description: "Text drawn in plan at the centre of the turning circle. Leave empty to draw no text."
 values:
   pan_width: {value: 0.36, status: illustrative, note: "Pan width passed to the WC; the same illustrative default as sanitary-wc, to verify against EN 33 and maker data there."}
   support_radius: {value: 0.02, status: illustrative, note: "Radius of the support rail (40 mm grip); illustrative size."}
