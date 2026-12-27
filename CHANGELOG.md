@@ -4,6 +4,7 @@ Changes that alter existing files or drawings, newest first. Options that are of
 
 ## 27 December
 
+- **cable-tray-bend 0.1.1:** its connection points now say their shape, size and which way they face (proposal 0066), so a run can check that its pieces fit. Nothing in 3D or plan changes.
 - **chimney-fireplace 0.1.1, plan only:** the code label CH is left out of the plan: it did not fit the symbol at 1:50 or 1:100 and ran into its lines. 3D, sections and volumes are unchanged.
 - **door-garage 0.1.1, elevation only:** the roller door now shows its slat joints as thin horizontal lines (new setting `slat_pitch`, 0.08 m, to verify; the 3D panel stays one solid), and the up-and-over door shows its opening symbol, dashed lines meeting at the bottom edge. Sectional doors, plans, sections, 3D and IFC are unchanged.
 - **window-roof 0.1.1, elevation only:** the outline of the glass was drawn as a dashed line, which reads as a hidden line or an opening line. It is now a thin solid line. The opening arrows and symbols stay dashed. Plans, sections, 3D and IFC are unchanged.
