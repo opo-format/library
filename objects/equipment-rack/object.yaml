@@ -1,0 +1,367 @@
+id: equipment-rack
+name: Equipment rack
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-18
+description: 'Floor-standing 19 inch equipment cabinet (server or network rack) for a comms room: side panels, top and bottom panels, four mounting rails inside, feet, and a front and a rear door that are glass, perforated or solid, hinged left or right, with the door swing and service zones in front and behind in the plan. The height follows the number of rack units. Cable entries at the top or the bottom are ports. Heat load is a data field only. All sizes are illustrative design values for the kind, not maker or norm values; the 19 inch opening and the rack unit are standard values entered as to_verify because no edition of the standard is cited here. Equipment in the rack is not drawn.'
+tags: [equipment rack, server cabinet, 19 inch, comms room, data]
+template: IfcCommunicationsAppliance
+sheet:
+  scope: 'Floor-standing 19 inch cabinet: panels, mounting rails, feet, front and rear door with swing, cable entry ports, service zones in the plan.'
+  not_in_scope: ['equipment mounted in the rack, patch panels, cable management and power distribution units (separate objects or later)', 'cooling, airflow and fire rating of the cabinet', 'wall-mounted and open-frame racks (later kinds)', 'maker catalogue sizes and clearances (to_verify: none cited)', 'the raised floor cut-out or cable tray above (those are other objects)']
+  ifc: IfcCommunicationsAppliance · USERDEFINED (`ObjectType` EQUIPMENTRACK; IFC has no rack type)
+  based_on: '— · IFC (the 19 inch opening and the rack unit: EIA-310 and IEC 60297 as commonly cited, to_verify).'
+  inputs: Point on the floor of a comms room, the middle of the cabinet.
+  parameters: '`rack_units` · `width`, `depth` · `front_door`, `rear_door` none | glass | perforated | solid · `hinge_side` left | right · `door_open_angle` · `cable_entry` top | bottom · `clearance_front`, `clearance_rear` · `heat_load` (data).'
+  rules: Rails fit between the side panels (error) · cabinet reaches the storey height (warning).
+  sizes: Typical cabinet sizes, to_verify against maker data.
+  lod: 'Plan: outline (low), plus service zones (medium), plus doors and swings (high) · model: envelope (low), panels, rails and doors (medium), plus feet (high).'
+parameters:
+  rack_units:
+    type: integer
+    default: {value: 42, status: to_verify, note: 'Illustrative; common cabinet size, the number of units comes from the project.'}
+    label: Rack units (U)
+    group: Size
+    limits: {min: 4, max: 60}
+    description: Height of the mounting space in rack units. The cabinet height follows from it.
+  width:
+    type: length
+    default: {value: 0.6, status: to_verify, note: 'Illustrative cabinet width, not from a maker or a norm.'}
+    label: Width
+    group: Size
+    limits: {min: 0.5, max: 1.2}
+  depth:
+    type: length
+    default: {value: 1.0, status: to_verify, note: 'Illustrative cabinet depth, not from a maker or a norm.'}
+    label: Depth
+    group: Size
+    limits: {min: 0.4, max: 1.5}
+  front_door:
+    type: choice
+    default: glass
+    label: Front door
+    group: Doors
+    options: [none, glass, perforated, solid]
+    option_labels: {none: No door, glass: Glass door, perforated: Perforated door, solid: Solid door}
+    description: The front is the +y side.
+  rear_door:
+    type: choice
+    default: perforated
+    label: Rear door
+    group: Doors
+    options: [none, glass, perforated, solid]
+    option_labels: {none: No door, glass: Glass door, perforated: Perforated door, solid: Solid door}
+  hinge_side:
+    type: choice
+    default: left
+    label: Hinge side
+    group: Doors
+    options: [left, right]
+    description: Seen from outside, in front of each door.
+  door_open_angle:
+    type: angle
+    default: 90
+    label: Door swing drawn in plan
+    group: Doors
+    limits: {min: 0, max: 180}
+    description: How far the doors are drawn open in the plan (the 3D model shows them closed).
+  cable_entry:
+    type: choice
+    default: top
+    label: Cable entry
+    group: Connection
+    options: [top, bottom]
+    option_labels: {top: From above (tray or ladder), bottom: From below (raised floor)}
+  clearance_front:
+    type: length
+    default: {value: 1.0, status: to_verify, note: 'Service clearance depends on the project and the maker; this default is illustrative, to verify.'}
+    label: Service clearance, front
+    group: Clearance
+    limits: {min: 0, max: 4}
+    description: Plan annotation only.
+  clearance_rear:
+    type: length
+    default: {value: 0.8, status: to_verify, note: 'Service clearance depends on the project and the maker; this default is illustrative, to verify.'}
+    label: Service clearance, rear
+    group: Clearance
+    limits: {min: 0, max: 4}
+    description: Plan annotation only.
+  heat_load:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the equipment in the rack.}
+    label: Heat load (W)
+    group: Data
+    description: Data only. 0 means not given.
+    limits: {min: 0, max: 100000}
+  symbol_code: {type: text, default: RACK, label: Plan symbol code, group: Drawing}
+  frame_material: {type: material, default: steel, label: 'Panels, rails and feet', group: Materials, options: materials}
+  door_material: {type: material, default: sheet_metal, label: Perforated and solid doors, group: Materials, options: materials}
+  glass_material: {type: material, default: glass, label: Glass door, group: Materials, options: materials}
+values:
+  unit_height: {value: 0.04445, status: to_verify, note: 'One rack unit, 1.75 inch (44.45 mm) as commonly cited from EIA-310 and IEC 60297; check the edition.'}
+  rack_opening: {value: 0.4826, status: to_verify, note: 'Front panel width of 19 inch equipment (482.6 mm) as commonly cited from EIA-310 and IEC 60297; check the edition.'}
+  panel_thickness: {value: 0.02, status: illustrative, note: Thickness of a side panel as drawn; drawing size.}
+  cap_thickness: {value: 0.04, status: illustrative, note: Thickness of the top and the bottom panel as drawn; drawing size.}
+  foot_height: {value: 0.1, status: to_verify, note: 'Height of the feet or plinth under the cabinet; typical, no maker table entered.'}
+  foot_size: {value: 0.08, status: illustrative, note: Side of a square foot as drawn; drawing size.}
+  foot_inset: {value: 0.03, status: illustrative, note: Distance of a foot from the cabinet edge as drawn; drawing size.}
+  rail_width: {value: 0.03, status: illustrative, note: Width of a mounting rail across the cabinet as drawn; drawing size.}
+  rail_depth: {value: 0.02, status: illustrative, note: Depth of a mounting rail along the cabinet as drawn; drawing size.}
+  rail_setback: {value: 0.1, status: illustrative, note: Distance of the front rails from the front face and of the rear rails from the rear face; drawing choice.}
+  door_thickness: {value: 0.03, status: illustrative, note: How far a door stands out of the front or rear face as drawn; drawing size.}
+  entry_size: {value: 0.1, status: illustrative, note: Nominal size of a cable entry port; drawing size.}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    w: width
+    d: depth
+    inner_h: rack_units * unit_height
+    base: foot_height
+    z_in0: base + cap_thickness
+    z_in1: base + cap_thickness + inner_h
+    top: base + 2 * cap_thickness + inner_h
+    hs: if hinge_side = "left" then -1 else 1
+    has_front: front_door != "none"
+    has_rear: rear_door != "none"
+    front_t: if has_front then door_thickness else 0
+    rear_t: if has_rear then door_thickness else 0
+    rail_x: rack_opening / 2
+    rail_y_front: d / 2 - rail_setback
+    rail_y_rear: -d / 2 + rail_setback
+    zc: (z_in0 + z_in1) / 2
+    entry_pos: if cable_entry = "top" then [0, -d / 4, top] else [0, -d / 4, 0]
+    entry_dir: if cable_entry = "top" then [0, 0, 1] else [0, 0, -1]
+    power_pos: if cable_entry = "top" then [rail_x / 2, -d / 4, top] else [rail_x / 2, -d / 4, 0]
+    data_pos: if cable_entry = "top" then [-rail_x / 2, -d / 4, top] else [-rail_x / 2, -d / 4, 0]
+  checks:
+    rails_fit:
+      expr: 'rack_opening / 2 + rail_width <= w / 2 - panel_thickness'
+      severity: error
+      message: The mounting rails do not fit between the side panels; the cabinet is too narrow for a 19 inch opening.
+    rails_depth:
+      expr: 'rail_setback * 2 + rail_depth * 2 < d'
+      severity: error
+      message: The front and rear rails overlap; the cabinet is too shallow.
+    fits_storey:
+      expr: 'top <= level.height'
+      severity: warning
+      message: The cabinet reaches above the storey height.
+  rulesets: {}
+recipe:
+  foot_fl:
+    op: box
+    args: {min: '[-w / 2 + foot_inset, d / 2 - foot_inset - foot_size, 0]', max: '[-w / 2 + foot_inset + foot_size, d / 2 - foot_inset, base]'}
+  foot_fr:
+    op: box
+    args: {min: '[w / 2 - foot_inset - foot_size, d / 2 - foot_inset - foot_size, 0]', max: '[w / 2 - foot_inset, d / 2 - foot_inset, base]'}
+  foot_rl:
+    op: box
+    args: {min: '[-w / 2 + foot_inset, -d / 2 + foot_inset, 0]', max: '[-w / 2 + foot_inset + foot_size, -d / 2 + foot_inset + foot_size, base]'}
+  foot_rr:
+    op: box
+    args: {min: '[w / 2 - foot_inset - foot_size, -d / 2 + foot_inset, 0]', max: '[w / 2 - foot_inset, -d / 2 + foot_inset + foot_size, base]'}
+  bottom_panel:
+    op: box
+    args: {min: '[-w / 2, -d / 2, base]', max: '[w / 2, d / 2, base + cap_thickness]'}
+  top_panel:
+    op: box
+    args: {min: '[-w / 2, -d / 2, z_in1]', max: '[w / 2, d / 2, top]'}
+  side_left:
+    op: box
+    args: {min: '[-w / 2, -d / 2, z_in0]', max: '[-w / 2 + panel_thickness, d / 2, z_in1]'}
+  side_right:
+    op: box
+    args: {min: '[w / 2 - panel_thickness, -d / 2, z_in0]', max: '[w / 2, d / 2, z_in1]'}
+  rail_fl:
+    op: box
+    args: {min: '[-rail_x - rail_width, rail_y_front - rail_depth, z_in0]', max: '[-rail_x, rail_y_front, z_in1]'}
+  rail_fr:
+    op: box
+    args: {min: '[rail_x, rail_y_front - rail_depth, z_in0]', max: '[rail_x + rail_width, rail_y_front, z_in1]'}
+  rail_rl:
+    op: box
+    args: {min: '[-rail_x - rail_width, rail_y_rear, z_in0]', max: '[-rail_x, rail_y_rear + rail_depth, z_in1]'}
+  rail_rr:
+    op: box
+    args: {min: '[rail_x, rail_y_rear, z_in0]', max: '[rail_x + rail_width, rail_y_rear + rail_depth, z_in1]'}
+  front_glass:
+    op: box
+    when: front_door = "glass"
+    args: {min: '[-w / 2 + panel_thickness, d / 2, z_in0]', max: '[w / 2 - panel_thickness, d / 2 + door_thickness, z_in1]'}
+  front_metal:
+    op: box
+    when: front_door = "perforated" or front_door = "solid"
+    args: {min: '[-w / 2 + panel_thickness, d / 2, z_in0]', max: '[w / 2 - panel_thickness, d / 2 + door_thickness, z_in1]'}
+  rear_glass:
+    op: box
+    when: rear_door = "glass"
+    args: {min: '[-w / 2 + panel_thickness, -d / 2 - door_thickness, z_in0]', max: '[w / 2 - panel_thickness, -d / 2, z_in1]'}
+  rear_metal:
+    op: box
+    when: rear_door = "perforated" or rear_door = "solid"
+    args: {min: '[-w / 2 + panel_thickness, -d / 2 - door_thickness, z_in0]', max: '[w / 2 - panel_thickness, -d / 2, z_in1]'}
+  envelope:
+    op: box
+    args: {min: '[-w / 2, -d / 2 - rear_t, 0]', max: '[w / 2, d / 2 + front_t, top]'}
+  plan_body:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, -d / 2]', max: '[w / 2, d / 2]'}
+  plan_front_door:
+    op: rectangle
+    plane: xy
+    when: has_front
+    args: {min: '[-w / 2 + panel_thickness, d / 2]', max: '[w / 2 - panel_thickness, d / 2 + door_thickness]'}
+  plan_rear_door:
+    op: rectangle
+    plane: xy
+    when: has_rear
+    args: {min: '[-w / 2 + panel_thickness, -d / 2 - door_thickness]', max: '[w / 2 - panel_thickness, -d / 2]'}
+  plan_front_swing:
+    op: arc
+    plane: xy
+    when: has_front and door_open_angle > 0
+    args: {center: '[hs * (w / 2 - panel_thickness), d / 2 + door_thickness]', radius: w - 2 * panel_thickness, start_angle: 'if hs < 0 then 0 else 180 - door_open_angle', end_angle: 'if hs < 0 then door_open_angle else 180'}
+  plan_rear_swing:
+    op: arc
+    plane: xy
+    when: has_rear and door_open_angle > 0
+    args: {center: '[-hs * (w / 2 - panel_thickness), -d / 2 - door_thickness]', radius: w - 2 * panel_thickness, start_angle: 'if hs > 0 then -door_open_angle else 180', end_angle: 'if hs > 0 then 0 else 180 + door_open_angle'}
+  plan_rails:
+    op: for_each
+    args: {items: '[{x0: -rail_x - rail_width, x1: -rail_x, y0: rail_y_front - rail_depth, y1: rail_y_front}, {x0: rail_x, x1: rail_x + rail_width, y0: rail_y_front - rail_depth, y1: rail_y_front}, {x0: -rail_x - rail_width, x1: -rail_x, y0: rail_y_rear, y1: rail_y_rear + rail_depth}, {x0: rail_x, x1: rail_x + rail_width, y0: rail_y_rear, y1: rail_y_rear + rail_depth}]', as: k, do: 'rectangle([k.x0, k.y0], [k.x1, k.y1])'}
+  plan_front_zone:
+    op: rectangle
+    plane: xy
+    when: clearance_front > 0
+    args: {min: '[-w / 2, d / 2 + front_t]', max: '[w / 2, d / 2 + front_t + clearance_front]'}
+  plan_rear_zone:
+    op: rectangle
+    plane: xy
+    when: clearance_rear > 0
+    args: {min: '[-w / 2, -d / 2 - rear_t - clearance_rear]', max: '[w / 2, -d / 2 - rear_t]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, 0]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: envelope, material: frame_material, part: Body}
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: bottom_panel, material: frame_material, part: Panels}
+    - {geometry: top_panel, material: frame_material, part: Panels}
+    - {geometry: side_left, material: frame_material, part: Panels}
+    - {geometry: side_right, material: frame_material, part: Panels}
+    - {geometry: rail_fl, material: frame_material, part: Mounting rails}
+    - {geometry: rail_fr, material: frame_material, part: Mounting rails}
+    - {geometry: rail_rl, material: frame_material, part: Mounting rails}
+    - {geometry: rail_rr, material: frame_material, part: Mounting rails}
+    - {geometry: front_glass, material: glass_material, part: Front door}
+    - {geometry: front_metal, material: door_material, part: Front door}
+    - {geometry: rear_glass, material: glass_material, part: Rear door}
+    - {geometry: rear_metal, material: door_material, part: Rear door}
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: foot_fl, material: frame_material, part: Feet}
+    - {geometry: foot_fr, material: frame_material, part: Feet}
+    - {geometry: foot_rl, material: frame_material, part: Feet}
+    - {geometry: foot_rr, material: frame_material, part: Feet}
+    - {geometry: bottom_panel, material: frame_material, part: Panels}
+    - {geometry: top_panel, material: frame_material, part: Panels}
+    - {geometry: side_left, material: frame_material, part: Panels}
+    - {geometry: side_right, material: frame_material, part: Panels}
+    - {geometry: rail_fl, material: frame_material, part: Mounting rails}
+    - {geometry: rail_fr, material: frame_material, part: Mounting rails}
+    - {geometry: rail_rl, material: frame_material, part: Mounting rails}
+    - {geometry: rail_rr, material: frame_material, part: Mounting rails}
+    - {geometry: front_glass, material: glass_material, part: Front door}
+    - {geometry: front_metal, material: door_material, part: Front door}
+    - {geometry: rear_glass, material: glass_material, part: Rear door}
+    - {geometry: rear_metal, material: door_material, part: Rear door}
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_front_zone, class: annotation}
+    - {geometry: plan_rear_zone, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_rails, class: projected}
+    - {geometry: plan_front_door, class: projected}
+    - {geometry: plan_rear_door, class: projected}
+    - {geometry: plan_front_swing, class: annotation}
+    - {geometry: plan_rear_swing, class: annotation}
+    - {geometry: plan_front_zone, class: annotation}
+    - {geometry: plan_rear_zone, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {floor: 'free: stands on the floor on its feet; nothing is cut'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the cabinet in plan, at floor level; y towards the front (the +y side, where the equipment is mounted).'}
+  clearance: plan_front_zone and plan_rear_zone (annotation zones, used for clash checks; not exported as geometry)
+ports:
+- {name: power, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: entry_size, position: power_pos, direction: entry_dir}
+- {name: data, system_type: DATA, flow_direction: SOURCEANDSINK, port_type: CABLE, nominal_size: entry_size, position: data_pos, direction: entry_dir}
+handles:
+- parameter: width
+  view: [plan, model]
+  at: '[w / 2, 0, top]'
+  axis: x
+  symmetric: true
+- parameter: depth
+  view: [plan, model]
+  at: '[0, d / 2, top]'
+  axis: y
+materials: [steel, sheet_metal, glass]
+ifc: {class: IfcCommunicationsAppliance, predefinedType: USERDEFINED, objectType: EQUIPMENTRACK, parameter_pset: OPO_Parameters}

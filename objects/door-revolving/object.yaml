@@ -1,0 +1,675 @@
+"id": "door-revolving"
+"name": "Revolving door"
+"version": "0.1.0"
+"status": "draft"
+"priority": "P3"
+"catalogue_id": "O-19"
+"description": "Revolving door of three or four wings in a wall opening: a round drum of two curved glass enclosure walls, a central shaft with the wings, a floor plate and a canopy (ceiling disc). The drum is centred on the wall axis; its diameter is the width of the opening, and the opening is as high as the door (sill height to the head). The turn option sets the position of the wings in the plan. The object cuts the opening in the host exactly: a rectangle of the drum diameter by the door height. Every size is an illustrative design value, not a maker or norm value, and is to_verify; the entry angle and wing sizes differ by maker. Not done: the wing-folding (book-fold) and automatic speed control, the side swing doors that usually sit beside a revolving door (use door-single-swing), the canopy lining, drives and sensors, and fire and escape requirements (a revolving door is not an escape route without side doors)."
+"tags":
+- "door"
+- "revolving"
+- "entrance"
+"template": "IfcDoor"
+"sheet":
+  "scope": "Revolving door of 3 or 4 wings with a drum, shaft, floor plate and canopy, in a wall opening."
+  "not_in_scope":
+  - "book-fold and drive"
+  - "side swing doors"
+  - "infill between drum and opening"
+  - "canopy lining"
+  - "fire and escape requirements"
+  "ifc": "IfcDoor · DOOR, operation type REVOLVING"
+  "based_on": "— · No norm or maker value entered; the sizes are illustrative drawing choices (decision 0017)."
+  "inputs": "Host wall (axis, faces)."
+  "parameters": "`wings` 3 | 4 · `drum_diameter` · `height` · `sill_height` · `turn` (plan position of the wings) · `entry_angle` · `shell_thickness`, `wing_thickness`, `wing_gap` · `canopy_thickness`, `base_thickness`, `shaft_size`."
+  "rules": "Wings fit between shaft and drum (error) · drum at least as wide as the wall is thick (warning) · door height above canopy and base (error)."
+  "sizes": "—"
+  "lod": "Plan: drum arcs, wings, shaft · model: drum shells, wings, shaft, floor plate, canopy."
+"parameters":
+  "wings":
+    "type": "integer"
+    "default": 4
+    "label": "Wings"
+    "group": "Type"
+    "limits":
+      "min": 3
+      "max": 4
+    "description": "Number of wings: 3 or 4."
+  "drum_diameter":
+    "type": "length"
+    "default":
+      "value": 2.2
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Drum diameter"
+    "group": "Size"
+    "limits":
+      "min": 1.4
+      "max": 4.0
+    "description": "Outside diameter of the drum; also the width of the opening in the host."
+  "height":
+    "type": "length"
+    "default":
+      "value": 2.4
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Door height"
+    "group": "Size"
+    "limits":
+      "min": 2.0
+      "max": 4.0
+    "description": "Height of the opening: floor plate and canopy included."
+  "sill_height":
+    "type": "length"
+    "default": 0
+    "label": "Bottom above host base"
+    "group": "Placement"
+    "limits":
+      "min": 0
+      "max": 2
+    "description": "Height of the floor plate above the finished floor of the host; 0 sits on the floor."
+  "turn":
+    "type": "angle"
+    "default":
+      "value": 45.0
+      "status": "to_verify"
+      "note": "Illustrative value 45 degrees, to verify."
+    "label": "Turn of the wings"
+    "group": "Placement"
+    "limits":
+      "min": 0
+      "max": 360
+    "description": "Angle of the first wing from the x axis, in degrees, anticlockwise in the plan. 45° with 4 wings leaves both entries open."
+  "entry_angle":
+    "type": "angle"
+    "default":
+      "value": 100.0
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data."
+    "label": "Entry angle"
+    "group": "Size"
+    "limits":
+      "min": 60
+      "max": 140
+    "description": "Angle of the open entry in the drum on each side of the wall, in degrees. The two enclosure walls span the rest of the half circle."
+  "shell_thickness":
+    "type": "length"
+    "default":
+      "value": 0.02
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Enclosure wall thickness"
+    "group": "Size"
+    "limits":
+      "min": 0.008
+      "max": 0.1
+    "description": "Radial thickness of the curved glass enclosure walls."
+  "wing_thickness":
+    "type": "length"
+    "default":
+      "value": 0.02
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Wing thickness"
+    "group": "Size"
+    "limits":
+      "min": 0.008
+      "max": 0.1
+    "description": "Thickness of a wing."
+  "wing_gap":
+    "type": "length"
+    "default":
+      "value": 0.02
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Wing clearance"
+    "group": "Size"
+    "limits":
+      "min": 0.005
+      "max": 0.1
+    "description": "Gap between the wing edge and the enclosure wall, floor plate and canopy."
+  "canopy_thickness":
+    "type": "length"
+    "default":
+      "value": 0.1
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Canopy thickness"
+    "group": "Size"
+    "limits":
+      "min": 0.03
+      "max": 0.4
+    "description": "Thickness of the canopy (ceiling disc) at the head."
+  "base_thickness":
+    "type": "length"
+    "default":
+      "value": 0.03
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Floor plate thickness"
+    "group": "Size"
+    "limits":
+      "min": 0.01
+      "max": 0.1
+    "description": "Thickness of the floor plate (threshold disc)."
+  "shaft_size":
+    "type": "length"
+    "default":
+      "value": 0.1
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Shaft size"
+    "group": "Size"
+    "limits":
+      "min": 0.05
+      "max": 0.3
+    "description": "Distance across the flats of the central shaft (a regular prism with a flat for each wing)."
+  "symbol_code":
+    "type": "text"
+    "default": ""
+    "label": "Plan symbol code"
+    "group": "Drawing"
+  "glass_material":
+    "type": "material"
+    "default": "glass"
+    "label": "Glass"
+    "group": "Materials"
+    "options": "materials"
+  "metal_material":
+    "type": "material"
+    "default": "stainless_steel"
+    "label": "Shaft, floor plate and canopy"
+    "group": "Materials"
+    "options": "materials"
+"slots": {}
+"values":
+  "label_gap":
+    "value": 0.04
+    "status": "illustrative"
+    "note": "Gap between the symbol and the plan text. Illustrative drawn size, no maker table or norm value entered."
+  "code_text_height":
+    "value": 0.0025
+    "status": "illustrative"
+    "note": "Height of the symbol code text in the plan. Illustrative drawn size, no maker table or norm value entered."
+  "void_margin":
+    "value": 0.01
+    "status": "illustrative"
+    "note": "How far the opening reaches beyond each wall face. Illustrative drawn size, no maker table or norm value entered."
+"rules":
+  "derived":
+    "rad": "drum_diameter / 2"
+    "z0": "sill_height"
+    "zb": "sill_height + base_thickness"
+    "zt": "sill_height + height - canopy_thickness"
+    "span":
+      "expr": "180 - entry_angle"
+      "note": "Angle spanned by each curved enclosure wall."
+    "wing_r": "rad - shell_thickness - wing_gap"
+    "wing_z0": "zb + wing_gap"
+    "wing_z1": "zt - wing_gap"
+    "step": "360 / wings"
+    "rv":
+      "expr": "(shaft_size / 2) / cos(step / 2)"
+      "note": "Radius of the corners of the shaft prism."
+    "shaft_pts": "for k in 0..wings - 1 return [rv * cos((k + 0.5) * step + turn), rv * sin((k + 0.5) * step + turn)]"
+    "wing_angles": "for k in 0..wings - 1 return k * step + turn"
+    "opening_width": "drum_diameter"
+    "opening_height": "sill_height + height"
+    "opening": "[[-opening_width / 2, sill_height], [opening_width / 2, sill_height], [opening_width / 2, opening_height], [-opening_width / 2, opening_height]]"
+    "void_from": "-host.face_back - void_margin"
+    "void_to": "host.face_front + void_margin"
+    "xa_f": "sqrt(rad * rad - host.face_front * host.face_front)"
+    "xa_b": "sqrt(rad * rad - host.face_back * host.face_back)"
+    "k_f":
+      "expr": "rad / sqrt(((xa_f + rad) / 2) ** 2 + (host.face_front / 2) ** 2)"
+      "note": "Scale that puts the middle of the chord on the drum circle."
+    "k_b": "rad / sqrt(((xa_b + rad) / 2) ** 2 + (host.face_back / 2) ** 2)"
+    "mid_f": "[(xa_f + rad) / 2 * k_f, host.face_front / 2 * k_f]"
+    "mid_b": "[(xa_b + rad) / 2 * k_b, -host.face_back / 2 * k_b]"
+    "jamb_f_curve":
+      "expr": "{start: [rad, 0], segments: [{line: {to: [rad, host.face_front]}}, {line: {to: [xa_f, host.face_front]}}, {arc: {through: mid_f, to: [rad, 0]}}], closed: true}"
+      "note": "The wedge between the round drum and the jamb of the opening, on the front half of the wall."
+    "jamb_b_curve":
+      "expr": "{start: [rad, 0], segments: [{arc: {through: mid_b, to: [xa_b, -host.face_back]}}, {line: {to: [rad, -host.face_back]}}], closed: true}"
+      "note": "The same on the back half of the wall."
+    "shell_profile_pts": "[[rad - shell_thickness, zb], [rad, zb], [rad, zt], [rad - shell_thickness, zt]]"
+  "checks":
+    "wings_fit":
+      "expr": "wing_r > shaft_size / 2 + 0.2"
+      "severity": "error"
+      "message": "The wings are too short: widen the drum or make the shaft smaller."
+    "wing_on_flat":
+      "expr": "wing_thickness < 2 * (shaft_size / 2) * sin(step / 2) / cos(step / 2)"
+      "severity": "error"
+      "message": "The wing is wider than the flat of the shaft it sits on."
+    "drum_wide_enough":
+      "expr": "drum_diameter >= host.thickness"
+      "severity": "warning"
+      "message": "The drum is narrower than the wall is thick."
+    "height_fits":
+      "expr": "height > base_thickness + canopy_thickness + 2 * wing_gap + 1.8"
+      "severity": "error"
+      "message": "The door is too low for its floor plate and canopy."
+  "rulesets": {}
+"recipe":
+  "opening_region":
+    "op": "region"
+    "plane": "xz"
+    "args":
+      "curve": "opening"
+  "void":
+    "op": "extrude"
+    "args":
+      "profile": "opening_region"
+      "from": "void_from"
+      "to": "void_to"
+  "shell_profile":
+    "op": "region"
+    "plane": "xz"
+    "args":
+      "curve": "shell_profile_pts"
+  "shell_turned":
+    "op": "revolve"
+    "args":
+      "profile": "shell_profile"
+      "center": "[0, 0, 0]"
+      "axis": "[0, 0, 1]"
+      "angle": "span"
+  "shell_a":
+    "op": "rotate"
+    "args":
+      "geometry": "shell_turned"
+      "center": "[0, 0, 0]"
+      "angle": "-span / 2"
+  "shell_b":
+    "op": "rotate"
+    "args":
+      "geometry": "shell_turned"
+      "center": "[0, 0, 0]"
+      "angle": "180 - span / 2"
+  "jamb_f_profile":
+    "op": "region"
+    "plane": "xy"
+    "args":
+      "curve": "jamb_f_curve"
+  "jamb_f_right":
+    "op": "extrude"
+    "args":
+      "profile": "jamb_f_profile"
+      "from": "zb"
+      "to": "zt"
+  "jamb_b_profile":
+    "op": "region"
+    "plane": "xy"
+    "args":
+      "curve": "jamb_b_curve"
+  "jamb_b_right":
+    "op": "extrude"
+    "args":
+      "profile": "jamb_b_profile"
+      "from": "zb"
+      "to": "zt"
+  "jamb_right":
+    "op": "union"
+    "args":
+      "items": "[jamb_f_right, jamb_b_right]"
+  "jamb_left":
+    "op": "rotate"
+    "args":
+      "geometry": "jamb_right"
+      "center": "[0, 0, 0]"
+      "angle": "180"
+  "base":
+    "op": "cylinder"
+    "args":
+      "start": "[0, 0, z0]"
+      "end": "[0, 0, zb]"
+      "radius": "rad"
+  "canopy":
+    "op": "cylinder"
+    "args":
+      "start": "[0, 0, zt]"
+      "end": "[0, 0, sill_height + height]"
+      "radius": "rad"
+  "shaft_profile":
+    "op": "region"
+    "plane": "xy"
+    "args":
+      "curve": "shaft_pts"
+  "shaft":
+    "op": "extrude"
+    "args":
+      "profile": "shaft_profile"
+      "from": "zb"
+      "to": "zt"
+  "wing0":
+    "op": "box"
+    "args":
+      "min": "[shaft_size / 2, -wing_thickness / 2, wing_z0]"
+      "max": "[wing_r, wing_thickness / 2, wing_z1]"
+  "wings_all":
+    "op": "for_each"
+    "args":
+      "items": "wing_angles"
+      "as": "a"
+      "do": "rotate(wing0, [0, 0, 0], a)"
+  "plan_arc_a_out":
+    "op": "arc"
+    "plane": "xy"
+    "args":
+      "center": "[0, 0]"
+      "radius": "rad"
+      "start_angle": "-span / 2"
+      "end_angle": "span / 2"
+      "segments": "32"
+  "plan_arc_b_out":
+    "op": "arc"
+    "plane": "xy"
+    "args":
+      "center": "[0, 0]"
+      "radius": "rad"
+      "start_angle": "180 - span / 2"
+      "end_angle": "180 + span / 2"
+      "segments": "32"
+  "plan_arc_a_in":
+    "op": "arc"
+    "plane": "xy"
+    "args":
+      "center": "[0, 0]"
+      "radius": "rad - shell_thickness"
+      "start_angle": "-span / 2"
+      "end_angle": "span / 2"
+      "segments": "32"
+  "plan_arc_b_in":
+    "op": "arc"
+    "plane": "xy"
+    "args":
+      "center": "[0, 0]"
+      "radius": "rad - shell_thickness"
+      "start_angle": "180 - span / 2"
+      "end_angle": "180 + span / 2"
+      "segments": "32"
+  "plan_wings":
+    "op": "for_each"
+    "args":
+      "items": "wing_angles"
+      "as": "a"
+      "do": "rotate(rectangle([shaft_size / 2, -wing_thickness / 2], [wing_r, wing_thickness / 2]), [0, 0], a)"
+  "plan_shaft":
+    "op": "polygon"
+    "plane": "xy"
+    "args":
+      "points": "shaft_pts"
+  "plan_code":
+    "op": "text"
+    "plane": "xy"
+    "when": "symbol_code != \"\""
+    "args":
+      "at": "[0, rad + label_gap]"
+      "value": "symbol_code"
+      "height": "code_text_height"
+"representations":
+  "model.low":
+    "context": "model"
+    "lod": "low"
+    "scale":
+      "min_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "shell_a"
+      "material": "glass_material"
+      "part": "Enclosure wall"
+    - "geometry": "shell_b"
+      "material": "glass_material"
+      "part": "Enclosure wall"
+    - "geometry": "base"
+      "material": "metal_material"
+      "part": "Floor plate"
+    - "geometry": "canopy"
+      "material": "metal_material"
+      "part": "Canopy"
+    - "geometry": "shaft"
+      "material": "metal_material"
+      "part": "Shaft"
+    - "geometry": "jamb_right"
+      "material": "metal_material"
+      "part": "Jamb filler"
+    - "geometry": "jamb_left"
+      "material": "metal_material"
+      "part": "Jamb filler"
+    - "geometry": "wings_all"
+      "material": "glass_material"
+      "part": "Wings"
+    - "geometry": "void"
+      "role": "void"
+  "model.medium":
+    "context": "model"
+    "lod": "medium"
+    "scale":
+      "min_scale": 50
+      "max_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "shell_a"
+      "material": "glass_material"
+      "part": "Enclosure wall"
+    - "geometry": "shell_b"
+      "material": "glass_material"
+      "part": "Enclosure wall"
+    - "geometry": "base"
+      "material": "metal_material"
+      "part": "Floor plate"
+    - "geometry": "canopy"
+      "material": "metal_material"
+      "part": "Canopy"
+    - "geometry": "shaft"
+      "material": "metal_material"
+      "part": "Shaft"
+    - "geometry": "jamb_right"
+      "material": "metal_material"
+      "part": "Jamb filler"
+    - "geometry": "jamb_left"
+      "material": "metal_material"
+      "part": "Jamb filler"
+    - "geometry": "wings_all"
+      "material": "glass_material"
+      "part": "Wings"
+    - "geometry": "void"
+      "role": "void"
+  "model.high":
+    "context": "model"
+    "lod": "high"
+    "scale":
+      "max_scale": 50
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "shell_a"
+      "material": "glass_material"
+      "part": "Enclosure wall"
+    - "geometry": "shell_b"
+      "material": "glass_material"
+      "part": "Enclosure wall"
+    - "geometry": "base"
+      "material": "metal_material"
+      "part": "Floor plate"
+    - "geometry": "canopy"
+      "material": "metal_material"
+      "part": "Canopy"
+    - "geometry": "shaft"
+      "material": "metal_material"
+      "part": "Shaft"
+    - "geometry": "jamb_right"
+      "material": "metal_material"
+      "part": "Jamb filler"
+    - "geometry": "jamb_left"
+      "material": "metal_material"
+      "part": "Jamb filler"
+    - "geometry": "wings_all"
+      "material": "glass_material"
+      "part": "Wings"
+    - "geometry": "void"
+      "role": "void"
+  "plan.low":
+    "context": "plan"
+    "lod": "low"
+    "scale":
+      "min_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_arc_a_out"
+      "class": "cut"
+    - "geometry": "plan_arc_b_out"
+      "class": "cut"
+    - "geometry": "plan_wings"
+      "class": "cut"
+  "plan.medium":
+    "context": "plan"
+    "lod": "medium"
+    "scale":
+      "min_scale": 50
+      "max_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_arc_a_out"
+      "class": "cut"
+    - "geometry": "plan_arc_b_out"
+      "class": "cut"
+    - "geometry": "plan_wings"
+      "class": "cut"
+    - "geometry": "plan_arc_a_in"
+      "class": "cut"
+    - "geometry": "plan_arc_b_in"
+      "class": "cut"
+    - "geometry": "plan_shaft"
+      "class": "cut"
+    - "geometry": "plan_code"
+      "class": "annotation"
+  "plan.high":
+    "context": "plan"
+    "lod": "high"
+    "scale":
+      "max_scale": 50
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_arc_a_out"
+      "class": "cut"
+    - "geometry": "plan_arc_b_out"
+      "class": "cut"
+    - "geometry": "plan_wings"
+      "class": "cut"
+    - "geometry": "plan_arc_a_in"
+      "class": "cut"
+    - "geometry": "plan_arc_b_in"
+      "class": "cut"
+    - "geometry": "plan_shaft"
+      "class": "cut"
+    - "geometry": "plan_code"
+      "class": "annotation"
+  "elevation":
+    "context": "elevation"
+    "lod": "all"
+    "source": "derived"
+    "ifc":
+      "context": "Profile"
+      "targetView": "ELEVATION_VIEW"
+    "derive":
+      "from": "model.{lod}"
+      "method": "project"
+  "section":
+    "context": "section"
+    "lod": "all"
+    "source": "derived"
+    "ifc":
+      "context": "Profile"
+      "targetView": "SECTION_VIEW"
+    "derive":
+      "from": "model.{lod}"
+      "method": "cut"
+"host":
+  "is_host": false
+  "hosts":
+  - "IfcWall"
+  "inputs":
+    "thickness":
+      "type": "length"
+      "from": "thickness"
+      "default": 0.2
+    "face_front":
+      "type": "length"
+      "from": "face_front"
+      "default": 0.1
+    "face_back":
+      "type": "length"
+      "from": "face_back"
+      "default": 0.1
+  "seat":
+    "to": "axis"
+  "head": "[[-opening_width / 2, 0, opening_height], [opening_width / 2, 0, opening_height]]"
+  "void":
+    "geometry": "void"
+    "ifc": "IfcOpeningElement"
+    "note": "A rectangle of the drum diameter by the door height, from the sill height, through the whole wall (0.01 m beyond each face). The floor plate sits in the opening at the sill, the canopy fills the head, so nothing of the door is left inside the wall and nothing floats."
+  "insertion":
+    "point": "[0, 0, 0]"
+    "description": "Centre of the drum, at finished floor level, on the host's axis. x along the wall, y through it, z up."
+  "snap_points":
+  - "name": "opening_left"
+    "point": "[-opening_width / 2, 0, 0]"
+  - "name": "opening_right"
+    "point": "[opening_width / 2, 0, 0]"
+"handles":
+- "parameter": "drum_diameter"
+  "view":
+  - "elevation"
+  - "model"
+  "at": "[opening_width / 2, 0, opening_height / 2]"
+  "axis": "x"
+  "symmetric": true
+- "parameter": "height"
+  "view":
+  - "elevation"
+  - "model"
+  "at": "[0, 0, opening_height]"
+  "axis": "z"
+- "parameter": "turn"
+  "view":
+  - "plan"
+  "at": "[wing_r * cos(turn), wing_r * sin(turn)]"
+  "kind": "angle"
+  "center": "[0, 0]"
+"materials":
+- "glass"
+- "stainless_steel"
+"ifc":
+  "class": "IfcDoor"
+  "predefinedType": "DOOR"
+  "properties":
+    "bsi::ifc::prop::OverallWidth": "opening_width"
+    "bsi::ifc::prop::OverallHeight": "opening_height"
+    "bsi::ifc::prop::OperationType": "\"REVOLVING\""
+  "quantities":
+    "Qto_DoorBaseQuantities":
+      "values":
+        "Width": "opening_width"
+        "Height": "opening_height"
+        "Area": "opening_width * opening_height"
+        "Perimeter": "2 * (opening_width + opening_height)"
+  "parameter_pset": "OPO_Parameters"

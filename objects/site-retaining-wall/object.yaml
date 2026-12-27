@@ -1,0 +1,575 @@
+id: "site-retaining-wall"
+name: "Retaining wall (gravity)"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "G-09"
+description: "Straight gravity retaining wall: a stem of the given height and thickness on an optional concrete footing, with an optional batter (the front face leans back as the wall rises), an optional coping slab on top and optional round drain holes through the stem. The wall runs along x from the insertion point; the origin is on the back (retained) face at the foot of the stem, the front is towards -y, the retained ground towards +y, z = 0 is the top of the footing. A bent or stepped wall is several straight objects. Stem, coping and footing touch exactly where they meet. Every size is an illustrative design value, not a norm or maker value: a gravity wall is designed by an engineer for its height, soil and loads, so each structural size is to_verify."
+tags:
+- "site"
+- "retaining wall"
+- "gravity wall"
+- "wall"
+- "earth retaining"
+template: "IfcWall"
+sheet:
+  scope: "Straight gravity retaining wall: stem with optional batter, coping, footing and drain holes. Made from the IfcWall class template as a solid wall (SOLIDWALL); the stem is one solid."
+  not_in_scope:
+  - "structural design, stability, soil pressure and drainage behind the wall (an engineer's work)"
+  - "reinforcement, joints, weep pipes and the drainage layer behind the wall"
+  - "curved, bent, stepped and sloping-top walls (several straight objects, or later)"
+  - "terrain and the cut or fill against the wall (the ground is another object)"
+  - "counterforts, cantilever and crib walls"
+  ifc: "IfcWall · SOLIDWALL"
+  based_on: "— · IFC. No norm value is entered; every size is to_verify or illustrative."
+  inputs: "Insertion point on the back face at the foot of the stem, rotation. The run goes along x like the kerb: a straight run with a length, not a path."
+  parameters: "`length`, `height`, `thickness` · `batter`, `batter_angle` · `coping`, `coping_thickness`, `coping_overhang` · `footing_thickness`, `footing_toe`, `footing_heel` · `drain_holes`, `drain_diameter`, `drain_height`, `drain_spacing`, `drain_end_offset` · materials."
+  sizes: "Defaults: 5 m long, stem 1.5 m high and 0.5 m thick at the top, no batter, no coping, footing 0.3 m thick (toe 0.2 m, heel 0.5 m), no drain holes. Illustrative, to_verify."
+  rules: "Coping thinner than the wall is high, drain holes inside the stem and clear of the ends, spacing larger than a hole (errors) · thin stem and narrow base for the height (warnings)."
+  open_questions:
+  - "Every structural size (height, thicknesses, footing, batter) is illustrative: check against the engineer's design."
+  - "IFC 4 has no RETAININGWALL type, so the object is SOLIDWALL in both IFC 4 and IFC 4.3."
+  lod: "Plan: wall outline, cut at the plan cut height (low) · plus coping, batter foot and footing dashed (medium) · plus top edge and drain holes dashed (high) · 3D: stem (low) · stem, coping and footing (medium, high)."
+parameters:
+  length:
+    type: "length"
+    default:
+      value: 5.0
+      status: "illustrative"
+      note: "Length of the run along x. Drawing choice: a longer wall is several objects end to end."
+    label: "Length"
+    group: "Size"
+    limits:
+      min: 0.3
+      max: 100
+  height:
+    type: "length"
+    default:
+      value: 1.5
+      status: "to_verify"
+      note: "Height of the stem from the top of the footing to the top of the wall (the coping, if any, stands on it). Illustrative; the design of the wall sets it, to_verify."
+    label: "Stem height"
+    group: "Size"
+    limits:
+      min: 0.2
+      max: 4
+  thickness:
+    type: "length"
+    default:
+      value: 0.5
+      status: "to_verify"
+      note: "Thickness of the stem at the top. Illustrative; a gravity wall is sized by the engineer for its height and the soil, to_verify."
+    label: "Thickness at the top"
+    group: "Size"
+    limits:
+      min: 0.1
+      max: 2
+  batter:
+    type: "choice"
+    default: "none"
+    label: "Batter"
+    group: "Batter"
+    options:
+    - "none"
+    - "front"
+    option_labels:
+      none: "Vertical faces"
+      front: "Front face leans back"
+    description: "A battered wall has a vertical back face and a front face that leans back as it rises, so the stem is thickest at the base."
+  batter_angle:
+    type: "angle"
+    default:
+      value: 5.7
+      status: "to_verify"
+      note: "Lean of the front face from the vertical, in degrees (5.7 degrees is about 1 in 10). Illustrative design value, to_verify."
+    label: "Batter angle"
+    group: "Batter"
+    visible: "batter = \"front\""
+    limits:
+      min: 0
+      max: 20
+  coping:
+    type: "boolean"
+    default: false
+    label: "Coping"
+    group: "Coping"
+    description: "A coping slab on the top of the stem, projecting past both faces."
+  coping_thickness:
+    type: "length"
+    default:
+      value: 0.06
+      status: "illustrative"
+      note: "Thickness of the coping. Drawing choice, to check against the maker."
+    label: "Coping thickness"
+    group: "Coping"
+    visible: "coping"
+    limits:
+      min: 0.02
+      max: 0.3
+  coping_overhang:
+    type: "length"
+    default:
+      value: 0.03
+      status: "illustrative"
+      note: "How far the coping projects past each face of the stem. Drawing choice."
+    label: "Coping overhang"
+    group: "Coping"
+    visible: "coping"
+    limits:
+      min: 0
+      max: 0.2
+  footing_thickness:
+    type: "length"
+    default:
+      value: 0.3
+      status: "to_verify"
+      note: "Thickness of the concrete footing under the stem; 0 for none (a wall on a foundation of another object). Illustrative, to_verify."
+    label: "Footing thickness"
+    group: "Footing"
+    limits:
+      min: 0
+      max: 1.5
+  footing_toe:
+    type: "length"
+    default:
+      value: 0.2
+      status: "to_verify"
+      note: "How far the footing projects past the front face at the base of the stem. Illustrative, to_verify."
+    label: "Footing toe"
+    group: "Footing"
+    visible: "footing_thickness > 0"
+    limits:
+      min: 0
+      max: 2
+  footing_heel:
+    type: "length"
+    default:
+      value: 0.5
+      status: "to_verify"
+      note: "How far the footing reaches behind the back face. Illustrative, to_verify."
+    label: "Footing heel"
+    group: "Footing"
+    visible: "footing_thickness > 0"
+    limits:
+      min: 0
+      max: 3
+  drain_holes:
+    type: "boolean"
+    default: false
+    label: "Drain holes"
+    group: "Drainage"
+    description: "Round weep holes through the stem, in a row along the wall."
+  drain_diameter:
+    type: "length"
+    default:
+      value: 0.075
+      status: "illustrative"
+      note: "Diameter of a drain hole. Drawing choice, to check against the project."
+    label: "Drain hole diameter"
+    group: "Drainage"
+    visible: "drain_holes"
+    limits:
+      min: 0.02
+      max: 0.3
+  drain_height:
+    type: "length"
+    default:
+      value: 0.25
+      status: "illustrative"
+      note: "Height of the centre of the holes above the top of the footing. Drawing choice."
+    label: "Drain hole height"
+    group: "Drainage"
+    visible: "drain_holes"
+    limits:
+      min: 0.03
+      max: 3
+  drain_spacing:
+    type: "length"
+    default:
+      value: 2.0
+      status: "illustrative"
+      note: "Spacing of the holes, centre to centre. Drawing choice; the project sets it."
+    label: "Drain hole spacing"
+    group: "Drainage"
+    visible: "drain_holes"
+    limits:
+      min: 0.2
+      max: 10
+  drain_end_offset:
+    type: "length"
+    default:
+      value: 0.5
+      status: "illustrative"
+      note: "Least distance from the end of the wall to the first and last hole. Drawing choice."
+    label: "Distance from the ends"
+    group: "Drainage"
+    visible: "drain_holes"
+    limits:
+      min: 0.05
+      max: 10
+  material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Wall material"
+    group: "Materials"
+    options: "materials"
+  coping_material:
+    type: "material"
+    default: "precast_concrete"
+    label: "Coping material"
+    group: "Materials"
+    options: "materials"
+  footing_material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Footing material"
+    group: "Materials"
+    options: "materials"
+values:
+  cutter_over:
+    value: 0.01
+    status: "illustrative"
+    note: "How far a drain-hole cutter reaches past the two faces of the stem so that no cut face lies on a wall face. A modelling allowance, not a design size."
+  min_thickness:
+    value: 0.15
+    status: "to_verify"
+    note: "Thinnest stem at the top the check accepts without a warning. A placeholder for the project's own rule; no norm value entered."
+  min_base_ratio:
+    value: 0.3
+    status: "to_verify"
+    note: "Least ratio of base thickness to stem height before the check warns that a gravity wall may be too slender. A rule-of-thumb placeholder for the engineer's design; no norm value entered."
+rules:
+  derived:
+    lean:
+      expr: "if batter = \"front\" then batter_angle else 0"
+      note: "Lean of the front face, degrees."
+    base_thickness:
+      expr: "thickness + height * tan(lean)"
+      note: "Thickness of the stem at its foot."
+    has_footing: "footing_thickness > 0"
+    has_coping: "coping"
+    top_z:
+      expr: "height + (if coping then coping_thickness else 0)"
+      note: "Highest point of the wall."
+    n_drains:
+      expr: "if drain_holes then max(1, floor((length - 2 * drain_end_offset) / drain_spacing) + 1) else 0"
+      note: "Number of drain holes, spaced evenly and centred along the wall."
+    drain_xs:
+      expr: "if drain_holes then for i in 0..(max(1, floor((length - 2 * drain_end_offset) / drain_spacing) + 1) - 1) return length / 2 + (i - (max(1, floor((length - 2 * drain_end_offset) / drain_spacing) + 1) - 1) / 2) * drain_spacing else []"
+      note: "x of each drain hole."
+    above_cut:
+      expr: "view.cut_height <= 0"
+      note: "The whole wall is above the plan cut (cut at or below the foot of the stem): drawn dashed."
+    below_cut:
+      expr: "view.cut_height >= height"
+      note: "The whole stem is below the plan cut: drawn as seen from above."
+    across_cut:
+      expr: "view.cut_height > 0 and view.cut_height < height"
+      note: "The plan cut passes through the stem: drawn as cut."
+    coping_over:
+      expr: "coping and view.cut_height <= height"
+      note: "The coping lies above the plan cut."
+    coping_cut:
+      expr: "coping and view.cut_height > height and view.cut_height < top_z"
+      note: "The plan cut passes through the coping."
+    coping_proj:
+      expr: "coping and view.cut_height >= top_z"
+      note: "The coping lies below the plan cut."
+    cut_thickness:
+      expr: "thickness + (height - min(view.cut_height, height)) * tan(lean)"
+      note: "Thickness of the stem at the height of the plan cut (the full base thickness when the cut is above the stem)."
+    foot_y:
+      expr: "-(base_thickness + (if has_footing then footing_toe else 0))"
+      note: "Front edge of everything at the foot."
+  checks:
+    thickness_min:
+      expr: "thickness >= min_thickness"
+      severity: "warning"
+      message: "The stem is thin at the top."
+    base_ratio:
+      expr: "base_thickness >= min_base_ratio * height"
+      severity: "warning"
+      message: "The base is narrow for the height: a gravity wall may be too slender."
+    coping_fits:
+      expr: "not(coping) or coping_thickness < height"
+      severity: "error"
+      message: "The coping is thicker than the wall is high."
+    drain_in_stem:
+      expr: "not(drain_holes) or (drain_height - drain_diameter / 2 > 0 and drain_height + drain_diameter / 2 < height)"
+      severity: "error"
+      message: "The drain holes do not fit between the foot and the top of the stem."
+    drain_ends:
+      expr: "not(drain_holes) or 2 * drain_end_offset < length"
+      severity: "error"
+      message: "The drain holes are further from the ends than the wall is long."
+    drain_spacing_ok:
+      expr: "not(drain_holes) or drain_spacing > drain_diameter"
+      severity: "error"
+      message: "The drain holes overlap: the spacing is not larger than a hole."
+recipe:
+  stem_profile:
+    op: "polygon"
+    plane: "yz"
+    args:
+      points: "[[0, 0], [-base_thickness, 0], [-thickness, height], [0, height]]"
+  stem:
+    op: "extrude"
+    plane: "yz"
+    when: "n_drains = 0"
+    args:
+      profile: "stem_profile"
+      from: "0"
+      to: "length"
+  drain_cutters:
+    op: "for_each"
+    when: "n_drains > 0"
+    args:
+      items: "drain_xs"
+      as: "x"
+      do: "cylinder([x, -base_thickness - cutter_over, drain_height], [x, cutter_over, drain_height], drain_diameter / 2)"
+  stem_raw:
+    op: "extrude"
+    plane: "yz"
+    when: "n_drains > 0"
+    args:
+      profile: "stem_profile"
+      from: "0"
+      to: "length"
+  stem_drilled:
+    op: "difference"
+    when: "n_drains > 0"
+    args:
+      a: "stem_raw"
+      b: "drain_cutters"
+  coping_slab:
+    op: "box"
+    when: "coping"
+    args:
+      min: "[0, -thickness - coping_overhang, height]"
+      max: "[length, coping_overhang, height + coping_thickness]"
+  footing:
+    op: "box"
+    when: "has_footing"
+    args:
+      min: "[0, foot_y, -footing_thickness]"
+      max: "[length, footing_heel, 0]"
+  plan_wall_cut:
+    op: "rectangle"
+    plane: "xy"
+    when: "across_cut"
+    args:
+      min: "[0, -cut_thickness]"
+      max: "[length, 0]"
+  plan_wall_proj:
+    op: "rectangle"
+    plane: "xy"
+    when: "below_cut"
+    args:
+      min: "[0, -base_thickness]"
+      max: "[length, 0]"
+  plan_wall_over:
+    op: "rectangle"
+    plane: "xy"
+    when: "above_cut"
+    args:
+      min: "[0, -base_thickness]"
+      max: "[length, 0]"
+  plan_wall_foot:
+    op: "rectangle"
+    plane: "xy"
+    when: "across_cut and lean > 0"
+    args:
+      min: "[0, -base_thickness]"
+      max: "[length, 0]"
+  plan_edge_over:
+    op: "polyline"
+    plane: "xy"
+    when: "lean > 0 and not(below_cut)"
+    args:
+      points: "[[0, -thickness], [length, -thickness]]"
+  plan_edge_proj:
+    op: "polyline"
+    plane: "xy"
+    when: "lean > 0 and below_cut"
+    args:
+      points: "[[0, -thickness], [length, -thickness]]"
+  plan_coping_over:
+    op: "rectangle"
+    plane: "xy"
+    when: "coping_over"
+    args:
+      min: "[0, -thickness - coping_overhang]"
+      max: "[length, coping_overhang]"
+  plan_coping_cut:
+    op: "rectangle"
+    plane: "xy"
+    when: "coping_cut"
+    args:
+      min: "[0, -thickness - coping_overhang]"
+      max: "[length, coping_overhang]"
+  plan_coping_proj:
+    op: "rectangle"
+    plane: "xy"
+    when: "coping_proj"
+    args:
+      min: "[0, -thickness - coping_overhang]"
+      max: "[length, coping_overhang]"
+  plan_footing:
+    op: "rectangle"
+    plane: "xy"
+    when: "has_footing"
+    args:
+      min: "[0, foot_y]"
+      max: "[length, footing_heel]"
+  plan_drains:
+    op: "for_each"
+    plane: "xy"
+    when: "n_drains > 0"
+    args:
+      items: "drain_xs"
+      as: "x"
+      do: "polyline([[x, -base_thickness], [x, 0]])"
+representations:
+  "model.low":
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "stem"
+      material: "material"
+      part: "Stem"
+    - geometry: "stem_drilled"
+      material: "material"
+      part: "Stem"
+  "model.medium":
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "stem"
+      material: "material"
+      part: "Stem"
+    - geometry: "stem_drilled"
+      material: "material"
+      part: "Stem"
+    - geometry: "coping_slab"
+      material: "coping_material"
+      part: "Coping"
+    - geometry: "footing"
+      material: "footing_material"
+      part: "Footing"
+  "model.high":
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "stem"
+      material: "material"
+      part: "Stem"
+    - geometry: "stem_drilled"
+      material: "material"
+      part: "Stem"
+    - geometry: "coping_slab"
+      material: "coping_material"
+      part: "Coping"
+    - geometry: "footing"
+      material: "footing_material"
+      part: "Footing"
+  "plan.low":
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_wall_cut"
+      class: "cut"
+    - geometry: "plan_wall_proj"
+      class: "projected"
+    - geometry: "plan_wall_over"
+      class: "overhead"
+  "plan.medium":
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_wall_cut"
+      class: "cut"
+    - geometry: "plan_wall_proj"
+      class: "projected"
+    - geometry: "plan_wall_over"
+      class: "overhead"
+    - geometry: "plan_wall_foot"
+      class: "projected"
+    - geometry: "plan_coping_over"
+      class: "overhead"
+    - geometry: "plan_coping_cut"
+      class: "cut"
+    - geometry: "plan_coping_proj"
+      class: "projected"
+    - geometry: "plan_footing"
+      class: "hidden"
+  "plan.high":
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_wall_cut"
+      class: "cut"
+    - geometry: "plan_wall_proj"
+      class: "projected"
+    - geometry: "plan_wall_over"
+      class: "overhead"
+    - geometry: "plan_wall_foot"
+      class: "projected"
+    - geometry: "plan_edge_over"
+      class: "overhead"
+    - geometry: "plan_edge_proj"
+      class: "projected"
+    - geometry: "plan_coping_over"
+      class: "overhead"
+    - geometry: "plan_coping_cut"
+      class: "cut"
+    - geometry: "plan_coping_proj"
+      class: "projected"
+    - geometry: "plan_footing"
+      class: "hidden"
+    - geometry: "plan_drains"
+      class: "hidden"
+materials:
+- "reinforced_concrete"
+- "precast_concrete"
+ifc:
+  class: "IfcWall"
+  predefinedType: "\"SOLIDWALL\""
+  parameter_pset: "OPO_Parameters"
