@@ -1,0 +1,639 @@
+id: "dormer"
+name: "Dormer"
+version: "0.1.0"
+status: "draft"
+priority: "P2"
+catalogue_id: "O-21"
+description: "A dormer standing on a pitched roof: two cheeks and a front wall that stand on the roof face, a small roof of its own (gable, shed or flat) and an optional front opening, empty or glazed. In a roof face (proposal 0061) it reads the slope at its place: the walls stand on the slope line, the hole through every layer of the main roof is the clear inside of the dormer, and its own roof stops exactly at the main roof (a valley on each side for a gable, one line for a shed or flat roof). Depth is not a setting: the dormer runs back until its wall top meets the main roof. Sizes are illustrative design values, not norm or maker values (to_verify)."
+tags:
+  - "dormer"
+  - "roof"
+  - "window"
+template: "IfcBuildingElementProxy"
+sheet:
+  scope: "A dormer on a plane roof slope with cheeks, front wall, its own roof and a front opening. Made from the IfcBuildingElementProxy class template (IFC has no dormer class). Placed in a roof face by the application (face, distance up the slope, distance along the eaves); the reference point is the middle of the inside front face at the roof top."
+  not_in_scope:
+    - "layers of walls and roof (each is one solid; layers are hatches in a later step)"
+    - "a real window in the opening: leave it empty and put a window there (an ordinary window cannot yet be hosted in an object's own wall, see the issue linked in the pull request)"
+    - "curved roofs, a dormer across a ridge, hip or valley, a dormer with a hip roof"
+    - "flashings, gutters, the structure inside"
+  ifc: "IfcBuildingElementProxy · ELEMENT"
+  based_on: "— · IFC. No maker or norm value is entered."
+  inputs: "Roof face (host): top and underside of the roof at its place, the slope angle, the direction up the slope and how far the face goes up and down the slope."
+  parameters: "`width`, `front_height`, `wall_thickness` · `roof_type`, `roof_pitch` (gable), `shed_pitch`, `roof_thickness`, `eaves_overhang` · `opening`, `opening_width`, `opening_height`, `sill_height` · materials."
+  sizes: "Defaults: 1.2 m clear width, 1.6 m wall height at the front, 0.1 m walls, gable roof at 30 degrees, opening 0.8 m wide and 1.0 m high on a 0.5 m sill: illustrative, to_verify (no table entered)."
+  lod: "Plan: the roof outline, walls hidden (medium, high) · model: all parts."
+parameters:
+  width:
+    type: "length"
+    default: 1.2
+    label: "Clear width inside"
+    group: "Size"
+    limits:
+      min: 0.5
+      max: 4
+    description: "Between the inside faces of the cheeks. Illustrative default, to_verify."
+  front_height:
+    type: "length"
+    default: 1.6
+    label: "Wall height at the front"
+    group: "Size"
+    limits:
+      min: 0.8
+      max: 3
+    description: "From the roof top at the inside front face to the top of the walls. The depth follows from it and from the slope. Illustrative default, to_verify."
+  wall_thickness:
+    type: "length"
+    default: 0.1
+    label: "Wall thickness"
+    group: "Size"
+    limits:
+      min: 0.05
+      max: 0.4
+    description: "Cheeks and front wall. Illustrative default, to_verify."
+  roof_type:
+    type: "choice"
+    default: "gable"
+    label: "Roof of the dormer"
+    group: "Roof"
+    options:
+      - "gable"
+      - "shed"
+      - "flat"
+    description: "Gable: two slopes across, ridge up the main slope. Shed: one slope at a lower angle than the main roof. Flat: a level slab."
+  roof_pitch:
+    type: "angle"
+    default: 30
+    label: "Gable roof pitch"
+    group: "Roof"
+    visible: "roof_type = \"gable\""
+    limits:
+      min: 3
+      max: 70
+    description: "The angle of each slope across the dormer. Illustrative default, to_verify."
+  shed_pitch:
+    type: "angle"
+    default: 10
+    label: "Shed roof pitch"
+    group: "Roof"
+    visible: "roof_type = \"shed\""
+    limits:
+      min: 2
+      max: 60
+    description: "The angle of the shed roof along the main slope. It must be lower than the angle of the main roof, or it never meets it. Illustrative default, to_verify."
+  roof_thickness:
+    type: "length"
+    default: 0.15
+    label: "Roof thickness"
+    group: "Roof"
+    limits:
+      min: 0.05
+      max: 0.5
+    description: "Square to the slope for a gable roof, vertical for a shed or flat roof. Illustrative default, to_verify."
+  eaves_overhang:
+    type: "length"
+    default: 0.2
+    label: "Roof overhang"
+    group: "Roof"
+    limits:
+      min: 0
+      max: 0.8
+    description: "At the sides and at the front. Illustrative default, to_verify."
+  opening:
+    type: "choice"
+    default: "glazed"
+    label: "Front opening"
+    group: "Opening"
+    options:
+      - "glazed"
+      - "empty"
+      - "none"
+    description: "Glazed: an opening with a pane. Empty: an opening left open for a window placed by the application. None: a solid front."
+  opening_width:
+    type: "length"
+    default: 0.8
+    label: "Opening width"
+    group: "Opening"
+    visible: "opening != \"none\""
+    limits:
+      min: 0.3
+      max: 3
+    description: "Illustrative default, to_verify."
+  opening_height:
+    type: "length"
+    default: 1.0
+    label: "Opening height"
+    group: "Opening"
+    visible: "opening != \"none\""
+    limits:
+      min: 0.3
+      max: 2.5
+    description: "Illustrative default, to_verify."
+  sill_height:
+    type: "length"
+    default: 0.5
+    label: "Sill height above the roof top"
+    group: "Opening"
+    visible: "opening != \"none\""
+    limits:
+      min: 0
+      max: 2
+    description: "Measured from the roof top at the inside front face. Illustrative default, to_verify."
+  glass_thickness:
+    type: "length"
+    default: 0.024
+    label: "Pane thickness"
+    group: "Opening"
+    visible: "opening = \"glazed\""
+    limits:
+      min: 0.004
+      max: 0.06
+    description: "Illustrative default, to_verify."
+  wall_material:
+    type: "material"
+    default: "timber"
+    label: "Wall material"
+    group: "Materials"
+    options: "materials"
+  roof_material:
+    type: "material"
+    default: "bituminous_membrane"
+    label: "Roof material"
+    group: "Materials"
+    options: "materials"
+  glass_material:
+    type: "material"
+    default: "glass"
+    label: "Pane material"
+    group: "Materials"
+    options: "materials"
+rules:
+  derived:
+    s:
+      expr: "tan(host.slope_angle)"
+      note: "Rise of the main roof per metre of plan run."
+    tp:
+      expr: "if roof_type = \"shed\" then tan(shed_pitch) else 0"
+      note: "Rise of the top of the walls per metre of plan run (zero except for a shed roof)."
+    t:
+      expr: "wall_thickness"
+    ov:
+      expr: "eaves_overhang"
+    hw:
+      expr: "width / 2 + t + ov"
+      note: "Half width of the roof, with overhang."
+    z0:
+      expr: "host.top"
+    zt:
+      expr: "z0 + front_height"
+      note: "Top of the walls at the inside front face."
+    dd:
+      expr: "front_height / (s - tp)"
+      note: "Plan depth to where the top of the walls meets the main roof: the dormer ends there."
+    rt:
+      expr: "if roof_type = \"gable\" then roof_thickness / cos(roof_pitch) else roof_thickness"
+      note: "The vertical thickness of the roof: square to the slope for a gable, level for a shed or flat roof."
+    gh:
+      expr: "hw * tan(roof_pitch)"
+      note: "Rise of the underside of a gable roof from the eaves to the ridge."
+    gwh:
+      expr: "ov * tan(roof_pitch)"
+      note: "Height of the underside of a gable roof over the outside of a cheek, above the cheek top (the overhang times the pitch)."
+    zr:
+      expr: "if roof_type = \"gable\" then zt + gh + rt else zt + rt"
+      note: "Highest point of the dormer roof at its front edge."
+    y_end:
+      expr: "if roof_type = \"gable\" then (zr - z0) / s else (zt + rt - z0) / (s - tp)"
+      note: "Plan distance at which the top of the dormer roof meets the main roof."
+    along_x:
+      expr: "if host.slope_along = null then 1 else host.slope_along[1]"
+    along_y:
+      expr: "if host.slope_along = null then 0 else host.slope_along[2]"
+    az:
+      expr: "atan2(along_y, along_x)"
+      note: "The turn about the vertical from x along the eaves, in degrees."
+    run_cos:
+      expr: "cos(host.slope_angle)"
+    sl:
+      expr: "min(sill_height, front_height - 0.3)"
+      note: "The sill, kept at least 0.3 m under the top of the wall."
+    oh:
+      expr: "min(opening_height, front_height - sl - 0.1)"
+      note: "The opening height, kept 0.1 m under the top of the wall."
+    ow:
+      expr: "min(opening_width, width - 0.2)"
+      note: "The opening width, kept 0.1 m from each cheek."
+  checks:
+    shed_lower_than_roof:
+      expr: "roof_type != \"shed\" or tan(shed_pitch) < s * 0.9"
+      severity: "error"
+      message: "The shed roof of the dormer is not lower than the main roof, so it never meets it. Use a smaller roof pitch."
+    roof_before_ridge:
+      expr: "y_end <= host.run_up * run_cos"
+      severity: "error"
+      message: "The dormer is too tall or too deep for this slope: its roof would pass the ridge, hip or valley of the roof. Make the walls lower, the roof flatter, or move the dormer down the slope."
+    front_before_eaves:
+      expr: "t + ov <= host.run_down * run_cos"
+      severity: "error"
+      message: "The front of the dormer would pass the eaves. Move it up the slope."
+recipe:
+  cheek_profile:
+    op: "polygon"
+    plane: "yz"
+    args:
+      points: "[[-t, z0 - s * t], [dd, zt + tp * dd], [-t, zt - tp * t]]"
+  cheek_left_flat:
+    op: "extrude"
+    plane: "yz"
+    args:
+      profile: "cheek_profile"
+      from: "-width / 2 - t"
+      to: "-width / 2"
+  cheek_right_flat:
+    op: "extrude"
+    plane: "yz"
+    args:
+      profile: "cheek_profile"
+      from: "width / 2"
+      to: "width / 2 + t"
+  front_profile:
+    op: "polygon"
+    plane: "yz"
+    args:
+      points: "[[-t, z0 - s * t], [0, z0], [0, zt], [-t, zt - tp * t]]"
+  front_solid:
+    op: "extrude"
+    plane: "yz"
+    args:
+      profile: "front_profile"
+      from: "-width / 2"
+      to: "width / 2"
+  opening_box:
+    op: "box"
+    when: "opening != \"none\""
+    args:
+      min: "[-ow / 2, -t - 0.02, z0 + sl]"
+      max: "[ow / 2, 0.02, z0 + sl + oh]"
+  front_flat:
+    op: "difference"
+    when: "opening != \"none\""
+    args:
+      a: "front_solid"
+      b: "opening_box"
+  front_plain:
+    op: "extrude"
+    when: "opening = \"none\""
+    plane: "yz"
+    args:
+      profile: "front_profile"
+      from: "-width / 2"
+      to: "width / 2"
+  glass_flat:
+    op: "box"
+    when: "opening = \"glazed\""
+    args:
+      min: "[-ow / 2, -t / 2 - glass_thickness / 2, z0 + sl]"
+      max: "[ow / 2, -t / 2 + glass_thickness / 2, z0 + sl + oh]"
+  below_main_roof_profile:
+    op: "polygon"
+    plane: "yz"
+    args:
+      points: "[[-10, z0 - 10 * s], [10, z0 + 10 * s], [10, z0 - 100], [-10, z0 - 100]]"
+    note: "The ground under the top of the main roof; the dormer roof is cut by it."
+  below_main_roof:
+    op: "extrude"
+    plane: "yz"
+    args:
+      profile: "below_main_roof_profile"
+      from: "-hw - 1"
+      to: "hw + 1"
+  gable_profile:
+    op: "polygon"
+    plane: "xz"
+    when: "roof_type = \"gable\""
+    args:
+      points: "[[-hw, zt], [0, zt + gh], [hw, zt], [hw, zt + rt], [0, zt + gh + rt], [-hw, zt + rt]]"
+    note: "Two sloping slabs meeting at the ridge, each as thick as the shed roof."
+  gable_long:
+    op: "extrude"
+    plane: "xz"
+    when: "roof_type = \"gable\""
+    args:
+      profile: "gable_profile"
+      from: "-t - ov"
+      to: "y_end + 0.3"
+  gable_end_profile:
+    op: "polygon"
+    plane: "xz"
+    when: "roof_type = \"gable\""
+    args:
+      points: "[[-width / 2 - t, zt], [width / 2 + t, zt], [width / 2 + t, zt + gwh], [0, zt + gh], [-width / 2 - t, zt + gwh]]"
+    note: "The front wall goes up into the gable, under the slabs."
+  gable_end_flat:
+    op: "extrude"
+    plane: "xz"
+    when: "roof_type = \"gable\""
+    args:
+      profile: "gable_end_profile"
+      from: "-t"
+      to: "0"
+  slab_profile:
+    op: "polygon"
+    plane: "yz"
+    when: "roof_type != \"gable\""
+    args:
+      points: "[[-t - ov, zt - tp * (t + ov)], [y_end + 0.3, zt + tp * (y_end + 0.3)], [y_end + 0.3, zt + tp * (y_end + 0.3) + rt], [-t - ov, zt - tp * (t + ov) + rt]]"
+  slab_long:
+    op: "extrude"
+    plane: "yz"
+    when: "roof_type != \"gable\""
+    args:
+      profile: "slab_profile"
+      from: "-hw"
+      to: "hw"
+  roof_gable_flat:
+    op: "difference"
+    when: "roof_type = \"gable\""
+    args:
+      a: "gable_long"
+      b: "below_main_roof"
+    note: "The roof stops at the top of the main roof: a valley on each side for a gable, one line for a shed or flat roof."
+  roof_slab_flat:
+    op: "difference"
+    when: "roof_type != \"gable\""
+    args:
+      a: "slab_long"
+      b: "below_main_roof"
+    note: "The roof stops at the top of the main roof: a valley on each side for a gable, one line for a shed or flat roof."
+  void_flat:
+    op: "box"
+    args:
+      min: "[-width / 2, 0, host.bottom - 0.05]"
+      max: "[width / 2, dd, z0 + s * dd + 0.05]"
+    note: "The clear inside of the dormer, cut through every layer of the main roof: from under the roof at the front to above the roof at the back, so the cut is vertical at the back."
+  cheek_left:
+    op: "rotate"
+    args:
+      geometry: "cheek_left_flat"
+      center: "[0, 0, 0]"
+      angle: "az"
+      axis: "[0, 0, 1]"
+  cheek_right:
+    op: "rotate"
+    args:
+      geometry: "cheek_right_flat"
+      center: "[0, 0, 0]"
+      angle: "az"
+      axis: "[0, 0, 1]"
+  front:
+    op: "rotate"
+    when: "opening != \"none\""
+    args:
+      geometry: "front_flat"
+      center: "[0, 0, 0]"
+      angle: "az"
+      axis: "[0, 0, 1]"
+  front_solid_t:
+    op: "rotate"
+    when: "opening = \"none\""
+    args:
+      geometry: "front_plain"
+      center: "[0, 0, 0]"
+      angle: "az"
+      axis: "[0, 0, 1]"
+  glass:
+    op: "rotate"
+    when: "opening = \"glazed\""
+    args:
+      geometry: "glass_flat"
+      center: "[0, 0, 0]"
+      angle: "az"
+      axis: "[0, 0, 1]"
+  gable_end:
+    op: "rotate"
+    when: "roof_type = \"gable\""
+    args:
+      geometry: "gable_end_flat"
+      center: "[0, 0, 0]"
+      angle: "az"
+      axis: "[0, 0, 1]"
+  roof_gable:
+    op: "rotate"
+    when: "roof_type = \"gable\""
+    args:
+      geometry: "roof_gable_flat"
+      center: "[0, 0, 0]"
+      angle: "az"
+      axis: "[0, 0, 1]"
+  roof_slab:
+    op: "rotate"
+    when: "roof_type != \"gable\""
+    args:
+      geometry: "roof_slab_flat"
+      center: "[0, 0, 0]"
+      angle: "az"
+      axis: "[0, 0, 1]"
+  void:
+    op: "rotate"
+    args:
+      geometry: "void_flat"
+      center: "[0, 0, 0]"
+      angle: "az"
+      axis: "[0, 0, 1]"
+  plan_roof_pts:
+    op: "polygon"
+    plane: "xy"
+    args:
+      points: "[[-hw * along_x + (-t - ov) * (-along_y), -hw * along_y + (-t - ov) * along_x], [hw * along_x + (-t - ov) * (-along_y), hw * along_y + (-t - ov) * along_x], [hw * along_x + y_end * (-along_y), hw * along_y + y_end * along_x], [-hw * along_x + y_end * (-along_y), -hw * along_y + y_end * along_x]]"
+    note: "The outline of the dormer roof in plan (x turned by the azimuth)."
+  plan_walls_pts:
+    op: "polygon"
+    plane: "xy"
+    args:
+      points: "[[-(width / 2 + t) * along_x + (-t) * (-along_y), -(width / 2 + t) * along_y + (-t) * along_x], [(width / 2 + t) * along_x + (-t) * (-along_y), (width / 2 + t) * along_y + (-t) * along_x], [(width / 2 + t) * along_x + dd * (-along_y), (width / 2 + t) * along_y + dd * along_x], [-(width / 2 + t) * along_x + dd * (-along_y), -(width / 2 + t) * along_y + dd * along_x]]"
+    note: "The outer outline of the walls in plan."
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "cheek_left"
+        material: "wall_material"
+        part: "Cheek left"
+      - geometry: "cheek_right"
+        material: "wall_material"
+        part: "Cheek right"
+      - geometry: "front"
+        material: "wall_material"
+        part: "Front wall"
+      - geometry: "front_solid_t"
+        material: "wall_material"
+        part: "Front wall"
+      - geometry: "gable_end"
+        material: "wall_material"
+        part: "Front gable"
+      - geometry: "glass"
+        material: "glass_material"
+        part: "Pane"
+      - geometry: "roof_gable"
+        material: "roof_material"
+        part: "Roof"
+      - geometry: "roof_slab"
+        material: "roof_material"
+        part: "Roof"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "cheek_left"
+        material: "wall_material"
+        part: "Cheek left"
+      - geometry: "cheek_right"
+        material: "wall_material"
+        part: "Cheek right"
+      - geometry: "front"
+        material: "wall_material"
+        part: "Front wall"
+      - geometry: "front_solid_t"
+        material: "wall_material"
+        part: "Front wall"
+      - geometry: "gable_end"
+        material: "wall_material"
+        part: "Front gable"
+      - geometry: "glass"
+        material: "glass_material"
+        part: "Pane"
+      - geometry: "roof_gable"
+        material: "roof_material"
+        part: "Roof"
+      - geometry: "roof_slab"
+        material: "roof_material"
+        part: "Roof"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "cheek_left"
+        material: "wall_material"
+        part: "Cheek left"
+      - geometry: "cheek_right"
+        material: "wall_material"
+        part: "Cheek right"
+      - geometry: "front"
+        material: "wall_material"
+        part: "Front wall"
+      - geometry: "front_solid_t"
+        material: "wall_material"
+        part: "Front wall"
+      - geometry: "gable_end"
+        material: "wall_material"
+        part: "Front gable"
+      - geometry: "glass"
+        material: "glass_material"
+        part: "Pane"
+      - geometry: "roof_gable"
+        material: "roof_material"
+        part: "Roof"
+      - geometry: "roof_slab"
+        material: "roof_material"
+        part: "Roof"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_roof_pts"
+        class: "overhead"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_roof_pts"
+        class: "overhead"
+      - geometry: "plan_walls_pts"
+        class: "hidden"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_roof_pts"
+        class: "overhead"
+      - geometry: "plan_walls_pts"
+        class: "hidden"
+host:
+  is_host: false
+  direction: "vertical"
+  hosts:
+    - "IfcRoof"
+  inputs:
+    top:
+      type: "length"
+      default: 0.0
+    bottom:
+      type: "length"
+      default: -0.2
+    slope_angle:
+      type: "angle"
+      default: 30
+    slope_along:
+      type: "vector"
+      default: null
+    run_up:
+      type: "length"
+      default: 100
+    run_down:
+      type: "length"
+      default: 100
+  void:
+    geometry: "void"
+    ifc: "this element (IfcRelVoidsElement to the roof)"
+    note: "The void is the clear inside of the dormer, so the walls and the roof stand on the main roof with nothing under them cut away."
+  insertion:
+    point: "[0, 0, 0]"
+    description: "The middle of the inside front face, on the roof top; y points up the slope. In a roof face the application gives the face and the distances up the slope and along the eaves (proposal 0061); the dormer turns itself to the eaves. Free, it stands on a 30 degree slope with its eaves along x."
+materials:
+  - "timber"
+  - "bituminous_membrane"
+  - "glass"
+  - "plasterboard"
+ifc:
+  class: "IfcBuildingElementProxy"
+  predefinedType: "\"ELEMENT\""
+  parameter_pset: "OPO_Parameters"
