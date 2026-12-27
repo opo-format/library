@@ -57,6 +57,7 @@ parameters:
     label: "Object type (user-defined)"
     group: "IFC"
     visible: "predefined_type = \"USERDEFINED\""
+    description: "Free-text name of the kind of beam, written to the IFC object type. Used only when the predefined type is user-defined."
   profile_kind:
     type: "choice"
     default: "rectangle"
@@ -96,6 +97,7 @@ parameters:
     limits:
       min: 0.005
       max: 5
+    description: "Overall width of the profile across the member, in metres. For a circular section this is the diameter; for an I-section or channel the width of the flanges; for hollow sections and angles the outside width. Not used for a drawn outline, which takes its size from the outline."
   depth:
     type: "length"
     default: 0.5
@@ -105,6 +107,7 @@ parameters:
     limits:
       min: 0.005
       max: 5
+    description: "Overall depth of the profile, in metres, measured at right angles to its width. For an I-section or channel it is the full height of the section including both flanges. Not used for circular sections or a drawn outline."
   web_thickness:
     type: "length"
     default: 0.008
@@ -114,6 +117,7 @@ parameters:
     limits:
       min: 0.001
       max: 0.2
+    description: "Thickness of the web, the plate joining the two flanges of an I-section or channel, in metres."
   flange_thickness:
     type: "length"
     default: 0.012
@@ -123,6 +127,7 @@ parameters:
     limits:
       min: 0.001
       max: 0.2
+    description: "Thickness of each flange of an I-section or channel, in metres."
   wall_thickness:
     type: "length"
     default: 0.006
@@ -132,6 +137,7 @@ parameters:
     limits:
       min: 0.001
       max: 0.2
+    description: "Thickness of the wall of a hollow section, or of each leg of an angle, in metres. It is the thickness of the steel section itself, not of a host wall."
   justification_h:
     type: "choice"
     default: "centre"
@@ -141,6 +147,7 @@ parameters:
       - "left"
       - "centre"
       - "right"
+    description: "Where the member's axis runs across the width of the profile. Centre puts the axis through the middle of the width; left and right move the profile sideways by half its width, so the axis runs along one side edge."
   justification_v:
     type: "choice"
     default: "top"
@@ -150,6 +157,7 @@ parameters:
       - "top"
       - "centre"
       - "bottom"
+    description: "Where the member's axis runs across the depth of the profile. Centre puts the axis through the middle of the depth; top puts the axis along the top edge so the profile hangs below it, and bottom puts it along the bottom edge."
   roll:
     type: "angle"
     default: 0.0
@@ -158,6 +166,7 @@ parameters:
     limits:
       min: -180
       max: 180
+    description: "Angle in degrees by which the profile is turned about the member's axis. 0 leaves the profile as drawn."
   mirror:
     type: "boolean"
     default: false
@@ -172,6 +181,7 @@ parameters:
     limits:
       min: -2
       max: 2
+    description: "Length in metres by which the member is extended beyond its start point along its axis. A negative value shortens it."
   end_extension:
     type: "length"
     default: 0.0
@@ -180,6 +190,7 @@ parameters:
     limits:
       min: -2
       max: 2
+    description: "Length in metres by which the member is extended beyond its end point along its axis. A negative value shortens it."
   start_cut:
     type: "choice"
     default: "square"
@@ -260,11 +271,13 @@ parameters:
     label: "Material"
     group: "Materials"
     options: "materials"
+    description: "Material of the whole beam. It also sets the density used for the mass."
   load_bearing:
     type: "boolean"
     default: true
     label: "Load bearing"
     group: "Data"
+    description: "On marks the beam as load bearing in the IFC data (LoadBearing); off marks it as not. It is data only and does not change the shape."
   Pset_BeamCommon:
     type: "property_set"
     default: {}

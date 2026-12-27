@@ -61,6 +61,7 @@ parameters:
     label: "Object type (user-defined)"
     group: "IFC"
     visible: "predefined_type = \"USERDEFINED\""
+    description: "Name recorded as the user-defined object type in the IFC data. It does not change the geometry."
   width:
     type: "length"
     default: {value: 3.0, status: to_verify, note: "Illustrative width along the facade. Set it from the design."}
@@ -69,6 +70,7 @@ parameters:
     limits:
       min: 0.6
       max: 20
+    description: "Length of the balcony along the facade, in metres, measured from one side edge to the other."
   depth:
     type: "length"
     default: {value: 1.5, status: to_verify, note: "Illustrative projection from the facade, including the thermal break and the drip edge. Set it from the design."}
@@ -108,6 +110,7 @@ parameters:
       - "core_top"
       - "centre"
       - "bottom"
+    description: "Which face of the slab the offset from the storey is measured to, at the facade: the top of the finished surface, the top of the core layer, the middle of the whole build-up, or the underside."
   elevation_offset:
     type: "length"
     default: 0.0
@@ -141,6 +144,7 @@ parameters:
       min: 0.02
       max: 0.5
     visible: "thermal_break"
+    description: "Depth of the thermal break strip, in metres, measured out from the facade. It is part of the projection from the facade, so the slab itself is shorter by this amount."
   thermal_break_material:
     type: "material"
     default: {value: "rigid_insulation", status: illustrative, note: "Design choice; real products combine insulation and reinforcement."}
@@ -148,6 +152,7 @@ parameters:
     group: "Materials"
     options: "materials"
     visible: "thermal_break"
+    description: "Material of the thermal break strip."
   drip_edge:
     type: "boolean"
     default: true
@@ -163,6 +168,7 @@ parameters:
       min: 0.0005
       max: 0.05
     visible: "drip_edge"
+    description: "Thickness of the drip edge strip, in metres, measured out from the slab. It is part of the projection from the facade, so the slab itself is shorter by this amount."
   drip_lip:
     type: "length"
     default: {value: 0.03, status: to_verify, note: "Illustrative length of the strip below the underside of the slab. Check the project."}
@@ -172,6 +178,7 @@ parameters:
       min: 0.0
       max: 0.2
     visible: "drip_edge"
+    description: "How far the drip edge strip reaches below the underside of the slab, in metres."
   drip_material:
     type: "material"
     default: {value: "aluminium", status: illustrative, note: "Design choice; steel, stainless steel and copper strips exist."}
@@ -179,6 +186,7 @@ parameters:
     group: "Materials"
     options: "materials"
     visible: "drip_edge"
+    description: "Material of the drip edge strip."
   guard:
     type: "boolean"
     default: true
@@ -201,6 +209,7 @@ parameters:
       min: 0.6
       max: 2.5
     visible: "guard"
+    description: "Height of the top of the guard above the finished top surface of the slab, in metres."
   guard_infill:
     type: "choice"
     default: "balusters"
@@ -212,16 +221,19 @@ parameters:
       - "glass"
       - "mesh"
     visible: "guard"
+    description: "What fills the guard between the posts and the top rail: vertical balusters, horizontal rails, glass panels, or mesh."
   load_bearing:
     type: "boolean"
     default: true
     label: "Load bearing"
     group: "Data"
+    description: "On records the balcony as load bearing in the IFC data. It does not change the geometry."
   is_external:
     type: "boolean"
     default: true
     label: "External"
     group: "Data"
+    description: "On records the balcony as external (outdoors) in the IFC data. It does not change the geometry."
   Pset_ConcreteElementGeneral:
     type: "property_set"
     default: {}
