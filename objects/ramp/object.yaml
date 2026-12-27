@@ -1,6 +1,6 @@
 id: "ramp"
 name: "Ramp"
-version: "0.1.0"
+version: "0.2.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "C-06"
@@ -163,6 +163,33 @@ parameters:
       min: 0.6
       max: 1.2
     description: "Measured vertically above the ramp surface; the handrails rule sets check it."
+  handrail_extension:
+    type: "length"
+    default: 0
+    label: "Handrail extension"
+    group: "Handrails"
+    visible: "handrails != \"none\""
+    limits:
+      min: 0.0
+      max: 1.0
+    description: "How far each handrail runs on, level, past the bottom and the top end of the ramp (onto the floor). 0: the rail stops at the ends. Accessibility guidance often asks for about 0.3 m; the value for the market in force is to_verify against its rule set."
+  second_rail:
+    type: "boolean"
+    default: false
+    label: "Second, lower handrail"
+    group: "Handrails"
+    visible: "handrails != \"none\""
+    description: "Adds a lower rail on each handrail for children and wheelchair users (double-height rail). Its height is second_rail_height."
+  second_rail_height:
+    type: "length"
+    default: {value: 0.7, status: illustrative, note: "Design choice for the default; not taken from a norm or a maker. to_verify against the accessibility rule set in force."}
+    label: "Second rail height"
+    group: "Handrails"
+    visible: "handrails != \"none\" and second_rail"
+    limits:
+      min: 0.4
+      max: 0.85
+    description: "Height of the centre of the lower rail above the ramp surface. to_verify."
   material:
     type: "material"
     default: "reinforced_concrete"
@@ -259,8 +286,11 @@ rules:
     rail_pts:
       expr: "for i in 1..n_top return [if i = 1 then top_pts[i][1] + post_half_width else if i = n_top then top_pts[i][1] - post_half_width else top_pts[i][1], if lb > 0 then top_pts[i][2] else if i = 1 then top_pts[i][2] + post_half_width * gradient else if i = n_top then top_pts[i][2] - post_half_width * gradient else top_pts[i][2]]"
       note: "Surface line for the handrails, pulled in by half a post (0.025 m, the guard's default post) at both ends so the end posts stand on the ramp and not past its ends. On a flight that starts at the end the height follows the slope."
-    rail_path_left: "for p in rail_pts return [p[1], hw - rail_inset, p[2] + handrail_height]"
-    rail_path_right: "for p in rail_pts return [p[1], -hw + rail_inset, p[2] + handrail_height]"
+    rail_pts_x:
+      expr: "concatenate(if handrail_extension > 0 then [[top_pts[1][1] - handrail_extension, rail_pts[1][2]]] else [], rail_pts, if handrail_extension > 0 then [[top_pts[n_top][1] + handrail_extension, rail_pts[n_top][2]]] else [])"
+      note: "The rail line with the level run-on past both ends (handrail_extension); the same as rail_pts at 0."
+    rail_path_left: "for p in rail_pts_x return [p[1], hw - rail_inset, p[2] + handrail_height]"
+    rail_path_right: "for p in rail_pts_x return [p[1], -hw + rail_inset, p[2] + handrail_height]"
     edge_posts:
       expr: "concatenate(top_pts, for i in 1..n_top - 1 return [(top_pts[i][1] + top_pts[i + 1][1]) / 2, (top_pts[i][2] + top_pts[i + 1][2]) / 2])"
       note: "Posts of a wheel-guard rail: at every change of slope and half-way along each stretch."
@@ -349,7 +379,7 @@ recipe:
     when: "has_left"
     args:
       object: "\"opo-format.org/library/objects/railing-guard\""
-      values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true}"
+      values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true, middle_rail: second_rail, middle_rail_height: second_rail_height - handrail_height, middle_rail_distance: 0}"
       inputs: "{path: rail_path_left, ground: for p in rail_path_left return [p[1], p[2], p[3] - handrail_height]}"
     note: "The handrail follows the slope and the landings and stands on the ramp surface."
   railing_right_obj:
@@ -357,7 +387,7 @@ recipe:
     when: "has_right"
     args:
       object: "\"opo-format.org/library/objects/railing-guard\""
-      values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true}"
+      values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true, middle_rail: second_rail, middle_rail_height: second_rail_height - handrail_height, middle_rail_distance: 0}"
       inputs: "{path: rail_path_right, ground: for p in rail_path_right return [p[1], p[2], p[3] - handrail_height]}"
     note: "The handrail follows the slope and the landings and stands on the ramp surface."
   outline:
