@@ -70,6 +70,7 @@ parameters:
     group: Placement
     limits: {min: 0.05, max: 2.5}
     visible: kind = "wallbox"
+    description: "Height of the underside of the wall box above the floor, in metres. Used for a wall box; a pedestal stands on its plinth instead."
   clearance_front:
     type: length
     default: {value: 0.8, status: to_verify, note: 'Clear space in front of the unit for the user and the cable depends on the project and the maker; this default is illustrative, to verify.'}
@@ -90,6 +91,7 @@ parameters:
     label: Supply cable connection size
     group: Connection
     limits: {min: 0.01, max: 0.1}
+    description: "Nominal size of the supply cable connection (the power port), in metres."
   power_kw:
     type: number
     default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
@@ -97,9 +99,9 @@ parameters:
     group: Data
     description: Data only, in kW at the maker's rating. 0 means not given.
     limits: {min: 0, max: 500}
-  symbol_code: {type: text, default: EV, label: Plan symbol code, group: Drawing}
-  housing_material: {type: material, default: plastic, label: Housing and post, group: Materials, options: materials}
-  base_material: {type: material, default: steel, label: Plinth, group: Materials, options: materials}
+  symbol_code: {type: text, default: EV, label: Plan symbol code, group: Drawing, description: "Short text written in front of the charger in the plan. Leave empty to draw no text."}
+  housing_material: {type: material, default: plastic, label: Housing and post, group: Materials, options: materials, description: "Material of the wall box housing or the pedestal post."}
+  base_material: {type: material, default: steel, label: Plinth, group: Materials, options: materials, description: "Material of the plinth under a pedestal."}
 values:
   wb_width: {value: 0.22, status: to_verify, note: 'Typical size of a wall box, not from a maker or a norm; no maker table entered.'}
   wb_depth: {value: 0.1, status: to_verify, note: 'Typical size of a wall box, not from a maker or a norm; no maker table entered.'}
