@@ -1,6 +1,6 @@
 id: "stair-spiral"
 name: "Spiral stair"
-version: "0.4.1"
+version: "0.4.2"
 status: "draft"
 priority: "P2"
 catalogue_id: "C-05"
@@ -107,6 +107,24 @@ parameters:
     limits:
       min: 5
       max: 180
+  headroom:
+    type: "length"
+    default: 2.0
+    label: "Headroom"
+    group: "Slab opening"
+    limits:
+      min: 1.8
+      max: 2.5
+    description: "Clear height above the steps that the opening in the floor above must give (proposal 0068). 2.0 m is a design value, to_verify against the headroom of the rule set in force (a rule set value replaces it)."
+  floor_thickness:
+    type: "length"
+    default: 0.2
+    label: "Floor thickness above"
+    group: "Slab opening"
+    limits:
+      min: 0.05
+      max: 0.6
+    description: "Thickness of the floor the stair arrives at, with its finish, used only to find where the opening in that floor starts (proposal 0068). 0.2 m is illustrative, to_verify."
   structure:
     type: "choice"
     default: "treads"
@@ -491,6 +509,15 @@ rules:
     a1: "for j in 1..treads return sa + turn_sign * j * ta"
     landing_a0: "sa + turn_sign * turn"
     landing_a1: "sa + turn_sign * (turn + landing_angle)"
+    z_line:
+      expr: "total_rise - floor_thickness - headroom"
+      note: "Height of the line below which the steps are under the floor above: a tread whose top is above it needs the opening (proposal 0068)."
+    so_j1: "max(1, floor(z_line / riser) + 1)"
+    so_in: "so_j1 <= treads or not(floor_makes_last_riser)"
+    so_a0: "if so_j1 <= treads then sa + turn_sign * (so_j1 - 1) * ta else landing_a0"
+    so_a1: "if floor_makes_last_riser then sa + turn_sign * turn else landing_a1"
+    so_sweep: "abs(so_a1 - so_a0)"
+    so_am: "(so_a0 + so_a1) / 2"
     rail_r: "r_out - handrail_inset"
     slab_on: "structure = \"blocks\""
     smooth_on: "structure = \"slab\""
@@ -542,6 +569,12 @@ rules:
         height_min: "length"
         height_max: "length"
 recipe:
+  slab_opening_upper:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if so_in then (if so_sweep >= 359.999 then circle([0, 0], r_out) else region({start: [0, 0], segments: [{line: {to: [r_out * cos(so_a0), r_out * sin(so_a0)]}}, {arc: {through: [r_out * cos(so_am), r_out * sin(so_am)], to: [r_out * cos(so_a1), r_out * sin(so_a1)]}}, {line: {to: [0, 0]}}]}) ) else null]"
+    note: "The plan area the stair needs in the floor above (proposal 0068): the sector of the whole disc, the column and the middle included, from the first tread whose top is above the headroom line to the arrival edge (the end of the last tread, or of the landing when the stair has its own). A full disc where that is a whole turn or more. True arcs; the handrail and balusters stand inside the outer radius. A clearance is added by the application."
   treads_body:
     op: "for_each"
     when: "not(concrete_on)"
@@ -1098,7 +1131,8 @@ host:
   is_host: false
   level: "Base on a storey, top at the next storey (or a set rise)."
   slab_opening:
-    note: "The application cuts the upper slab over the outer circle plus headroom."
+    upper: "slab_opening_upper"
+    note: "The outline of the opening in the floor above: the sector of the disc, column included, from the first step above the headroom line to the arrival edge (geometry slab_opening_upper, proposal 0068). The application adds its clearance."
 materials:
   - "timber"
   - "steel"
