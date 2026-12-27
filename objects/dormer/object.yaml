@@ -221,6 +221,9 @@ rules:
     oh:
       expr: "min(opening_height, front_height - sl - 0.1)"
       note: "The opening height, kept 0.1 m under the top of the wall."
+    gap:
+      expr: "if opening = \"window\" then 0.05 else 0"
+      note: "Extra room round a window's own frame, casing and sill boards, which reach a little past the clear opening."
     ow:
       expr: "min(opening_width, width - 0.2)"
       note: "The opening width, kept 0.1 m from each cheek."
@@ -273,8 +276,8 @@ recipe:
     op: "box"
     when: "opening != \"none\""
     args:
-      min: "[-ow / 2, -t - 0.02, z0 + sl]"
-      max: "[ow / 2, 0.02, z0 + sl + oh]"
+      min: "[-ow / 2 - gap, -t - 0.2, z0 + sl - gap]"
+      max: "[ow / 2 + gap, 0.2, z0 + sl + oh]"
   front_flat:
     op: "difference"
     when: "opening != \"none\""
