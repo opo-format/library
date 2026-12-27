@@ -42,6 +42,7 @@ parameters:
     label: Pipe connection outside diameter
     group: Connection
     limits: {min: 0.008, max: 0.6}
+    description: "Outside diameter of the pipe at the inlet and outlet ports, in metres. For a circulator it also scales the body drawn around the pipe."
   length:
     type: length
     default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
@@ -56,6 +57,7 @@ parameters:
     group: Placement
     limits: {min: 0, max: 4}
     visible: kind = "circulator"
+    description: "Height of the centre line of the pipe above the floor, in metres. Used for a circulator; a base-mounted pump stands on the floor instead."
   wall_gap:
     type: length
     default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
@@ -84,10 +86,10 @@ parameters:
     group: Data
     limits: {min: 0, max: 1000000}
     description: Data only, in W. 0 means not given.
-  symbol_code: {type: text, default: PMP, label: Plan symbol code, group: Drawing}
-  body_material: {type: material, default: steel, label: Casing, group: Materials, options: materials}
-  motor_material: {type: material, default: sheet_metal, label: Motor, group: Materials, options: materials}
-  connection_material: {type: material, default: copper, label: Connections, group: Materials, options: materials}
+  symbol_code: {type: text, default: PMP, label: Plan symbol code, group: Drawing, description: "Short text written at the pump's axis in the plan. Leave empty to draw no text."}
+  body_material: {type: material, default: steel, label: Casing, group: Materials, options: materials, description: "Material of the pump casing."}
+  motor_material: {type: material, default: sheet_metal, label: Motor, group: Materials, options: materials, description: "Material of the motor."}
+  connection_material: {type: material, default: copper, label: Connections, group: Materials, options: materials, description: "Material of the short connection stubs at the inlet and outlet."}
 values:
   circ_len: {value: 0.18, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
   circ_gap: {value: 0.12, status: to_verify, note: 'Typical distance of a pipe from the wall; illustrative, set by the pipe support, not a norm.'}
