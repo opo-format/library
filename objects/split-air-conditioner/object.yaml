@@ -1,0 +1,397 @@
+id: split-air-conditioner
+name: Split air conditioner
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-23
+description: 'Split air conditioner in two units: the indoor wall unit (body on the wall face, a front panel and an air outlet flap under it, high up near the ceiling) and the outdoor unit (casing with a round fan grille on its front, standing on two feet on the floor or ground, or on two wall brackets on the outer wall face). Refrigerant liquid and suction pipes and, for the indoor unit, the condensate drain leave the end of the unit (left or right) as stubs with ports; the power port is at the other end. The two units are placed separately and joined by an application through the refrigerant ports. A plan symbol with a service clearance zone in front of the unit. Cooling output is a data field only. All sizes, pipe diameters and clearances are illustrative typical values for the kind, not maker or norm values; none is cited, so every size is to_verify. The wall sleeve, the pipe run, the condensate pump and the remote control are not drawn.'
+tags: [hvac, air conditioning, split unit, cooling, refrigerant]
+template: IfcUnitaryEquipment
+sheet:
+  scope: 'Split air conditioner, indoor wall unit or outdoor unit: casing, front panel, air flap, fan grille, feet or brackets, refrigerant, drain and power connections, service clearance in the plan.'
+  not_in_scope: ['selection, capacity and efficiency (cooling output is data only)', 'the pipe run and the sleeve through the wall (pipe objects and the application join the ports)', 'multi-split systems, cassette, floor and ducted indoor units (cassette and ducted units: see the fan coil)', 'condensate pump, remote control, insulation of the pipes', 'maker catalogue sizes and clearances (to_verify: none cited)']
+  ifc: IfcUnitaryEquipment · SPLITSYSTEM (indoor and outdoor unit)
+  based_on: — · IFC.
+  inputs: 'Indoor unit: host wall and a ceiling height. Outdoor unit: a point on the floor or ground, or the host outer wall face and a mounting height.'
+  parameters: '`unit` indoor | outdoor · `width`, `depth`, `height` (0 = typical for the unit) · `ceiling_height` (indoor) · `outdoor_mount` floor | wall and `mount_height` (outdoor) · `connection_side` · `liquid_size`, `suction_size`, `drain_size` · `clearance_front`, `clearance_side` · `output` (data).'
+  rules: 'Unit above the floor (error) · reaches the storey height (warning) · fan grille fits the front (error).'
+  sizes: Typical sizes by unit, to_verify against maker data.
+  lod: 'Plan: outline (low), plus clearance zone (medium), plus front line or fan grille (high) · model: envelope (low), casing, panels, supports (medium), plus connections and fan grille (high).'
+parameters:
+  unit:
+    type: choice
+    default: indoor
+    label: Unit
+    group: Type
+    options: [indoor, outdoor]
+    option_labels: {indoor: Indoor wall unit, outdoor: Outdoor unit}
+    description: The indoor unit hangs on the host wall face near the ceiling. The outdoor unit has a fan grille on its front and stands on the floor or hangs on brackets on the outer wall face.
+  width:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the unit, entered under values and to be verified.'}
+    label: Width
+    group: Size
+    limits: {min: 0, max: 3}
+    description: '0 = typical size for the unit (see the values below). Replace with the maker''s size.'
+  depth:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the unit, entered under values and to be verified.'}
+    label: Depth
+    group: Size
+    limits: {min: 0, max: 2}
+    description: '0 = typical size for the unit. How far the unit stands out of the wall (indoor) or its size front to back (outdoor).'
+  height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the unit, entered under values and to be verified.'}
+    label: Height
+    group: Size
+    limits: {min: 0, max: 3}
+    description: '0 = typical size for the unit. The casing, without the feet or brackets.'
+  ceiling_height:
+    type: length
+    default: 2.6
+    label: Ceiling underside above floor
+    group: Placement
+    limits: {min: 1.8, max: 6}
+    description: 'Indoor unit only: its top is a set gap under the ceiling.'
+    visible: unit = "indoor"
+  outdoor_mount:
+    type: choice
+    default: floor
+    label: Outdoor unit mounting
+    group: Placement
+    options: [floor, wall]
+    option_labels: {floor: Standing on feet on the floor or ground, wall: On two brackets on the outer wall face}
+    visible: unit = "outdoor"
+    description: 'A floor unit stands on two feet, its middle at the insertion point. A wall unit hangs on two brackets that touch the outer wall face; the casing stands a short way off the wall.'
+  mount_height:
+    type: length
+    default: {value: 0.5, status: to_verify, note: 'Illustrative value; the height of the underside of the casing above the floor depends on the maker''s installation instructions, to verify.'}
+    label: Underside of the outdoor unit above the floor
+    group: Placement
+    limits: {min: 0.05, max: 4}
+    visible: unit = "outdoor" and outdoor_mount = "wall"
+    description: "Height of the underside of the outdoor unit casing above the floor, in metres. Used only for an outdoor unit on wall brackets; a unit standing on feet sits on the floor or ground."
+  connection_side:
+    type: choice
+    default: right
+    label: Connection side
+    group: Connection
+    options: [left, right]
+    description: The end of the unit, seen from the front, where the refrigerant pipes (and for the indoor unit the condensate drain) are. The power connection is at the other end.
+  liquid_size:
+    type: length
+    default: {value: 0.00635, status: to_verify, note: 'Illustrative value, not from a norm or a maker; small split units commonly have a 1/4 inch liquid line, to verify against the maker''s data.'}
+    label: Refrigerant liquid line outside diameter
+    group: Connection
+    limits: {min: 0.004, max: 0.05}
+    description: "Outside diameter of the refrigerant liquid pipe stub that leaves the end of the unit, in metres."
+  suction_size:
+    type: length
+    default: {value: 0.0095, status: to_verify, note: 'Illustrative value, not from a norm or a maker; small split units commonly have a 3/8 inch suction line, to verify against the maker''s data.'}
+    label: Refrigerant suction line outside diameter
+    group: Connection
+    limits: {min: 0.004, max: 0.06}
+    description: "Outside diameter of the refrigerant suction pipe stub that leaves the end of the unit, in metres."
+  drain_size:
+    type: length
+    default: {value: 0.016, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Condensate drain outside diameter (indoor)
+    group: Connection
+    limits: {min: 0.01, max: 0.05}
+    visible: unit = "indoor"
+    description: "Outside diameter of the condensate drain stub of the indoor unit, in metres. Not used for the outdoor unit."
+  clearance_front:
+    type: length
+    default: {value: 0.6, status: to_verify, note: 'Service and air clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Clearance, front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only. Project or maker value; the airflow and service zone in front of the unit.
+  clearance_side:
+    type: length
+    default: {value: 0.1, status: to_verify, note: 'Service and air clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
+    label: Clearance, sides
+    group: Clearance
+    limits: {min: 0, max: 2}
+    description: Plan annotation only. Project or maker value.
+  output:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
+    label: Cooling output (W)
+    group: Data
+    description: Data only, in W at the maker's rating conditions. 0 means not given.
+    limits: {min: 0, max: 2000000}
+  symbol_code: {type: text, default: AC, label: Plan symbol code, group: Drawing, description: "Short text written on the unit in plan. Leave empty for no text."}
+  casing_material: {type: material, default: sheet_metal, label: Casing, group: Materials, options: materials, description: "Material of the unit casing."}
+  connection_material: {type: material, default: copper, label: Refrigerant and drain stubs, group: Materials, options: materials, description: "Material of the refrigerant and condensate drain stubs."}
+values:
+  ind_width: {value: 0.8, status: to_verify, note: 'Typical size for a small indoor wall unit, not from a maker or a norm; no maker table entered.'}
+  ind_depth: {value: 0.21, status: to_verify, note: 'Typical size for a small indoor wall unit, not from a maker or a norm; no maker table entered.'}
+  ind_height: {value: 0.29, status: to_verify, note: 'Typical size for a small indoor wall unit, not from a maker or a norm; no maker table entered.'}
+  out_width: {value: 0.8, status: to_verify, note: 'Typical size for a small outdoor unit, not from a maker or a norm; no maker table entered.'}
+  out_depth: {value: 0.3, status: to_verify, note: 'Typical size for a small outdoor unit, not from a maker or a norm; no maker table entered.'}
+  out_height: {value: 0.55, status: to_verify, note: 'Typical size for a small outdoor unit, not from a maker or a norm; no maker table entered.'}
+  top_gap: {value: 0.2, status: to_verify, note: 'Distance from the top of the indoor unit to the ceiling underside; typical, check the maker''s installation instructions.'}
+  wall_standoff: {value: 0.05, status: to_verify, note: 'How far the casing of a wall-hung outdoor unit stands off the wall face on its brackets; typical, check the maker''s installation instructions.'}
+  foot_height: {value: 0.05, status: to_verify, note: 'Height of the feet of a floor-standing outdoor unit; typical, check the maker''s installation instructions.'}
+  support_width: {value: 0.06, status: illustrative, note: Width of a foot or bracket arm as drawn; drawing size.}
+  support_inset: {value: 0.06, status: illustrative, note: Distance from the end of the casing to the foot or bracket arm as drawn; drawing size.}
+  arm_thickness: {value: 0.04, status: illustrative, note: Height of a bracket arm under the outdoor unit as drawn; drawing size.}
+  arm_end_gap: {value: 0.05, status: illustrative, note: How far a bracket arm stops short of the front of the casing as drawn; drawing size.}
+  front_thickness: {value: 0.02, status: illustrative, note: Thickness of the front panel of the indoor unit as drawn; drawing size.}
+  flap_thickness: {value: 0.01, status: illustrative, note: Thickness of the air outlet flap under the indoor unit as drawn; drawing size.}
+  flap_margin: {value: 0.05, status: illustrative, note: Distance from each end of the indoor unit to the air outlet flap as drawn; drawing size.}
+  flap_start: {value: 0.5, status: illustrative, note: 'Where the air outlet flap starts, as a share of the depth from the wall; drawing size.'}
+  fan_share: {value: 0.8, status: illustrative, note: 'Fan grille diameter as a share of the smaller of the front width and height; drawing size.'}
+  grille_thickness: {value: 0.01, status: illustrative, note: Thickness of the fan grille plate on the front of the outdoor unit as drawn; drawing size.}
+  ring_width: {value: 0.015, status: illustrative, note: Width of the raised ring of the fan grille as drawn; drawing size.}
+  ring_height: {value: 0.01, status: illustrative, note: How far the ring and hub of the fan grille stand out of the plate as drawn; drawing size.}
+  hub_radius: {value: 0.04, status: illustrative, note: Radius of the hub of the fan grille as drawn; drawing size.}
+  stub_length: {value: 0.05, status: illustrative, note: Length of a connection stub as drawn; drawing size.}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_indoor: unit = "indoor"
+    is_outdoor: unit = "outdoor"
+    on_wall: is_indoor or outdoor_mount = "wall"
+    w: if width > 0 then width else if is_indoor then ind_width else out_width
+    d: if depth > 0 then depth else if is_indoor then ind_depth else out_depth
+    h: if height > 0 then height else if is_indoor then ind_height else out_height
+    fy:
+      expr: host.face_front
+      note: Face of the host wall the unit is on (the front face of the wall; for the outdoor unit the outer face). Floor units do not use it.
+    y0: if is_indoor then fy else if on_wall then fy + wall_standoff else -d / 2
+    y1: y0 + d
+    ym: (y0 + y1) / 2
+    bottom: if is_indoor then ceiling_height - top_gap - h else if on_wall then mount_height else foot_height
+    top: bottom + h
+    side_sign: if connection_side = "left" then -1 else 1
+    xe: side_sign * w / 2
+    sup_y0: if on_wall then fy else y0 + support_inset / 2
+    sup_y1: if on_wall then y1 - arm_end_gap else y1 - support_inset / 2
+    sup_z0: if on_wall then mount_height - arm_thickness else 0
+    sup_x0: w / 2 - support_inset - support_width
+    sup_x1: w / 2 - support_inset
+    fan_r: fan_share * min(w, h) / 2
+    fan_zm: (bottom + top) / 2
+    connections:
+      expr: 'if is_indoor then [{from: [xe, ym, bottom + h * 0.7], to: [xe + side_sign * stub_length, ym, bottom + h * 0.7], d: liquid_size}, {from: [xe, ym, bottom + h * 0.5], to: [xe + side_sign * stub_length, ym, bottom + h * 0.5], d: suction_size}, {from: [xe, ym, bottom + h * 0.3], to: [xe + side_sign * stub_length, ym, bottom + h * 0.3], d: drain_size}] else [{from: [xe, ym, bottom + h * 0.3], to: [xe + side_sign * stub_length, ym, bottom + h * 0.3], d: liquid_size}, {from: [xe, ym, bottom + h * 0.15], to: [xe + side_sign * stub_length, ym, bottom + h * 0.15], d: suction_size}]'
+      note: 'Refrigerant liquid line, refrigerant suction line, then the condensate drain (indoor unit only): stubs out of the end of the unit, one above the other. Typical layout, to check against the maker''s data.'
+  checks:
+    above_floor:
+      expr: bottom > 0
+      severity: error
+      message: The unit is on or under the floor; lower the ceiling height or the unit.
+    fits_storey:
+      expr: top <= level.height
+      severity: warning
+      message: The unit reaches above the storey height.
+    ceiling_fit:
+      expr: not(is_indoor) or ceiling_height <= level.height
+      severity: warning
+      message: The ceiling underside is above the storey height.
+    fan_fits:
+      expr: not(is_outdoor) or 2 * fan_r > 2 * (hub_radius + ring_width)
+      severity: error
+      message: The fan grille is too small for its hub and ring; widen or raise the unit.
+    pipe_fits:
+      expr: liquid_size + 0.02 <= h and suction_size + 0.02 <= h and (not(is_indoor) or drain_size + 0.02 <= h)
+      severity: error
+      message: The connection stubs do not fit on the end of the unit.
+  rulesets: {}
+recipe:
+  body:
+    op: box
+    when: is_outdoor
+    args: {min: '[-w / 2, y0, bottom]', max: '[w / 2, y1, top]'}
+  body_main:
+    op: box
+    when: is_indoor
+    args: {min: '[-w / 2, y0, bottom]', max: '[w / 2, y1 - front_thickness, top]'}
+  front_panel:
+    op: box
+    when: is_indoor
+    args: {min: '[-w / 2, y1 - front_thickness, bottom]', max: '[w / 2, y1, top]'}
+  outlet_flap:
+    op: box
+    when: is_indoor
+    args: {min: '[-w / 2 + flap_margin, y0 + flap_start * d, bottom - flap_thickness]', max: '[w / 2 - flap_margin, y1, bottom]'}
+  envelope_low:
+    op: box
+    args: {min: '[-w / 2, y0, bottom - (if is_indoor then flap_thickness else 0)]', max: '[w / 2, y1, top]'}
+  support_a:
+    op: box
+    when: is_outdoor
+    args: {min: '[-sup_x1, sup_y0, sup_z0]', max: '[-sup_x0, sup_y1, bottom]'}
+  support_b:
+    op: box
+    when: is_outdoor
+    args: {min: '[sup_x0, sup_y0, sup_z0]', max: '[sup_x1, sup_y1, bottom]'}
+  grille_plate:
+    op: cylinder
+    when: is_outdoor
+    args: {start: '[0, y1, fan_zm]', end: '[0, y1 + grille_thickness, fan_zm]', radius: fan_r}
+  grille_ring:
+    op: extrude
+    plane: xz
+    when: is_outdoor
+    args:
+      profile: difference(circle([0, fan_zm], fan_r), circle([0, fan_zm], fan_r - ring_width))
+      from: y1 + grille_thickness
+      to: y1 + grille_thickness + ring_height
+  grille_hub:
+    op: cylinder
+    when: is_outdoor
+    args: {start: '[0, y1 + grille_thickness, fan_zm]', end: '[0, y1 + grille_thickness + ring_height, fan_zm]', radius: hub_radius}
+  stubs:
+    op: for_each
+    args: {items: connections, as: c, do: 'cylinder(c.from, c.to, c.d / 2)'}
+  plan_body:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, y0]', max: '[w / 2, y1]'}
+  plan_front:
+    op: rectangle
+    plane: xy
+    when: is_indoor
+    args: {min: '[-w / 2, y1 - front_thickness]', max: '[w / 2, y1]'}
+  plan_grille:
+    op: rectangle
+    plane: xy
+    when: is_outdoor
+    args: {min: '[-fan_r, y1]', max: '[fan_r, y1 + grille_thickness + ring_height]'}
+  plan_support_a:
+    op: rectangle
+    plane: xy
+    when: is_outdoor and on_wall
+    args: {min: '[-sup_x1, sup_y0]', max: '[-sup_x0, sup_y1]'}
+  plan_support_b:
+    op: rectangle
+    plane: xy
+    when: is_outdoor and on_wall
+    args: {min: '[sup_x0, sup_y0]', max: '[sup_x1, sup_y1]'}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2 - clearance_side, y1 + (if is_outdoor then grille_thickness + ring_height else 0)]', max: '[w / 2 + clearance_side, y1 + (if is_outdoor then grille_thickness + ring_height else 0) + clearance_front]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, ym]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: envelope_low, material: casing_material, part: Body}
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body, material: casing_material, part: Body}
+    - {geometry: body_main, material: casing_material, part: Body}
+    - {geometry: front_panel, material: casing_material, part: Front panel}
+    - {geometry: outlet_flap, material: casing_material, part: Air outlet flap}
+    - {geometry: support_a, material: casing_material, part: Support}
+    - {geometry: support_b, material: casing_material, part: Support}
+    - {geometry: grille_plate, material: casing_material, part: Fan grille}
+    - {geometry: stubs, material: connection_material, part: Connections}
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body, material: casing_material, part: Body}
+    - {geometry: body_main, material: casing_material, part: Body}
+    - {geometry: front_panel, material: casing_material, part: Front panel}
+    - {geometry: outlet_flap, material: casing_material, part: Air outlet flap}
+    - {geometry: support_a, material: casing_material, part: Support}
+    - {geometry: support_b, material: casing_material, part: Support}
+    - {geometry: grille_plate, material: casing_material, part: Fan grille}
+    - {geometry: grille_ring, material: casing_material, part: Fan grille}
+    - {geometry: grille_hub, material: casing_material, part: Fan grille}
+    - {geometry: stubs, material: connection_material, part: Connections}
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_support_a, class: projected}
+    - {geometry: plan_support_b, class: projected}
+    - {geometry: plan_clearance, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_front, class: projected}
+    - {geometry: plan_grille, class: projected}
+    - {geometry: plan_support_a, class: projected}
+    - {geometry: plan_support_b, class: projected}
+    - {geometry: plan_clearance, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  hosts: [IfcWall]
+  inputs:
+    face_front:
+      type: length
+      from: face_front
+      default: 0.0575
+  mounting: {indoor: 'on_face: back of the unit on the wall face, top at top_gap under the ceiling', outdoor_wall: 'on_face: bracket arms on the outer wall face, casing wall_standoff off the wall, underside at mount_height', outdoor_floor: 'free: on two feet, the middle of the casing at the insertion point'}
+  insertion: {point: '[0, 0, 0]', description: 'Indoor unit and wall-hung outdoor unit: middle of the back (of the brackets) on the wall face. Floor-standing outdoor unit: the centre of the casing in plan. Floor level; y points away from the wall (the front of the unit).'}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: refrigerant_liquid, system_type: REFRIGERATION, flow_direction: SINK, port_type: PIPE, nominal_size: liquid_size, position: 'connections[1].to', direction: '[side_sign, 0, 0]'}
+- {name: refrigerant_suction, system_type: REFRIGERATION, flow_direction: SOURCE, port_type: PIPE, nominal_size: suction_size, position: 'connections[2].to', direction: '[side_sign, 0, 0]'}
+- {name: condensate, system_type: DRAINAGE, flow_direction: SOURCE, port_type: PIPE, nominal_size: drain_size, position: 'connections[3].to', direction: '[side_sign, 0, 0]', when: is_indoor}
+- {name: power, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: '0.02', position: '[-side_sign * w / 2, ym, bottom + h / 2]', direction: '[-side_sign, 0, 0]'}
+handles:
+- parameter: ceiling_height
+  view: [elevation, model]
+  at: '[0, ym, ceiling_height]'
+  axis: z
+- parameter: mount_height
+  view: [elevation, model]
+  at: '[0, ym, mount_height]'
+  axis: z
+materials: [sheet_metal, copper]
+ifc: {class: IfcUnitaryEquipment, predefinedType: SPLITSYSTEM, parameter_pset: OPO_Parameters}
