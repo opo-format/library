@@ -1,6 +1,6 @@
 id: "stair-u-shaped"
 name: "U-shaped stair"
-version: "0.1.1"
+version: "0.1.2"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-03"
@@ -116,6 +116,24 @@ parameters:
       min: 0.0
       max: 0.06
     description: "Tread overhang over the riser below (drawn in plan)."
+  headroom:
+    type: "length"
+    default: 2.0
+    label: "Headroom"
+    group: "Slab opening"
+    limits:
+      min: 1.8
+      max: 2.5
+    description: "Clear height above the steps that the opening in the floor above must give (proposal 0068). 2.0 m is a design value, to_verify against the headroom of the rule set in force (a rule set value replaces it)."
+  floor_thickness:
+    type: "length"
+    default: 0.2
+    label: "Floor thickness above"
+    group: "Slab opening"
+    limits:
+      min: 0.05
+      max: 0.6
+    description: "Thickness of the floor the stair arrives at, with its finish, used only to find where the opening in that floor starts (proposal 0068). 0.2 m is illustrative, to_verify."
   structure:
     type: "choice"
     default: "waist"
@@ -424,6 +442,19 @@ rules:
     cut_in_1: "j_cut < k"
     x_cut1: "if j_cut < 1 then 0 else min(run1, (j_cut - 0.5) * going)"
     u_cut2: "min(run2, max(0, (j_cut - k - 0.5) * going))"
+    z_line:
+      expr: "total_rise - floor_thickness - headroom"
+      note: "Height of the line below which the steps are under the floor above: a tread whose top is above it needs the opening (proposal 0068)."
+    so_j1: "max(1, floor(z_line / riser) + 1)"
+    so_x1: "(so_j1 - 1) * going"
+    so_i2: "max(1, floor((z_line - z_land) / riser) + 1)"
+    so_x2s: "(so_i2 - 1) * going"
+    so_x2e: "run2 + (if floor_makes_last_riser then 0 else going)"
+    so_in1: "so_j1 <= k - 1"
+    so_inland: "z_land > z_line"
+    so_in2: "so_i2 <= n2 - 1"
+    so_well_a: "max(so_x1, run1 - so_x2e)"
+    so_well_b: "run1 - so_x2s"
     rail_y: "hw - 0.05"
     rail_outer:
       expr: "concatenate(for j in 1..k - 1 return [(j - 1) * going, -rail_y, j * riser + handrail_height], [[run1, -rail_y, z_land + handrail_height], [run1 + land_len - 0.05, -rail_y, z_land + handrail_height], [run1 + land_len - 0.05, land_w - hw - 0.05 + 0 * hw, z_land + handrail_height], [run1 + min(going, (land_len - 0.05) / 2), land_w - hw - 0.05, z_land + handrail_height]], for j in 1..n2 - 1 return [run1 - (j - 1) * going, land_w - hw - 0.05, z_land + j * riser + handrail_height], [[run1 - run2, land_w - hw - 0.05, total_rise + handrail_height]])"
@@ -700,6 +731,17 @@ recipe:
     plane: "xy"
     args:
       items: "[if cut_in_1 and j_cut >= 1 then (if mirror_y then mirror(p1_cut_step, \"y\") else p1_cut_step) else null]"
+  slab_opening_upper_l:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if so_in1 then rectangle([so_x1, -hw], [run1, hw]) else null, if so_inland then rectangle([run1, -hw], [run1 + land_len, land_w - hw]) else null, if so_in2 then rectangle([run1 - so_x2e, width + well_width - hw], [run1 - so_x2s, width + well_width + hw]) else null, if so_in1 and so_in2 and well_width > 0 and so_well_a < so_well_b then rectangle([so_well_a, hw], [so_well_b, width + well_width - hw]) else null]"
+    note: "The plan area the stair needs in the floor above (proposal 0068): the steps whose top is above the headroom line, the landing, and the well between the flights where both flights are in it. Straight sides, square corners; a clearance is added by the application."
+  slab_opening_upper:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if mirror_y then mirror(slab_opening_upper_l, \"y\") else slab_opening_upper_l]"
   plan_above:
     op: "union"
     plane: "xy"
@@ -1047,7 +1089,8 @@ host:
   is_host: false
   level: "Base on a storey, top at the next storey (or a set rise)."
   slab_opening:
-    note: "The application cuts the upper slab over flight 2 and the landing plus headroom."
+    upper: "slab_opening_upper"
+    note: "The outline of the opening in the floor above: the steps whose top is above the headroom line, the landing and the well (geometry slab_opening_upper, proposal 0068). The application adds its clearance."
   nested:
     objects:
       - "opo-format.org/library/objects/railing-guard"
