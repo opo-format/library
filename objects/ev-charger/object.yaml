@@ -121,7 +121,9 @@ values:
   holster_depth: {value: 0.04, status: illustrative, note: How far the connector holster stands out of the face as drawn; drawing size.}
   handle_length: {value: 0.14, status: illustrative, note: Length of the connector handle seated in its holster as drawn; drawing size.}
   edge_margin: {value: 0.02, status: illustrative, note: Smallest distance from the display or connector to the edge of the face as drawn; drawing size.}
-  label_gap: {value: 0.03, status: illustrative, note: Gap between the front of the charger and the symbol code in the plan; drawing size.}
+  label_gap: {value: 0.05, status: illustrative, note: 'Smallest clear distance, in model metres, between the symbol code and the symbol or the clearance line in the plan; drawing size.'}
+  label_scale: {value: 100, status: illustrative, note: 'Largest plan scale (1:100) the symbol code is placed for; the code is placed to clear the lines at that scale and so at every smaller one; drawing choice.'}
+  label_chars: {value: 3, status: illustrative, note: 'Number of letters of the symbol code the space beside the symbol is kept for; drawing choice.'}
   text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
 rules:
   derived:
@@ -141,6 +143,13 @@ rules:
     top: bottom + h
     plinth_w: w + 2 * plinth_margin
     plinth_d: d + 2 * plinth_margin
+    conn_out: if tethered then holster_depth else socket_height
+    sym_front: if is_ped then max(y1 + conn_out, plinth_d / 2) else y1 + conn_out
+    label_h: text_height * label_scale
+    label_w: 0.6 * label_h * label_chars
+    label_in_zone: y1 + conn_out + clearance_front - sym_front >= label_h + 2 * label_gap
+    label_x: if label_in_zone then 0 else max((if is_ped then plinth_w else w) / 2, w / 2 + clearance_side) + label_gap + label_w / 2
+    label_y: if label_in_zone then sym_front + label_gap + label_h / 2 else (y0 + y1) / 2
     zd: bottom + display_level * h
     zc: bottom + connector_level * h
     hx: w / 2 - edge_margin - holster_width / 2
@@ -239,7 +248,7 @@ recipe:
     op: text
     plane: xy
     when: symbol_code != ""
-    args: {at: '[0, y1 + (if tethered then holster_depth else socket_height) + label_gap]', value: symbol_code, height: text_height}
+    args: {at: '[label_x, label_y]', value: symbol_code, height: text_height}
 representations:
   model.low:
     context: model
