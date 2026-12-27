@@ -1,0 +1,525 @@
+id: "site-manhole"
+name: "Manhole"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "G-12"
+description: "Manhole: a rectangular chamber in the ground (floor, four walls and a roof slab) with a round or square cover in a frame on the roof slab and an inlet and an outlet pipe hole in the two end walls, each with a drainage port. The ground is z = 0, the top of the cover and its frame; the origin is the centre of the cover in plan. Floor, walls, roof slab, frame and cover touch exactly where they meet (the cover fills its frame and is not carried on a rebate). Sizes are illustrative design values, not norm or maker values: manhole covers and chambers are made to product standards (EN 124 is a paid standard and was not read), so each size is to_verify or illustrative."
+tags:
+- "site"
+- "manhole"
+- "chamber"
+- "drainage"
+- "cover"
+template: "IfcDistributionChamberElement"
+sheet:
+  scope: "Rectangular inspection chamber with a round or square cover and two pipe holes with ports. Made from the IfcDistributionChamberElement class template (MANHOLE)."
+  not_in_scope:
+  - "circular shafts, cone sections and ring chambers"
+  - "steps, ladders, benching and channels in the floor"
+  - "load class of the cover, locking and ventilation holes (maker values, not entered)"
+  - "the hole in paving or slab round the frame (the paving takes a hole of its own)"
+  - "pipes beyond the wall (the pipe objects meet the ports), flow and levels"
+  ifc: "IfcDistributionChamberElement · MANHOLE"
+  based_on: "— · IFC. Cover sizes: EN 124 (paid standard, not read; every size is to_verify)."
+  inputs: "Insertion point at the ground on the centre of the cover, rotation."
+  parameters: "`cover_shape`, `cover_size`, `frame_width`, `frame_height` · `chamber_length`, `chamber_width`, `depth`, `wall_thickness`, `base_thickness`, `slab_thickness` · `pipe_size`, `invert_height` · materials."
+  sizes: "Defaults: round cover 0.6 m, chamber 1.2 × 1.2 m inside, 1.5 m deep, walls and slabs 0.15 m, pipes 0.15 m. Illustrative or to_verify."
+  rules: "Frame on the slab, opening inside the chamber, pipes between floor and roof slab (errors)."
+  open_questions:
+  - "All sizes are illustrative: check against EN 124 and the maker."
+  lod: "Plan: cover outline (low) · plus frame and chamber dashed (medium) · plus pipes and cross (high) · 3D: cover and frame (low) · whole chamber (medium, high)."
+parameters:
+  cover_shape:
+    type: "choice"
+    default: "round"
+    label: "Cover shape"
+    group: "Cover"
+    options:
+    - "round"
+    - "square"
+    option_labels:
+      round: "Round cover"
+      square: "Square cover"
+  cover_size:
+    type: "length"
+    default:
+      value: 0.6
+      status: "to_verify"
+      note: "Clear opening: diameter (round) or side (square) of the cover. Illustrative; the cover standard (EN 124 is a paid standard and was not read) and the maker give the real sizes, to_verify."
+    label: "Cover size (diameter or side)"
+    group: "Cover"
+    limits:
+      min: 0.3
+      max: 1.2
+  frame_width:
+    type: "length"
+    default:
+      value: 0.1
+      status: "illustrative"
+      note: "Width of the frame ring round the cover. Drawing choice."
+    label: "Frame width"
+    group: "Cover"
+    limits:
+      min: 0.02
+      max: 0.3
+  frame_height:
+    type: "length"
+    default:
+      value: 0.1
+      status: "illustrative"
+      note: "Height of the frame and thickness of the cover; the top of both is at the ground. Drawing choice, to check against the maker."
+    label: "Frame height (cover thickness)"
+    group: "Cover"
+    limits:
+      min: 0.03
+      max: 0.3
+  chamber_length:
+    type: "length"
+    default:
+      value: 1.2
+      status: "to_verify"
+      note: "Inside length of the chamber along x. Illustrative, to_verify."
+    label: "Chamber inside length"
+    group: "Chamber"
+    limits:
+      min: 0.6
+      max: 4
+  chamber_width:
+    type: "length"
+    default:
+      value: 1.2
+      status: "to_verify"
+      note: "Inside width of the chamber along y. Illustrative, to_verify."
+    label: "Chamber inside width"
+    group: "Chamber"
+    limits:
+      min: 0.6
+      max: 4
+  depth:
+    type: "length"
+    default:
+      value: 1.5
+      status: "to_verify"
+      note: "Depth from the ground (top of the cover) to the top of the chamber floor. Illustrative, to_verify."
+    label: "Depth to the floor"
+    group: "Chamber"
+    limits:
+      min: 0.6
+      max: 6
+  wall_thickness:
+    type: "length"
+    default:
+      value: 0.15
+      status: "to_verify"
+      note: "Thickness of the chamber walls. Illustrative, to_verify."
+    label: "Wall thickness"
+    group: "Chamber"
+    limits:
+      min: 0.08
+      max: 0.5
+  base_thickness:
+    type: "length"
+    default:
+      value: 0.15
+      status: "to_verify"
+      note: "Thickness of the floor slab. Illustrative, to_verify."
+    label: "Floor thickness"
+    group: "Chamber"
+    limits:
+      min: 0.08
+      max: 0.5
+  slab_thickness:
+    type: "length"
+    default:
+      value: 0.15
+      status: "to_verify"
+      note: "Thickness of the roof slab the frame stands on. Illustrative, to_verify."
+    label: "Roof slab thickness"
+    group: "Chamber"
+    limits:
+      min: 0.08
+      max: 0.5
+  pipe_size:
+    type: "length"
+    default:
+      value: 0.15
+      status: "to_verify"
+      note: "Nominal size of the inlet and outlet pipes (the hole in the wall). Illustrative, to_verify against the pipe system."
+    label: "Pipe size"
+    group: "Pipes"
+    limits:
+      min: 0.05
+      max: 0.6
+  invert_height:
+    type: "length"
+    default:
+      value: 0.1
+      status: "illustrative"
+      note: "Height of the underside of the pipes above the chamber floor. Drawing choice; the drainage design sets the invert."
+    label: "Pipe invert above the floor"
+    group: "Pipes"
+    limits:
+      min: 0
+      max: 3
+  material:
+    type: "material"
+    default: "steel"
+    label: "Cover and frame material"
+    group: "Materials"
+    options: "materials"
+  chamber_material:
+    type: "material"
+    default: "reinforced_concrete"
+    label: "Chamber material"
+    group: "Materials"
+    options: "materials"
+values:
+  over:
+    value: 0.01
+    status: "illustrative"
+    note: "How far a cutter reaches past the faces it cuts so that no cut face lies on a body face. A modelling allowance, not a design size."
+rules:
+  derived:
+    is_round: "cover_shape = \"round\""
+    ox:
+      expr: "chamber_length / 2 + wall_thickness"
+      note: "Half the outside length."
+    oy:
+      expr: "chamber_width / 2 + wall_thickness"
+      note: "Half the outside width."
+    z_frame:
+      expr: "-frame_height"
+      note: "Underside of the frame and cover, top of the roof slab."
+    z_slab:
+      expr: "z_frame - slab_thickness"
+      note: "Underside of the roof slab, top of the walls."
+    z_floor:
+      expr: "-depth"
+      note: "Top of the chamber floor."
+    z_base:
+      expr: "z_floor - base_thickness"
+      note: "Underside of the chamber."
+    zc:
+      expr: "z_floor + invert_height + pipe_size / 2"
+      note: "Height of the pipe axes."
+    top_z: "0"
+    p_in:
+      expr: "[-ox, 0, zc]"
+      note: "Inlet at the outside face of the wall on the -x side."
+    p_out:
+      expr: "[ox, 0, zc]"
+      note: "Outlet at the outside face of the wall on the +x side."
+    frame_outer: "cover_size + 2 * frame_width"
+  checks:
+    frame_on_slab:
+      expr: "frame_outer <= min(2 * ox, 2 * oy)"
+      severity: "error"
+      message: "The frame is wider than the roof slab it stands on."
+    opening_in_chamber:
+      expr: "cover_size <= min(chamber_length, chamber_width)"
+      severity: "error"
+      message: "The cover opening is larger than the inside of the chamber."
+    pipe_fits_depth:
+      expr: "invert_height + pipe_size <= depth - frame_height - slab_thickness"
+      severity: "error"
+      message: "The pipes do not fit between the floor and the roof slab."
+    pipe_fits_width:
+      expr: "pipe_size < chamber_width"
+      severity: "error"
+      message: "The pipe is wider than the wall it goes through."
+recipe:
+  base:
+    op: "box"
+    args:
+      min: "[-ox, -oy, z_base]"
+      max: "[ox, oy, z_floor]"
+  wall_w_raw:
+    op: "box"
+    args:
+      min: "[-ox, -oy, z_floor]"
+      max: "[-chamber_length / 2, oy, z_slab]"
+  wall_e_raw:
+    op: "box"
+    args:
+      min: "[chamber_length / 2, -oy, z_floor]"
+      max: "[ox, oy, z_slab]"
+  hole_in:
+    op: "cylinder"
+    args:
+      start: "[-ox - over, 0, zc]"
+      end: "[-chamber_length / 2 + over, 0, zc]"
+      radius: "pipe_size / 2"
+  hole_out:
+    op: "cylinder"
+    args:
+      start: "[chamber_length / 2 - over, 0, zc]"
+      end: "[ox + over, 0, zc]"
+      radius: "pipe_size / 2"
+  wall_w:
+    op: "difference"
+    args:
+      a: "wall_w_raw"
+      b: "hole_in"
+  wall_e:
+    op: "difference"
+    args:
+      a: "wall_e_raw"
+      b: "hole_out"
+  wall_s:
+    op: "box"
+    args:
+      min: "[-chamber_length / 2, -oy, z_floor]"
+      max: "[chamber_length / 2, -chamber_width / 2, z_slab]"
+  wall_n:
+    op: "box"
+    args:
+      min: "[-chamber_length / 2, chamber_width / 2, z_floor]"
+      max: "[chamber_length / 2, oy, z_slab]"
+  slab:
+    op: "extrude"
+    plane: "xy"
+    args:
+      profile: "difference(rectangle([-ox, -oy], [ox, oy]), if is_round then circle([0, 0], cover_size / 2) else rectangle([-cover_size / 2, -cover_size / 2], [cover_size / 2, cover_size / 2]))"
+      from: "z_slab"
+      to: "z_frame"
+  frame:
+    op: "extrude"
+    plane: "xy"
+    args:
+      profile: "difference(if is_round then circle([0, 0], frame_outer / 2) else rectangle([-frame_outer / 2, -frame_outer / 2], [frame_outer / 2, frame_outer / 2]), if is_round then circle([0, 0], cover_size / 2) else rectangle([-cover_size / 2, -cover_size / 2], [cover_size / 2, cover_size / 2]))"
+      from: "z_frame"
+      to: "0"
+  cover_round:
+    op: "cylinder"
+    when: "is_round"
+    args:
+      start: "[0, 0, z_frame]"
+      end: "[0, 0, 0]"
+      radius: "cover_size / 2"
+  cover_square:
+    op: "box"
+    when: "not(is_round)"
+    args:
+      min: "[-cover_size / 2, -cover_size / 2, z_frame]"
+      max: "[cover_size / 2, cover_size / 2, 0]"
+  plan_cover_round:
+    op: "circle"
+    plane: "xy"
+    when: "is_round"
+    args:
+      center: "[0, 0]"
+      radius: "cover_size / 2"
+  plan_cover_square:
+    op: "rectangle"
+    plane: "xy"
+    when: "not(is_round)"
+    args:
+      min: "[-cover_size / 2, -cover_size / 2]"
+      max: "[cover_size / 2, cover_size / 2]"
+  plan_frame_round:
+    op: "circle"
+    plane: "xy"
+    when: "is_round"
+    args:
+      center: "[0, 0]"
+      radius: "frame_outer / 2"
+  plan_frame_square:
+    op: "rectangle"
+    plane: "xy"
+    when: "not(is_round)"
+    args:
+      min: "[-frame_outer / 2, -frame_outer / 2]"
+      max: "[frame_outer / 2, frame_outer / 2]"
+  plan_chamber:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-ox, -oy]"
+      max: "[ox, oy]"
+  plan_pipes:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[polyline([[-ox, 0], [-chamber_length / 2, 0]]), polyline([[chamber_length / 2, 0], [ox, 0]])]"
+  plan_cross:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[polyline([[-cover_size / 2, 0], [cover_size / 2, 0]]), polyline([[0, -cover_size / 2], [0, cover_size / 2]])]"
+representations:
+  "model.low":
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "cover_round"
+      material: "material"
+      part: "Cover"
+    - geometry: "cover_square"
+      material: "material"
+      part: "Cover"
+    - geometry: "frame"
+      material: "material"
+      part: "Frame"
+  "model.medium":
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "cover_round"
+      material: "material"
+      part: "Cover"
+    - geometry: "cover_square"
+      material: "material"
+      part: "Cover"
+    - geometry: "frame"
+      material: "material"
+      part: "Frame"
+    - geometry: "slab"
+      material: "chamber_material"
+      part: "Roof slab"
+    - geometry: "wall_w"
+      material: "chamber_material"
+      part: "Wall west"
+    - geometry: "wall_e"
+      material: "chamber_material"
+      part: "Wall east"
+    - geometry: "wall_s"
+      material: "chamber_material"
+      part: "Wall south"
+    - geometry: "wall_n"
+      material: "chamber_material"
+      part: "Wall north"
+    - geometry: "base"
+      material: "chamber_material"
+      part: "Floor"
+  "model.high":
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+    - geometry: "cover_round"
+      material: "material"
+      part: "Cover"
+    - geometry: "cover_square"
+      material: "material"
+      part: "Cover"
+    - geometry: "frame"
+      material: "material"
+      part: "Frame"
+    - geometry: "slab"
+      material: "chamber_material"
+      part: "Roof slab"
+    - geometry: "wall_w"
+      material: "chamber_material"
+      part: "Wall west"
+    - geometry: "wall_e"
+      material: "chamber_material"
+      part: "Wall east"
+    - geometry: "wall_s"
+      material: "chamber_material"
+      part: "Wall south"
+    - geometry: "wall_n"
+      material: "chamber_material"
+      part: "Wall north"
+    - geometry: "base"
+      material: "chamber_material"
+      part: "Floor"
+  "plan.low":
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_cover_round"
+      class: "projected"
+    - geometry: "plan_cover_square"
+      class: "projected"
+  "plan.medium":
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_cover_round"
+      class: "projected"
+    - geometry: "plan_cover_square"
+      class: "projected"
+    - geometry: "plan_frame_round"
+      class: "projected"
+    - geometry: "plan_frame_square"
+      class: "projected"
+    - geometry: "plan_chamber"
+      class: "hidden"
+  "plan.high":
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+    - geometry: "plan_cover_round"
+      class: "projected"
+    - geometry: "plan_cover_square"
+      class: "projected"
+    - geometry: "plan_frame_round"
+      class: "projected"
+    - geometry: "plan_frame_square"
+      class: "projected"
+    - geometry: "plan_chamber"
+      class: "hidden"
+    - geometry: "plan_pipes"
+      class: "hidden"
+    - geometry: "plan_cross"
+      class: "projected"
+ports:
+- name: "inlet"
+  system_type: "DRAINAGE"
+  flow_direction: "SINK"
+  port_type: "PIPE"
+  nominal_size: "pipe_size"
+  position: "p_in"
+  direction: "[-1, 0, 0]"
+- name: "outlet"
+  system_type: "DRAINAGE"
+  flow_direction: "SOURCE"
+  port_type: "PIPE"
+  nominal_size: "pipe_size"
+  position: "p_out"
+  direction: "[1, 0, 0]"
+materials:
+- "steel"
+- "reinforced_concrete"
+ifc:
+  class: "IfcDistributionChamberElement"
+  predefinedType: "\"MANHOLE\""
+  parameter_pset: "OPO_Parameters"
