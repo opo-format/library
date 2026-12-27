@@ -57,6 +57,7 @@ parameters:
     label: "Canopy height"
     group: Size
     limits: {min: 0.15, max: 1}
+    description: "Height of the canopy box, from its underside to its top, in metres. The chimney starts at its top."
   mount_height:
     type: length
     default: {value: 1.8, status: illustrative, note: "Design choice for the hood over a range; the clear height above the hob depends on the project and the maker's rules (to_verify: none cited)."}
@@ -70,12 +71,14 @@ parameters:
     label: "Chimney width"
     group: Size
     limits: {min: 0.15, max: 1.5}
+    description: "Width of the chimney along x, in metres, centred on the canopy. It must not be wider than the canopy."
   chimney_depth:
     type: length
     default: {value: 0.4, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
     label: "Chimney depth"
     group: Size
     limits: {min: 0.15, max: 1.5}
+    description: "Depth of the chimney from front to back, in metres. It must not be deeper than the canopy."
   chimney:
     type: boolean
     default: true
@@ -88,14 +91,16 @@ parameters:
     label: "Exhaust duct diameter"
     group: Connections
     limits: {min: 0.1, max: 0.8}
+    description: "Diameter of the round exhaust duct connection at the top of the chimney, in metres. It must fit inside the chimney."
   cable_size:
     type: length
     default: {value: 0.02, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
     label: "Cable connection size"
     group: Connections
     limits: {min: 0.005, max: 0.2}
-  symbol_code: {type: text, default: "H", label: "Plan symbol code", group: Drawing}
-  body_material: {type: material, default: stainless_steel, label: "Canopy and chimney", group: Materials, options: materials}
+    description: "Size of the electrical cable connection on the side of the canopy, in metres."
+  symbol_code: {type: text, default: "H", label: "Plan symbol code", group: Drawing, description: "Short text written near the front of the canopy in the plan. Leave empty to draw no text."}
+  body_material: {type: material, default: stainless_steel, label: "Canopy and chimney", group: Materials, options: materials, description: "Material of the canopy and the chimney."}
 values:
   filter_t: {value: 0.05, status: illustrative, note: "Thickness of the grease filter panel under the canopy as drawn; drawing size."}
   filter_inset: {value: 0.03, status: illustrative, note: "Inset of the filter panel from the canopy edge as drawn; drawing size."}
