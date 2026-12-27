@@ -33,6 +33,7 @@ parameters:
     option_labels:
       floor: "Floor-standing"
       wall_hung: "Wall-hung"
+    description: "Whether the pan stands on the floor or hangs from the wall. A floor-standing pan starts at floor level; a wall-hung pan starts at the height set by the underside setting."
   cistern:
     type: "choice"
     default: "close_coupled"
@@ -46,6 +47,7 @@ parameters:
       concealed: "Concealed (in the wall)"
       close_coupled: "Close-coupled (on the pan)"
       high_level: "High-level (on the wall)"
+    description: "Where the cistern is. Concealed shows an installation frame in the wall with a flush plate; close-coupled sits on the back of the pan; high-level hangs on the wall above the pan."
   projection:
     type: "length"
     default: {value: 0.52, status: "to_verify", note: "Illustrative default; to verify against EN 33 and maker data (wall-hung about 0.48-0.56 m, extended accessible pans about 0.70 m)."}
@@ -54,6 +56,7 @@ parameters:
     limits:
       min: 0.4
       max: 0.8
+    description: "Distance from the wall face to the front of the pan, in metres. The seat and lid end at the same line."
   pan_width:
     type: "length"
     default: {value: 0.36, status: "to_verify", note: "Illustrative default; to verify against EN 33, EN 997 and maker data."}
@@ -62,6 +65,7 @@ parameters:
     limits:
       min: 0.3
       max: 0.5
+    description: "Overall width of the pan, in metres. The seat, lid and an exposed cistern have the same width."
   seat_height:
     type: "length"
     default: {value: 0.42, status: "to_verify", note: "Illustrative default; to verify against EN 33, EN 997 and maker data (standard 0.40-0.42 m; accessible 0.46-0.48 m)."}
@@ -79,6 +83,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.08
+    description: "Thickness of the seat, in metres, measured down from the top of the seat. The pan top sits this far below the seat height."
   lid_thickness:
     type: "length"
     default: 0.02
@@ -87,6 +92,7 @@ parameters:
     limits:
       min: 0.005
       max: 0.05
+    description: "Thickness of the lid, in metres. The lid sits on top of the seat, above the seat height."
   pan_bottom:
     type: "length"
     default: {value: 0.25, status: "to_verify", note: "Illustrative default; to verify against EN 33, EN 997 and maker data."}
@@ -96,6 +102,7 @@ parameters:
     limits:
       min: 0.05
       max: 0.4
+    description: "Height of the underside of a wall-hung pan above the finished floor, in metres. Not used for a floor-standing pan."
   cistern_depth:
     type: "length"
     default: {value: 0.2, status: "to_verify", note: "Illustrative default; to verify against EN 33, EN 997 and maker data."}
@@ -105,6 +112,7 @@ parameters:
     limits:
       min: 0.1
       max: 0.4
+    description: "Depth of the cistern from the wall face to its front, in metres. For a close-coupled cistern the seat starts at this distance from the wall."
   cistern_height:
     type: "length"
     default: {value: 0.35, status: "to_verify", note: "Illustrative default; to verify against EN 33, EN 997 and maker data."}
@@ -114,6 +122,7 @@ parameters:
     limits:
       min: 0.15
       max: 0.6
+    description: "Height of the cistern body from its underside to its top, in metres."
   high_level_bottom:
     type: "length"
     default: {value: 1.8, status: "to_verify", note: "Illustrative default; to verify against EN 33, EN 997 and maker data."}
@@ -123,6 +132,7 @@ parameters:
     limits:
       min: 1.2
       max: 2.4
+    description: "Height of the underside of a high-level cistern above the finished floor, in metres."
   frame_depth:
     type: "length"
     default: {value: 0.15, status: "to_verify", note: "Illustrative default; to verify against EN 33, EN 997 and maker data."}
@@ -152,6 +162,7 @@ parameters:
     limits:
       min: 0.6
       max: 1.4
+    description: "Height of the centre of the flush plate above the finished floor, in metres. The top of the installation frame is set 0.6 m above this height."
   flush_plate_width:
     type: "length"
     default: 0.2
@@ -161,6 +172,7 @@ parameters:
     limits:
       min: 0.1
       max: 0.4
+    description: "Width of the flush plate across the wall, in metres. It is centred on the pan."
   flush_plate_height_size:
     type: "length"
     default: 0.15
@@ -170,6 +182,7 @@ parameters:
     limits:
       min: 0.08
       max: 0.3
+    description: "Vertical size of the flush plate, in metres. Its mounting height is set by the flush plate centre setting."
   clearance_front:
     type: "length"
     default: {value: 0.6, status: "to_verify", note: "Illustrative default; to verify against ISO 21542 and the accessibility rule-set (ADA 60 in x 56 in wall-hung, 59 in floor-standing)."}
@@ -178,6 +191,7 @@ parameters:
     limits:
       min: 0
       max: 2
+    description: "Depth of the clearance zone drawn in plan, in metres, measured from the front of the pan outwards."
   clearance_side:
     type: "length"
     default: {value: 0.2, status: "to_verify", note: "Illustrative default; to verify against EN 33, EN 997 and maker data."}
@@ -186,29 +200,34 @@ parameters:
     limits:
       min: 0
       max: 1
+    description: "Width of the clearance zone drawn in plan at each side of the pan, in metres, measured from the side of the pan."
   symbol_code:
     type: "text"
     default: "WC"
     label: "Plan symbol code"
     group: "Drawing"
+    description: "Text drawn in plan at the middle of the pan. Leave empty to draw no text."
   pan_material:
     type: "material"
     default: "vitreous_china"
     label: "Pan and cistern"
     group: "Materials"
     options: "materials"
+    description: "Material of the pan and of the cistern body."
   seat_material:
     type: "material"
     default: "plastic"
     label: "Seat and lid"
     group: "Materials"
     options: "materials"
+    description: "Material of the seat and the lid."
   plate_material:
     type: "material"
     default: "plastic"
     label: "Flush plate"
     group: "Materials"
     options: "materials"
+    description: "Material of the flush plate."
 values:
   frame_height_above_plate: {value: 0.6, status: illustrative, note: "Height of the concealed-cistern frame above the flush plate height; illustrative design value, to check against maker data."}
   plate_frame_margin: {value: 0.1, status: illustrative, note: "Least margin between the top of the flush plate and the top of the frame; illustrative check limit."}

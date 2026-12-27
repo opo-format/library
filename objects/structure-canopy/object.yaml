@@ -4,7 +4,7 @@ version: 0.1.0
 status: draft
 priority: P3
 catalogue_id: K-11
-description: "Entrance canopy fixed to a wall face: a roof panel on rafters that run from the wall to a front beam, carried either by posts at the front beam or as a cantilever from the wall alone. The width, projection, clear height under the front beam, the fall of the roof away from the wall, the number of posts and rafters and the sizes are options. The back of the canopy sits exactly on the wall face. The roof panel is glass, metal, plastic or timber by its material. The plan draws the roof outline, beam and rafters as solid lines (rafters on their centre lines) and the posts as filled squares. All sizes are illustrative design values, not norm or maker values; none is cited, so every size is to_verify. Structural design, gutters and fixings are not in scope."
+description: "Entrance canopy fixed to a wall face: a roof panel on rafters that run from the wall to a front beam, carried either by posts at the front beam or as a cantilever from the wall alone. The width, projection, clear height under the front beam, the fall of the roof away from the wall, the number of posts and rafters and the sizes are options. The back of the canopy sits exactly on the wall face. The roof panel is glass, metal, plastic or timber by its material. The plan draws the roof outline, beam and rafters as dashed lines, because the roof lies above the plan cut (rafters on their centre lines), and the posts as filled squares. All sizes are illustrative design values, not norm or maker values; none is cited, so every size is to_verify. Structural design, gutters and fixings are not in scope."
 tags:
 - structure
 - canopy
@@ -25,7 +25,7 @@ sheet:
   parameters: "`width`, `projection`, `clear_height`, `fall` · `support` posts | cantilever, `posts`, `post_size` · `rafters`, `rafter_width`, `beam_width`, `beam_depth` · `roof_thickness` · materials."
   rules: "Beam narrower than the projection (error) · posts and rafters fit (error) · below the storey height (error)."
   sizes: "Illustrative 3.0 × 1.5 m, 2.6 m clear, fall 5 degrees; to_verify."
-  lod: "Plan: roof outline and posts as filled squares (low), plus beam (medium), plus rafters as lines (high); drawn as solid lines so that it reads on paper · model: envelope (low), parts (medium and high)."
+  lod: "Plan: roof outline and posts as filled squares (low), plus beam (medium), plus rafters as lines (high); roof parts dashed because they lie above the cut · model: envelope (low), parts (medium and high)."
 parameters:
   width:
     type: length
@@ -286,7 +286,7 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_roof, class: projected}
+    - {geometry: plan_roof, class: overhead}
     - {geometry: plan_posts, class: cut, hatch: frame_material}
   plan.medium:
     context: plan
@@ -295,8 +295,8 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_roof, class: projected, role: outline}
-    - {geometry: plan_beam, class: projected}
+    - {geometry: plan_roof, class: overhead, role: outline}
+    - {geometry: plan_beam, class: overhead}
     - {geometry: plan_posts, class: cut, hatch: frame_material}
     - {geometry: plan_code, class: annotation}
   plan.high:
@@ -306,9 +306,9 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_roof, class: projected, role: outline}
-    - {geometry: plan_beam, class: projected}
-    - {geometry: plan_rafters, class: projected}
+    - {geometry: plan_roof, class: overhead, role: outline}
+    - {geometry: plan_beam, class: overhead}
+    - {geometry: plan_rafters, class: overhead}
     - {geometry: plan_posts, class: cut, hatch: frame_material}
     - {geometry: plan_code, class: annotation}
   elevation:

@@ -60,6 +60,7 @@ parameters:
     limits:
       min: 0.25
       max: 0.8
+    description: "Distance from the wall face to the front of the basin, in metres. For a vessel basin the diameter is the smaller of width and depth."
   rim_height:
     type: "length"
     default: {value: 0.85, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN tap-hole spacings."}
@@ -86,6 +87,7 @@ parameters:
     limits:
       min: 0.05
       max: 0.35
+    description: "Depth of the bowl, in metres, measured down from the rim to the floor of the bowl."
   wall_thickness:
     type: "length"
     default: {value: 0.025, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN tap-hole spacings."}
@@ -94,6 +96,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.08
+    description: "Thickness of the basin's own walls around the bowl (sides, front and, without taps, back), in metres. It is not the thickness of a host wall."
   tap_holes:
     type: "choice"
     default: "1"
@@ -113,6 +116,7 @@ parameters:
     limits:
       min: 0.03
       max: 0.25
+    description: "Depth of the flat strip behind the bowl, from the wall face to the back of the bowl, in metres. The taps stand on it. Only used when the basin has taps; otherwise the back wall is as thick as the basin walls."
   handle_spacing:
     type: "length"
     default: {value: 0.08, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN tap-hole spacings."}
@@ -128,6 +132,7 @@ parameters:
     default: true
     label: "Overflow"
     group: "Bowl"
+    description: "On cuts a small overflow slot into the inside of the front wall of the bowl, just below the rim. Off leaves the bowl wall plain. A vessel basin has no slot."
   accessible:
     type: "boolean"
     default: false
@@ -143,6 +148,7 @@ parameters:
     limits:
       min: 0.1
       max: 0.4
+    description: "Width of the pedestal, in metres, across the basin. Only used for a pedestal basin."
   pedestal_depth:
     type: "length"
     default: {value: 0.2, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN tap-hole spacings."}
@@ -152,6 +158,7 @@ parameters:
     limits:
       min: 0.1
       max: 0.4
+    description: "Depth of the pedestal from front to back, in metres. It starts 0.03 m in front of the wall face. Only used for a pedestal basin."
   water_size:
     type: "length"
     default: {value: 0.022, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN tap-hole spacings."}
@@ -160,6 +167,7 @@ parameters:
     limits:
       min: 0.008
       max: 0.3
+    description: "Outside diameter of the cold and hot water connection pipes, in metres."
   waste_size:
     type: "length"
     default: {value: 0.04, status: "to_verify", note: "Illustrative default; to verify against maker catalogue sizes and EN tap-hole spacings."}
@@ -168,6 +176,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.2
+    description: "Outside diameter of the waste connection, in metres. The drain hole in the bowl floor has the same diameter."
   clearance_front:
     type: "length"
     default: {value: 0.6, status: "illustrative", note: "Project or maker value; illustrative default."}
@@ -176,6 +185,7 @@ parameters:
     limits:
       min: 0
       max: 3
+    description: "Depth of the clearance zone drawn in plan, in metres, measured from the front of the basin outwards."
   clearance_side:
     type: "length"
     default: {value: 0.1, status: "illustrative", note: "Project or maker value; illustrative default."}
@@ -184,29 +194,34 @@ parameters:
     limits:
       min: 0
       max: 1
+    description: "Width of the clearance zone drawn in plan at each side of the basin, in metres, measured from the side of the basin."
   symbol_code:
     type: "text"
     default: "WHB"
     label: "Plan symbol code"
     group: "Drawing"
+    description: "Text drawn in plan at the middle of the basin. Leave empty to draw no text."
   basin_material:
     type: "material"
     default: "vitreous_china"
     label: "Basin"
     group: "Materials"
     options: "materials"
+    description: "Material of the basin and of the pedestal."
   tap_material:
     type: "material"
     default: "stainless_steel"
     label: "Tap (stand-in for chrome)"
     group: "Materials"
     options: "materials"
+    description: "Material of the tap, including the spout and handles."
   connection_material:
     type: "material"
     default: "copper"
     label: "Connections"
     group: "Materials"
     options: "materials"
+    description: "Material of the water and waste connection pipes."
 values:
   stub_drop: {value: 0.05, status: illustrative, note: "Height of the water stubs below the underside of the bowl body; illustrative size."}
   stub_offset: {value: 0.1, status: illustrative, note: "Distance of the cold and hot water stubs from the centre line (0.2 m centres); illustrative size."}
@@ -455,6 +470,9 @@ representations:
       - geometry: "handles"
         material: "tap_material"
         part: "Tap"
+      - geometry: "stubs"
+        material: "connection_material"
+        part: "Connections"
   model.high:
     context: "model"
     lod: "high"
