@@ -204,7 +204,7 @@ rules:
       severity: "error"
       message: "The path needs at least one piece."
     no_splines:
-      expr: "count(for s in segs return if s.line = null and s.arc = null then 1 else null) = 0"
+      expr: "sum(for s in segs return if s.line = null and s.arc = null then 1 else 0) = 0"
       severity: "error"
       message: "Only lines and arcs are supported (no splines)."
     path_level:
