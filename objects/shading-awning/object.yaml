@@ -38,6 +38,7 @@ parameters:
       folding_arm: "Folding-arm awning (roller, jointed arms)"
       drop_arm: "Drop-arm awning (hangs steeply in front of the opening)"
       dutch: "Fixed (Dutch) awning"
+    description: "Type of awning: folding-arm (a roller with jointed arms that slopes out), drop-arm (hangs steeply in front of the opening) or fixed (Dutch). It changes the shape and which other settings apply."
   cassette:
     type: "choice"
     default: "semi"
@@ -52,6 +53,7 @@ parameters:
       none: "Open (roller tube on a wall rail)"
       semi: "Semi-cassette (hood over the tube)"
       full: "Full cassette (closed box)"
+    description: "How the rolled-up fabric is housed: not at all (roller tube on a wall rail), under a hood, or inside a closed box. Not used by the fixed awning."
   width:
     type: "length"
     default: {value: 3.0, status: to_verify, note: "Illustrative default, to verify."}
@@ -89,6 +91,7 @@ parameters:
     limits:
       min: 0
       max: 1
+    description: "How far the awning is pulled out, as a fraction of its full reach: 0 is fully retracted, 1 is fully out. Not used by the fixed awning."
   drop_angle:
     type: "angle"
     default: {value: 70, status: to_verify, note: "Illustrative default, to verify."}
@@ -135,6 +138,7 @@ parameters:
     limits:
       min: 0
       max: 4
+    description: "Least clear height, in metres, wanted under the front bar and its valance, measured from the base of the host wall. A warning is given if the awning hangs lower."
   wind_class:
     type: "choice"
     default: {value: "not_given", status: to_verify, note: "No class is entered: the class names (EN 13561) are to verify against the maker's data."}
@@ -171,6 +175,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.08
+    description: "Thickness of the wall rail the awning is fixed to, measured out from the wall face, in metres."
   tube_radius:
     type: "length"
     default: {value: 0.045, status: to_verify, note: "Illustrative default, to verify."}
@@ -207,6 +212,7 @@ parameters:
     limits:
       min: 0.001
       max: 0.01
+    description: "Thickness of the fabric sheet, in metres, measured square to the slope."
   bar_depth:
     type: "length"
     default: {value: 0.06, status: to_verify, note: "Illustrative default, to verify."}
@@ -215,12 +221,14 @@ parameters:
     limits:
       min: 0.03
       max: 0.15
+    description: "Depth of the front bar measured out from the wall (horizontally), in metres."
   frame_material:
     type: "material"
     default: "aluminium"
     label: "Housing, arms and bar"
     group: "Materials"
     options: "materials"
+    description: "Material of the housing, the arms and the front bar."
   fabric_material:
     type: "material"
     default: {value: "plastic", status: to_verify, note: "The library has no textile material yet; plastic stands in for it. To verify when one exists."}
