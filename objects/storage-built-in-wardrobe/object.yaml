@@ -171,6 +171,9 @@ values:
   slide_track_gap: {value: 0.005, status: illustrative, note: "Clear gap between the sliding door tracks (rear door offset); illustrative size."}
 rules:
   derived:
+    rail_z:
+      expr: "min(rail_height, height - plinth_height - panel_thickness - rail_clearance)"
+      note: "Height of the rail: the chosen height, but never closer to the top panel than the clearance. The check below still warns when the chosen height is too high."
     width: "modules * module_width"
     total_width: "width + 2 * scribe_width"
     module_xs: "for i in 1..modules return -width / 2 + (i - 0.5) * module_width"
@@ -262,13 +265,13 @@ recipe:
     args:
       items: "hang_xs"
       as: "c"
-      do: "box([c - module_width / 2 + panel_thickness, 0.25, rail_height - rail_half_height], [c + module_width / 2 - panel_thickness, 0.28, rail_height + rail_half_height])"
+      do: "box([c - module_width / 2 + panel_thickness, 0.25, rail_z - rail_half_height], [c + module_width / 2 - panel_thickness, 0.28, rail_z + rail_half_height])"
   hat_shelves:
     op: "for_each"
     args:
       items: "hang_xs"
       as: "c"
-      do: "box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), 0, rail_height + hat_shelf_rise], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - back_thickness, rail_height + hat_shelf_rise + panel_thickness])"
+      do: "box([c - module_width / 2 + (if abs(c - module_xs[1]) < 0.0001 then panel_thickness else panel_thickness / 2), 0, rail_z + hat_shelf_rise], [c + module_width / 2 - (if abs(c - module_xs[modules]) < 0.0001 then panel_thickness else panel_thickness / 2), depth - back_thickness, rail_z + hat_shelf_rise + panel_thickness])"
   shelves:
     op: "for_each"
     args:

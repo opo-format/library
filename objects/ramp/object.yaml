@@ -1,6 +1,6 @@
 id: "ramp"
 name: "Ramp"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "C-06"
@@ -350,7 +350,7 @@ recipe:
     args:
       object: "\"opo-format.org/library/objects/railing-guard\""
       values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true}"
-      inputs: "{path: rail_path_left, ground: for p in rail_path_left return [p[1], p[2], p[3] - handrail_height]}"
+      inputs: "{path: for p in rail_path_left return [p[1], p[2], p[3] - handrail_height], ground: for p in rail_path_left return [p[1], p[2], p[3] - handrail_height]}"
     note: "The handrail follows the slope and the landings and stands on the ramp surface."
   railing_right_obj:
     op: "instance"
@@ -358,7 +358,7 @@ recipe:
     args:
       object: "\"opo-format.org/library/objects/railing-guard\""
       values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true}"
-      inputs: "{path: rail_path_right, ground: for p in rail_path_right return [p[1], p[2], p[3] - handrail_height]}"
+      inputs: "{path: for p in rail_path_right return [p[1], p[2], p[3] - handrail_height], ground: for p in rail_path_right return [p[1], p[2], p[3] - handrail_height]}"
     note: "The handrail follows the slope and the landings and stands on the ramp surface."
   outline:
     op: "rectangle"
