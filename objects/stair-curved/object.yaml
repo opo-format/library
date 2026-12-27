@@ -1,6 +1,6 @@
 id: "stair-curved"
 name: "Curved stair"
-version: "0.2.0"
+version: "0.2.1"
 status: "draft"
 priority: "P2"
 description: "Stair along a curved walkline (lines and arcs in one curve, no centre column): equal treads along the walkline with edges square to it, sides at a fixed distance left and right as true arcs, open treads (with a riser board under each tread front by default; `riser_type: open` gives the free-standing treads of version 0.1) or a solid block under each tread down to a stepped underside, and the going on the inner and outer side reported with a check for treads that get too narrow inside. Built with exact sweeps (band of sub_curve of the walkline, proposal 0015). Defaults are illustrative design values, not norm values; the shared stairs rule sets give UK and US limits."
@@ -132,6 +132,24 @@ parameters:
       min: 0.0
       max: 0.4
     description: "Illustrative design value (no EN/ISO stair geometry norm): treads narrower than this on the inner side are reported."
+  headroom:
+    type: "length"
+    default: 2.0
+    label: "Headroom"
+    group: "Slab opening"
+    limits:
+      min: 1.8
+      max: 2.5
+    description: "Clear height above the steps that the opening in the floor above must give (proposal 0068). 2.0 m is a design value, to_verify against the headroom of the rule set in force (a rule set value replaces it)."
+  floor_thickness:
+    type: "length"
+    default: 0.2
+    label: "Floor thickness above"
+    group: "Slab opening"
+    limits:
+      min: 0.05
+      max: 0.6
+    description: "Thickness of the floor the stair arrives at, with its finish, used only to find where the opening in that floor starts (proposal 0068). 0.2 m is illustrative, to_verify."
   structure:
     type: "choice"
     default: "treads"
@@ -409,6 +427,11 @@ rules:
     going:
       expr: "(walkline_length - first_tread_offset) / treads"
       note: "Depth of a tread along the walkline; the treads share the rest of the walkline equally."
+    z_line:
+      expr: "total_rise - floor_thickness - headroom"
+      note: "Height of the line below which the steps are under the floor above: a tread whose top is above it needs the opening (proposal 0068)."
+    so_j1: "max(1, floor(z_line / riser) + 1)"
+    so_s0: "first_tread_offset + (so_j1 - 1) * going"
     slash_s: "first_tread_offset + (j_cut - 0.5) * going"
     slash_p: "point_at(walkline, slash_s)"
     slash_t:
@@ -519,6 +542,12 @@ rules:
         width_min: "length"
         pitch_max: "number"
 recipe:
+  slab_opening_upper:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if so_j1 <= treads and going > 0.05 then band(sub_curve(walkline, so_s0, walkline_length), left_width, -right_width) else null]"
+    note: "The plan area the stair needs in the floor above (proposal 0068): the band between the left and the right side of the walkline, from the first tread whose top is above the headroom line to the arrival edge, with true arcs. The handrails stand inside the width. A clearance is added by the application. Empty for a stair too low to reach the line."
   treads_body:
     op: "for_each"
     args:
@@ -928,7 +957,8 @@ host:
   is_host: false
   level: "Base on a storey, top at the next storey (or a set rise)."
   slab_opening:
-    note: "The application cuts the upper slab over the plan of the stair plus headroom."
+    upper: "slab_opening_upper"
+    note: "The outline of the opening in the floor above: the band of the treads above the headroom line, to the arrival edge (geometry slab_opening_upper, proposal 0068). The application adds its clearance."
 materials:
   - "timber"
   - "steel"

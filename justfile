@@ -56,11 +56,13 @@ check: build
     if [ ${#dirs[@]} -gt 0 ]; then {{opo}} check --root build --ifc build/ifc/psets.json "${dirs[@]}"; fi
     {{opo}} audit --known audit/known-overlaps.txt build
     {{opo}} audit --sizes --known audit/known-overlaps.txt build
+    {{opo}} audit --ports build
     just opo={{opo}} golden
     just layered-one-solid
     just opo={{opo}} spiral-waist
     just opo={{opo}} rail-height
     just opo={{opo}} sections
+    just changelog-check
 
 # Hosted objects (windows, doors, openings) in walls of several kinds, with every head shape,
 # and a house storey under a pitched roof on a slab. Slow: the objects run side by side.
@@ -77,6 +79,13 @@ scenes: build
 # in a scene: a section that cannot be drawn, or a part left out of it, fails. About 2 minutes.
 sections:
     python3 -I ci/section_check.py {{opo}} build
+
+# Changelog fragments (changelog.d/*.md): `just changelog` gathers them into CHANGELOG.md.
+changelog:
+    python3 -I ci/changelog.py gather
+
+changelog-check:
+    python3 -I ci/changelog.py check
 
 # Every layered element is one solid in 3D; layer solids only with role layer_solid (decisions 0028, 0031).
 layered-one-solid:
