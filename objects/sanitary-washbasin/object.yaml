@@ -352,9 +352,9 @@ recipe:
       max: "[overflow_half_width, depth - wall_thickness, rim_height - overflow_top_drop]"
   stubs:
     op: "for_each"
-    note: "The water stubs and the waste stand behind the basin, through the wall, so a pedestal does not hide them: the connection points must lie on drawn geometry."
+    note: "The water stubs stand behind the basin, through the wall, so a pedestal does not hide them and the connection points lie on drawn geometry. The waste stays inside the pedestal, so a pedestal draws only the two water stubs."
     args:
-      items: "connections"
+      items: "if basin_type = \"pedestal\" then [connections[1], connections[2]] else connections"
       as: "c"
       do: "cylinder(c.from, c.to, c.d / 2)"
   plan_body:
