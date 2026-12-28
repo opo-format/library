@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **door-double-swing 0.7.2, casing notched at the hinges:** the casing on the swing side now has a notch from its inner edge at each hinge (the hinge's height plus 5 mm each way, right through the board), so the hinge plates no longer sink into it (before: about 1 cm³ each in a straight wall, up to 5 cm³ in a curved wall). In an arched head the same kind of notch is made where the head starts to curve, so the open leaves clear the casing. Box casing only; drawn casings are as before.
