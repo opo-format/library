@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **ramp 0.3.1, slab opening (proposal 0068):** the ramp gives the outline of the opening it needs in the floor above (`host.slab_opening.upper`), for the straight, quarter-turn and half-turn layouts: it starts where the ramp surface is exactly the headroom below the underside of the floor and runs to the top. New settings `headroom` (2.0 m, to verify) and `floor_thickness` (0.2 m, illustrative). The cut is off unless the placement asks for it, so no existing file changes.
