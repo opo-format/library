@@ -1,6 +1,6 @@
 id: window-roof
 name: Roof window
-version: 0.1.0
+version: "0.1.1"
 status: draft
 priority: P2
 catalogue_id: O-14
@@ -84,6 +84,7 @@ parameters:
     option_labels:
       top: Top rail
       bottom: Bottom rail
+    description: "Which rail the handle sits on. The handle is a hardware part: it shows at high detail in 3D, and not in plan or elevation."
   flashing:
     type: choice
     default: profiled
@@ -120,10 +121,19 @@ parameters:
     default: true
     label: Interior lining
     group: Lining
+  frame_above_covering:
+    type: length
+    default: {value: 0.03, status: to_verify, note: "Illustrative: how far the top of the frame stands above the outer face of the roof covering. Maker installation drawings show the frame standing slightly above or level with the covering so the flashing runs round it; no maker drawing was read for this number."}
+    label: Frame above the roof covering
+    group: Placement
+    limits:
+      min: -0.05
+      max: 0.2
+    description: "In a roof face only: the top of the frame above the outer face of the roof (negative: below it). Ignored in a wall or free."
   lining_depth:
     type: length
     default: {value: 0.25, status: to_verify, note: "Illustrative default, to verify: it depends on the roof build-up."}
-    label: Lining depth (frame to room)
+    label: Lining depth (frame to room; not used in a roof face, where the lining ends at the inner face of the roof)
     group: Lining
     visible: lining
     limits:
@@ -432,8 +442,8 @@ rules:
       note: 'A roof window is above the plan cut: drawn as an overhead outline.'
     top: sill_height + oh
     fy:
-      expr: '0'
-      note: The frame is centred on the roof plane.
+      expr: if host.slope_angle = null then 0 else host.y_max + frame_above_covering - fd2
+      note: 'Free or in a wall: the frame is centred on the plane of the host. In a roof face (proposal 0061): the frame stands near the outside, its top frame_above_covering above the outer face of the roof, so the flashing can run round it.'
     x0: -ow / 2 + fitting_gap
     x1: ow / 2 - fitting_gap
     z0: sill_height + fitting_gap
@@ -463,11 +473,17 @@ rules:
       expr: if flashing = "profiled" then flashing_height else flat_flashing_height
       note: Height of the flashing above the roof face; a flat flashing is a thin sheet.
     fl_out: flashing_width
+    ly0: if host.slope_angle = null then host.y_min else fy - fd2
+    ly1: if host.slope_angle = null then host.y_min - lining_depth else host.y_min
+    lx0:
+      expr: if host.slope_angle = null then xs0 else x0 + lining_thickness
+      note: 'Where the side lining panels start. In a roof face the lining lies against the sides of the hole, flush with them, from the frame down to the inner face of the roof.'
+    lx1: if host.slope_angle = null then xs1 else x1 - lining_thickness
+    lz0: if host.slope_angle = null then zb else z0 + lining_thickness
+    lz1: if host.slope_angle = null then zt else z1 - lining_thickness
     ex:
-      expr: lining_depth * tan(lining_splay)
+      expr: (ly0 - ly1) * tan(lining_splay)
       note: How far the lining opens out on each side at the room end.
-    ly0: host.y_min
-    ly1: host.y_min - lining_depth
     net_area:
       expr: if operation = "top_hung" then clear_width * clear_height else 0
       note: Upper bound of the clear opening of a top-hung sash (the open sash and hardware reduce it; to_verify against maker data). A centre-pivot sash has none counted.
@@ -555,7 +571,7 @@ recipe:
     when: lining
     note: 'The lining: four panels round the room-side opening, each a loft from the frame edge to the room end, widening by the splay.'
     args:
-      items: '[loft([[[xs0 - lining_thickness, ly0, zb - lining_thickness], [xs0, ly0, zb - lining_thickness], [xs0, ly0, zt + lining_thickness], [xs0 - lining_thickness, ly0, zt + lining_thickness]], [[xs0 - lining_thickness - ex, ly1, zb - lining_thickness - ex], [xs0 - ex, ly1, zb - lining_thickness - ex], [xs0 - ex, ly1, zt + lining_thickness + ex], [xs0 - lining_thickness - ex, ly1, zt + lining_thickness + ex]]]), loft([[[xs1, ly0, zb - lining_thickness], [xs1 + lining_thickness, ly0, zb - lining_thickness], [xs1 + lining_thickness, ly0, zt + lining_thickness], [xs1, ly0, zt + lining_thickness]], [[xs1 + ex, ly1, zb - lining_thickness - ex], [xs1 + lining_thickness + ex, ly1, zb - lining_thickness - ex], [xs1 + lining_thickness + ex, ly1, zt + lining_thickness + ex], [xs1 + ex, ly1, zt + lining_thickness + ex]]]), loft([[[xs0, ly0, zb - lining_thickness], [xs1, ly0, zb - lining_thickness], [xs1, ly0, zb], [xs0, ly0, zb]], [[xs0 - ex, ly1, zb - lining_thickness - ex], [xs1 + ex, ly1, zb - lining_thickness - ex], [xs1 + ex, ly1, zb - ex], [xs0 - ex, ly1, zb - ex]]]), loft([[[xs0, ly0, zt], [xs1, ly0, zt], [xs1, ly0, zt + lining_thickness], [xs0, ly0, zt + lining_thickness]], [[xs0 - ex, ly1, zt + ex], [xs1 + ex, ly1, zt + ex], [xs1 + ex, ly1, zt + lining_thickness + ex], [xs0 - ex, ly1, zt + lining_thickness + ex]]])]'
+      items: '[loft([[[lx0 - lining_thickness, ly0, lz0 - lining_thickness], [lx0, ly0, lz0 - lining_thickness], [lx0, ly0, lz1 + lining_thickness], [lx0 - lining_thickness, ly0, lz1 + lining_thickness]], [[lx0 - lining_thickness - ex, ly1, lz0 - lining_thickness - ex], [lx0 - ex, ly1, lz0 - lining_thickness - ex], [lx0 - ex, ly1, lz1 + lining_thickness + ex], [lx0 - lining_thickness - ex, ly1, lz1 + lining_thickness + ex]]]), loft([[[lx1, ly0, lz0 - lining_thickness], [lx1 + lining_thickness, ly0, lz0 - lining_thickness], [lx1 + lining_thickness, ly0, lz1 + lining_thickness], [lx1, ly0, lz1 + lining_thickness]], [[lx1 + ex, ly1, lz0 - lining_thickness - ex], [lx1 + lining_thickness + ex, ly1, lz0 - lining_thickness - ex], [lx1 + lining_thickness + ex, ly1, lz1 + lining_thickness + ex], [lx1 + ex, ly1, lz1 + lining_thickness + ex]]]), loft([[[lx0, ly0, lz0 - lining_thickness], [lx1, ly0, lz0 - lining_thickness], [lx1, ly0, lz0], [lx0, ly0, lz0]], [[lx0 - ex, ly1, lz0 - lining_thickness - ex], [lx1 + ex, ly1, lz0 - lining_thickness - ex], [lx1 + ex, ly1, lz0 - ex], [lx0 - ex, ly1, lz0 - ex]]]), loft([[[lx0, ly0, lz1], [lx1, ly0, lz1], [lx1, ly0, lz1 + lining_thickness], [lx0, ly0, lz1 + lining_thickness]], [[lx0 - ex, ly1, lz1 + ex], [lx1 + ex, ly1, lz1 + ex], [lx1 + ex, ly1, lz1 + lining_thickness + ex], [lx0 - ex, ly1, lz1 + lining_thickness + ex]]])]'
   handle_body:
     op: box
     note: Handle on the room side of the sash (high detail).
@@ -753,11 +769,13 @@ representations:
     items:
     - geometry: elev_glass
       class: annotation
-      role: opening
+      role: glass_line
     - geometry: elev_symbol
       class: annotation
       role: opening
 host:
+  direction: normal
+  frame: wall
   hosts:
   - IfcWall
   - IfcSlab
@@ -787,12 +805,15 @@ host:
     pitch:
       type: angle
       default: 30.0
+    slope_angle:
+      type: angle
+      default: null
   void:
     geometry: void
     ifc: this element (IfcRelVoidsElement to the host)
   insertion:
     point: '[0, 0, 0]'
-    description: 'Roof: the centre of the width on the roof plane, at the bottom edge of the frame when sill_height is 0, measured up the slope. The application orients the object along the slope; host.pitch is the slope angle.'
+    description: 'Roof: the centre of the width on the outer face of the roof, at the bottom edge of the frame when sill_height is 0. The application names the face and the distances up the slope and along the eaves (proposal 0061); y runs out of the roof, z up the slope. The lining runs straight from the frame down to the inner face of the roof.'
 handles:
 - parameter: width
   view:

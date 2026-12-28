@@ -1,0 +1,425 @@
+id: movable-partition
+name: Movable partition
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: O-30
+description: 'Movable (folding or sliding) partition of panels hung from a track under the ceiling, for halls, classrooms, hotels and offices. A track (a thin box under the ceiling) runs the length of the partition and the panels hang from it and stop just above the floor. Two kinds: folding (panels hinged to each other in a concertina; every second hinge runs in the track, the others stand out to one side by the fold; drawn in plan with mitred joints so panels touch and never overlap) and sliding (separate panels that slide in one, two or three parallel lanes of the track and stack behind each other). The open fraction (0 closed, 1 fully stacked) sets how far the partition is open, and it stacks at the left or the right end. The track sits under the ceiling of the host (the underside of a slab or covering) or at the storey height when there is no host. The seals, the floor guide, the pass door and the stacking bay are not drawn. Every size is an illustrative typical value, not a maker or norm value, and is to_verify; the acoustic rating is a data field only.'
+tags:
+- partition
+- movable
+- folding
+- sliding
+- acoustic
+- track
+- classroom
+- hotel
+template: IfcBuildingElementProxy
+sheet:
+  scope: Movable partition of folding or sliding panels on a ceiling track, with an open fraction and a stacking side.
+  not_in_scope:
+  - the stacking bay or pocket in the wall, the pass door in a panel and the floor guide
+  - seals, locking poles and the motor
+  - acoustic and fire performance (rating is data only, to_verify)
+  - 'maker catalogue sizes (to_verify: none cited)'
+  - a curved or L-shaped track (a straight track only)
+  ifc: IfcBuildingElementProxy · USERDEFINED (`ObjectType` MOVABLE_PARTITION; an IfcWall MOVABLE needs the layered wall template, which this object is not)
+  based_on: — · IFC.
+  inputs: A point at the middle of the track on the floor, rotation along the partition; the ceiling or slab above (optional) sets the track height.
+  parameters: '`kind` folding | sliding · `length` · `panel_width` · `panel_thickness` · `height` (0 = floor to track) · `open` (0 to 1) · `stack` left | right · `lanes` (sliding) · `track_height` · `rw` (data).'
+  rules: At least one panel (error) · room for the panels under the track (error) · track in the ceiling (warning).
+  sizes: Typical sizes, to_verify against maker data.
+  lod: 'Plan: panels cut and hatched, folds and stack as drawn (low), plus track (medium and high) · model: panels and track (low to high); high adds nothing.'
+parameters:
+  kind:
+    type: choice
+    default: folding
+    label: Kind
+    group: Type
+    options:
+    - folding
+    - sliding
+    option_labels:
+      folding: Folding (hinged concertina)
+      sliding: Sliding panels in lanes
+  length:
+    type: length
+    default:
+      value: 4.0
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Length of the partition
+    group: Size
+    limits:
+      min: 0.8
+      max: 30
+    description: Length of the track and of the closed partition.
+  panel_width:
+    type: length
+    default:
+      value: 0.9
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Panel width (nominal)
+    group: Size
+    limits:
+      min: 0.4
+      max: 1.5
+    description: The panel count is the length divided by this, rounded; the panels are then made equal so that the closed partition fits the length exactly.
+  panel_thickness:
+    type: length
+    default:
+      value: 0.1
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Panel thickness
+    group: Size
+    limits:
+      min: 0.03
+      max: 0.3
+  height:
+    type: length
+    default:
+      value: 0.0
+      status: to_verify
+      note: 0 = floor to track; a value above 0 is a panel height hanging from the track.
+    label: Panel height
+    group: Size
+    limits:
+      min: 0
+      max: 6
+    description: 0 = from just above the floor to the track.
+  open:
+    type: number
+    default: 0.0
+    label: Open fraction
+    group: State
+    limits:
+      min: 0
+      max: 1
+    description: 0 = closed, 1 = fully stacked. The panels stack at the stack end.
+  stack:
+    type: choice
+    default: left
+    label: Stack at
+    group: State
+    options:
+    - left
+    - right
+    option_labels:
+      left: Left end
+      right: Right end
+    description: The end of the track where the open panels stack.
+  lanes:
+    type: integer
+    default: 2
+    label: Lanes
+    group: Track
+    limits:
+      min: 1
+      max: 3
+    visible: kind = "sliding"
+    description: Parallel lanes of the track; panels run in them in turn.
+  track_height:
+    type: length
+    default:
+      value: 0.08
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Track height
+    group: Track
+    limits:
+      min: 0.03
+      max: 0.3
+    description: Height of the track box under the ceiling.
+  rw:
+    type: number
+    default:
+      value: 0
+      status: to_verify
+      note: No value is entered; it comes from the maker data sheet.
+    label: Sound reduction Rw (dB)
+    group: Data
+    limits:
+      min: 0
+      max: 70
+    description: Data only. 0 means not given.
+  symbol_code:
+    type: text
+    default: MP
+    label: Plan symbol code
+    group: Drawing
+  panel_material:
+    type: material
+    default: painted_timber
+    label: Panels
+    group: Materials
+    options: materials
+  track_material:
+    type: material
+    default: aluminium
+    label: Track
+    group: Materials
+    options: materials
+values:
+  floor_gap:
+    value: 0.02
+    status: to_verify
+    note: Gap between the floor and the foot of the panels; typical, not from a maker.
+  cos_min:
+    value: 0.3
+    status: illustrative
+    note: Smallest value of the cosine of the fold angle at the fully stacked state (the folded partition keeps this share of its length); drawing choice.
+  lane_gap:
+    value: 0.02
+    status: illustrative
+    note: Clear space between two lanes of sliding panels as drawn; drawing size.
+  track_margin:
+    value: 0.02
+    status: illustrative
+    note: Extra width of the track each side of the lanes (the single lane of a folding partition) as drawn; drawing size.
+  track_width_folding:
+    value: 0.1
+    status: illustrative
+    note: Width of the track of a folding partition as drawn; drawing size.
+  label_gap:
+    value: 0.15
+    status: illustrative
+    note: Distance from the lowest drawn line of the partition (the track, or the hinge corners of the folded panels) to the middle of the plan symbol code, so the code stands clear at 1:50 and 1:100; drawing size.
+  text_height:
+    value: 0.0025
+    status: illustrative
+    note: Height of the symbol code in the plan; drawing size.
+rules:
+  derived:
+    is_fold: kind = "folding"
+    ceil_z:
+      expr: if host.underside = null then level.height else host.underside
+      note: The lower face of the ceiling or slab the partition hangs from; with no host, the storey height.
+    n:
+      expr: max(1, round(length / panel_width))
+      note: Number of panels.
+    pw: length / n
+    th: panel_thickness
+    xm:
+      expr: if stack = "right" then -1 else 1
+      note: +1 when the stack end is the left end.
+    x_ref: -xm * length / 2
+    tr_z1: ceil_z
+    tr_z0: ceil_z - track_height
+    p_z1: tr_z0
+    p_z0: if height > 0 then p_z1 - height else floor_gap
+    lane_pitch: th + lane_gap
+    track_w: if is_fold then track_width_folding else lanes * lane_pitch + 2 * track_margin
+    fc:
+      expr: 1 - open * (1 - cos_min)
+      note: Cosine of the fold angle of the folding panels.
+    fs: sqrt(1 - fc ** 2)
+    sge:
+      expr: 1 - 2 * ((n - 1) - 2 * floor((n - 1) / 2))
+      note: Direction (+1 or -1) of the last folding panel across the partition.
+    lp:
+      expr: for k in 0..n return [x_ref + xm * (k * pw * fc + (if k = 0 then -fs * th / 2 else if k = n then -sge * fs * th / 2 else 0)), (k - 2 * floor(k / 2)) * pw * fs + (if k = 0 or k = n then fc * th / 2 else th / (2 * fc))]
+      note: The corner on the +y side of each hinge of a folding partition; at inner hinges the joint is mitred, so neighbouring panels touch exactly.
+    rp: for k in 0..n return [x_ref + xm * (k * pw * fc + (if k = 0 then fs * th / 2 else if k = n then sge * fs * th / 2 else 0)), (k - 2 * floor(k / 2)) * pw * fs - (if k = 0 or k = n then fc * th / 2 else th / (2 * fc))]
+    fold_polys: for i in 1..n return [lp[i], lp[i + 1], rp[i + 1], rp[i]]
+    slide_items:
+      expr: 'for i in 0..n - 1 return {xa: x_ref + xm * pw * (i - open * (i - floor(i / lanes))), y: ((i - lanes * floor(i / lanes)) - (lanes - 1) / 2) * lane_pitch}'
+      note: 'A sliding panel: its start along the track and its lane. Panels in the same lane keep a whole panel width apart.'
+    slide_polys: for s in slide_items return [[min(s.xa, s.xa + xm * pw), s.y - th / 2], [max(s.xa, s.xa + xm * pw), s.y - th / 2], [max(s.xa, s.xa + xm * pw), s.y + th / 2], [min(s.xa, s.xa + xm * pw), s.y + th / 2]]
+    polys: if is_fold then fold_polys else slide_polys
+  checks:
+    room_below_track:
+      expr: p_z1 - p_z0 > 0.5
+      severity: error
+      message: There is no room for the panels under the track; lower the floor gap or the track height.
+    in_ceiling:
+      expr: p_z1 <= ceil_z
+      severity: warning
+      message: The track is above the ceiling.
+  rulesets: {}
+recipe:
+  track:
+    op: box
+    args:
+      min: '[-length / 2, -track_w / 2, tr_z0]'
+      max: '[length / 2, track_w / 2, tr_z1]'
+  panels:
+    op: for_each
+    args:
+      items: polys
+      as: q
+      do: extrude(polygon(q), p_z0, p_z1)
+  plan_panels:
+    op: for_each
+    plane: xy
+    args:
+      items: polys
+      as: q
+      do: polygon(q)
+  plan_track:
+    op: rectangle
+    plane: xy
+    args:
+      min: '[-length / 2, -track_w / 2]'
+      max: '[length / 2, track_w / 2]'
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args:
+      at: '[0, -max(track_w / 2, if is_fold then th / (2 * fc) else 0) - label_gap]'
+      value: symbol_code
+      height: text_height
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: panels
+      material: panel_material
+      part: Panels
+    - geometry: track
+      material: track_material
+      part: Track
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: panels
+      material: panel_material
+      part: Panels
+    - geometry: track
+      material: track_material
+      part: Track
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: panels
+      material: panel_material
+      part: Panels
+    - geometry: track
+      material: track_material
+      part: Track
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_panels
+      class: cut
+      hatch: panel_material
+    - geometry: plan_code
+      class: annotation
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_panels
+      class: cut
+      hatch: panel_material
+    - geometry: plan_track
+      class: overhead
+    - geometry: plan_code
+      class: annotation
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_panels
+      class: cut
+      hatch: panel_material
+    - geometry: plan_track
+      class: overhead
+    - geometry: plan_code
+      class: annotation
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    derive:
+      from: model.{lod}
+      method: project
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+host:
+  is_host: false
+  hosts:
+  - IfcSlab
+  - IfcCovering
+  inputs:
+    underside:
+      type: length
+      from: bottom
+      default: null
+  mounting:
+    ceiling: 'on_face: the track on the ceiling underside (or at the storey height when there is no host), the panels hang from it'
+  insertion:
+    point: '[0, 0, 0]'
+    description: Middle of the track in plan, at floor level; the track runs along x.
+  clearance: none
+handles:
+- parameter: length
+  view:
+  - plan
+  - model
+  at: '[length / 2, 0, tr_z0]'
+  axis: x
+  symmetric: true
+materials:
+- painted_timber
+- aluminium
+ifc:
+  class: IfcBuildingElementProxy
+  predefinedType: USERDEFINED
+  objectType: '"MOVABLE_PARTITION"'
+  parameter_pset: OPO_Parameters
