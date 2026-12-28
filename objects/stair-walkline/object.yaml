@@ -1,6 +1,6 @@
 id: "stair-walkline"
 name: "Stair on a walkline"
-version: "0.2.2"
+version: "0.2.4"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-04"
@@ -307,6 +307,24 @@ parameters:
       min: 0
       max: 0.6
     description: "Vertical depth of the slab under the inner corner of the first step, where the first flight meets the lower floor. 0 keeps the waist thickness."
+  headroom:
+    type: "length"
+    default: 2.0
+    label: "Headroom"
+    group: "Slab opening"
+    limits:
+      min: 1.8
+      max: 2.5
+    description: "Clear height above the steps that the opening in the floor above must give (proposal 0068). 2.0 m is a design value, to_verify against the headroom of the rule set in force (a rule set value replaces it)."
+  floor_thickness:
+    type: "length"
+    default: 0.2
+    label: "Floor thickness above"
+    group: "Slab opening"
+    limits:
+      min: 0.05
+      max: 0.6
+    description: "Thickness of the floor the stair arrives at, with its finish, used only to find where the opening in that floor starts (proposal 0068). 0.2 m is illustrative, to_verify."
   structure:
     type: "choice"
     default: "waist"
@@ -918,6 +936,18 @@ rules:
     winder_tips_free:
       expr: "flatten(for ti in 1..count(winder_tips) return if sum(for k in winder_part_tip return if k = ti then 1 else 0) = 0 then [winder_tips[ti]] else [])"
       note: "The corner pieces that are not part of a step's own loft."
+    z_line:
+      expr: "total_rise - floor_thickness - headroom"
+      note: "Height of the line of step edges at which the opening starts: the underside of the floor above minus the headroom (proposal 0068). Where the line of step edges is higher, the stair needs the opening."
+    so_poly:
+      expr: "for s in treads_xy return if s.z <= z_line and count(index_of(flight_ns, s.n)) > 0 then [[s.poly[1][1] + (z_line - s.z) / riser * (s.poly[4][1] - s.poly[1][1]), s.poly[1][2] + (z_line - s.z) / riser * (s.poly[4][2] - s.poly[1][2])], [s.poly[2][1] + (z_line - s.z) / riser * (s.poly[3][1] - s.poly[2][1]), s.poly[2][2] + (z_line - s.z) / riser * (s.poly[3][2] - s.poly[2][2])], s.poly[3], s.poly[4]] else s.poly"
+      note: "The plan outline of each tread as far as the opening needs it. The tread the headroom line crosses is cut where the line of step edges is exactly the headroom below the floor: its front edge moves back by the same share of its going. Landings and winders are kept whole."
+    so_top:
+      expr: "if floor_makes_last_riser then [] else [[walkline[nseg + 1][1] + sn[nseg][1] * left_width, walkline[nseg + 1][2] + sn[nseg][2] * left_width], [walkline[nseg + 1][1] - sn[nseg][1] * right_width, walkline[nseg + 1][2] - sn[nseg][2] * right_width], [walkline[nseg + 1][1] - sn[nseg][1] * right_width + sd[nseg][1] * fg[nseg], walkline[nseg + 1][2] - sn[nseg][2] * right_width + sd[nseg][2] * fg[nseg]], [walkline[nseg + 1][1] + sn[nseg][1] * left_width + sd[nseg][1] * fg[nseg], walkline[nseg + 1][2] + sn[nseg][2] * left_width + sd[nseg][2] * fg[nseg]]]"
+      note: "With a flush last tread the top flight's solid continues one going behind the last riser, under the floor edge: the opening reaches the far edge of that part, so stair and slab never share space."
+    so_gap:
+      expr: "0.3"
+      note: "Strips of slab narrower than this between parts of the stair are opened too (the well between flights). 0.3 m is a value to verify."
     j_cut: "floor(view.cut_height / riser)"
     cut_cands: "flatten(for s in treads_xy return if s.n <= j_cut and count(index_of(winder_ns, s.n)) = 0 then [s.n] else [])"
     cut_n:
@@ -1094,6 +1124,31 @@ rules:
         height_min: "length"
         height_max: "length"
 recipe:
+  slab_opening_pieces:
+    when: "flights_ok"
+    op: "union"
+    plane: "xy"
+    args:
+      items: "concatenate(for k in 1..count(treads_xy) return if treads_xy[k].z + riser > z_line then (if count(index_of(arc_ns, treads_xy[k].n)) > 0 then region(arc_list[index_of(arc_ns, treads_xy[k].n)[1]]) else polygon(so_poly[k])) else null, if count(so_top) > 0 then [polygon(so_top)] else [])"
+    note: "Every tread the opening needs, as it is in plan (curved landings as true arcs), from where the line of step edges is the headroom below the floor, and the part behind a flush last tread, joined (proposal 0068)."
+  slab_opening_grown:
+    when: "flights_ok"
+    op: "offset"
+    plane: "xy"
+    args:
+      shape: "slab_opening_pieces"
+      distance: "if count(arc_ns) > 0 then 0 else so_gap / 2"
+      join: "\"mitre\""
+    note: "The pieces grown by half the narrowest strip of slab that may stay between them, so the well between flights closes."
+  slab_opening_upper:
+    when: "flights_ok"
+    op: "offset"
+    plane: "xy"
+    args:
+      shape: "slab_opening_grown"
+      distance: "if count(arc_ns) > 0 then 0 else -so_gap / 2"
+      join: "\"mitre\""
+    note: "The plan area the stair needs in the floor above (proposal 0068): the treads above the headroom line, the landings and winders and the well between the flights, out to the arrival edge. Square corners, true arcs on curved landings; a clearance is added by the application."
   steps:
     op: "for_each"
     plane: "xy"
@@ -1574,7 +1629,8 @@ host:
   is_host: false
   level: "Base on a storey, top at the next storey (or a set rise)."
   slab_opening:
-    note: "The application cuts the upper slab over the run plus headroom; the stairs rule set headroom value is the target."
+    upper: "slab_opening_upper"
+    note: "The outline of the opening in the floor above: the treads above the headroom line, the landings and winders and the well between the flights (geometry slab_opening_upper, proposal 0068). The application adds its clearance."
   nested:
     objects:
       - "opo-format.org/library/objects/railing-guard"

@@ -4,7 +4,7 @@ version: 0.1.0
 status: draft
 priority: P3
 catalogue_id: F-36
-description: "Extraction hood for a commercial kitchen, in two kinds: a wall hood with its back on the wall face, and an island hood centred over a free island. A stainless steel canopy with a grease filter panel under it hangs at a height above the floor; a chimney rises from the canopy to the ceiling (the storey height) and ends in a round exhaust duct port at the ceiling. The plan draws the canopy outline solid, the chimney cut and hatched and the filter panel dashed. An electrical port is at the top of the canopy. All sizes and heights are illustrative design values, not maker or norm values; none is cited, so every size is to_verify. Fire suppression, make-up air and slanted canopies come later."
+description: "Extraction hood for a commercial kitchen, in two kinds: a wall hood with its back on the wall face, and an island hood centred over a free island. A stainless steel canopy with a grease filter panel under it hangs at a height above the floor; a chimney rises from the canopy to the ceiling (the storey height) and ends in a round exhaust duct port at the ceiling. The plan draws the canopy outline, the chimney outline and the filter panel dashed, because they hang above the plan cut. The chimney is a hollow shell open at both ends. An electrical port is at the top of the canopy. All sizes and heights are illustrative design values, not maker or norm values; none is cited, so every size is to_verify. Fire suppression, make-up air and slanted canopies come later."
 tags:
 - kitchen
 - commercial
@@ -25,7 +25,7 @@ sheet:
   parameters: "`kind` wall | island · `width`, `depth`, `canopy_height` · `mount_height` · `chimney`, `chimney_width`, `chimney_depth` · `duct_size` · materials."
   rules: "Canopy below the ceiling (error) · chimney fits the canopy (error) · duct fits the chimney (error)."
   sizes: "Illustrative 1.0 × 0.7 m canopy, underside at 1.8 m; to_verify."
-  lod: "Plan: canopy outline solid (low), plus chimney cut and hatched (medium), plus filter panel dashed (high) · model: envelope (low), canopy, filters and chimney."
+  lod: "Plan: canopy outline dashed (low), plus chimney outline dashed (medium), plus filter panel dashed (high) · model: envelope (low), canopy, filters and chimney."
 parameters:
   kind:
     type: choice
@@ -57,6 +57,7 @@ parameters:
     label: "Canopy height"
     group: Size
     limits: {min: 0.15, max: 1}
+    description: "Height of the canopy box, from its underside to its top, in metres. The chimney starts at its top."
   mount_height:
     type: length
     default: {value: 1.8, status: illustrative, note: "Design choice for the hood over a range; the clear height above the hob depends on the project and the maker's rules (to_verify: none cited)."}
@@ -70,12 +71,14 @@ parameters:
     label: "Chimney width"
     group: Size
     limits: {min: 0.15, max: 1.5}
+    description: "Width of the chimney along x, in metres, centred on the canopy. It must not be wider than the canopy."
   chimney_depth:
     type: length
     default: {value: 0.4, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
     label: "Chimney depth"
     group: Size
     limits: {min: 0.15, max: 1.5}
+    description: "Depth of the chimney from front to back, in metres. It must not be deeper than the canopy."
   chimney:
     type: boolean
     default: true
@@ -88,15 +91,18 @@ parameters:
     label: "Exhaust duct diameter"
     group: Connections
     limits: {min: 0.1, max: 0.8}
+    description: "Diameter of the round exhaust duct connection at the top of the chimney, in metres. It must fit inside the chimney."
   cable_size:
     type: length
     default: {value: 0.02, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
     label: "Cable connection size"
     group: Connections
     limits: {min: 0.005, max: 0.2}
-  symbol_code: {type: text, default: "H", label: "Plan symbol code", group: Drawing}
-  body_material: {type: material, default: stainless_steel, label: "Canopy and chimney", group: Materials, options: materials}
+    description: "Size of the electrical cable connection on the side of the canopy, in metres."
+  symbol_code: {type: text, default: "H", label: "Plan symbol code", group: Drawing, description: "Short text written near the front of the canopy in the plan. Leave empty to draw no text."}
+  body_material: {type: material, default: stainless_steel, label: "Canopy and chimney", group: Materials, options: materials, description: "Material of the canopy and the chimney."}
 values:
+  chimney_wall: {value: 0.002, status: illustrative, note: "Wall thickness of the chimney shell as drawn (sheet metal); drawing size, no maker value."}
   filter_t: {value: 0.05, status: illustrative, note: "Thickness of the grease filter panel under the canopy as drawn; drawing size."}
   filter_inset: {value: 0.03, status: illustrative, note: "Inset of the filter panel from the canopy edge as drawn; drawing size."}
   text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code in the plan; drawing size."}
@@ -139,9 +145,14 @@ recipe:
     op: box
     args: {min: "[-width / 2 + filter_inset, fy + filter_inset, mount_height]", max: "[width / 2 - filter_inset, fyf - filter_inset, z0]"}
   chimney_body:
-    op: box
+    op: extrude
+    plane: xy
     when: "has_chimney"
-    args: {min: "[-chimney_width / 2, cy0, z1]", max: "[chimney_width / 2, cy1, ceil]"}
+    args:
+      profile: "difference(rectangle([-chimney_width / 2, cy0], [chimney_width / 2, cy1]), rectangle([-chimney_width / 2 + chimney_wall, cy0 + chimney_wall], [chimney_width / 2 - chimney_wall, cy1 - chimney_wall]))"
+      from: "z1"
+      to: "ceil"
+    note: "A hollow sheet-metal shaft, open at the canopy and at the ceiling."
   envelope:
     op: box
     args: {min: "[-width / 2, fy, mount_height]", max: "[width / 2, fyf, if has_chimney then ceil else z1]"}
@@ -213,7 +224,7 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_canopy, class: projected, role: outline}
+    - {geometry: plan_canopy, class: overhead, role: outline}
   plan.medium:
     context: plan
     lod: medium
@@ -221,8 +232,8 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_canopy, class: projected, role: outline}
-    - {geometry: plan_chimney, class: cut, hatch: body_material}
+    - {geometry: plan_canopy, class: overhead, role: outline}
+    - {geometry: plan_chimney, class: overhead}
     - {geometry: plan_code, class: annotation}
   plan.high:
     context: plan
@@ -231,9 +242,9 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_canopy, class: projected, role: outline}
+    - {geometry: plan_canopy, class: overhead, role: outline}
     - {geometry: plan_filters, class: overhead}
-    - {geometry: plan_chimney, class: cut, hatch: body_material}
+    - {geometry: plan_chimney, class: overhead}
     - {geometry: plan_code, class: annotation}
   elevation:
     context: elevation

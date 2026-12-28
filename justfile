@@ -55,18 +55,24 @@ check: build
     dirs=(build/library/templates/*/ build/library/objects/*/)
     if [ ${#dirs[@]} -gt 0 ]; then {{opo}} check --root build --ifc build/ifc/psets.json "${dirs[@]}"; fi
     {{opo}} audit --known audit/known-overlaps.txt build
+    {{opo}} audit --sizes --known audit/known-overlaps.txt build
+    {{opo}} audit --ports build
     just opo={{opo}} golden
     just layered-one-solid
     just opo={{opo}} spiral-waist
     just opo={{opo}} rail-height
+    just opo={{opo}} desk-modesty
     just opo={{opo}} sections
+    just changelog-check
 
 # Hosted objects (windows, doors, openings) in walls of several kinds, with every head shape,
 # and a house storey under a pitched roof on a slab. Slow: the objects run side by side.
+# window-roof and window-bay are left out: the bay stands on a straight wall face only.
+# window-corner is left out too: it stands in two walls, which these one-wall scenes do not have.
 scenes: build
     #!/usr/bin/env bash
     set -euo pipefail
-    ids=$(ls build/library/objects | grep -E '^(window|door|opening)-' | grep -v '^window-roof$')
+    ids=$(ls build/library/objects | grep -E '^(window|door|opening)-' | grep -v '^window-roof$' | grep -v '^window-bay$' | grep -v '^window-corner$')
     mkdir -p build/scenes
     echo "$ids" | xargs -P 4 -I{} sh -c '{{opo}} audit --scenes build {} > build/scenes/{}.txt 2>&1 || { grep -v "^warning" build/scenes/{}.txt | head -30; exit 255; }'
     {{opo}} audit --scenes build wall-brick-cavity roof-pitched
@@ -75,6 +81,13 @@ scenes: build
 # in a scene: a section that cannot be drawn, or a part left out of it, fails. About 2 minutes.
 sections:
     python3 -I ci/section_check.py {{opo}} build
+
+# Changelog fragments (changelog.d/*.md): `just changelog` gathers them into CHANGELOG.md.
+changelog:
+    python3 -I ci/changelog.py gather
+
+changelog-check:
+    python3 -I ci/changelog.py check
 
 # Every layered element is one solid in 3D; layer solids only with role layer_solid (decisions 0028, 0031).
 layered-one-solid:
@@ -87,6 +100,10 @@ spiral-waist:
 # Every object that places a railing-guard stands the rail at the height set (not twice).
 rail-height:
     OPO={{opo}} python3 ci/check_rail_height.py build
+
+# The desk's modesty panel ends at a fixed pedestal (no shared space when both are on).
+desk-modesty:
+    OPO={{opo}} python3 ci/check_desk_modesty.py
 
 # Regression guard: the generated templates equal the frozen fixtures of the conformance suite
 # in the standard repository (checked out at the commit in opo-spec-version into ./opo-spec).

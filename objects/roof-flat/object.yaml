@@ -1,6 +1,6 @@
 id: roof-flat
 name: Flat roof (falls, parapet and upstand)
-version: 0.3.0
+version: 0.5.0
 status: draft
 priority: P2
 description: Flat roof over a closed boundary of straight edges, with a fall in one plane to a low edge, an optional parapet round the whole boundary and an optional waterproofing upstand against its inside face. The roof is one solid with a level underside and a top that falls to the low edge; its layers (membrane, insulation, deck, ...) are hatches where it is cut and layer solids for the engine only, never 3D geometry (decision 0031). The first insulation layer takes up the fall, so it is thinnest at the low edge. The parapet and the upstand are separate parts that touch the deck exactly, so the deck, parapet and upstand have no overlap. Holes (roof drains, rooflights) are cut straight down through every layer. Sizes, the fall and the build-up are illustrative defaults, not maker or norm values; none is cited. Pitched roofs are the object roof-pitched, not this one.
@@ -21,22 +21,22 @@ references:
 sheet:
   scope: 'Flat roof on a boundary of straight edges: layers as hatches, one plane of fall to a low edge, optional level-topped parapet with its outside face on the boundary, optional upstand turned up against the parapet, holes for drains. Roof drains, gutters and downpipes are the objects drainage-roof-drain, drainage-gutter and drainage-downpipe.'
   not_in_scope:
-  - falls in two planes in the default mode (`fall_mode: drains` gives falls to drain points, with the engine step `falls_solid`), crickets, and drain lines (gutter lines and valleys) in the library object (the engine step has them)
+  - falls in two planes in the default mode (`fall_mode: drains` gives falls to drain points or one drain line, with the engine step `falls_solid`) and crickets
+  - more than one drain line (the slot `drain_line` is one line), and drains at different levels
   - curved boundaries (arcs)
   - a parapet whose top follows the fall, copings, drip edges and parapet flashings
   - upstands at rooflight kerbs and plant bases
   - a parapet and deck as one solid (they are separate touching parts)
-  - the waterproofing upstand with `fall_mode: drains` (it is left out there)
   ifc: IfcRoof · FLAT_ROOF
   based_on: — · EN 12056-3 named for checking falls and outlets; no value is taken from it.
   inputs: Boundary and holes in plan · level and offset.
-  parameters: '`layers` · `reference`, `elevation_offset` · `fall_mode`, `fall`, `fall_direction` · `parapet`, `parapet_height`, `parapet_thickness`, `parapet_material` · `upstand`, `upstand_height`, `upstand_thickness`, `upstand_material`.'
+  parameters: '`layers` · `reference`, `elevation_offset` · `fall_mode`, `fall`, `fall_given`, `rise`, `fall_direction` · slots `drains`, `drain_line` · `parapet`, `parapet_height`, `parapet_thickness`, `parapet_material` · `upstand`, `upstand_height`, `upstand_thickness`, `upstand_material`.'
   rules: A boundary of straight edges (error) · a fall above zero (warning) · the parapet and upstand fit in the roof (error).
   open_questions:
   - The fall (2 %), parapet height (0.3 m) and thickness (0.2 m), upstand height (0.15 m) and thickness (0.005 m) are illustrative, to_verify.
   - The default build-up (membrane, insulation, concrete deck) is the IfcRoof class default, illustrative.
-  test_values: 'Default boundary 6 × 4 m, fall 0.02 towards -y: rise at the high edge 0.08 m, parapet 0.2 m thick: deck area (5.6 × 3.6) 20.16 m², surface area 20.16 × sqrt(1.0004) = 20.164 m²; parapet top at 0.3 + 0.08 + top_z m above the low edge top.'
-  lod: 'Plan: boundary, inside of the parapet and a fall arrow · 3D: deck, parapet, upstand · section: layer hatches.'
+  test_values: 'Default boundary 6 × 4 m, fall 0.02 towards -y: rise at the high edge 0.08 m, parapet 0.2 m thick: deck area (5.6 × 3.6) 20.16 m², surface area 20.16 × sqrt(1.0004) = 20.164 m²; parapet top at 0.3 + 0.08 + top_z m above the low edge top. With `fall_mode: drains`, `fall_given: rise`, `rise` 0.1 and one drain at the middle (3, 2): every edge of the deck is level at 0.1 m, the faces to the long edges fall 0.1 / 2 = 5 % and those to the short edges 0.1 / 3 = 3.3 %, and the parapet top is at top_z + 0.1 + 0.3. With a drain line from (0.2, 2) to (5.8, 2) and no drain point, two falls of `fall` meet in a valley along the line.'
+  lod: 'Plan: boundary, inside of the parapet and a fall arrow (with drains: low and medium show the creases and the drains; the detailed plan adds the fall arrows on every face and the slope in per cent) · 3D: deck, parapet, upstand · section: layer hatches.'
 parameters:
   predefined_type:
     type: choice
@@ -115,7 +115,8 @@ parameters:
     limits:
       min: 0
       max: 0.2
-    description: Fall of the finished top surface, in metres of rise per metre of run, across the whole roof in one plane. The finished top is lowest along the low edge, where the reference face is, and rises by this much for every metre away from it. 0 = level (a warning).
+    description: Fall of the finished top surface, in metres of rise per metre of run, across the whole roof in one plane (with fall_mode drains, on every face towards the drains). The finished top is lowest along the low edge (or at the drains), where the reference face is, and rises by this much for every metre away from it. 0 = level (a warning).
+    visible: fall_mode = "edge" or fall_given = "fall"
   fall_mode:
     type: choice
     default: edge
@@ -124,7 +125,30 @@ parameters:
     options:
     - edge
     - drains
-    description: '`edge` (the default): one plane falling to the low edge, in the direction `fall_direction`. `drains`: the top falls to the drain points of the slot `drains`, in flat faces that meet in exact lines (valleys from each drain to the corners, ridges between drains), at the slope `fall` everywhere; the first insulation layer takes up the fall, layers above follow the top, layers below are level (proposal 0064). Needs at least one drain. The upstand is left out in this mode.'
+    description: '`edge` (the default): one plane falling to the low edge, in the direction `fall_direction`. `drains`: the top falls to the drain points of the slot `drains`, in flat faces that meet in exact lines (valleys from each drain to the corners, ridges between drains), at the slope `fall` everywhere; the first insulation layer takes up the fall, layers above follow the top, layers below are level (proposal 0064). Needs at least one drain.'
+  fall_given:
+    type: choice
+    default: fall
+    label: How the fall is given (drains)
+    group: Falls
+    options:
+    - fall
+    - rise
+    description: 'With `fall_mode: drains`. `fall`: one slope on every face (`fall`), so the edges of the roof end at different heights when a drain is off centre. `rise`: every edge of the roof is level at the height `rise` above the drains and the slope differs from face to face (use it where the edges must be level: a parapet of one height, a roof meeting a wall at one level). The slope of each face is shown in the plan.'
+    visible: fall_mode = "drains"
+  rise:
+    type: length
+    default:
+      value: 0.1
+      status: to_verify
+      note: Illustrative height of every edge of the roof above the drains. Check against the falls a norm or maker needs (EN 12056-3 is named for checking; no value is cited).
+    label: Rise of the edges above the drains
+    group: Falls
+    limits:
+      min: 0
+      max: 2.0
+    description: 'With `fall_mode: drains` and `fall_given: rise`, the height above the drains at which every edge of the roof ends, level (proposal 0064). 0 is a warning (water would stand on it).'
+    visible: fall_mode = "drains" and fall_given = "rise"
   fall_direction:
     type: angle
     default: 270.0
@@ -152,7 +176,7 @@ parameters:
     limits:
       min: 0.05
       max: 3.0
-    description: Height of the level top of the parapet above the highest point of the finished roof surface (the high edge).
+    description: 'Height of the level top of the parapet above the highest point of the finished roof surface (the high edge). With `fall_mode: drains` and `fall_given: fall` the engine does not give the real highest point of the surface, so the parapet top is set from an upper bound of it (the highest corner of the funnel of the nearest low place, the lowest such value). With one drain or drain line the bound is exact; with several, the true highest point (a ridge between drains) can be lower, so the parapet then stands a little higher above the surface than this value. With `fall_given: rise` it is exact.'
     visible: parapet
   parapet_thickness:
     type: length
@@ -403,6 +427,12 @@ slots:
     - - 3.0
       - 2.0
     description: 'The drain points when `fall_mode` is `drains`: a list of [x, y] in the roof''s coordinates (the default is the middle of the default boundary, used only with `fall_mode: drains`), each on or inside the boundary (not farther than 1 mm outside). The finished top is at its lowest, at the height of the reference face, at each drain. Water falls to the drain whose funnel is lowest; an L-shaped or other concave roof needs a drain that every part of it can see (the engine says where one is missing).'
+  drain_line:
+    type: polyline
+    plane: xy
+    optional: true
+    default: null
+    description: 'One drain line when `fall_mode` is `drains`: a gutter line or a valley, a straight line of two points [x, y], on or inside the boundary (not farther than 1 mm outside), at the same level as the drains (the finished top at the reference face). It falls on both sides; a line from edge to edge makes two falls meeting in a valley, a line along an edge is the fall of the default mode. Can be used with or without drain points (give an empty `drains` for the line alone).'
   solids:
     type: solid_list
     optional: true
@@ -458,12 +488,34 @@ rules:
       expr: max(for p in bpts return p[1] * wx + p[2] * wy)
       note: 'Furthest position along the direction the water runs: the low edge.'
     s_min: min(for p in bpts return p[1] * wx + p[2] * wy)
+    lows:
+      expr: if drain_line = null then drains else append(drains, [drain_line[1], drain_line[2]])
+      note: 'The low places of `falls_solid`: the drain points, and the drain line (a pair of points) if there is one.'
+    fall_arg: if fall_given = "rise" then null else fall
+    rise_arg: if fall_given = "rise" then rise else null
+    line_dx: if drain_line = null then 0 else drain_line[2][1] - drain_line[1][1]
+    line_dy: if drain_line = null then 0 else drain_line[2][2] - drain_line[1][2]
+    line_len: sqrt(line_dx * line_dx + line_dy * line_dy)
+    rise_per_drain: if count(drains) > 0 and n_pts >= 3 then (for d in drains return max(for p in bpts return fall * max(for i in 1..n_pts return -(nx[i] * (p[1] - d[1]) + ny[i] * (p[2] - d[2]))))) else []
+    rise_line:
+      expr: if drain_line = null or n_pts < 3 or line_len < 0.000001 then [] else [max(for p in bpts return max(max(for i in 1..n_pts return fall * (min(nx[i] * drain_line[1][1] + ny[i] * drain_line[1][2], nx[i] * drain_line[2][1] + ny[i] * drain_line[2][2]) - (nx[i] * p[1] + ny[i] * p[2]))), fall * abs((-line_dy * (p[1] - drain_line[1][1]) + line_dx * (p[2] - drain_line[1][2])) / line_len)))]
+      note: 'For the drain line, the highest corner of its funnel (the funnel is convex): the planes rising square to each edge through the nearer end of the line, and the two planes rising square to the line.'
     rise_max_drains:
-      expr: if fall_mode = "drains" and count(drains) > 0 and n_pts >= 3 then min(for d in drains return max(for p in bpts return fall * max(for i in 1..n_pts return -(nx[i] * (p[1] - d[1]) + ny[i] * (p[2] - d[2]))))) else 0
-      note: An upper bound of how high the finished surface rises above the drains, with `fall_mode` drains. For each drain, the highest corner of its funnel (the funnel is convex, so its highest point is at a corner); the lowest such value of the drains. With several drains the true highest point can be lower (a ridge between drains), so the parapet may stand a little higher above the surface than `parapet_height`.
+      expr: if fall_mode = "drains" and count(concatenate(rise_per_drain, rise_line)) > 0 then min(concatenate(rise_per_drain, rise_line)) else 0
+      note: An upper bound of how high the finished surface rises above the drains, with `fall_mode` drains and the slope given by `fall`. For each low place, the highest corner of its funnel (the funnel is convex, so its highest point is at a corner); the lowest such value. With several low places the true highest point can be lower (a ridge between them), so the parapet may stand a little higher above the surface than `parapet_height`.
     rise_max:
-      expr: if fall_mode = "drains" then rise_max_drains else fall * (s_max - s_min)
-      note: How much higher the finished surface is at its highest than at the low place (the low edge, or the drains).
+      expr: if fall_mode = "drains" then (if fall_given = "rise" then rise else rise_max_drains) else fall * (s_max - s_min)
+      note: How much higher the finished surface is at its highest than at the low place (the low edge, or the drains). With `fall_given` rise every edge is level at `rise`, so it is `rise` (exact).
+    low_points: concatenate(drains, if drain_line = null then [] else drain_line)
+    label_pts:
+      expr: if fall_given = "rise" then (for j in 1..n_pts return [(inset_1[j][1] + inset_1[modulo(j, n_pts) + 1][1]) / 2 + 0.4 * nx[j] + 0.5 * edge_dx[j] / edge_len[j], (inset_1[j][2] + inset_1[modulo(j, n_pts) + 1][2]) / 2 + 0.4 * ny[j] + 0.5 * edge_dy[j] / edge_len[j]]) else append(for d in drains return [d[1] + 0.3, d[2] + 0.14], if drain_line = null then [0, 0] else [(drain_line[1][1] + drain_line[2][1]) / 2 + 0.35, (drain_line[1][2] + drain_line[2][2]) / 2 + 0.35])
+      note: Where the slope of the falls is written in the plan. With `fall_given` rise, by each edge (the slope of the face that reaches it differs from edge to edge); else by each drain and the drain line (all faces have the slope `fall`).
+    label_pct:
+      expr: if fall_given = "rise" then (for j in 1..n_pts return (if min(for q in low_points return nx[j] * (q[1] - bpts[j][1]) + ny[j] * (q[2] - bpts[j][2])) > 0.000001 then 100 * rise / min(for q in low_points return nx[j] * (q[1] - bpts[j][1]) + ny[j] * (q[2] - bpts[j][2])) else 0)) else append(for d in drains return 100 * fall, if drain_line = null then 0 else 100 * fall)
+      note: 'The slope in per cent written at each label point. With `fall_given` rise, the slope of the face that reaches the edge is `rise` over the distance of the nearest low place from the edge, square to it (0: no label, the low place touches the edge). Else `fall`.'
+    label_text:
+      expr: for v in label_pct return (if v <= 0 then "" else (if round(v * 10) >= 100 then ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"][floor(round(v * 10) / 100) + 1] else "") + ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"][modulo(floor(round(v * 10) / 10), 10) + 1] + "." + ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"][modulo(round(v * 10), 10) + 1] + " %")
+      note: 'The per cent as text with one decimal (the formula language has no number-to-text function): hundreds, units, tenths.'
     taper_index:
       expr: if count(index_of(layers.function, "insulation")) > 0 then index_of(layers.function, "insulation")[1] else 1
       note: The layer that takes up the fall.
@@ -503,11 +555,15 @@ rules:
       severity: error
       message: The flat roof needs a boundary of straight edges given as a list of points (no arcs yet).
     drains_given:
-      expr: fall_mode = "edge" or count(drains) >= 1
+      expr: fall_mode = "edge" or count(drains) >= 1 or drain_line != null
       severity: error
-      message: With fall_mode drains the roof needs at least one drain point in the slot drains.
+      message: With fall_mode drains the roof needs at least one drain point in the slot drains, or a drain line.
+    drain_line_two_points:
+      expr: drain_line = null or count(drain_line) = 2
+      severity: error
+      message: The drain line is one straight line of two points.
     has_fall:
-      expr: fall > 0
+      expr: if fall_mode = "drains" and fall_given = "rise" then rise > 0 else fall > 0
       severity: warning
       message: 'The roof has no fall: water would stand on it.'
     parapet_fits:
@@ -564,15 +620,29 @@ recipe:
       as: k
       do: loft([up_sec[k], up_sec[modulo(k, n_pts) + 1]])
     note: The upstand as one piece along each edge, cut at the mitre lines of the corners so neighbours touch exactly.
+  upstand_drains:
+    op: falls_solid
+    when: parapet and upstand and fall_mode = "drains"
+    args:
+      outline: inset_1
+      lows: lows
+      top: top_z + upstand_height
+      bottom: bottom_z
+      fall: fall_arg
+      rise: rise_arg
+      holes: '[inset_2]'
+      layer: '{kind: "follow", above: 0, thickness: upstand_height}'
+    note: 'The upstand with `fall_mode` drains: the ring between the inside face of the parapet and the inside face of the upstand, from the finished surface up by `upstand_height`. It is the layer "follow" of the roof raised by `upstand_height` (one layer of that thickness), so it stands on the top exactly, along every crease, and touches the parapet.'
   body_drains:
     op: falls_solid
     when: fall_mode = "drains"
     args:
       outline: inset_1
-      lows: drains
+      lows: lows
       top: top_z
       bottom: bottom_z
-      fall: fall
+      fall: fall_arg
+      rise: rise_arg
       holes: holes
     note: 'The roof deck with `fall_mode` drains, as one solid of flat faces (engine step falls_solid, proposal 0064): a level underside and a top that falls to the drains, inside the parapet, holes cut straight down.'
   layer_solids_drains:
@@ -583,7 +653,7 @@ recipe:
       items: layers
       as: layer
       index: i
-      do: 'falls_solid(inset_1, drains, top_z, null, fall, null, holes, {kind: if i < taper_index then "follow" else if i = taper_index then "taper" else "level", above: layer_start[i], thickness: layer.thickness}, null)'
+      do: 'falls_solid(inset_1, lows, top_z, null, fall_arg, rise_arg, holes, {kind: if i < taper_index then "follow" else if i = taper_index then "taper" else "level", above: layer_start[i], thickness: layer.thickness}, null)'
     note: 'One solid for each layer with `fall_mode` drains, for hatches, cuts and quantities only (role layer_solid): the layers above the taper layer follow the top at constant thickness, the taper layer is `thickness` thick at the drains, layers below are level. They add up to the deck exactly.'
   drain_arrows:
     op: falls_solid
@@ -591,9 +661,10 @@ recipe:
     when: fall_mode = "drains"
     args:
       outline: inset_1
-      lows: drains
+      lows: lows
       top: top_z
-      fall: fall
+      fall: fall_arg
+      rise: rise_arg
       holes: holes
       draw: '"arrows"'
     note: A fall arrow on each sloping face, pointing downhill.
@@ -603,9 +674,10 @@ recipe:
     when: fall_mode = "drains"
     args:
       outline: inset_1
-      lows: drains
+      lows: lows
       top: top_z
-      fall: fall
+      fall: fall_arg
+      rise: rise_arg
       holes: holes
       draw: '"creases"'
     note: The valley and ridge lines, where two sloping faces meet.
@@ -615,12 +687,22 @@ recipe:
     when: fall_mode = "drains"
     args:
       outline: inset_1
-      lows: drains
+      lows: lows
       top: top_z
-      fall: fall
+      fall: fall_arg
+      rise: rise_arg
       holes: holes
       draw: '"lows"'
     note: The drains.
+  fall_labels:
+    op: for_each
+    plane: xy
+    when: fall_mode = "drains"
+    args:
+      items: 'for k in 1..count(label_pts) return {at: label_pts[k], value: label_text[k]}'
+      as: l
+      do: 'text(l.at, l.value, 0.003)'
+    note: The slope of the falls in per cent, in detailed plans.
   edges:
     op: boundary_curves
     plane: xy
@@ -678,6 +760,9 @@ representations:
     - geometry: upstand_body
       material: upstand_material
       part: Upstand
+    - geometry: upstand_drains
+      material: upstand_material
+      part: Upstand
     - geometry: layer_solids
       material: each.material
       part: Layer
@@ -704,6 +789,9 @@ representations:
       material: parapet_material
       part: Parapet
     - geometry: upstand_body
+      material: upstand_material
+      part: Upstand
+    - geometry: upstand_drains
       material: upstand_material
       part: Upstand
     - geometry: layer_solids
@@ -747,8 +835,6 @@ representations:
       class: annotation
     - geometry: drain_creases
       class: projected
-    - geometry: drain_arrows
-      class: annotation
     - geometry: drain_marks
       class: annotation
     note: 'A roof lies above the plan cut: its edge, the inside of the parapet and an arrow for the fall are drawn as projected lines.'
@@ -774,6 +860,9 @@ representations:
       class: annotation
     - geometry: drain_marks
       class: annotation
+    - geometry: fall_labels
+      class: annotation
+    note: 'Detailed plan with `fall_mode` drains: the fall arrows on every face and the slope in per cent (by each drain and drain line, or by each edge with `fall_given` rise). The low and medium plans have no arrows or per cent.'
   section:
     context: section
     lod: all
@@ -793,6 +882,7 @@ host:
   - IfcStair
   - IfcRamp
   - IfcAirTerminal
+  - IfcWasteTerminal
   - IfcLightFixture
   - IfcFireSuppressionTerminal
   - IfcSensor
@@ -835,6 +925,9 @@ ifc:
         GrossArea: gross_area
         NetArea: deck_area * surface_factor
         ProjectedArea: deck_area
+      from_geometry:
+      - GrossVolume
+      - NetVolume
   parameter_pset: OPO_Parameters
   material_layer_set:
     layers: layers

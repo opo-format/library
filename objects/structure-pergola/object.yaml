@@ -4,7 +4,7 @@ version: 0.1.0
 status: draft
 priority: P3
 catalogue_id: K-13
-description: "Pergola: a grid of posts carrying beams along x, rafters from back to front over the beams and, as an option, slats along x on the rafters. The width, depth, height, the number of posts along x and of post rows, the rafter spacing and the slat pitch are options; the members are spread evenly at the largest spacing given. It stands free, or attached with its back beam on a wall face and no back posts. The plan draws the outline, beams (double line), rafters and slats (centre lines) as lines and the posts as filled squares. All sizes are illustrative design values, not norm or maker values; none is cited, so every size is to_verify. Structural design, adjustable louvres, climbing plants and fabric covers are not in scope."
+description: "Pergola: a grid of posts carrying beams along x, rafters from back to front over the beams and, as an option, slats along x on the rafters. The width, depth, height, the number of posts along x and of post rows, the rafter spacing and the slat pitch are options; the members are spread evenly at the largest spacing given. It stands free, or attached with its back beam on a wall face and no back posts. The plan draws the outline, beams (double line), rafters and slats (centre lines) as dashed lines, because the roof grid lies above the plan cut, and the posts as filled squares. All sizes are illustrative design values, not norm or maker values; none is cited, so every size is to_verify. Structural design, adjustable louvres, climbing plants and fabric covers are not in scope."
 tags:
 - structure
 - pergola
@@ -24,7 +24,7 @@ sheet:
   parameters: "`width`, `depth`, `height` · `placement` free | attached · `posts_x`, `posts_y`, `post_size` · `beam_width`, `beam_depth` · `rafter_spacing`, `rafter_width`, `rafter_depth` · `top` open | slats, `slat_pitch`, `slat_width`, `slat_thickness` · materials."
   rules: "Beam at least as wide as the post (error) · beams and posts fit (error) · slats do not touch (error)."
   sizes: "Illustrative: 4.0 × 3.0 m, 2.6 m high, rafters at 0.6 m, slats at 0.3 m; to_verify."
-  lod: "Plan: outline and posts as filled squares (low), plus beams (medium), plus rafters and slats as lines (high) · model: envelope (low), parts (medium and high)."
+  lod: "Plan: outline and posts as filled squares (low), plus beams, rafters and slats as dashed lines (medium and high) · model: envelope (low), parts (medium and high)."
 parameters:
   width:
     type: length
@@ -32,18 +32,21 @@ parameters:
     label: "Width (along x)"
     group: Size
     limits: {min: 1, max: 12}
+    description: "Overall width of the pergola along x, in metres, measured over the outer faces of the end posts. The pergola is centred on the insertion point in x."
   depth:
     type: length
     default: {value: 3.0, status: to_verify, note: "Illustrative size for this kind of object, not from a norm or a maker; no source entered, check against maker data or the project before the object is stable (decision 0017)."}
     label: "Depth (back to front)"
     group: Size
     limits: {min: 1, max: 8}
+    description: "Overall depth of the pergola from back to front along y, in metres, measured from the back edge (y = 0) to the front edge."
   height:
     type: length
     default: {value: 2.6, status: illustrative, note: "Design choice; the height depends on the project (to_verify: none cited)."}
     label: "Underside of the beams above the ground"
     group: Size
     limits: {min: 2, max: 4}
+    description: "Height of the underside of the beams above the ground, in metres. The posts run from the ground up to this level."
   placement:
     type: choice
     default: free
@@ -74,6 +77,7 @@ parameters:
     label: "Post section (square)"
     group: Posts
     limits: {min: 0.06, max: 0.4}
+    description: "Side of each square post, in metres."
   beam_width:
     type: length
     default: {value: 0.14, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
@@ -87,6 +91,7 @@ parameters:
     label: "Beam depth"
     group: Beams
     limits: {min: 0.08, max: 0.6}
+    description: "Height of the section of each beam, in metres. The beams sit on top of the posts, starting at the beam underside height."
   rafter_spacing:
     type: length
     default: {value: 0.6, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
@@ -100,12 +105,14 @@ parameters:
     label: "Rafter width"
     group: Rafters
     limits: {min: 0.03, max: 0.3}
+    description: "Width of each rafter across its run (along x), in metres."
   rafter_depth:
     type: length
     default: {value: 0.12, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
     label: "Rafter depth"
     group: Rafters
     limits: {min: 0.05, max: 0.4}
+    description: "Height of the section of each rafter, in metres. The rafters lie on top of the beams and run from back to front."
   top:
     type: choice
     default: slats
@@ -131,6 +138,7 @@ parameters:
     group: Top
     visible: "top = \"slats\""
     limits: {min: 0.02, max: 0.3}
+    description: "Width of each slat from back to front (along y), in metres. Used only when the top is slats."
   slat_thickness:
     type: length
     default: {value: 0.03, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
@@ -138,9 +146,13 @@ parameters:
     group: Top
     visible: "top = \"slats\""
     limits: {min: 0.01, max: 0.1}
-  symbol_code: {type: text, default: "", label: "Plan symbol code", group: Drawing}
-  post_material: {type: material, default: timber, label: "Posts and beams", group: Materials, options: materials}
-  top_material: {type: material, default: timber, label: "Rafters and slats", group: Materials, options: materials}
+    description: "Thickness of each slat, measured vertically, in metres. The slats lie on top of the rafters. Used only when the top is slats."
+  symbol_code: {type: text, default: "", label: "Plan symbol code", group: Drawing,
+    description: "Text written at the centre of the pergola in plan views. Leave empty for no text."}
+  post_material: {type: material, default: timber, label: "Posts and beams", group: Materials, options: materials,
+    description: "Material of the posts and the beams."}
+  top_material: {type: material, default: timber, label: "Rafters and slats", group: Materials, options: materials,
+    description: "Material of the rafters and the slats."}
 values:
   text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code in the plan; drawing size."}
 rules:
@@ -287,7 +299,7 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_outline, class: projected, role: outline}
+    - {geometry: plan_outline, class: overhead, role: outline}
     - {geometry: plan_posts, class: cut, hatch: post_material}
   plan.medium:
     context: plan
@@ -296,8 +308,10 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_outline, class: projected, role: outline}
-    - {geometry: plan_beams, class: projected}
+    - {geometry: plan_outline, class: overhead, role: outline}
+    - {geometry: plan_beams, class: overhead}
+    - {geometry: plan_rafters, class: overhead}
+    - {geometry: plan_slats, class: overhead}
     - {geometry: plan_posts, class: cut, hatch: post_material}
     - {geometry: plan_code, class: annotation}
   plan.high:
@@ -307,9 +321,9 @@ representations:
     source: authored
     ifc: {context: Plan, targetView: PLAN_VIEW}
     items:
-    - {geometry: plan_outline, class: projected, role: outline}
-    - {geometry: plan_beams, class: projected}
-    - {geometry: plan_rafters, class: projected}
+    - {geometry: plan_outline, class: overhead, role: outline}
+    - {geometry: plan_beams, class: overhead}
+    - {geometry: plan_rafters, class: overhead}
     - {geometry: plan_slats, class: overhead}
     - {geometry: plan_posts, class: cut, hatch: post_material}
     - {geometry: plan_code, class: annotation}

@@ -121,22 +121,24 @@ parameters:
     group: Clearance
     limits: {min: 0, max: 3}
     description: "Plan annotation only: the zone in front of the range. Project value."
-  symbol_code: {type: text, default: "R", label: "Plan symbol code", group: Drawing}
+  symbol_code: {type: text, default: "R", label: "Plan symbol code", group: Drawing, description: "Short text written near the front of the range in the plan. Leave empty to draw no text."}
   gas_size:
     type: length
     default: {value: 0.025, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
     label: "Gas connection size"
     group: Connections
     limits: {min: 0.01, max: 0.1}
+    description: "Nominal size of the gas pipe connection on the back of the range, in metres. Used only when the range has a gas port."
   cable_size:
     type: length
     default: {value: 0.03, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
     label: "Cable connection size"
     group: Connections
     limits: {min: 0.005, max: 0.2}
-  body_material: {type: material, default: stainless_steel, label: "Body and doors", group: Materials, options: materials}
-  hob_material: {type: material, default: steel, label: "Hob, burners and grates", group: Materials, options: materials}
-  induction_material: {type: material, default: glass, label: "Induction zones", group: Materials, options: materials}
+    description: "Nominal size of the electrical cable connection on the back of the range, in metres. Every range has one."
+  body_material: {type: material, default: stainless_steel, label: "Body and doors", group: Materials, options: materials, description: "Material of the body and the doors."}
+  hob_material: {type: material, default: steel, label: "Hob, burners and grates", group: Materials, options: materials, description: "Material of the hob plate, the burners and the pan supports."}
+  induction_material: {type: material, default: glass, label: "Induction zones", group: Materials, options: materials, description: "Material of the induction zones. Used only with an induction hob."}
 values:
   plate_t: {value: 0.03, status: illustrative, note: "Thickness of the hob plate as drawn; drawing size."}
   ctrl_h: {value: 0.12, status: illustrative, note: "Height of the control strip below the hob plate as drawn; drawing size."}
@@ -384,6 +386,7 @@ representations:
     - geometry: griddle
       material: hob_material
       part: "Griddle"
+    - geometry: feet
   model.high:
     context: model
     lod: high

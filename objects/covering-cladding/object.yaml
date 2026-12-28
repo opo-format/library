@@ -37,6 +37,7 @@ parameters:
       panels: "Panels (module U × V)"
       boards: "Boards (board width, one direction)"
       tiles: "Tiles (small module U × V, own size and joint)"
+    description: "Whether the face is covered with panels, boards or small tiles. It sets which size settings apply: panel width and height, board width, or tile width and height."
   orientation:
     type: "choice"
     default: "horizontal"
@@ -76,6 +77,7 @@ parameters:
     limits:
       min: -5
       max: 100
+    description: "Height of the bottom edge of the clad zone above the base of the host wall, in metres. The run height is added to this to find the top."
   module_u:
     type: "length"
     default: {value: 1.2, status: "to_verify", note: "Panel width: take it from a maker range of panel sizes."}
@@ -137,6 +139,7 @@ parameters:
     option_labels:
       open: "Open joint (gap of the joint width)"
       closed: "Closed joint (panels touch)"
+    description: "Whether neighbouring panels, boards or tiles are separated by an open gap or touch each other. The width of an open gap is set by the joint width settings."
   joint_width:
     type: "length"
     default: {value: 0.01, status: "to_verify", note: "Open joint width: take it from the panel maker's fixing data."}
@@ -169,6 +172,7 @@ parameters:
     option_labels:
       stack: "Stack bond (joints line up)"
       running: "Running bond (every second row offset by half a panel)"
+    description: "How the rows of panels or tiles are arranged: stack bond lines the joints up, running bond shifts every second row by half a panel. Not used for boards."
   min_cut_width:
     type: "length"
     default: {value: 0.1, status: "illustrative", note: "Design choice for the warning on small cut panels."}
@@ -186,6 +190,7 @@ parameters:
     limits:
       min: 0.002
       max: 0.08
+    description: "Thickness of each panel, board or tile, in metres. The panels sit in front of the cavity, and returns at an opening have the same thickness."
   cavity:
     type: "length"
     default: {value: 0.04, status: "illustrative", note: "Design choice. The sheet lists cavity and subframe depth separately; here they are one value, to check against the sheet."}
@@ -238,6 +243,7 @@ parameters:
     limits:
       min: 0.1
       max: 20
+    description: "Clear height of the opening in the host wall, in metres, measured upwards from the opening sill. The cladding is cut to this outline, plus the returns."
   opening_sill:
     type: "length"
     default: {value: 0.9, status: "illustrative", note: "Design choice for a stand-in opening until the object can read the host's openings."}
@@ -278,11 +284,13 @@ parameters:
     label: "Subframe"
     group: "Materials"
     options: "materials"
+    description: "Material of the subframe (battens) behind the panels."
   is_external:
     type: "boolean"
     default: true
     label: "External"
     group: "Data"
+    description: "Whether the cladding is on the outside of the building. On marks it as an external covering in the IFC data; off marks it as internal. It does not change the drawing."
 values:
   batten_end_factor: {value: 1.5, status: illustrative, note: "A batten line at a panel joint is kept only when it is at least this many batten widths from each end of the run; illustrative design choice, not from a norm or a maker."}
 rules:
