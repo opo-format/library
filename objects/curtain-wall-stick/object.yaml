@@ -1,6 +1,6 @@
 id: "curtain-wall-stick"
 name: "Stick curtain wall"
-version: "0.16.0"
+version: "0.16.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-16"
@@ -1574,6 +1574,9 @@ rules:
     frame_centre:
       expr: "glass_shift - glass_offset - glass_t / 2 - md / 2"
       note: "Centre of the depth of the mullions in front of the drawn line: the frame stays here whatever the place of the panel."
+    grid_holes:
+      expr: "for h in holes return (if min(for q in h.outline return q[2]) < 0.001 then (if h.id = null then {outline: (for q in h.outline return if q[2] < 0.001 then [q[1], -0.25] else q)} else {id: h.id, outline: (for q in h.outline return if q[2] < 0.001 then [q[1], -0.25] else q)}) else h)"
+      note: "The openings as the grid reads them. An opening that reaches the floor (its lowest edge on the base line) is drawn down below it, so the bottom member (the sill) does not run through a door. The grid takes a member that lies along the edge of a hole as kept and one inside a hole as open. Its size and area, inside the wall, stay the same. An opening off the floor is not changed."
     frame_back_depth:
       expr: "max(md / 2 + mullion_box_depth / 2, td / 2 + transom_box_depth / 2, md, edge_d_v, edge_d_h)"
       note: "How far the back of the frame (corner posts included) is behind the back of the glass."
@@ -1715,10 +1718,6 @@ rules:
       expr: "not(bl_curve) or count(index_of(for r in bl_arc_radius return r > 0 and r <= max(md, td), true)) = 0"
       severity: "error"
       message: "An arc of the baseline has a radius that is not larger than the depth of the members: the members cannot follow it. Use a larger radius or shallower members."
-    holes_not_on_arc:
-      expr: "not(bl_curve) or count(index_of(for h in holes return count(index_of(for k in 1..count(run_lengths) return bl_arcs[k] != null and min(for q in h.outline return q[1]) < sum(append(for j in 1..k - 1 return run_lengths[j], 0)) + run_lengths[k] - 0.0001 and max(for q in h.outline return q[1]) > sum(append(for j in 1..k - 1 return run_lengths[j], 0)) + 0.0001, true)) > 0, true)) = 0"
-      severity: "error"
-      message: "A hole (a door or a window) lies on an arc of the baseline. Holes and hosted doors and windows are not placed on an arc yet (proposal 0069): move it to a straight run of the baseline."
     level_supports_skip_arc:
       expr: "not(bl_curve) or count(index_of(for k in 1..count(bl_arcs) return bl_arcs[k] != null, true)) = 0 or count(index_of(for d in support_defs return d.dir = \"level\", true)) = 0"
       severity: "warning"
@@ -1817,7 +1816,7 @@ recipe:
       v: "v_spec"
       join: "join"
       overrides: "overrides"
-      holes: "holes"
+      holes: "grid_holes"
       inset: "if inset_base + inset_top + inset_ends > 0 then {base: inset_base, top: inset_top, start: inset_ends, end: inset_ends, member: max(mw, tw)} else null"
       hole_lines: "if lines_at_holes then {holes: holes, offset_u: if has_mullions then mw / 2 else 0, offset_v: if has_transoms then tw / 2 else 0, snap: 0.1, keep_inside: has_transoms} else null"
       supports: "for d in support_defs return {direction: d.dir, layout: (if support_lines = \"grid\" and d.middle then (if d.dir = \"upright\" then u_spec else v_spec) else {pattern: [{size: if d.middle then d.spacing else 1000}], distribution: \"max_spacing\"}), ends: (if d.start and d.end then \"both\" else if d.start then \"start\" else if d.end then \"end\" else false), inset: (if d.dir = \"level\" then max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap + d.depth else 0), offset_along: d.along, offset_across: max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + d.gap, turn: d.turn}"
