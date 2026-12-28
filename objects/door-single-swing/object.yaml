@@ -1,6 +1,6 @@
 id: "door-single-swing"
 name: "Single swing door"
-version: "0.12.0"
+version: "0.12.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-01"
@@ -1669,6 +1669,13 @@ recipe:
     args:
       min: "[closer_x1, closer_z_mid - closer_arm_height / 2]"
       max: "[closer_x1 + closer_arm_length, closer_z_mid + closer_arm_height / 2]"
+  elev_glass:
+    op: "union"
+    plane: "xz"
+    when: "glazed"
+    args:
+      items: "concatenate([polyline([[glass_x0, glass_z0], [glass_x1, glass_z0], [glass_x1, glass_z1], [glass_x0, glass_z1], [glass_x0, glass_z0]])], concatenate(for r in 1..max(muntin_rows, 1) return if muntin_rows > 0 and muntins_on then [line([glass_x0, glass_z0 + r * glass_height / (muntin_rows + 1)], [glass_x1, glass_z0 + r * glass_height / (muntin_rows + 1)])] else [], for c in 1..max(muntin_columns, 1) return if muntin_columns > 0 and muntins_on then [line([glass_x0 + c * glass_width / (muntin_columns + 1), glass_z0], [glass_x0 + c * glass_width / (muntin_columns + 1), glass_z1])] else []))"
+    note: "The edge of the glass and the glazing bars on the face the elevation looks at, drawn as lines."
   elev_deadbolt:
     op: "rectangle"
     plane: "xz"
@@ -2032,6 +2039,8 @@ representations:
         class: "projected"
       - geometry: "elev_deadbolt"
         class: "projected"
+      - geometry: "elev_glass"
+        class: "projected"
       - geometry: "swing_indicator"
         class: "annotation"
         role: "swing"
@@ -2048,6 +2057,8 @@ representations:
       from: "model.high"
       method: "project"
     overlay:
+      - geometry: "elev_glass"
+        class: "projected"
       - geometry: "swing_indicator"
         class: "annotation"
         role: "swing"
