@@ -1,9 +1,9 @@
 id: pipe-tee
 name: Pipe tee
-version: 0.1.0
+version: 0.1.1
 status: draft
 priority: P3
-description: 'Hollow pipe tee: a straight run with a branch standing out to the left (+y) from its middle, with a pipe port at each of the three ends. Sizes, wall thickness and stub lengths are illustrative, not maker or norm values; sizes are to_verify. Port 1 (run start) is at the origin pointing along -x. The tee is a closed solid, its bore is not modelled (the engine cannot yet cut one round bore from another exactly).'
+description: 'Hollow pipe tee: a straight run with a branch standing out to the left (+y) from its middle, with a pipe port at each of the three ends. Sizes, wall thickness and stub lengths are illustrative, not maker or norm values; sizes are to_verify. Port 1 (run start) is at the origin pointing along -x. The tee is hollow and open at the three ends: the bores of the run and of the branch are cut from the outer tubes.'
 tags:
 - pipe
 - fitting
@@ -24,7 +24,6 @@ sheet:
   rules: The branch fits along the run (error) · a branch wider than the run (warning).
   open_questions:
   - Sizes and stub lengths are illustrative, to_verify against maker data.
-  - 'The bore of a round tee is not modelled: the exact engine has no cut between two round bores yet.'
   lod: 'Plan: single line (low), double line (medium), double line and centre line (high); dashed above the cut, solid below it, cut where the cut passes through · 3D: hollow body.'
 parameters:
   predefined_type:
@@ -164,9 +163,9 @@ parameters:
 slots: {}
 values:
   over:
-    value: 0.001
+    value: 0.01
     status: illustrative
-    note: 'Cutter overshoot: the void cutter reaches this far past the outer faces so that no cut face coincides with an outer face.'
+    note: 'Cutter overshoot: the bores reach this far past the outer ends so that no cut face coincides with an outer face (every end of the tee is open).'
 rules:
   derived:
     is_round: 'true'
@@ -222,10 +221,23 @@ recipe:
       start: '[run_mid, 0, elevation]'
       end: branch_end
       radius: branch_width / 2
-  body:
-    op: union
+  bore_run:
+    op: cylinder
     args:
-      items: '[outer_run, outer_branch]'
+      start: '[-over, 0, elevation]'
+      end: '[run_length + over, 0, elevation]'
+      radius: outer_diameter / 2 - wall
+  bore_branch:
+    op: cylinder
+    args:
+      start: '[run_mid, 0, elevation]'
+      end: '[run_mid, branch_length + over, elevation]'
+      radius: branch_width / 2 - wall
+  body:
+    op: difference
+    args:
+      a: '[outer_run, outer_branch]'
+      b: '[bore_run, bore_branch]'
   axis_run:
     op: path3
     args:
@@ -400,6 +412,7 @@ ports:
   nominal_size: outer_diameter
   position: p_start
   direction: '[-1, 0, 0]'
+  diameter: outer_diameter
 - name: run_end
   system_type: NOTDEFINED
   flow_direction: SOURCEANDSINK
@@ -407,6 +420,7 @@ ports:
   nominal_size: outer_diameter
   position: run_end
   direction: '[1, 0, 0]'
+  diameter: outer_diameter
 - name: branch
   system_type: NOTDEFINED
   flow_direction: SOURCEANDSINK
@@ -414,6 +428,7 @@ ports:
   nominal_size: branch_width
   position: branch_end
   direction: '[0, 1, 0]'
+  diameter: branch_width
 materials:
 - copper
 - steel

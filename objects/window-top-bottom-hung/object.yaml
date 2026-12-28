@@ -1,6 +1,6 @@
 id: window-top-bottom-hung
 name: Top / bottom hung window
-version: "0.2.3"
+version: "0.2.6"
 status: draft
 priority: P3
 catalogue_id: O-12
@@ -182,7 +182,7 @@ parameters:
     default: {value: true, status: illustrative, note: "The length and position of the arms are illustrative, not a maker geometry."}
     label: Friction stay arms
     group: Hardware
-    description: "A stay arm at each side holds a top- or bottom-hung sash open (high LOD). The arm is drawn as a simple bar. Pivot sashes have none."
+    description: "A stay arm at each side holds a top- or bottom-hung sash open (high LOD). The arm is drawn as a simple bar. Pivot sashes have none. The arms lie along the jamb when the sash is closed, so they show clearly only with the sash open (sash opening angle above 0) at high detail."
   handle_height:
     type: length
     default: 0.0
@@ -307,7 +307,7 @@ parameters:
     default: false
     label: Surround on the outside face
     group: Surround
-    description: 'A frame round the opening on the outside of the wall (stone, render band, precast): its profile swept along the outline of the opening, so it follows arched and other outlines too.'
+    description: 'A frame round the opening on the outside of the wall (stone, render band, precast): its profile swept along the outline of the opening, so it follows arched and other outlines too. In a curtain wall (the host says kind curtain_wall) it is left out; anywhere else it is as set.'
   surround_profile:
     type: choice
     default: flat
@@ -551,6 +551,9 @@ values:
   arm_width: {value: 0.012, status: illustrative, note: "Width of a stay arm bar; illustrative size."}
 rules:
   derived:
+    surround_on:
+      expr: "surround and host.kind != \"curtain_wall\""
+      note: "The surround is made unless the host is a curtain wall, where it does not belong."
     frame_drawn: frame_profile_kind = "drawn"
     frame_box:
       expr: bounds(frame_outline)
@@ -658,6 +661,10 @@ rules:
       expr: if hinge = "top" then "TOPHUNG" else if hinge = "bottom" then "BOTTOMHUNG" else "PIVOTHORIZONTAL"
       note: IFC panel OperationType.
   checks:
+    surround_left_out_in_curtain_wall:
+      expr: "not(surround) or host.kind != \"curtain_wall\""
+      severity: "warning"
+      message: "A surround is left out in a curtain wall: the curtain wall has its own frame."
     frame_in_wall:
       expr: "is_recess or abs(fy) + fd2 <= host.thickness / 2 + 0.001"
       severity: "warning"
@@ -756,6 +763,12 @@ recipe:
     args:
       min: '[x0 - sill_outside_overhang, fy + fd2, sill_height - sill_outside_thickness]'
       max: '[x1 + sill_outside_overhang, host.y_max + sill_projection, sill_height]'
+  plan_faces_low:
+    op: union
+    plane: xy
+    args:
+      items: '[if interior_sill and abs(host.y_min - sill_projection - sy) >= 0.07 then line([x0 - sill_inside_overhang, host.y_min - sill_projection], [x1 + sill_inside_overhang, host.y_min - sill_projection]) else null, if exterior_sill and abs(host.y_max + sill_projection - sy) >= 0.07 then line([x0 - sill_outside_overhang, host.y_max + sill_projection], [x1 + sill_outside_overhang, host.y_max + sill_projection]) else null]'
+    note: "Only for the 1:100 plan: the sill edges on the outside and inside as thin lines (below the cut), left out where they would come closer than 0.07 m (0.7 mm on paper at 1:100) to the glass line."
   plan_sills:
     op: union
     plane: xy
@@ -764,7 +777,7 @@ recipe:
   surround_2d:
     op: band
     plane: xz
-    when: surround
+    when: surround_on
     args:
       path: band_path
       left: if outline_ccw then 0 else surround_width
@@ -772,7 +785,7 @@ recipe:
   surround_outer_2d:
     op: band
     plane: xz
-    when: surround and surround_profile = "stepped"
+    when: surround_on and surround_profile = "stepped"
     args:
       path: band_path
       left: if outline_ccw then -surround_width / 2 else surround_width
@@ -780,7 +793,7 @@ recipe:
   surround_cut_2d:
     op: difference
     plane: xz
-    when: surround and exterior_sill
+    when: surround_on and exterior_sill
     args:
       a: surround_2d
       b: 'rectangle([x0 - sill_outside_overhang, sill_height - sill_outside_thickness], [x1 + sill_outside_overhang, sill_height])'
@@ -788,14 +801,14 @@ recipe:
   surround_outer_cut_2d:
     op: difference
     plane: xz
-    when: surround and exterior_sill and surround_profile = "stepped"
+    when: surround_on and exterior_sill and surround_profile = "stepped"
     args:
       a: surround_outer_2d
       b: 'rectangle([x0 - sill_outside_overhang, sill_height - sill_outside_thickness], [x1 + sill_outside_overhang, sill_height])'
   surround_body:
     op: extrude
     plane: xz
-    when: surround
+    when: surround_on
     args:
       profile: if exterior_sill then surround_cut_2d else surround_2d
       from: host.y_max
@@ -803,7 +816,7 @@ recipe:
   surround_step:
     op: extrude
     plane: xz
-    when: surround and surround_profile = "stepped"
+    when: surround_on and surround_profile = "stepped"
     args:
       profile: if exterior_sill then surround_outer_cut_2d else surround_outer_2d
       from: host.y_max + surround_depth / 2
@@ -1082,8 +1095,10 @@ representations:
     - geometry: plan_swing
       class: annotation
       role: opening
-    - geometry: plan_glass
+    - geometry: plan_faces_low
       class: projected
+    - geometry: plan_glass
+      class: cut
       role: glass_line
   plan.medium:
     context: plan
@@ -1212,6 +1227,8 @@ ifc:
     bsi::ifc::prop::OverallWidth: open_width
     bsi::ifc::prop::OverallHeight: open_height
     bsi::ifc::prop::PartitioningType: '"SINGLE_PANEL"'
+    bsi::ifc::prop::OperationType: operation_type
+    bsi::ifc::prop::PanelPosition: "\"MIDDLE\""
     Pset_WindowLiningProperties.LiningDepth: fdp
     Pset_WindowLiningProperties.LiningThickness: fw
   quantities:

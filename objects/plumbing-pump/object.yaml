@@ -42,6 +42,7 @@ parameters:
     label: Pipe connection outside diameter
     group: Connection
     limits: {min: 0.008, max: 0.6}
+    description: "Outside diameter of the pipe at the inlet and outlet ports, in metres. For a circulator it also scales the body drawn around the pipe."
   length:
     type: length
     default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
@@ -56,6 +57,7 @@ parameters:
     group: Placement
     limits: {min: 0, max: 4}
     visible: kind = "circulator"
+    description: "Height of the centre line of the pipe above the floor, in metres. Used for a circulator; a base-mounted pump stands on the floor instead."
   wall_gap:
     type: length
     default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
@@ -84,10 +86,10 @@ parameters:
     group: Data
     limits: {min: 0, max: 1000000}
     description: Data only, in W. 0 means not given.
-  symbol_code: {type: text, default: PMP, label: Plan symbol code, group: Drawing}
-  body_material: {type: material, default: steel, label: Casing, group: Materials, options: materials}
-  motor_material: {type: material, default: sheet_metal, label: Motor, group: Materials, options: materials}
-  connection_material: {type: material, default: copper, label: Connections, group: Materials, options: materials}
+  symbol_code: {type: text, default: PMP, label: Plan symbol code, group: Drawing, description: "Short text written at the pump's axis in the plan. Leave empty to draw no text."}
+  body_material: {type: material, default: steel, label: Casing, group: Materials, options: materials, description: "Material of the pump casing."}
+  motor_material: {type: material, default: sheet_metal, label: Motor, group: Materials, options: materials, description: "Material of the motor."}
+  connection_material: {type: material, default: copper, label: Connections, group: Materials, options: materials, description: "Material of the short connection stubs at the inlet and outlet."}
 values:
   circ_len: {value: 0.18, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
   circ_gap: {value: 0.12, status: to_verify, note: 'Typical distance of a pipe from the wall; illustrative, set by the pipe support, not a norm.'}
@@ -112,6 +114,9 @@ values:
   flange_factor: {value: 1.15, status: illustrative, note: Radius of a flange ring as a multiple of the body radius; drawing choice.}
   term_w: {value: 0.07, status: illustrative, note: Width of the terminal box as drawn; drawing size.}
   term_h: {value: 0.04, status: illustrative, note: Height of the terminal box above the motor as drawn; drawing size.}
+  label_gap: {value: 0.05, status: illustrative, note: 'Smallest clear distance, in model metres, between the symbol code and the symbol or the clearance line in the plan; drawing size.'}
+  label_scale: {value: 100, status: illustrative, note: 'Largest plan scale (1:100) the symbol code is placed for; the code is placed to clear the lines at that scale and so at every smaller one; drawing choice.'}
+  label_chars: {value: 3, status: illustrative, note: 'Number of letters of the symbol code the space beside the symbol is kept for; drawing choice.'}
   text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
 rules:
   derived:
@@ -136,6 +141,12 @@ rules:
     half: if is_base then tot / 2 + plate_margin else bl / 2 + stub_length
     front_y: g + body_r + motor_len
     front_y_cl: if is_base then g + plate_hw else front_y
+    label_h: text_height * label_scale
+    label_w: 0.6 * label_h * label_chars
+    sym_front: if is_base then max(front_y_cl, g + pr) else front_y_cl
+    label_in_zone: front_y_cl + clearance_front - sym_front >= label_h + 2 * label_gap
+    label_x: if label_in_zone then 0 else half + clearance_side + label_gap + label_w / 2
+    label_y: if label_in_zone then sym_front + label_gap + label_h / 2 else (if is_base then g else (g - body_r + front_y) / 2)
     top: if is_base then neck_top + stub_length else az + body_r + term_h
     inlet_pos: if is_base then [x0 - stub_length, g, az] else [-bl / 2 - stub_length, g, az]
     outlet_pos: if is_base then [cx, g, neck_top + stub_length] else [bl / 2 + stub_length, g, az]
@@ -279,7 +290,7 @@ recipe:
     op: text
     plane: xy
     when: symbol_code != ""
-    args: {at: '[0, g]', value: symbol_code, height: text_height}
+    args: {at: '[label_x, label_y]', value: symbol_code, height: text_height}
 representations:
   model.low:
     context: model
@@ -337,6 +348,8 @@ representations:
     - geometry: plate
       material: body_material
       part: Base plate
+    - geometry: stub_in
+    - geometry: stub_out
   model.high:
     context: model
     lod: high

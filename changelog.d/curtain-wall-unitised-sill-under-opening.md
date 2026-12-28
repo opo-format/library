@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **curtain-wall-unitised 0.1.4, bottom member under an opening:** an opening that reaches the floor no longer has the bottom member running through it; the member stops at the two sides of the opening (same fix as the stick curtain wall). Openings off the floor keep their bottom member. Size and area of the opening do not change. Only unitised walls given an opening down to the floor change.
