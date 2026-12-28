@@ -48,6 +48,11 @@ jobs:
         env:
           CHECK_BASE: ${{ github.event.pull_request.base.sha }}
         run: just check
+      - name: "Drawings against the 3D of the changed objects (a report, it never fails the job)"
+        continue-on-error: true
+        env:
+          CHECK_BASE: ${{ github.event.pull_request.base.sha }}
+        run: just drawings-report
       - name: "Previews (not committed, decision 0016)"
         env:
           CHECK_BASE: ${{ github.event.pull_request.base.sha }}
