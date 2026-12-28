@@ -1,6 +1,6 @@
 id: cable-tray-riser
 name: Cable tray riser
-version: 0.1.0
+version: 0.1.1
 status: draft
 priority: P3
 description: 'Open cable tray riser: a horizontal inlet turns through a right angle, up or down, into a straight vertical leg, with a cable carrier port at each end. The open side faces the inside of the bend going up and the outside going down (the channel keeps its orientation along the path). Sizes, the bend radius ratio and the leg length are illustrative, not maker or norm values; sizes are to_verify. Port 1 (start) is at the origin pointing along -x; port 2 points up or down.'
@@ -42,6 +42,7 @@ parameters:
     label: Object type (user-defined)
     group: IFC
     visible: predefined_type = "USERDEFINED"
+    description: "Free-text kind of fitting recorded in the IFC data. It is used only when the predefined type is user-defined, and does not change the geometry."
   width:
     type: length
     default:
@@ -53,6 +54,7 @@ parameters:
     limits:
       min: 0.05
       max: 1.5
+    description: "Outside width of the tray across its base, in metres."
   height:
     type: length
     default:
@@ -64,6 +66,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.3
+    description: "Height of the tray sides above the inside face of the base, in metres. The bend radius is worked out from this size."
   wall_thickness:
     type: length
     default:
@@ -75,6 +78,7 @@ parameters:
     limits:
       min: 0.0005
       max: 0.01
+    description: "Thickness of the sheet metal of the tray, in metres, not of any host wall. It applies to the base and both sides."
   elevation:
     type: length
     default: 2.6
@@ -95,6 +99,7 @@ parameters:
     option_labels:
       up: Up
       down: Down
+    description: "Whether the tray turns up or down after the horizontal inlet. The open side stays towards the inside of the bend going up and the outside going down."
   bend_radius_factor:
     type: number
     default:
@@ -106,6 +111,7 @@ parameters:
     limits:
       min: 0.6
       max: 20
+    description: "Radius of the bend along the centre line divided by the side height, so a factor of 3 with 0.06 m sides gives a 0.18 m radius. No unit."
   leg_length:
     type: length
     default: 0.5
@@ -124,6 +130,7 @@ parameters:
     label: Material
     group: Materials
     options: materials
+    description: "Material of the tray: base and sides."
   Pset_CableCarrierFittingTypeCommon:
     type: property_set
     default: {}
@@ -368,6 +375,9 @@ ports:
   nominal_size: width
   position: p_start
   direction: '[-1, 0, 0]'
+  shape: '"tray"'
+  width: width
+  height: height
 - name: end
   system_type: ELECTRICAL
   flow_direction: SOURCEANDSINK
@@ -375,6 +385,10 @@ ports:
   nominal_size: width
   position: p_end
   direction: '[0, 0, s]'
+  shape: '"tray"'
+  width: width
+  height: height
+  up: "[s, 0, 0]"
 materials:
 - steel
 - aluminium

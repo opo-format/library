@@ -62,6 +62,7 @@ parameters:
     limits:
       min: -5
       max: 50
+    description: "Height of the bottom of the opening (the lowest point the curtain can reach) above the base of the host wall, in metres."
   host_kind:
     type: "choice"
     default: "wall"
@@ -83,6 +84,7 @@ parameters:
       surface: "Surface: on the outside wall face, above the opening"
       frame_top: "Frame top: on top of the window frame, inside the reveal (reduces the clear opening)"
       lintel: "Lintel: built into the wall above the opening (cuts a recess in the host)"
+    description: "Where the coil box sits: on the outside wall face above the opening, on top of the window frame inside the reveal, or built into the wall above the opening. It changes the box position and whether a recess is cut in the host."
   axle_diameter:
     type: "length"
     default: {value: 0.06, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
@@ -91,6 +93,7 @@ parameters:
     limits:
       min: 0.04
       max: 0.15
+    description: "Diameter of the winding shaft the curtain rolls up on, in metres. With the slat thickness and the opening height it sets the size of the coil box."
   box_clearance:
     type: "length"
     default: {value: 0.02, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
@@ -99,6 +102,7 @@ parameters:
     limits:
       min: 0.005
       max: 0.08
+    description: "Free space left between the fully wound curtain and the inside of the coil box, in metres, on each side."
   slat_height:
     type: "length"
     default: {value: 0.045, status: to_verify, note: "45 mm here is an illustrative default; to verify against maker data sheets."}
@@ -116,11 +120,13 @@ parameters:
     limits:
       min: 0.004
       max: 0.02
+    description: "Thickness of the curtain (one slat) across the wall, in metres."
   ventilated:
     type: "boolean"
     default: false
     label: "Ventilation gaps between slats"
     group: "Curtain"
+    description: "On: a small gap is left between neighbouring slats, so the curtain lets air through and has more slats. Off: the slats touch."
   gap_height:
     type: "length"
     default: {value: 0.008, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
@@ -130,6 +136,7 @@ parameters:
     limits:
       min: 0.002
       max: 0.03
+    description: "Height of the gap between neighbouring slats, in metres. Used only when ventilation gaps are on; it must be smaller than the slat height."
   lowered:
     type: "number"
     default: 1.0
@@ -141,6 +148,7 @@ parameters:
       step:
         metric: 0.25
         imperial: 0.25
+    description: "How far the curtain is pulled down, as a fraction of the height between the bottom of the opening and the coil box: 0 is fully open (rolled up), 1 is fully down."
   guide_rail_width:
     type: "length"
     default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
@@ -149,6 +157,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.1
+    description: "Width of each guide rail along the wall, in metres. Surface boxes put the rails outside the opening width; other boxes put them inside it."
   guide_rail_depth:
     type: "length"
     default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
@@ -157,6 +166,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.1
+    description: "Depth of each guide rail out from the wall, in metres. It must not exceed the depth of the coil box."
   wind_class:
     type: "text"
     default: {value: "unset", status: to_verify, note: "No class is entered: the classes and their values are to verify against EN 13659 and the maker's data sheet."}
@@ -169,6 +179,7 @@ parameters:
     label: "Box and rails"
     group: "Materials"
     options: "materials"
+    description: "Material of the coil box and the guide rails."
   slat_material:
     type: "material"
     default: "aluminium"

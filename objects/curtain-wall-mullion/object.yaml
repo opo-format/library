@@ -1,6 +1,6 @@
 id: "curtain-wall-mullion"
 name: "Curtain wall mullion or transom"
-version: "0.3.0"
+version: "0.5.0"
 status: "draft"
 priority: "P1"
 description: "A stick curtain wall member along one grid segment: a box profile behind the glass and, for captured glazing, a pressure plate and cap in front. Fills the frame interface; trims and the front come from the curtain wall. Defaults are illustrative design values."
@@ -98,6 +98,42 @@ parameters:
       min: 0.0
       max: 0.05
     description: "Gasket or pressure space between the back of the glass and the front of the member."
+  depth_shift:
+    type: "length"
+    default: 0.0
+    label: "Move back"
+    group: "Placement"
+    limits:
+      min: 0.0
+      max: 0.5
+    description: "Moves a straight member back from the glass by this much. 0 keeps its front face at the back of the glass (and the gasket gap), as before. A curtain wall passes it when its mullions and transoms are set flush with the back or the middle of a deeper frame."
+  arc_radius:
+    type: "length"
+    default: 0.0
+    label: "Arc radius"
+    group: "Placement"
+    limits:
+      min: 0.0
+      max: 1000.0
+    description: "0 gives a straight member. Above 0 a level member follows an arc in plan (proposal 0069): the arc the grid reports for the bay (centre, radius, start angle, sweep), at the baseline's radius; the member moves with the glass and its own depth onto the right radius. A curtain wall passes it for the level members of curved panes."
+  arc_start:
+    type: "angle"
+    default: 0.0
+    label: "Arc start"
+    group: "Placement"
+    limits:
+      min: -720.0
+      max: 720.0
+    description: "The direction, in degrees from the x axis, in which the arc starts from its centre."
+  arc_sweep:
+    type: "angle"
+    default: 0.0
+    label: "Arc sweep"
+    group: "Placement"
+    limits:
+      min: -180.0
+      max: 180.0
+    description: "The angle the arc turns through, positive counter-clockwise."
   shape:
     type: "choice"
     default: "straight"
@@ -185,6 +221,10 @@ slots:
     rules:
       inside: "outline"
     description: "Holes of a drawn profile: closed outlines inside the outline, lines and arcs."
+  arc_centre:
+    type: "point"
+    default: [0.0, 0.0, 0.0]
+    description: "Centre of the arc in plan (x, y) (used when arc_radius is above 0)."
   path:
     type: "polyline3"
     default: [[0.0, 0.0, 0.0], [0.0, 0.0, 3.0]]
@@ -243,7 +283,7 @@ rules:
       expr: "eff_width * turn_sin + eff_depth * turn_cos"
       note: "Depth of the box of the turned profile."
     centre_u:
-      expr: "-(glass_offset + glass_thickness / 2) - eff_depth / 2"
+      expr: "-(glass_offset + glass_thickness / 2) - eff_depth / 2 - depth_shift"
       note: "Centre of the profile box in front of the glass centre (negative: behind). The profile is turned about it."
     frame_front:
       expr: "centre_u + turned_depth / 2"
@@ -264,6 +304,31 @@ rules:
     is_corner:
       expr: "shape != \"straight\" and vertical and left_cell != null and right_cell != null"
       note: "A corner post needs the cells on both sides."
+    arc_on:
+      expr: "arc_radius > 0 and arc_sweep != 0 and not(vertical) and shape = \"straight\""
+      note: "The member is a level one along an arc."
+    arc_sign: "if arc_sweep < 0 then -1 else 1"
+    arc_side:
+      expr: "if (normal[1] * (path[1][1] - arc_centre[1]) + normal[2] * (path[1][2] - arc_centre[2])) < 0 then -1 else 1"
+      note: "1 when the front of the glass points away from the centre of the arc, -1 when it points towards it."
+    arc_r:
+      expr: "arc_radius + arc_side * (glass_shift + centre_u)"
+      note: "The radius of the member's centre line: the baseline's radius moved by the glass shift and the member's depth."
+    arc_a0:
+      expr: "arc_start + arc_sign * trim_start / arc_radius * 180 / 3.141592653589793"
+      note: "Start of the member along the arc, after its trim."
+    arc_sw:
+      expr: "arc_sweep - arc_sign * (trim_start + trim_end) / arc_radius * 180 / 3.141592653589793"
+      note: "Sweep of the member after both trims."
+    arc_path:
+      expr: "if not(arc_on) then null else {start: [arc_centre[1] + arc_r * cos(arc_a0), arc_centre[2] + arc_r * sin(arc_a0), path[1][3]], segments: [{arc: {through: [arc_centre[1] + arc_r * cos(arc_a0 + arc_sw / 2), arc_centre[2] + arc_r * sin(arc_a0 + arc_sw / 2), path[1][3]], to: [arc_centre[1] + arc_r * cos(arc_a0 + arc_sw), arc_centre[2] + arc_r * sin(arc_a0 + arc_sw), path[1][3]]}}]}"
+      note: "The centre line of the member as a curve."
+    arc_rc:
+      expr: "arc_radius + arc_side * glass_shift"
+      note: "The radius of the glass plane, where the cap stands."
+    arc_cap_path:
+      expr: "if not(arc_on) then null else {start: [arc_centre[1] + arc_rc * cos(arc_a0), arc_centre[2] + arc_rc * sin(arc_a0), path[1][3]], segments: [{arc: {through: [arc_centre[1] + arc_rc * cos(arc_a0 + arc_sw / 2), arc_centre[2] + arc_rc * sin(arc_a0 + arc_sw / 2), path[1][3]], to: [arc_centre[1] + arc_rc * cos(arc_a0 + arc_sw), arc_centre[2] + arc_rc * sin(arc_a0 + arc_sw), path[1][3]]}}]}"
+      note: "The line of the cap as a curve."
     cap_base:
       expr: "if cap_on_frame then (if is_corner then -(glass_offset + glass_thickness / 2) else frame_front) else glass_thickness / 2"
       note: "Where the cap starts, in front of the glass centre: the front of the glass, or the front of the frame (a corner post is not turned)."
@@ -343,10 +408,10 @@ recipe:
     when: "not(is_corner)"
     args:
       profile: "body_profile"
-      path: "[bp_start, bp_end]"
+      path: "if arc_on then arc_path else [bp_start, bp_end]"
       roll: "roll + profile_turn"
-      start_cut: "start_cut"
-      end_cut: "end_cut"
+      start_cut: "if arc_on then \"square\" else start_cut"
+      end_cut: "if arc_on then \"square\" else end_cut"
       start_cut_normal: "start_cut_normal"
       end_cut_normal: "end_cut_normal"
   cap:
@@ -354,10 +419,10 @@ recipe:
     when: "joint = \"captured\" and not(is_corner)"
     args:
       profile: "cap_profile"
-      path: "[p_start, p_end]"
+      path: "if arc_on then arc_cap_path else [p_start, p_end]"
       roll: "roll"
-      start_cut: "start_cut"
-      end_cut: "end_cut"
+      start_cut: "if arc_on then \"square\" else start_cut"
+      end_cut: "if arc_on then \"square\" else end_cut"
       start_cut_normal: "start_cut_normal"
       end_cut_normal: "end_cut_normal"
   plan_cut:
