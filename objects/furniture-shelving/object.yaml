@@ -31,6 +31,7 @@ parameters:
     limits:
       min: 1
       max: 8
+    description: "Number of bays side by side along the unit. Neighbouring bays share an upright side."
   bay_width:
     type: "length"
     default: 0.8
@@ -75,6 +76,7 @@ parameters:
     limits:
       min: 0.008
       max: 0.05
+    description: "Thickness of every board (the sides, the top, the bottom and each shelf), in metres."
   plinth_height:
     type: "length"
     default: 0.08
@@ -83,11 +85,13 @@ parameters:
     limits:
       min: 0
       max: 0.3
+    description: "Height of the open space between the floor and the underside of the bottom board, in metres."
   back_panel:
     type: "boolean"
     default: true
     label: "Back panel"
     group: "Boards"
+    description: "On: a thin panel closes the back of the unit. Off: the back is open."
   back_thickness:
     type: "length"
     default: 0.008
@@ -97,18 +101,21 @@ parameters:
     limits:
       min: 0.003
       max: 0.03
+    description: "Thickness of the back panel, in metres. Its outer face is flush with the back of the unit. Used only when there is a back panel."
   board_material:
     type: "material"
     default: "timber"
     label: "Boards"
     group: "Materials"
     options: "materials"
+    description: "Material of the sides, the top, the bottom and the shelves."
   back_material:
     type: "material"
     default: "timber"
     label: "Back panel"
     group: "Materials"
     options: "materials"
+    description: "Material of the back panel."
 rules:
   derived:
     board_depth: "if back_panel then depth - back_thickness else depth"
