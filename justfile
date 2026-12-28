@@ -75,6 +75,10 @@ check: build
     just opo={{opo}} sections "$scope"
     just changelog-check
 
+# Report only: how the drawings of the changed objects compare with their 3D (run after `just build`).
+drawings-report:
+    ci/drawings-report.sh {{opo}} "${CHECK_BASE:-}"
+
 # Hosted objects (windows, doors, openings) in walls of several kinds, with every head shape,
 # and a house storey under a pitched roof on a slab. Slow: the objects run side by side.
 # window-roof and window-bay are left out: the bay stands on a straight wall face only.
