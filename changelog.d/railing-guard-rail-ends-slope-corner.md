@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **railing-guard 0.10.0, 3D, plan and IFC:** the top rail runs half a post width (25 mm for the default post) further over the first and last post, and a sloping end is cut plumb (`rail_end_cut` now defaults to `plumb`); settings `rail_cover_start_post` and `rail_cover_end_post` switch this off. Posts at a corner where the rail gets steeper now follow the higher rail underside. Level corners, flatter corners and drawn rails and posts are unchanged.
