@@ -1,6 +1,6 @@
 id: "window-casement"
 name: "Casement / tilt-turn window"
-version: "0.12.1"
+version: "0.12.2"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-08"
@@ -800,7 +800,7 @@ parameters:
     default: false
     label: "Surround on the outside face"
     group: "Surround"
-    description: "A frame round the opening on the outside of the wall (stone, render band, precast): its profile swept along the outline of the opening, so it follows arched and other outlines too."
+    description: "A frame round the opening on the outside of the wall (stone, render band, precast): its profile swept along the outline of the opening, so it follows arched and other outlines too. In a curtain wall (the host says kind curtain_wall) it is left out; anywhere else it is as set."
   surround_profile:
     type: "choice"
     default: "flat"
@@ -1083,6 +1083,9 @@ slots:
     description: "Custom outline in the host plane (custom outline mode): a closed curve of lines and arcs, or a circle (proposal 0012), also a round or arched opening. The frame, the glass and the surround follow it as true curves."
 rules:
   derived:
+    surround_on:
+      expr: "surround and host.kind != \"curtain_wall\""
+      note: "The surround is made unless the host is a curtain wall, where it does not belong."
     frame_drawn: "frame_profile_kind = \"drawn\" and outline_mode = \"rectangle\""
     frame_box:
       expr: "bounds(frame_outline)"
@@ -1261,6 +1264,10 @@ rules:
       expr: "if count(index_of(opens, true)) > 0 then sash_inner_w * sash_inner_h else 0"
       note: "Net clear opening of one opening sash (for escape windows)."
   checks:
+    surround_left_out_in_curtain_wall:
+      expr: "not(surround) or host.kind != \"curtain_wall\""
+      severity: "warning"
+      message: "A surround is left out in a curtain wall: the curtain wall has its own frame."
     frame_in_wall:
       expr: "is_recess or abs(fy) + fd2 <= host.thickness / 2 + 0.001"
       severity: "warning"
@@ -1663,33 +1670,33 @@ recipe:
   surround_out_2d:
     op: "region"
     plane: "xz"
-    when: "surround"
+    when: "surround_on"
     args:
       curve: "offset(outline_curve, surround_width)"
   surround_2d:
     op: "difference"
     plane: "xz"
-    when: "surround"
+    when: "surround_on"
     args:
       a: "surround_out_2d"
       b: "profile"
   surround_mid_2d:
     op: "region"
     plane: "xz"
-    when: "surround and surround_profile = \"stepped\""
+    when: "surround_on and surround_profile = \"stepped\""
     args:
       curve: "offset(outline_curve, surround_width / 2)"
   surround_outer_2d:
     op: "difference"
     plane: "xz"
-    when: "surround and surround_profile = \"stepped\""
+    when: "surround_on and surround_profile = \"stepped\""
     args:
       a: "surround_out_2d"
       b: "surround_mid_2d"
   surround_cut_2d:
     op: "difference"
     plane: "xz"
-    when: "surround and sill_out"
+    when: "surround_on and sill_out"
     args:
       a: "surround_2d"
       b: "rectangle([x0 - outer_sill_overhang, sill_z - outer_sill_thickness], [x1 + outer_sill_overhang, sill_z])"
@@ -1697,14 +1704,14 @@ recipe:
   surround_outer_cut_2d:
     op: "difference"
     plane: "xz"
-    when: "surround and sill_out and surround_profile = \"stepped\""
+    when: "surround_on and sill_out and surround_profile = \"stepped\""
     args:
       a: "surround_outer_2d"
       b: "rectangle([x0 - outer_sill_overhang, sill_z - outer_sill_thickness], [x1 + outer_sill_overhang, sill_z])"
   surround_body:
     op: "extrude"
     plane: "xz"
-    when: "surround"
+    when: "surround_on"
     args:
       profile: "if sill_out then surround_cut_2d else surround_2d"
       from: "host.y_max"
@@ -1712,7 +1719,7 @@ recipe:
   surround_step:
     op: "extrude"
     plane: "xz"
-    when: "surround and surround_profile = \"stepped\""
+    when: "surround_on and surround_profile = \"stepped\""
     args:
       profile: "if sill_out then surround_outer_cut_2d else surround_outer_2d"
       from: "host.y_max + surround_depth / 2"
