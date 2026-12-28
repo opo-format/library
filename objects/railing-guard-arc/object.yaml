@@ -1,6 +1,6 @@
 id: "railing-guard-arc"
 name: "Railing / guard along an arc"
-version: "0.3.0"
+version: "0.4.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-31"
@@ -144,6 +144,18 @@ parameters:
       min: 0.008
       max: 0.05
     description: "Diameter or side of a baluster. Illustrative default."
+  rail_cover_start_post:
+    type: "boolean"
+    default: true
+    label: "Rail covers start post"
+    group: "Rail"
+    description: "On: the top rail runs on, straight along the path's direction, over the whole start post so the post does not stick out past the rail's end. Off: the rail ends at the path's start point. Switch off where the start meets a wall, a newel or another guard."
+  rail_cover_end_post:
+    type: "boolean"
+    default: true
+    label: "Rail covers end post"
+    group: "Rail"
+    description: "The same at the end of the path."
   with_infill:
     type: "boolean"
     default: true
@@ -251,12 +263,26 @@ rules:
     arc_rails:
       expr: "flatten(for k in 1..n_seg return if seg_dir[k] = 0 then [] else [{cx: seg_ctr[k][1], cy: seg_ctr[k][2], r: sqrt((starts[k][1] - seg_ctr[k][1]) ** 2 + (starts[k][2] - seg_ctr[k][2]) ** 2), z: rail_z + rise * seg_off[k] / total_len, a0: seg_a0[k], sweep: seg_sweep[k], rise: rise * seg_len[k] / total_len}])"
       note: "The arc pieces of a sloping top rail: a helix about the centre of each arc, rising in proportion to the length."
+    cover_s: "if rail_cover_start_post then post_size / 2 else 0"
+    cover_e: "if rail_cover_end_post then post_size / 2 else 0"
+    tan_s:
+      expr: "if seg_dir[1] = 0 then [ends[1][1] - starts[1][1], ends[1][2] - starts[1][2]] else [seg_dir[1] * (seg_ctr[1][2] - starts[1][2]), seg_dir[1] * (starts[1][1] - seg_ctr[1][1])]"
+      note: "Direction of the path at its start (not unit length)."
+    tan_e:
+      expr: "if seg_dir[n_seg] = 0 then [ends[n_seg][1] - starts[n_seg][1], ends[n_seg][2] - starts[n_seg][2]] else [seg_dir[n_seg] * (seg_ctr[n_seg][2] - ends[n_seg][2]), seg_dir[n_seg] * (ends[n_seg][1] - seg_ctr[n_seg][1])]"
+      note: "Direction of the path at its end (not unit length)."
+    ext_s:
+      expr: "[path_c.start[1] - cover_s * tan_s[1] / sqrt(tan_s[1] ** 2 + tan_s[2] ** 2), path_c.start[2] - cover_s * tan_s[2] / sqrt(tan_s[1] ** 2 + tan_s[2] ** 2)]"
+      note: "Where the top rail starts: the path's start moved back along its direction by half a post."
+    ext_e:
+      expr: "[ends[n_seg][1] + cover_e * tan_e[1] / sqrt(tan_e[1] ** 2 + tan_e[2] ** 2), ends[n_seg][2] + cover_e * tan_e[2] / sqrt(tan_e[1] ** 2 + tan_e[2] ** 2)]"
+      note: "Where the top rail ends: the path's end moved on along its direction by half a post."
     line_rails:
-      expr: "flatten(for k in 1..n_seg return if seg_dir[k] != 0 then [] else [{path: [[starts[k][1], starts[k][2], rail_z + rise * seg_off[k] / total_len], [ends[k][1], ends[k][2], rail_z + rise * (seg_off[k] + seg_len[k]) / total_len]]}])"
-      note: "The straight pieces of a sloping top rail."
+      expr: "concatenate(if cover_s > 0 then [{path: [[ext_s[1], ext_s[2], rail_z - rise * cover_s / total_len], [starts[1][1], starts[1][2], rail_z]]}] else [], flatten(for k in 1..n_seg return if seg_dir[k] != 0 then [] else [{path: [[starts[k][1], starts[k][2], rail_z + rise * seg_off[k] / total_len], [ends[k][1], ends[k][2], rail_z + rise * (seg_off[k] + seg_len[k]) / total_len]]}]), if cover_e > 0 then [{path: [[ends[n_seg][1], ends[n_seg][2], rail_z + rise], [ext_e[1], ext_e[2], rail_z + rise + rise * cover_e / total_len]]}] else [])"
+      note: "The straight pieces of a sloping top rail, with a short straight piece over the start and end post where the rail covers it."
     rail_path:
-      expr: "{start: [path_c.start[1], path_c.start[2], rail_z], segments: for s in segs return if s.line != null then {line: {to: [s.line.to[1], s.line.to[2], rail_z]}} else {arc: {through: [s.arc.through[1], s.arc.through[2], rail_z], to: [s.arc.to[1], s.arc.to[2], rail_z]}}}"
-      note: "The axis of the top rail: the path lifted so the top of the rail is at the height."
+      expr: "{start: if cover_s > 0 then [ext_s[1], ext_s[2], rail_z] else [path_c.start[1], path_c.start[2], rail_z], segments: concatenate(if cover_s > 0 then [{line: {to: [path_c.start[1], path_c.start[2], rail_z]}}] else [], for s in segs return if s.line != null then {line: {to: [s.line.to[1], s.line.to[2], rail_z]}} else {arc: {through: [s.arc.through[1], s.arc.through[2], rail_z], to: [s.arc.to[1], s.arc.to[2], rail_z]}}, if cover_e > 0 then [{line: {to: [ext_e[1], ext_e[2], rail_z]}}] else [])}"
+      note: "The axis of the top rail: the path lifted so the top of the rail is at the height, with a short straight piece over the start and end post where the rail covers it."
     path_length: "total_len"
   checks:
     path_points:
