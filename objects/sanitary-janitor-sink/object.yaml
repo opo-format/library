@@ -1,0 +1,338 @@
+id: sanitary-janitor-sink
+name: Janitor sink
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: F-31
+description: 'Janitor (mop) sink for a cleaner room, in two kinds: a floor-standing receptor with a low rim, or a wall-hung bucket sink at a higher rim. A deep basin with a drain, a wall-mounted tap block with a spout over the basin at a chosen height, on a splash plate on the wall, a cold supply (and optionally a hot supply) behind the wall and a waste below the basin. The plan shows the basin, the tap and a working clearance in front. All sizes are illustrative design values for the kind, not maker or norm values; none is cited, so every size is to_verify.'
+tags:
+- sanitary
+- janitor sink
+- mop sink
+- cleaner room
+template: IfcSanitaryTerminal
+sheet:
+  scope: 'Floor-standing mop receptor and wall-hung bucket sink: basin, wall tap with spout, cold and optional hot supply and waste with ports, working clearance in the plan.'
+  not_in_scope:
+  - the hole in the floor for the waste of a receptor and the trap below it (the floor and the pipes are other objects)
+  - splash protection and wall finishes (the wall)
+  - hose reels, bucket racks and shelves (separate objects)
+  - 'maker catalogue sizes (to_verify: none cited)'
+  ifc: IfcSanitaryTerminal · SINK
+  based_on: — · IFC.
+  inputs: Point on the wall face; the basin back on the wall face.
+  parameters: '`kind` floor_standing | wall_hung · `width`, `depth` (0 = typical) · `rim_height` (0 = typical) · `hot_water` · `tap_height` · `clearance_front` · `supply_size`, `waste_size`.'
+  rules: Tap above the rim (error) · basin walls fit (error) · spout over the basin, tap width, storey height (warning).
+  sizes: Typical sizes by kind, to_verify against maker data.
+  lod: 'Plan: basin (low), plus cavity, tap and clearance (medium), plus drain and spout (high) · model: envelope, basin and tap, supply and waste.'
+parameters:
+  kind:
+    type: choice
+    default: floor_standing
+    label: Kind
+    group: Type
+    options:
+    - floor_standing
+    - wall_hung
+    option_labels: {floor_standing: Floor-standing mop receptor, wall_hung: Wall-hung bucket sink}
+    description: A floor-standing receptor stands on the floor with a low rim for a mop bucket; a wall-hung bucket sink is fixed to the wall at `rim_height`.
+  width:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Basin width
+    group: Size
+    limits: {min: 0, max: 2}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  depth:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Basin depth (wall to front)
+    group: Size
+    limits: {min: 0, max: 2}
+    description: 0 = typical size for the kind (see the values below). Replace with the maker's size.
+  rim_height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical rim height of the kind, entered under values and to be verified.'}
+    label: Rim height above the floor
+    group: Size
+    limits: {min: 0, max: 1.2}
+    description: Front lip of the basin. 0 = typical for the kind.
+  hot_water:
+    type: boolean
+    default: false
+    label: Hot water tap
+    group: Connection
+    description: Adds a hot water supply and a second tap inlet next to the cold one.
+  tap_height:
+    type: length
+    default: {value: 0.9, status: to_verify, note: Illustrative value; the height of the tap follows the design.}
+    label: Tap above the floor
+    group: Placement
+    limits: {min: 0.3, max: 1.8}
+  clearance_front:
+    type: length
+    default: {value: 0.8, status: to_verify, note: 'Working clearance depends on the maintenance use; this default is illustrative, to verify.'}
+    label: Working clearance, front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only. Project value.
+  supply_size:
+    type: length
+    default: {value: 0.015, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Supply outside diameter
+    group: Connection
+    limits: {min: 0.008, max: 0.1}
+  waste_size:
+    type: length
+    default: {value: 0.075, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
+    label: Waste outside diameter
+    group: Connection
+    limits: {min: 0.032, max: 0.2}
+  symbol_code: {type: text, default: JS, label: Plan symbol code, group: Drawing}
+  basin_material: {type: material, default: vitreous_china, label: Basin, group: Materials, options: materials}
+  tap_material: {type: material, default: steel, label: Tap, group: Materials, options: materials}
+values:
+  floor_width: {value: 0.6, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  floor_depth: {value: 0.6, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  floor_rim: {value: 0.25, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_width: {value: 0.5, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_depth: {value: 0.45, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_rim: {value: 0.5, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_bowl_h: {value: 0.3, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
+  wall_t: {value: 0.03, status: illustrative, note: Wall thickness of the basin as drawn; drawing size.}
+  floor_t: {value: 0.05, status: illustrative, note: Thickness of the basin bottom as drawn; drawing size.}
+  splash_t: {value: 0.01, status: illustrative, note: Thickness of the splash plate behind the tap as drawn; drawing size.}
+  splash_over: {value: 0.1, status: illustrative, note: Height of the splash plate above the top of the tap body as drawn; drawing size.}
+  tap_body_w: {value: 0.1, status: illustrative, note: Width of the tap body as drawn; drawing size.}
+  tap_body_d: {value: 0.04, status: illustrative, note: Depth of the tap body as drawn; drawing size.}
+  tap_body_h: {value: 0.06, status: illustrative, note: Height of the tap body as drawn; drawing size.}
+  tap_spacing: {value: 0.15, status: illustrative, note: 'Distance between the cold and hot inlets; typical layout, not a norm value.'}
+  spout_r: {value: 0.01, status: illustrative, note: Radius of the spout as drawn; drawing size.}
+  spout_len: {value: 0.15, status: illustrative, note: Length of the spout in front of the tap body as drawn; drawing size.}
+  stub_length: {value: 0.05, status: illustrative, note: Length of a connection stub as drawn; drawing size.}
+  waste_length: {value: 0.1, status: illustrative, note: Length of the waste stub below the basin as drawn; drawing size.}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_wall: kind = "wall_hung"
+    w: if width > 0 then width else if is_wall then wall_width else floor_width
+    d: if depth > 0 then depth else if is_wall then wall_depth else floor_depth
+    rim: if rim_height > 0 then rim_height else if is_wall then wall_rim else floor_rim
+    bowl_h: if is_wall then wall_bowl_h else rim
+    bowl_bottom: rim - bowl_h
+    bottom_t: if is_wall then wall_t else floor_t
+    tap_z: tap_height + tap_body_h / 2
+    cold_x: if hot_water then -tap_spacing / 2 else 0
+    hot_x: tap_spacing / 2
+    cold_pos: '[cold_x, -stub_length, tap_z]'
+    hot_pos: '[hot_x, -stub_length, tap_z]'
+    waste_pos: '[0, d / 2, bowl_bottom - waste_length]'
+    body_x0: if hot_water then -tap_spacing / 2 - tap_body_w / 2 else -tap_body_w / 2
+    body_x1: if hot_water then tap_spacing / 2 + tap_body_w / 2 else tap_body_w / 2
+    top: tap_height + tap_body_h + splash_over
+  checks:
+    tap_above_rim:
+      expr: tap_height > rim + 0.1
+      severity: error
+      message: 'The tap is too low: it must be above the rim.'
+    spout_over_basin:
+      expr: splash_t + tap_body_d + spout_len < d
+      severity: warning
+      message: The spout reaches past the front of the basin.
+    bowl_fits:
+      expr: bowl_h <= rim and 2 * wall_t < w and 2 * wall_t < d and bottom_t < bowl_h
+      severity: error
+      message: The basin walls do not fit the basin size.
+    tap_fits:
+      expr: body_x1 - body_x0 <= w
+      severity: warning
+      message: The tap is wider than the basin.
+    fits_storey:
+      expr: top <= level.height
+      severity: warning
+      message: The sink and tap reach above the storey height.
+  rulesets: {}
+recipe:
+  body_box:
+    op: box
+    args: {min: '[-w / 2, 0, bowl_bottom]', max: '[w / 2, d, rim]'}
+  cavity_box:
+    op: box
+    args: {min: '[-w / 2 + wall_t, wall_t, bowl_bottom + bottom_t]', max: '[w / 2 - wall_t, d - wall_t, rim + 0.01]'}
+  bowl:
+    op: difference
+    args: {a: '[body_box]', b: '[cavity_box]'}
+  splash:
+    op: box
+    args: {min: '[-w / 2, 0, rim]', max: '[w / 2, splash_t, tap_height + tap_body_h + splash_over]'}
+  tap_body:
+    op: box
+    args: {min: '[body_x0, splash_t, tap_height]', max: '[body_x1, splash_t + tap_body_d, tap_height + tap_body_h]'}
+  spout:
+    op: cylinder
+    args: {start: '[0, splash_t + tap_body_d, tap_z]', end: '[0, splash_t + tap_body_d + spout_len, tap_z]', radius: spout_r}
+  cold:
+    op: cylinder
+    args: {start: '[cold_x, 0, tap_z]', end: cold_pos, radius: supply_size / 2}
+  hot:
+    op: cylinder
+    when: hot_water
+    args: {start: '[hot_x, 0, tap_z]', end: hot_pos, radius: supply_size / 2}
+  waste:
+    op: cylinder
+    args: {start: '[0, d / 2, bowl_bottom]', end: waste_pos, radius: waste_size / 2}
+  envelope:
+    op: box
+    args: {min: '[-w / 2, 0, bowl_bottom]', max: '[w / 2, d, top]'}
+  plan_bowl:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, 0]', max: '[w / 2, d]'}
+  plan_cavity:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2 + wall_t, wall_t]', max: '[w / 2 - wall_t, d - wall_t]'}
+  plan_tap:
+    op: rectangle
+    plane: xy
+    args: {min: '[body_x0, 0]', max: '[body_x1, splash_t + tap_body_d]'}
+  plan_spout:
+    op: rectangle
+    plane: xy
+    args: {min: '[-spout_r, splash_t + tap_body_d]', max: '[spout_r, splash_t + tap_body_d + spout_len]'}
+  plan_drain:
+    op: circle
+    plane: xy
+    args: {center: '[0, d / 2]', radius: waste_size / 2}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, d]', max: '[w / 2, d + clearance_front]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[0, d * 0.7]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: basin_material
+      part: Basin
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: bowl
+      material: basin_material
+      part: Basin
+    - geometry: splash
+      material: tap_material
+      part: Splash plate
+    - geometry: tap_body
+      material: tap_material
+      part: Tap
+    - geometry: spout
+      material: tap_material
+      part: Tap
+    - geometry: cold
+    - geometry: hot
+    - geometry: waste
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: bowl
+      material: basin_material
+      part: Basin
+    - geometry: splash
+      material: tap_material
+      part: Splash plate
+    - geometry: tap_body
+      material: tap_material
+      part: Tap
+    - geometry: spout
+      material: tap_material
+      part: Tap
+    - geometry: cold
+      material: tap_material
+      part: Supply
+    - geometry: hot
+      material: tap_material
+      part: Supply
+    - geometry: waste
+      material: basin_material
+      part: Waste
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_bowl, class: projected}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_bowl, class: projected}
+    - {geometry: plan_cavity, class: projected}
+    - {geometry: plan_tap, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_bowl, class: projected}
+    - {geometry: plan_cavity, class: projected}
+    - {geometry: plan_drain, class: projected}
+    - {geometry: plan_tap, class: projected}
+    - {geometry: plan_spout, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {floor_standing: 'free: stands on the floor, back against the wall face', wall_hung: 'on_face: back of the basin on the wall face (y = 0), rim at rim_height; the tap block on the wall face at tap_height'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the back edge on the wall face, floor level; y points away from the wall.'}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: cold_water, system_type: DOMESTICCOLDWATER, flow_direction: SINK, port_type: PIPE, nominal_size: supply_size, position: cold_pos, direction: '[0, -1, 0]'}
+- {name: hot_water, system_type: DOMESTICHOTWATER, flow_direction: SINK, port_type: PIPE, nominal_size: supply_size, position: hot_pos, direction: '[0, -1, 0]', when: hot_water}
+- {name: waste, system_type: WASTEWATER, flow_direction: SOURCE, port_type: PIPE, nominal_size: waste_size, position: waste_pos, direction: '[0, 0, -1]'}
+handles:
+- {parameter: width, view: [plan, model], at: '[w / 2, d / 2, rim]', axis: x, symmetric: true}
+- {parameter: tap_height, view: [elevation, model], at: '[0, 0, tap_height]', axis: z}
+materials:
+- vitreous_china
+- steel
+ifc: {class: IfcSanitaryTerminal, predefinedType: SINK, parameter_pset: OPO_Parameters}

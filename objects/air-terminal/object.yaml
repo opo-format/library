@@ -1,10 +1,10 @@
 id: "air-terminal"
 name: "Air terminal"
-version: "0.1.0"
+version: "0.1.3"
 status: "draft"
 priority: "P3"
 catalogue_id: "M-02"
-description: "Air terminal in five kinds: ceiling diffuser (square or round), linear slot diffuser, wall grille, floor register and external louvre. The face sits flush with the ceiling underside, on the wall face or in the floor; a duct neck and a plenum box (high detail) stand behind it, each part touching the next exactly. The plan shows the reflected ceiling plan symbol: the outline with diagonals (square), a cross (round) or a centre line (slot) and the system letter. Airflow and throw are stored as data only. Sizes and airflow are illustrative defaults, not maker or norm values; none is cited. The reflected ceiling plan (`rcp`) draws the ceiling kinds only (square: outline with diagonals; round: circle with a cross; slot: outline with a centre line); wall, floor and external kinds are not in the ceiling and draw nothing there. Reflected ceiling plan symbols follow common drawing practice and are not checked against a standard (EN ISO 7519 / office standard); to_verify."
+description: "Air terminal in five kinds: ceiling diffuser (square or round), linear slot diffuser, wall grille, floor register and external louvre. The face sits flush with the ceiling underside, on the wall face or in the floor; a duct neck and a plenum box (medium and high detail) stand behind it, each part touching the next exactly. The plan shows the reflected ceiling plan symbol: the outline with diagonals (square), a cross (round) or a centre line (slot) and the system letter. Airflow and throw are stored as data only. Sizes and airflow are illustrative defaults, not maker or norm values; none is cited. The reflected ceiling plan (`rcp`) draws the ceiling kinds only (square: outline with diagonals; round: circle with a cross; slot: outline with a centre line); wall, floor and external kinds are not in the ceiling and draw nothing there. Reflected ceiling plan symbols follow common drawing practice and are not checked against a standard (EN ISO 7519 / office standard); to_verify."
 tags:
   - "hvac"
   - "air terminal"
@@ -141,7 +141,7 @@ parameters:
     limits:
       min: 0.05
       max: 1
-    description: "Depth of the plenum box behind the face (above a ceiling face, behind a wall face, below a floor register). Drawn at high detail only."
+    description: "Depth of the plenum box behind the face (above a ceiling face, behind a wall face, below a floor register). Drawn at medium and high detail, so the duct that meets the neck has something to meet."
   mount_height:
     type: "length"
     default: {value: 2.2, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
@@ -207,6 +207,7 @@ parameters:
     options: "materials"
 slots: {}
 values:
+  sheet_t: {value: 0.001, status: illustrative, note: "Sheet thickness of the neck and the plenum box; illustrative size, no maker table entered (to verify)."}
   face_thickness: {value: 0.01, status: illustrative, note: "Thickness of the visible face of the terminal; illustrative size, no maker table entered."}
   face_inset: {value: 0.02, status: illustrative, note: "Distance from the edge of the face to the neck opening and the pattern; illustrative size, no maker table entered."}
   slot_edge_inset: {value: 0.01, status: illustrative, note: "Distance from the long edge of a linear slot to its blade pattern; illustrative size, no maker table entered."}
@@ -290,33 +291,12 @@ recipe:
     args:
       min: "[-fx / 2, -fy / 2, 0]"
       max: "[fx / 2, fy / 2, t]"
-  neck_ceil:
-    op: "cylinder"
-    when: "is_ceil and not(is_slot)"
-    args:
-      start: "[0, 0, ceil_z]"
-      end: "[0, 0, ceil_z + neck_height]"
-      radius: "neck_diameter / 2"
-  neck_slot:
+  neck_slot_solid:
     op: "box"
     when: "is_slot"
     args:
       min: "[-nx, -ny, ceil_z]"
       max: "[nx, ny, ceil_z + neck_height]"
-  neck_wall:
-    op: "cylinder"
-    when: "is_wall"
-    args:
-      start: "[0, wy - neck_height, mount_height]"
-      end: "[0, wy, mount_height]"
-      radius: "neck_diameter / 2"
-  neck_floor:
-    op: "cylinder"
-    when: "is_floor"
-    args:
-      start: "[0, 0, -neck_height]"
-      end: "[0, 0, 0]"
-      radius: "neck_diameter / 2"
   void_round:
     op: "cylinder"
     when: "is_ceil and not(is_slot)"
@@ -335,24 +315,184 @@ recipe:
     when: "is_ceil"
     args:
       items: "if is_slot then [void_slot] else [void_round]"
-  plenum_ceil:
+  plenum_ceil_solid:
     op: "box"
     when: "is_ceil"
     args:
       min: "[-px, -py, ceil_z + neck_height]"
       max: "[px, py, ceil_z + neck_height + plenum_height]"
-  plenum_wall:
+  plenum_wall_solid:
     op: "box"
     when: "is_wall"
     args:
       min: "[-px, wy - neck_height - plenum_height, mount_height - pz]"
       max: "[px, wy - neck_height, mount_height + pz]"
-  plenum_floor:
+  plenum_floor_solid:
     op: "box"
     when: "is_floor"
     args:
       min: "[-px, -py, -neck_height - plenum_height]"
       max: "[px, py, -neck_height]"
+  neck_slot_in:
+    op: "box"
+    when: "is_slot"
+    args:
+      min: "[-nx + sheet_t, -ny + sheet_t, ceil_z - 0.01]"
+      max: "[nx - sheet_t, ny - sheet_t, ceil_z + neck_height + 0.01]"
+  neck_slot:
+    op: "difference"
+    when: "is_slot"
+    args:
+      a: "[neck_slot_solid]"
+      b: "[neck_slot_in]"
+  plenum_ceil_in:
+    op: "box"
+    when: "is_ceil"
+    args:
+      min: "[-px + sheet_t, -py + sheet_t, ceil_z + neck_height + sheet_t]"
+      max: "[px - sheet_t, py - sheet_t, ceil_z + neck_height + plenum_height - sheet_t]"
+  plenum_ceil_hole_a:
+    op: "cylinder"
+    when: "is_ceil and not(is_slot)"
+    args:
+      start: "[0, 0, ceil_z + neck_height - 0.01]"
+      end: "[0, 0, ceil_z + neck_height + sheet_t + 0.01]"
+      radius: "neck_diameter / 2 - sheet_t"
+  plenum_ceil_hole_b:
+    op: "cylinder"
+    when: "is_ceil and not(is_slot)"
+    args:
+      start: "[0, 0, ceil_z + neck_height + plenum_height - sheet_t - 0.01]"
+      end: "[0, 0, ceil_z + neck_height + plenum_height + 0.01]"
+      radius: "neck_diameter / 2 - sheet_t"
+  plenum_ceil_slot_hole_a:
+    op: "box"
+    when: "is_slot"
+    args:
+      min: "[-nx + sheet_t, -ny + sheet_t, ceil_z + neck_height - 0.01]"
+      max: "[nx - sheet_t, ny - sheet_t, ceil_z + neck_height + sheet_t + 0.01]"
+  plenum_ceil_slot_hole_b:
+    op: "box"
+    when: "is_slot"
+    args:
+      min: "[-nx + sheet_t, -ny + sheet_t, ceil_z + neck_height + plenum_height - sheet_t - 0.01]"
+      max: "[nx - sheet_t, ny - sheet_t, ceil_z + neck_height + plenum_height + 0.01]"
+  plenum_ceil:
+    op: "difference"
+    when: "is_ceil"
+    args:
+      a: "[plenum_ceil_solid]"
+      b: "if is_slot then [plenum_ceil_in, plenum_ceil_slot_hole_a, plenum_ceil_slot_hole_b] else [plenum_ceil_in, plenum_ceil_hole_a, plenum_ceil_hole_b]"
+    note: "The plenum box is a box of sheet steel with an opening for the neck and one for the duct, so that a section shows sheets and not a solid block."
+  plenum_wall_in:
+    op: "box"
+    when: "is_wall"
+    args:
+      min: "[-px + sheet_t, wy - neck_height - plenum_height + sheet_t, mount_height - pz + sheet_t]"
+      max: "[px - sheet_t, wy - neck_height - sheet_t, mount_height + pz - sheet_t]"
+  plenum_wall_hole_a:
+    op: "cylinder"
+    when: "is_wall"
+    args:
+      start: "[0, wy - neck_height - sheet_t - 0.01, mount_height]"
+      end: "[0, wy - neck_height + 0.01, mount_height]"
+      radius: "neck_diameter / 2 - sheet_t"
+  plenum_wall_hole_b:
+    op: "cylinder"
+    when: "is_wall"
+    args:
+      start: "[0, wy - neck_height - plenum_height - 0.01, mount_height]"
+      end: "[0, wy - neck_height - plenum_height + sheet_t + 0.01, mount_height]"
+      radius: "neck_diameter / 2 - sheet_t"
+  plenum_wall:
+    op: "difference"
+    when: "is_wall"
+    args:
+      a: "[plenum_wall_solid]"
+      b: "[plenum_wall_in, plenum_wall_hole_a, plenum_wall_hole_b]"
+  plenum_floor_in:
+    op: "box"
+    when: "is_floor"
+    args:
+      min: "[-px + sheet_t, -py + sheet_t, -neck_height - plenum_height + sheet_t]"
+      max: "[px - sheet_t, py - sheet_t, -neck_height - sheet_t]"
+  plenum_floor_hole_a:
+    op: "cylinder"
+    when: "is_floor"
+    args:
+      start: "[0, 0, -neck_height - sheet_t - 0.01]"
+      end: "[0, 0, -neck_height + 0.01]"
+      radius: "neck_diameter / 2 - sheet_t"
+  plenum_floor_hole_b:
+    op: "cylinder"
+    when: "is_floor"
+    args:
+      start: "[0, 0, -neck_height - plenum_height - 0.01]"
+      end: "[0, 0, -neck_height - plenum_height + sheet_t + 0.01]"
+      radius: "neck_diameter / 2 - sheet_t"
+  plenum_floor:
+    op: "difference"
+    when: "is_floor"
+    args:
+      a: "[plenum_floor_solid]"
+      b: "[plenum_floor_in, plenum_floor_hole_a, plenum_floor_hole_b]"
+  neck_ceil_profile:
+    op: "difference"
+    plane: "profile"
+    when: "is_ceil and not(is_slot)"
+    args:
+      a: "circle([0, 0], neck_diameter / 2)"
+      b: "circle([0, 0], neck_diameter / 2 - sheet_t)"
+  neck_ceil_path:
+    op: "path3"
+    when: "is_ceil and not(is_slot)"
+    args:
+      points: "[[0, 0, ceil_z], [0, 0, ceil_z + neck_height]]"
+  neck_ceil:
+    op: "sweep"
+    when: "is_ceil and not(is_slot)"
+    args:
+      profile: "neck_ceil_profile"
+      path: "neck_ceil_path"
+    note: "The neck is a tube of sheet steel, open at both ends, so that a section shows a sheet and not a solid cylinder."
+  neck_wall_profile:
+    op: "difference"
+    plane: "profile"
+    when: "is_wall"
+    args:
+      a: "circle([0, 0], neck_diameter / 2)"
+      b: "circle([0, 0], neck_diameter / 2 - sheet_t)"
+  neck_wall_path:
+    op: "path3"
+    when: "is_wall"
+    args:
+      points: "[[0, wy - neck_height, mount_height], [0, wy, mount_height]]"
+  neck_wall:
+    op: "sweep"
+    when: "is_wall"
+    args:
+      profile: "neck_wall_profile"
+      path: "neck_wall_path"
+    note: "The neck is a tube of sheet steel, open at both ends, so that a section shows a sheet and not a solid cylinder."
+  neck_floor_profile:
+    op: "difference"
+    plane: "profile"
+    when: "is_floor"
+    args:
+      a: "circle([0, 0], neck_diameter / 2)"
+      b: "circle([0, 0], neck_diameter / 2 - sheet_t)"
+  neck_floor_path:
+    op: "path3"
+    when: "is_floor"
+    args:
+      points: "[[0, 0, -neck_height], [0, 0, 0]]"
+  neck_floor:
+    op: "sweep"
+    when: "is_floor"
+    args:
+      profile: "neck_floor_profile"
+      path: "neck_floor_path"
+    note: "The neck is a tube of sheet steel, open at both ends, so that a section shows a sheet and not a solid cylinder."
   plan_outline_round:
     op: "circle"
     plane: "xy"
@@ -514,6 +654,15 @@ representations:
       - geometry: "neck_floor"
         material: "duct_material"
         part: "Neck"
+      - geometry: "plenum_ceil"
+        material: "duct_material"
+        part: "Plenum box"
+      - geometry: "plenum_wall"
+        material: "duct_material"
+        part: "Plenum box"
+      - geometry: "plenum_floor"
+        material: "duct_material"
+        part: "Plenum box"
       - geometry: "void"
         role: "void"
   model.high:
@@ -783,4 +932,6 @@ materials:
 ifc:
   class: "IfcAirTerminal"
   predefinedType: "if kind = \"louvre\" then \"LOUVRE\" else if kind = \"grille\" then \"GRILLE\" else if kind = \"register\" then \"REGISTER\" else \"DIFFUSER\""
+  properties:
+    Pset_AirTerminalOccurrence.AirFlowType: "if system = \"supply\" then \"SUPPLYAIR\" else if system = \"extract\" then \"EXHAUSTAIR\" else \"RETURNAIR\""
   parameter_pset: "OPO_Parameters"

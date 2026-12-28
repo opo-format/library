@@ -64,6 +64,7 @@ parameters:
     limits:
       min: 0.3
       max: 6
+    description: "Overall length of the radiator along the wall, from one end to the other, in metres. The tubes of a column radiator or towel rail are spread across this length."
   height:
     type: "length"
     default: {value: 0.6, status: to_verify, note: "Illustrative value, to verify. Typical market range 0.3 to 0.9 m; a towel rail is taller."}
@@ -92,6 +93,7 @@ parameters:
     limits:
       min: 0.1
       max: 0.6
+    description: "Front-to-back size of a trench convector, measured from the wall distance outwards, in metres. Used only for the trench kind."
   wall_distance:
     type: "length"
     default: {value: 0.03, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
@@ -150,6 +152,7 @@ parameters:
     limits:
       min: 0.008
       max: 0.1
+    description: "Outside diameter of the heating water connection pipes, flow and return, in metres."
   output:
     type: "number"
     default: {value: 0, status: to_verify, note: "No value is entered; it comes from the maker's data sheet."}
@@ -182,12 +185,14 @@ parameters:
     default: "RAD"
     label: "Plan symbol code"
     group: "Drawing"
+    description: "Text printed on the plan symbol of the radiator, for example a type code. Leave it empty to print nothing."
   casing_material:
     type: "material"
     default: "steel"
     label: "Body and brackets (painted steel)"
     group: "Materials"
     options: "materials"
+    description: "Material of the radiator body and its wall brackets."
   grille_material:
     type: "material"
     default: "aluminium"
@@ -195,12 +200,14 @@ parameters:
     group: "Materials"
     options: "materials"
     visible: "kind = \"trench\""
+    description: "Material of the grille on top of a trench convector."
   connection_material:
     type: "material"
     default: "copper"
     label: "Connections and valves"
     group: "Materials"
     options: "materials"
+    description: "Material of the flow and return connections and the valves."
 values:
   plate_pitch: {value: 0.055, status: illustrative, note: "Distance between the front faces of two panel plates; typical size, no maker table entered."}
   plate_thickness: {value: 0.015, status: illustrative, note: "Thickness of a panel plate as drawn; typical size, no maker table entered."}
@@ -447,6 +454,9 @@ representations:
       - geometry: "trench_grille"
         material: "grille_material"
         part: "Grille"
+      - geometry: "stubs"
+        material: "connection_material"
+        part: "Connections"
   model.high:
     context: "model"
     lod: "high"

@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **drainage-roof-drain 0.2.1, recess for the flange:** the hole the drain cuts in its roof now also has a shallow recess the size of the flange, from the underside of the flange up, so the level flange no longer stands inside the top layer of a roof that falls to the drain (the roof rose away from it by the fall). 3D, section and IFC (the opening, the roof volume) change in a roof that falls; the drain and the plan are unchanged.
