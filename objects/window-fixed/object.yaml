@@ -1,6 +1,6 @@
 id: window-fixed
 name: Fixed window
-version: "0.4.4"
+version: "0.4.5"
 status: draft
 priority: P2
 catalogue_id: O-11
@@ -644,8 +644,8 @@ rules:
     straight_bottom:
       expr: outline_mode != "round"
       note: 'A straight sill board can lie under the opening. A round outline has no straight bottom edge: the board would stand mostly in the wall, so it is left out. A drawn outline keeps its boards, as wide as its box.'
-    sill_in: interior_sill and straight_bottom
-    sill_out: exterior_sill and straight_bottom
+    sill_in: 'interior_sill and straight_bottom and host.kind != "curtain_wall"'
+    sill_out: 'exterior_sill and straight_bottom and host.kind != "curtain_wall"'
     sill_z: if rect then sill_height else opening_box.min[2]
     above_cut:
       expr: sill_height > view.cut_height
