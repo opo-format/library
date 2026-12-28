@@ -976,7 +976,7 @@ rules:
     pointed_rise_makes_apex:
       expr: "not(pointed) or arch_rise >= opening_width / 2 - 0.000001"
       severity: "warning"
-      message: "The rise of the pointed arch is less than half the width of the opening: the two arcs would cross below their tops and leave a notch, so the head is drawn with a rise of half the opening width."
+      message: "The rise of the pointed arch is less than half the width of the opening, so the head is drawn as a round arch (half the width as its rise), not a pointed one. Set the rise above half the width; 0.87 times the width gives an equilateral pointed arch."
     arch_leaves_straight_sides:
       expr: "not(arched) or opening_height - (if pointed then pointed_rise else arch_rise) > bottom_gap + mm(500)"
       severity: "error"
