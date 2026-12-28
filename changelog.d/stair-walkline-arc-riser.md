@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **stair-walkline 0.2.7, riser board at a curved landing:** with `landing_edges: arc` and a sharp inner corner the landing's riser board stood on the chord of the landing (diagonal) instead of on its entry edge, so it shared space with the flight and the treads (34 and 8 cm³) and the entry riser was missing. The first point of a tread is no longer dropped when it equals the last one. The shape of every tread is unchanged; only the riser board of such landings moves to the entry edge.
