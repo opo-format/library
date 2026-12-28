@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **curtain-wall-stick 0.16.1, bottom member under a door:** an opening that reaches the floor (a door) no longer has the bottom member running through it; the member stops at the two sides of the opening. Before, a hosted door shared about 110 cm³ with it (9.4 m wall, one door; the door alone also shares the rest with its casing, which is a separate point). Windows and openings off the floor keep their bottom member. Size and area of the opening do not change. Only curtain walls with a door or an opening down to the floor change.
