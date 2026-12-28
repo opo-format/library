@@ -1,6 +1,6 @@
 id: duct-bend
 name: Duct bend
-version: 0.1.0
+version: 0.1.1
 status: draft
 priority: P3
 description: 'Hollow duct bend in plan: a section swept along a circular arc, with a duct port at each end. Sizes, wall thickness and the bend radius ratio are illustrative, not maker or norm values; each is to_verify. Port 1 (start) is at the origin pointing along -x; the bend turns left or right in plan.'
@@ -430,6 +430,10 @@ ports:
   nominal_size: width
   position: p_start
   direction: '[-1, 0, 0]'
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
 - name: end
   system_type: VENTILATION
   flow_direction: SOURCEANDSINK
@@ -437,6 +441,10 @@ ports:
   nominal_size: width
   position: bend_end
   direction: bend_dir
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
 materials:
 - sheet_metal
 - steel
