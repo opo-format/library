@@ -1,6 +1,6 @@
 id: cable-tray-reducer
 name: Cable tray reducer
-version: 0.1.0
+version: 0.1.1
 status: draft
 priority: P3
 description: 'Open cable tray reducer: the width changes from the inlet width to the outlet width over its length, side height unchanged, open side up, with a cable carrier port at each end. Sizes, sheet thickness and length are illustrative, not maker or norm values; sizes are to_verify. Port 1 (start, inlet) is at the origin pointing along -x.'
@@ -42,6 +42,7 @@ parameters:
     label: Object type (user-defined)
     group: IFC
     visible: predefined_type = "USERDEFINED"
+    description: 'Free-text name of the fitting type, kept in the IFC data. Used only when the predefined type is set to user-defined.'
   width:
     type: length
     default:
@@ -53,6 +54,7 @@ parameters:
     limits:
       min: 0.05
       max: 1.5
+    description: 'Outside width of the tray at the inlet (the start of the piece), in metres.'
   height:
     type: length
     default:
@@ -64,6 +66,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.3
+    description: 'Height of the tray sides, in metres. It is the same at the inlet and the outlet.'
   wall_thickness:
     type: length
     default:
@@ -75,6 +78,7 @@ parameters:
     limits:
       min: 0.0005
       max: 0.01
+    description: 'Thickness of the tray sheet metal, in metres, not of a host wall.'
   elevation:
     type: length
     default: 2.6
@@ -95,6 +99,7 @@ parameters:
     limits:
       min: 0.05
       max: 1.5
+    description: 'Outside width of the tray at the outlet (the far end of the piece), in metres. It should differ from the inlet width.'
   reducer_length:
     type: length
     default:
@@ -106,6 +111,7 @@ parameters:
     limits:
       min: 0.02
       max: 5
+    description: 'Length of the taper from the inlet to the outlet, in metres, measured along the tray.'
   material:
     type: material
     default:
@@ -115,6 +121,7 @@ parameters:
     label: Material
     group: Materials
     options: materials
+    description: Material of the tray.
   Pset_CableCarrierFittingTypeCommon:
     type: property_set
     default: {}
@@ -371,6 +378,9 @@ ports:
   nominal_size: width
   position: p_start
   direction: '[-1, 0, 0]'
+  shape: '"tray"'
+  width: width
+  height: height
 - name: end
   system_type: ELECTRICAL
   flow_direction: SOURCEANDSINK
@@ -378,6 +388,9 @@ ports:
   nominal_size: width_2
   position: p_end
   direction: '[1, 0, 0]'
+  shape: '"tray"'
+  width: width_2
+  height: height
 materials:
 - steel
 - aluminium

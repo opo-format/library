@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **curtain-wall-unitised 0.1.5, supports at an inside corner:** at a corner between two straight runs, the support on the inside of the bend now keeps clear of the frame of the other run (the engine rule `corner_clearance`, as in the stick curtain wall). Before, in one audit variant (box mullions, frames inside the ends, supports with ends) the support shared 54 cm³ with the frame. Only unitised walls with supports and a corner change: the upright support nearest the corner moves back along its run, or is dropped if it would sit on the next one.

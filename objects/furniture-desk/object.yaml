@@ -1,6 +1,6 @@
 id: "furniture-desk"
 name: "Desk / workstation"
-version: "0.1.0"
+version: "0.1.2"
 status: "draft"
 priority: "P3"
 catalogue_id: "E-05"
@@ -57,6 +57,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.1
+    description: "Thickness of the desktop, in metres. The top face is at the desk height; the supports run from the floor to the underside of the top."
   legs:
     type: "choice"
     default: "four"
@@ -68,6 +69,7 @@ parameters:
     option_labels:
       four: "Four legs"
       panels: "Two side panels"
+    description: "Type of support under the top: four square legs, or two solid side panels at the ends."
   leg_size:
     type: "length"
     default: 0.05
@@ -86,11 +88,13 @@ parameters:
     limits:
       min: 0
       max: 0.3
+    description: "Distance, in metres, from the edge of the top to the outer face of each leg, measured in plan. Used with four legs only."
   modesty_panel:
     type: "boolean"
     default: false
     label: "Modesty panel"
     group: "Options"
+    description: "On adds a panel at the back of the desk, between the back supports, from about 0.3 m above the floor up to the underside of the top. With a fixed pedestal the panel ends at the pedestal side instead of running through it. Off leaves the back open."
   pedestal:
     type: "choice"
     default: "none"
@@ -102,6 +106,7 @@ parameters:
     option_labels:
       none: "None"
       fixed: "Fixed, under the right end"
+    description: "Whether a fixed block of drawers or cupboard stands under the right-hand end of the top, or none."
   pedestal_width:
     type: "length"
     default: 0.4
@@ -133,6 +138,7 @@ parameters:
     limits:
       min: 0
       max: 1
+    description: "Gap between the back edges of the two tops when two desks are placed back to back, in metres. 0 puts them edge to edge. Used for the back-to-back group only."
   screen:
     type: "boolean"
     default: false
@@ -149,18 +155,21 @@ parameters:
     limits:
       min: 0.1
       max: 1
+    description: "Height of the divider screen above the top face of the desks, in metres. Used when the screen between the desks is on."
   top_material:
     type: "material"
     default: "timber"
     label: "Top"
     group: "Materials"
     options: "materials"
+    description: "Material of the desktop (both desktops in a back-to-back group)."
   leg_material:
     type: "material"
     default: "timber"
     label: "Supports, panel and pedestal"
     group: "Materials"
     options: "materials"
+    description: "Material of the legs or side panels, the modesty panel, the pedestal and the divider screen."
 values:
   screen_thickness: {value: 0.03, status: to_verify, note: "Thickness of the divider screen. Illustrative drawn size, no maker table entered."}
 rules:
@@ -172,6 +181,7 @@ rules:
     leg_height: "height - top_thickness"
     pedestal_x1: "width / 2 - 0.08"
     pedestal_x0: "pedestal_x1 - pedestal_width"
+    modesty_x1: "if pedestal = \"fixed\" then pedestal_x0 else width / 2 - 0.1"
   checks:
     legs_fit:
       expr: "legs = \"panels\" or 2 * (leg_inset + leg_size) < min(width, depth)"
@@ -210,7 +220,7 @@ recipe:
     when: "modesty_panel"
     args:
       min: "[-width / 2 + 0.1, depth - 0.05 - leg_size, 0.3]"
-      max: "[width / 2 - 0.1, depth - 0.05, leg_height]"
+      max: "[modesty_x1, depth - 0.05, leg_height]"
   pedestal_body:
     op: "box"
     when: "pedestal = \"fixed\""
@@ -507,4 +517,8 @@ materials:
 ifc:
   class: "IfcFurniture"
   predefinedType: "\"DESK\""
+  properties:
+    Pset_FurnitureTypeCommon.NominalLength: "width"
+    Pset_FurnitureTypeCommon.NominalDepth: "depth"
+    Pset_FurnitureTypeCommon.NominalHeight: "height"
   parameter_pset: "OPO_Parameters"
