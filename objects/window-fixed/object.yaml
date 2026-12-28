@@ -1,6 +1,6 @@
 id: window-fixed
 name: Fixed window
-version: "0.4.2"
+version: "0.4.3"
 status: draft
 priority: P2
 catalogue_id: O-11
@@ -310,7 +310,7 @@ parameters:
     default: false
     label: Surround on the outside face
     group: Surround
-    description: 'A frame round the opening on the outside of the wall (stone, render band, precast): its profile swept along the outline of the opening, so it follows arched and other outlines too.'
+    description: 'A frame round the opening on the outside of the wall (stone, render band, precast): its profile swept along the outline of the opening, so it follows arched and other outlines too. In a curtain wall (the host says kind curtain_wall) it is left out; anywhere else it is as set.'
   surround_profile:
     type: choice
     default: flat
@@ -571,6 +571,9 @@ values:
   bead_width: {value: 0.02, status: to_verify, note: "Visible width of a glazing bead along the glass edge; illustrative section, check against maker data."}
 rules:
   derived:
+    surround_on:
+      expr: "surround and host.kind != \"curtain_wall\""
+      note: "The surround is made unless the host is a curtain wall, where it does not belong."
     frame_drawn: frame_profile_kind = "drawn" and outline_mode = "rectangle"
     frame_box:
       expr: bounds(frame_outline)
@@ -688,6 +691,10 @@ rules:
       note: Glazed area over opening area (Pset_WindowCommon GlazingAreaFraction).
     arrow_x: (xs0 + xs1) / 2
   checks:
+    surround_left_out_in_curtain_wall:
+      expr: "not(surround) or host.kind != \"curtain_wall\""
+      severity: "warning"
+      message: "A surround is left out in a curtain wall: the curtain wall has its own frame."
     frame_in_wall:
       expr: "is_recess or abs(fy) + fd2 <= host.thickness / 2 + 0.001"
       severity: "warning"
@@ -806,7 +813,7 @@ recipe:
   surround_2d:
     op: band
     plane: xz
-    when: surround and rect
+    when: surround_on and rect
     args:
       path: band_path
       left: if outline_ccw then 0 else surround_width
@@ -814,7 +821,7 @@ recipe:
   surround_outer_2d:
     op: band
     plane: xz
-    when: surround and rect and surround_profile = "stepped"
+    when: surround_on and rect and surround_profile = "stepped"
     args:
       path: band_path
       left: if outline_ccw then -surround_width / 2 else surround_width
@@ -822,7 +829,7 @@ recipe:
   surround_cut_2d:
     op: difference
     plane: xz
-    when: surround and rect and exterior_sill
+    when: surround_on and rect and exterior_sill
     args:
       a: surround_2d
       b: 'rectangle([x0 - sill_outside_overhang, sill_height - sill_outside_thickness], [x1 + sill_outside_overhang, sill_height])'
@@ -830,20 +837,20 @@ recipe:
   surround_outer_cut_2d:
     op: difference
     plane: xz
-    when: surround and rect and exterior_sill and surround_profile = "stepped"
+    when: surround_on and rect and exterior_sill and surround_profile = "stepped"
     args:
       a: surround_outer_2d
       b: 'rectangle([x0 - sill_outside_overhang, sill_height - sill_outside_thickness], [x1 + sill_outside_overhang, sill_height])'
   surround_out_c:
     op: region
     plane: xz
-    when: surround and not(rect)
+    when: surround_on and not(rect)
     args:
       curve: offset(outline_curve, surround_width)
   surround_c_2d:
     op: difference
     plane: xz
-    when: surround and not(rect)
+    when: surround_on and not(rect)
     args:
       a: surround_out_c
       b: profile
@@ -851,20 +858,20 @@ recipe:
   surround_mid_c:
     op: region
     plane: xz
-    when: surround and not(rect) and surround_profile = "stepped"
+    when: surround_on and not(rect) and surround_profile = "stepped"
     args:
       curve: offset(outline_curve, surround_width / 2)
   surround_outer_c_2d:
     op: difference
     plane: xz
-    when: surround and not(rect) and surround_profile = "stepped"
+    when: surround_on and not(rect) and surround_profile = "stepped"
     args:
       a: surround_out_c
       b: surround_mid_c
   surround_c_cut_2d:
     op: difference
     plane: xz
-    when: surround and not(rect) and sill_out
+    when: surround_on and not(rect) and sill_out
     args:
       a: surround_c_2d
       b: 'rectangle([x0 - sill_outside_overhang, sill_z - sill_outside_thickness], [x1 + sill_outside_overhang, sill_z])'
@@ -872,14 +879,14 @@ recipe:
   surround_outer_c_cut_2d:
     op: difference
     plane: xz
-    when: surround and not(rect) and sill_out and surround_profile = "stepped"
+    when: surround_on and not(rect) and sill_out and surround_profile = "stepped"
     args:
       a: surround_outer_c_2d
       b: 'rectangle([x0 - sill_outside_overhang, sill_z - sill_outside_thickness], [x1 + sill_outside_overhang, sill_z])'
   surround_body:
     op: extrude
     plane: xz
-    when: surround
+    when: surround_on
     args:
       profile: if rect then (if exterior_sill then surround_cut_2d else surround_2d) else (if sill_out then surround_c_cut_2d else surround_c_2d)
       from: host.y_max
@@ -887,7 +894,7 @@ recipe:
   surround_step:
     op: extrude
     plane: xz
-    when: surround and surround_profile = "stepped"
+    when: surround_on and surround_profile = "stepped"
     args:
       profile: if rect then (if exterior_sill then surround_outer_cut_2d else surround_outer_2d) else (if sill_out then surround_outer_c_cut_2d else surround_outer_c_2d)
       from: host.y_max + surround_depth / 2
