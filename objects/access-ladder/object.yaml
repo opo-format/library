@@ -1,0 +1,572 @@
+id: access-ladder
+name: Access ladder
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: C-09
+description: 'Fixed access ladder on a wall: two stiles and evenly spaced round rungs standing off the wall face on wall brackets, from a start height (floor or a lower roof) up to a ladder height, with the stiles running on above the top rung as a grab for stepping off. Two kinds: a straight ladder (stiles, rungs and brackets) and a cat ladder, the same with a safety cage (flat hoops joined by vertical bars, open towards the wall) that begins at a set height and runs to the top; the cage can be switched off. The ladder is vertical and fixed to the host wall at the face; fall arrest rails, landings, gates at the top, roof edge protection and the roof hatch are not drawn. Every size and spacing is an illustrative typical value, not a norm or maker value; none is checked against EN ISO 14122-4, so every size is to_verify.'
+tags:
+- access
+- ladder
+- cat ladder
+- roof access
+- cage
+- fixed ladder
+template: IfcBuildingElementProxy
+sheet:
+  scope: 'Fixed vertical access ladder on a wall, straight or with a safety cage (cat ladder): stiles, rungs, wall brackets, optional hoops and bars, in plan, elevation and section.'
+  not_in_scope:
+  - ladders that lean (angle and feet), mobile and step ladders
+  - fall arrest rails and guided type systems, rest platforms and landings
+  - the gate or self-closing barrier at the top, roof edge protection and the roof access hatch (roof objects)
+  - 'rung and cage values from EN ISO 14122-4 (to_verify: none checked)'
+  - 'the host wall must be tall enough: the object does not change the wall'
+  ifc: 'IfcBuildingElementProxy · USERDEFINED (`ObjectType` LADDER; IFC has no ladder class: IfcStair is a stair)'
+  based_on: — · IFC.
+  inputs: Host wall (face) and a point along it; the centre of the ladder at the wall face, floor level (or the start height).
+  parameters: '`kind` straight | cat · `height` (top rung level above the start), `start_height` · `width` (clear between stiles), `rung_spacing`, `standoff` · `extension` (stiles above the top rung) · `cage` (cat ladder), `cage_start`, `hoop_spacing`, `cage_diameter` · `bracket_spacing`.'
+  rules: Rung spacing and width in range (error) · standoff positive (error) · cage starts below the top (error) · reaches the storey height (warning).
+  sizes: Typical sizes, to_verify against EN ISO 14122-4 and the maker.
+  lod: 'Plan: stiles (low), plus rungs and brackets (medium), plus cage hoop (high) · model: stiles and rungs (low), plus brackets (medium), plus cage (high).'
+parameters:
+  kind:
+    type: choice
+    default: straight
+    label: Kind
+    group: Type
+    options:
+    - straight
+    - cat
+    option_labels:
+      straight: Straight ladder
+      cat: Cat ladder (with safety cage)
+    description: A straight ladder has stiles, rungs and brackets. A cat ladder adds a safety cage from the cage start height to the top (see the Cage option).
+  height:
+    type: length
+    default:
+      value: 3.0
+      status: to_verify
+      note: Typical value for a fixed access ladder, not from a norm or a maker. The relevant norm is EN ISO 14122-4 (fixed ladders); no value has been checked against it. To verify.
+    label: Height of the top rung above the start
+    group: Size
+    limits:
+      min: 0.5
+      max: 30
+    description: From the start height to the top rung.
+  start_height:
+    type: length
+    default:
+      value: 0.0
+      status: to_verify
+      note: Start of the ladder above the floor of the storey; 0 = on the floor.
+    label: Start height above the floor
+    group: Placement
+    limits:
+      min: 0
+      max: 10
+    description: Where the foot of the stiles is, above the floor level of the object; 0 on the floor.
+  width:
+    type: length
+    default:
+      value: 0.45
+      status: to_verify
+      note: Typical value for a fixed access ladder, not from a norm or a maker. The relevant norm is EN ISO 14122-4 (fixed ladders); no value has been checked against it. To verify.
+    label: Clear width between stiles
+    group: Size
+    limits:
+      min: 0.3
+      max: 0.8
+  rung_spacing:
+    type: length
+    default:
+      value: 0.28
+      status: to_verify
+      note: Typical value for a fixed access ladder, not from a norm or a maker. The relevant norm is EN ISO 14122-4 (fixed ladders); no value has been checked against it. To verify.
+    label: Rung spacing
+    group: Size
+    limits:
+      min: 0.2
+      max: 0.4
+    description: Distance between the axes of two rungs; the first rung is one spacing above the foot.
+  standoff:
+    type: length
+    default:
+      value: 0.2
+      status: to_verify
+      note: Typical value for a fixed access ladder, not from a norm or a maker. The relevant norm is EN ISO 14122-4 (fixed ladders); no value has been checked against it. To verify.
+    label: Distance of the stiles from the wall
+    group: Size
+    limits:
+      min: 0.1
+      max: 0.4
+    description: Clear space between the wall face and the back of the stiles, for the foot.
+  extension:
+    type: length
+    default:
+      value: 1.0
+      status: to_verify
+      note: Typical value for a fixed access ladder, not from a norm or a maker. The relevant norm is EN ISO 14122-4 (fixed ladders); no value has been checked against it. To verify.
+    label: Stiles above the top rung
+    group: Size
+    limits:
+      min: 0
+      max: 2
+    description: How far the stiles run on above the top rung, as a grab when stepping off.
+  cage:
+    type: boolean
+    default: true
+    label: Safety cage
+    group: Cage
+    visible: kind = "cat"
+    description: A cat ladder has a cage from the cage start height to the top rung.
+  cage_start:
+    type: length
+    default:
+      value: 2.3
+      status: to_verify
+      note: Typical value for a fixed access ladder, not from a norm or a maker. The relevant norm is EN ISO 14122-4 (fixed ladders); no value has been checked against it. To verify.
+    label: Cage starts at
+    group: Cage
+    limits:
+      min: 1
+      max: 6
+    visible: kind = "cat"
+    description: Height of the lowest hoop above the foot of the ladder.
+  hoop_spacing:
+    type: length
+    default:
+      value: 0.9
+      status: to_verify
+      note: Typical value for a fixed access ladder, not from a norm or a maker. The relevant norm is EN ISO 14122-4 (fixed ladders); no value has been checked against it. To verify.
+    label: Hoop spacing
+    group: Cage
+    limits:
+      min: 0.4
+      max: 1.5
+    visible: kind = "cat"
+    description: Distance between the hoops of the cage.
+  cage_diameter:
+    type: length
+    default:
+      value: 0.8
+      status: to_verify
+      note: Typical value for a fixed access ladder, not from a norm or a maker. The relevant norm is EN ISO 14122-4 (fixed ladders); no value has been checked against it. To verify.
+    label: Cage diameter
+    group: Cage
+    limits:
+      min: 0.6
+      max: 1.0
+    visible: kind = "cat"
+    description: Inside diameter of the hoops.
+  bracket_spacing:
+    type: length
+    default:
+      value: 1.5
+      status: to_verify
+      note: Typical value for a fixed access ladder, not from a norm or a maker. The relevant norm is EN ISO 14122-4 (fixed ladders); no value has been checked against it. To verify.
+    label: Bracket spacing
+    group: Size
+    limits:
+      min: 0.5
+      max: 3
+    description: Largest distance between two pairs of wall brackets; the brackets are spread evenly.
+  clearance_front:
+    type: length
+    default:
+      value: 0.8
+      status: to_verify
+      note: Free space in front of the ladder for the climber depends on the project; illustrative.
+    label: Clearance, front
+    group: Clearance
+    limits:
+      min: 0
+      max: 2
+    description: Plan annotation only.
+  symbol_code:
+    type: text
+    default: LD
+    label: Plan symbol code
+    group: Drawing
+  ladder_material:
+    type: material
+    default: steel
+    label: Stiles, rungs and brackets
+    group: Materials
+    options: materials
+  cage_material:
+    type: material
+    default: steel
+    label: Cage
+    group: Materials
+    options: materials
+values:
+  stile_width:
+    value: 0.06
+    status: to_verify
+    note: Width of a stile across the ladder as drawn (flat bar); typical, not from a norm.
+  stile_depth:
+    value: 0.03
+    status: to_verify
+    note: Depth of a stile (how far it stands out of its brackets) as drawn; typical, not from a norm.
+  rung_radius:
+    value: 0.01
+    status: to_verify
+    note: Radius of a round rung as drawn; typical, not from a norm.
+  bracket_thickness:
+    value: 0.02
+    status: illustrative
+    note: Height of a wall bracket as drawn; drawing size.
+  hoop_height:
+    value: 0.05
+    status: illustrative
+    note: Height (flat face) of a cage hoop as drawn; drawing size.
+  hoop_thickness:
+    value: 0.01
+    status: illustrative
+    note: Thickness of a cage hoop band as drawn; drawing size.
+  bar_radius:
+    value: 0.008
+    status: illustrative
+    note: Radius of a vertical cage bar as drawn; drawing size.
+  bar_count:
+    value: 5
+    status: illustrative
+    note: Number of vertical bars in the front of the cage; drawing choice.
+  bar_arc:
+    value: 60
+    status: illustrative
+    note: Angle either side of the front at which the outer vertical bars stand, in degrees; drawing choice.
+  label_gap:
+    value: 0.05
+    status: illustrative
+    note: Gap between the front of the ladder (or the cage) and the symbol code in the plan; drawing size.
+  text_height:
+    value: 0.0025
+    status: illustrative
+    note: Height of the symbol code in the plan; drawing size.
+rules:
+  derived:
+    fy:
+      expr: host.face_front
+      note: Front face of the host wall; the brackets sit on it.
+    z0: start_height
+    n_rung:
+      expr: floor(height / rung_spacing + 0.0001)
+      note: Rungs from the first (one spacing above the foot) to the last at or below the height.
+    top_rung: z0 + n_rung * rung_spacing
+    top: top_rung + extension
+    ys0:
+      expr: fy + standoff
+      note: Back of the stiles.
+    ys1: ys0 + stile_depth
+    ym: (ys0 + ys1) / 2
+    is_cat: kind = "cat" and cage
+    cage_z0: z0 + cage_start
+    n_hoop:
+      expr: if is_cat and cage_z0 + hoop_height <= top_rung then floor((top_rung - hoop_height - cage_z0) / hoop_spacing + 0.0001) + 1 else 0
+      note: Hoops from the cage start upwards, spaced evenly, the last no higher than the top rung.
+    hoop_z: for k in 0..max(n_hoop - 1, 0) return cage_z0 + k * hoop_spacing
+    rung_z: for k in 1..max(n_rung, 1) return z0 + k * rung_spacing
+    n_bracket: max(2, ceiling((top_rung - z0) / bracket_spacing) + 1)
+    bracket_z: for k in 0..n_bracket - 1 return z0 + 0.1 + (top_rung - z0 - 0.1 - bracket_thickness) * k / (n_bracket - 1)
+    cage_r_in: cage_diameter / 2
+    cage_r_out: cage_r_in + hoop_thickness
+    cage_cy:
+      expr: ym
+      note: The hoops are centred on the ladder centre line, so the climber is in the middle of the cage.
+    bar_angles: for k in 0..bar_count - 1 return -bar_arc + 2 * bar_arc * k / (bar_count - 1)
+    bar_r: cage_r_in + hoop_thickness / 2
+    cage_front: cage_cy + cage_r_out
+    plan_front: if is_cat then cage_front else ys1
+    x_in: width / 2
+    x_out: width / 2 + stile_width
+    phi_max:
+      expr: atan2(sqrt(max(cage_r_out ** 2 - (cage_cy - fy) ** 2, 0)), -(cage_cy - fy))
+      note: Angle (from the front) at which the cage outline meets the wall face.
+    cage_pts: for k in 0..24 return [cage_r_out * sin(-phi_max + 2 * phi_max * k / 24), cage_cy + cage_r_out * cos(-phi_max + 2 * phi_max * k / 24)]
+    bar_items: 'flatten(for k in 1..max(n_hoop - 1, 1) return for a in bar_angles return {a: a, z0: hoop_z[k] + hoop_height, z1: hoop_z[k + 1]})'
+  checks:
+    rungs_exist:
+      expr: n_rung >= 1
+      severity: error
+      message: The ladder is lower than one rung spacing; raise the height.
+    cage_below_top:
+      expr: not(is_cat) or cage_z0 + hoop_height <= top_rung
+      severity: error
+      message: The cage starts at or above the top rung; lower the cage start.
+    cage_clears_ladder:
+      expr: not(is_cat) or x_out ** 2 + (ym - fy) ** 2 < cage_r_in ** 2
+      severity: error
+      message: The cage is too narrow for the stiles and brackets; widen the cage or narrow the ladder.
+    cage_reaches_wall:
+      expr: not(is_cat) or cage_cy - cage_r_out < fy
+      severity: error
+      message: The cage does not reach the wall face; widen the cage or bring the ladder closer to the wall.
+  rulesets: {}
+recipe:
+  stile_l:
+    op: box
+    args:
+      min: '[-x_out, ys0, z0]'
+      max: '[-x_in, ys1, top]'
+  stile_r:
+    op: box
+    args:
+      min: '[x_in, ys0, z0]'
+      max: '[x_out, ys1, top]'
+  rungs:
+    op: for_each
+    args:
+      items: rung_z
+      as: z
+      do: cylinder([-x_in, ym, z], [x_in, ym, z], rung_radius)
+  brackets:
+    op: for_each
+    args:
+      items: bracket_z
+      as: z
+      do: union(box([-x_out, fy, z], [-x_in, ys0, z + bracket_thickness]), box([x_in, fy, z], [x_out, ys0, z + bracket_thickness]))
+  hoops:
+    op: for_each
+    when: n_hoop >= 1
+    args:
+      items: hoop_z
+      as: z
+      do: extrude(difference(difference(circle([0, cage_cy], cage_r_out), circle([0, cage_cy], cage_r_in)), rectangle([-cage_r_out - 1, cage_cy - cage_r_out - 1], [cage_r_out + 1, fy])), z, z + hoop_height)
+  bars:
+    op: for_each
+    when: n_hoop >= 2
+    args:
+      items: bar_items
+      as: b
+      do: cylinder([bar_r * sin(b.a), cage_cy + bar_r * cos(b.a), b.z0], [bar_r * sin(b.a), cage_cy + bar_r * cos(b.a), b.z1], bar_radius)
+  plan_stile_l:
+    op: rectangle
+    plane: xy
+    args:
+      min: '[-x_out, ys0]'
+      max: '[-x_in, ys1]'
+  plan_stile_r:
+    op: rectangle
+    plane: xy
+    args:
+      min: '[x_in, ys0]'
+      max: '[x_out, ys1]'
+  plan_rung:
+    op: line
+    plane: xy
+    args:
+      start: '[-x_in, ym]'
+      end: '[x_in, ym]'
+  plan_brackets:
+    op: for_each
+    plane: xy
+    args:
+      items: '[-1, 1]'
+      as: c
+      do: rectangle([c * (x_in + x_out) / 2 - stile_width / 4, fy], [c * (x_in + x_out) / 2 + stile_width / 4, ys0])
+  plan_cage:
+    op: polyline
+    plane: xy
+    when: n_hoop >= 1
+    args:
+      points: cage_pts
+  plan_clear:
+    op: rectangle
+    plane: xy
+    args:
+      min: '[-x_out, plan_front]'
+      max: '[x_out, plan_front + clearance_front]'
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args:
+      at: '[0, plan_front + clearance_front + label_gap]'
+      value: symbol_code
+      height: text_height
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: stile_l
+      material: ladder_material
+      part: Stiles
+    - geometry: stile_r
+      material: ladder_material
+      part: Stiles
+    - geometry: rungs
+      material: ladder_material
+      part: Rungs
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: stile_l
+      material: ladder_material
+      part: Stiles
+    - geometry: stile_r
+      material: ladder_material
+      part: Stiles
+    - geometry: rungs
+      material: ladder_material
+      part: Rungs
+    - geometry: brackets
+      material: ladder_material
+      part: Wall brackets
+    - geometry: hoops
+    - geometry: bars
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: stile_l
+      material: ladder_material
+      part: Stiles
+    - geometry: stile_r
+      material: ladder_material
+      part: Stiles
+    - geometry: rungs
+      material: ladder_material
+      part: Rungs
+    - geometry: brackets
+      material: ladder_material
+      part: Wall brackets
+    - geometry: hoops
+      material: cage_material
+      part: Cage hoops
+    - geometry: bars
+      material: cage_material
+      part: Cage bars
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_stile_l
+      class: cut
+    - geometry: plan_stile_r
+      class: cut
+    - geometry: plan_code
+      class: annotation
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_stile_l
+      class: cut
+    - geometry: plan_stile_r
+      class: cut
+    - geometry: plan_rung
+      class: cut
+    - geometry: plan_brackets
+      class: projected
+    - geometry: plan_clear
+      class: annotation
+    - geometry: plan_code
+      class: annotation
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_stile_l
+      class: cut
+    - geometry: plan_stile_r
+      class: cut
+    - geometry: plan_rung
+      class: cut
+    - geometry: plan_brackets
+      class: projected
+    - geometry: plan_cage
+      class: overhead
+    - geometry: plan_clear
+      class: annotation
+    - geometry: plan_code
+      class: annotation
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    derive:
+      from: model.{lod}
+      method: project
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+host:
+  is_host: false
+  hosts:
+  - IfcWall
+  inputs:
+    face_front:
+      type: length
+      from: face_front
+      default: 0.0575
+  mounting:
+    wall: 'on_face: the wall brackets sit on the host wall face; the stiles stand off it by `standoff`'
+  insertion:
+    point: '[0, 0, 0]'
+    description: Middle of the ladder on the wall face, at floor level (the ladder starts at start_height above it); y points away from the wall (the front, where the climber stands).
+  clearance: plan_clear (annotation zone in front, used for clash checks; not exported as geometry)
+handles:
+- parameter: height
+  view:
+  - elevation
+  - model
+  at: '[0, ym, top_rung]'
+  axis: z
+materials:
+- steel
+ifc:
+  class: IfcBuildingElementProxy
+  predefinedType: USERDEFINED
+  objectType: '"LADDER"'
+  parameter_pset: OPO_Parameters

@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **roof-flat 0.5.1, NetArea with a fall given by rise:** with `fall_mode: drains` and `fall_given: rise` the IFC `NetArea` is now the true sloping area of the top (each face has its own slope) when there is one drain point, no drain line, no holes and a convex outline; in the other rise cases it is left out instead of written with one slope for every face. The one-fall mode and `fall_given: fall` were already exact and are unchanged, as are the drawings.

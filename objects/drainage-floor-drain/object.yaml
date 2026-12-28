@@ -1,0 +1,451 @@
+"id": "drainage-floor-drain"
+"name": "Floor drain"
+"version": "0.1.0"
+"status": "draft"
+"priority": "P3"
+"catalogue_id": "F-21"
+"description": "Floor drain set in a floor slab, in two kinds: a square drain (a square grate over a square sump) and a linear shower channel (a long narrow grate over a channel). A round outlet pipe goes down from the bottom of the sump through the rest of the slab. The object cuts its own hole in the slab: the sump outline from the finished floor down to the bottom of the sump, then a round hole for the outlet pipe. The finished floor is z = 0 of the object; the grate is flush with it. The drain sits at the floor face of the host and the host thickness comes from the host (default 0.2 m, to_verify, when there is none). Every size is an illustrative design value, not a maker or norm value (EN 1253 gives the norm for gullies, but no value is entered from it), and is to_verify. Not done: falls (slope) of the floor to the drain, the waterproofing flange and the screed build-up, the trap and water seal, the vertical and horizontal outlet variants, grate patterns."
+"tags":
+- "drainage"
+- "floor drain"
+- "shower channel"
+- "gully"
+"template": "IfcWasteTerminal"
+"sheet":
+  "scope": "Square floor drain or linear shower channel set in a slab, cutting its hole, with an outlet pipe port below."
+  "not_in_scope":
+  - "falls of the floor to the drain"
+  - "waterproofing flange and screed build-up"
+  - "trap and water seal"
+  - "side outlets"
+  - "grate patterns"
+  "ifc": "IfcWasteTerminal · FLOORTRAP (square) / FLOORWASTE (linear)"
+  "based_on": "— · EN 1253 (gullies for buildings) is the relevant norm; no value is entered from it (decision 0017)."
+  "inputs": "Host floor slab (top face at z = 0, thickness)."
+  "parameters": "`kind` square | linear · `size` (square) · `length`, `channel_width` (linear) · `grate_thickness`, `sump_depth` · `outlet_diameter`, `outlet_length` · materials."
+  "rules": "Sump and grate inside the slab (error) · outlet long enough to go through the slab (warning) · outlet narrower than the sump (error)."
+  "sizes": "—"
+  "lod": "Plan: outline, opening and falls cross · model: grate, sump, outlet, void."
+"parameters":
+  "kind":
+    "type": "choice"
+    "default": "square"
+    "label": "Drain kind"
+    "group": "Type"
+    "options":
+    - "square"
+    - "linear"
+    "option_labels":
+      "square": "Square drain"
+      "linear": "Linear shower channel"
+    "description": "Square: a square grate over a square sump, the outlet under the middle. Linear: a long narrow grate over a channel, the outlet under the middle. Sets the IFC type (FLOORTRAP or FLOORWASTE)."
+  "size":
+    "type": "length"
+    "default":
+      "value": 0.15
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Grate size"
+    "group": "Size"
+    "limits":
+      "min": 0.08
+      "max": 0.5
+    "description": "Side of the square grate and sump."
+    "visible": "kind = \"square\""
+  "length":
+    "type": "length"
+    "default":
+      "value": 0.8
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Channel length"
+    "group": "Size"
+    "limits":
+      "min": 0.3
+      "max": 3.0
+    "description": "Length of the linear channel along x."
+    "visible": "kind = \"linear\""
+  "channel_width":
+    "type": "length"
+    "default":
+      "value": 0.07
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Channel width"
+    "group": "Size"
+    "limits":
+      "min": 0.04
+      "max": 0.3
+    "description": "Width of the linear channel across."
+    "visible": "kind = \"linear\""
+  "grate_thickness":
+    "type": "length"
+    "default":
+      "value": 0.01
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Grate thickness"
+    "group": "Size"
+    "limits":
+      "min": 0.003
+      "max": 0.05
+    "description": "Thickness of the grate, flush with the finished floor."
+  "sump_depth":
+    "type": "length"
+    "default":
+      "value": 0.07
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Sump depth"
+    "group": "Size"
+    "limits":
+      "min": 0.03
+      "max": 0.3
+    "description": "Depth of the sump or channel below the grate."
+  "outlet_diameter":
+    "type": "length"
+    "default":
+      "value": 0.05
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Outlet diameter"
+    "group": "Connections"
+    "limits":
+      "min": 0.032
+      "max": 0.16
+    "description": "Outside diameter of the outlet pipe."
+  "outlet_length":
+    "type": "length"
+    "default":
+      "value": 0.15
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Outlet length"
+    "group": "Connections"
+    "limits":
+      "min": 0.02
+      "max": 1.0
+    "description": "Length of the outlet stub below the sump."
+  "symbol_code":
+    "type": "text"
+    "default": "FD"
+    "label": "Plan symbol code"
+    "group": "Drawing"
+  "grate_material":
+    "type": "material"
+    "default": "stainless_steel"
+    "label": "Grate"
+    "group": "Materials"
+    "options": "materials"
+  "body_material":
+    "type": "material"
+    "default": "plastic"
+    "label": "Sump and outlet"
+    "group": "Materials"
+    "options": "materials"
+"slots": {}
+"values":
+  "label_gap":
+    "value": 0.04
+    "status": "illustrative"
+    "note": "Gap between the outline and the plan text. Illustrative drawn size, no maker table or norm value entered."
+  "code_text_height":
+    "value": 0.0025
+    "status": "illustrative"
+    "note": "Height of the symbol code text in the plan. Illustrative drawn size, no maker table or norm value entered."
+  "grate_inset":
+    "value": 0.012
+    "status": "illustrative"
+    "note": "Width of the frame round the grate opening, drawn in the plan. Illustrative drawn size, no maker table or norm value entered."
+  "void_margin":
+    "value": 0.01
+    "status": "illustrative"
+    "note": "How far the hole reaches above the finished floor. Illustrative drawn size, no maker table or norm value entered."
+"rules":
+  "derived":
+    "is_linear": "kind = \"linear\""
+    "sx": "if is_linear then length else size"
+    "sy": "if is_linear then channel_width else size"
+    "bottom_z": "grate_thickness + sump_depth"
+    "host_t":
+      "expr": "host.host_thickness"
+      "note": "Thickness of the slab the drain is set in: from the host, 0.2 m when there is none (to_verify)."
+    "outlet_r": "outlet_diameter / 2"
+    "outlet_end": "bottom_z + outlet_length"
+    "falls_x": "sx / 2 - grate_inset"
+    "falls_y": "sy / 2 - grate_inset"
+  "checks":
+    "sump_in_slab":
+      "expr": "bottom_z < host_t"
+      "severity": "error"
+      "message": "The sump is deeper than the slab."
+    "outlet_through":
+      "expr": "outlet_end >= host_t"
+      "severity": "warning"
+      "message": "The outlet stub is shorter than the rest of the slab under the sump."
+    "outlet_fits":
+      "expr": "outlet_diameter < min([sx, sy])"
+      "severity": "error"
+      "message": "The outlet is as wide as the sump."
+    "grate_opening":
+      "expr": "sx > 2 * grate_inset + 0.01 and sy > 2 * grate_inset + 0.01"
+      "severity": "error"
+      "message": "The grate is too small for its frame."
+  "rulesets": {}
+"recipe":
+  "grate":
+    "op": "box"
+    "args":
+      "min": "[-sx / 2, -sy / 2, -grate_thickness]"
+      "max": "[sx / 2, sy / 2, 0]"
+  "sump":
+    "op": "box"
+    "args":
+      "min": "[-sx / 2, -sy / 2, -bottom_z]"
+      "max": "[sx / 2, sy / 2, -grate_thickness]"
+  "outlet":
+    "op": "cylinder"
+    "args":
+      "start": "[0, 0, -outlet_end]"
+      "end": "[0, 0, -bottom_z]"
+      "radius": "outlet_r"
+  "void_sump":
+    "op": "box"
+    "args":
+      "min": "[-sx / 2, -sy / 2, -bottom_z]"
+      "max": "[sx / 2, sy / 2, void_margin]"
+  "void_outlet":
+    "op": "cylinder"
+    "args":
+      "start": "[0, 0, -outlet_end]"
+      "end": "[0, 0, -bottom_z]"
+      "radius": "outlet_r"
+  "void":
+    "op": "union"
+    "args":
+      "items": "[void_sump, void_outlet]"
+  "plan_body":
+    "op": "rectangle"
+    "plane": "xy"
+    "args":
+      "min": "[-sx / 2, -sy / 2]"
+      "max": "[sx / 2, sy / 2]"
+  "plan_opening":
+    "op": "rectangle"
+    "plane": "xy"
+    "args":
+      "min": "[-falls_x, -falls_y]"
+      "max": "[falls_x, falls_y]"
+  "plan_cross1":
+    "op": "line"
+    "plane": "xy"
+    "when": "not(is_linear)"
+    "args":
+      "start": "[-falls_x, -falls_y]"
+      "end": "[falls_x, falls_y]"
+  "plan_cross2":
+    "op": "line"
+    "plane": "xy"
+    "when": "not(is_linear)"
+    "args":
+      "start": "[-falls_x, falls_y]"
+      "end": "[falls_x, -falls_y]"
+  "plan_centre":
+    "op": "line"
+    "plane": "xy"
+    "when": "is_linear"
+    "args":
+      "start": "[-falls_x, 0]"
+      "end": "[falls_x, 0]"
+  "plan_outlet":
+    "op": "circle"
+    "plane": "xy"
+    "args":
+      "center": "[0, 0]"
+      "radius": "outlet_r"
+  "plan_code":
+    "op": "text"
+    "plane": "xy"
+    "when": "symbol_code != \"\""
+    "args":
+      "at": "[(0) + (0), (sy / 2 + label_gap) + (0.17)]"
+      "value": "symbol_code"
+      "height": "code_text_height"
+"representations":
+  "model.low":
+    "context": "model"
+    "lod": "low"
+    "scale":
+      "min_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "grate"
+      "material": "grate_material"
+      "part": "Grate"
+    - "geometry": "sump"
+      "material": "body_material"
+      "part": "Sump"
+    - "geometry": "outlet"
+      "material": "body_material"
+      "part": "Outlet"
+    - "geometry": "void"
+      "role": "void"
+  "model.medium":
+    "context": "model"
+    "lod": "medium"
+    "scale":
+      "min_scale": 50
+      "max_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "grate"
+      "material": "grate_material"
+      "part": "Grate"
+    - "geometry": "sump"
+      "material": "body_material"
+      "part": "Sump"
+    - "geometry": "outlet"
+      "material": "body_material"
+      "part": "Outlet"
+    - "geometry": "void"
+      "role": "void"
+  "model.high":
+    "context": "model"
+    "lod": "high"
+    "scale":
+      "max_scale": 50
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "grate"
+      "material": "grate_material"
+      "part": "Grate"
+    - "geometry": "sump"
+      "material": "body_material"
+      "part": "Sump"
+    - "geometry": "outlet"
+      "material": "body_material"
+      "part": "Outlet"
+    - "geometry": "void"
+      "role": "void"
+  "plan.low":
+    "context": "plan"
+    "lod": "low"
+    "scale":
+      "min_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_body"
+      "class": "projected"
+  "plan.medium":
+    "context": "plan"
+    "lod": "medium"
+    "scale":
+      "min_scale": 50
+      "max_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_body"
+      "class": "projected"
+    - "geometry": "plan_opening"
+      "class": "projected"
+    - "geometry": "plan_cross1"
+      "class": "projected"
+    - "geometry": "plan_cross2"
+      "class": "projected"
+    - "geometry": "plan_centre"
+      "class": "projected"
+    - "geometry": "plan_code"
+      "class": "annotation"
+  "plan.high":
+    "context": "plan"
+    "lod": "high"
+    "scale":
+      "max_scale": 50
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_body"
+      "class": "projected"
+    - "geometry": "plan_opening"
+      "class": "projected"
+    - "geometry": "plan_cross1"
+      "class": "projected"
+    - "geometry": "plan_cross2"
+      "class": "projected"
+    - "geometry": "plan_centre"
+      "class": "projected"
+    - "geometry": "plan_outlet"
+      "class": "projected"
+    - "geometry": "plan_code"
+      "class": "annotation"
+  "elevation":
+    "context": "elevation"
+    "lod": "all"
+    "source": "derived"
+    "ifc":
+      "context": "Profile"
+      "targetView": "ELEVATION_VIEW"
+    "derive":
+      "from": "model.{lod}"
+      "method": "project"
+  "section":
+    "context": "section"
+    "lod": "all"
+    "source": "derived"
+    "ifc":
+      "context": "Profile"
+      "targetView": "SECTION_VIEW"
+    "derive":
+      "from": "model.{lod}"
+      "method": "cut"
+"host":
+  "is_host": false
+  "hosts":
+  - "IfcSlab"
+  "inputs":
+    "host_thickness":
+      "type": "length"
+      "from": "thickness"
+      "default": 0.2
+  "void":
+    "geometry": "void"
+    "ifc": "IfcOpeningElement"
+    "note": "The sump outline from 0.01 m above the finished floor to the bottom of the sump, and a round hole for the outlet below it; the object fills both exactly."
+  "mounting":
+    "floor": "in_face: grate flush with the top face of the host slab (z = 0), sump and outlet below"
+  "insertion":
+    "point": "[0, 0, 0]"
+    "description": "Centre of the grate in plan, on the finished floor face."
+"handles": []
+"ports":
+- "name": "outlet"
+  "system_type": "WASTEWATER"
+  "flow_direction": "SOURCE"
+  "port_type": "PIPE"
+  "nominal_size": "outlet_diameter"
+  "position": "[0, 0, -outlet_end]"
+  "direction": "[0, 0, -1]"
+"materials":
+- "stainless_steel"
+- "plastic"
+"ifc":
+  "class": "IfcWasteTerminal"
+  "predefinedType": "if kind = \"linear\" then \"FLOORWASTE\" else \"FLOORTRAP\""
+  "parameter_pset": "OPO_Parameters"
