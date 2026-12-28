@@ -1,6 +1,6 @@
 id: "door-garage"
 name: "Garage door"
-version: "0.1.1"
+version: "0.1.2"
 status: "draft"
 priority: "P3"
 catalogue_id: "O-07"
@@ -410,33 +410,29 @@ recipe:
       min: "[panel_x1, rail_y0]"
       max: "[opening_width / 2, rail_y1]"
   open_plan:
-    op: "rectangle"
+    op: "polyline"
     plane: "xy"
     when: "has_track"
     args:
-      min: "[panel_x0, rail_y0 - track_length]"
-      max: "[panel_x1, rail_y0 - track_length + leaf_thickness]"
+      points: "[[panel_x0, rail_y0 - track_length], [panel_x1, rail_y0 - track_length], [panel_x1, rail_y0 - track_length + leaf_thickness], [panel_x0, rail_y0 - track_length + leaf_thickness], [panel_x0, rail_y0 - track_length]]"
   drum_plan:
-    op: "rectangle"
+    op: "polyline"
     plane: "xy"
     when: "roller"
     args:
-      min: "[-opening_width / 2, rail_y0 - drum_d]"
-      max: "[opening_width / 2, rail_y0]"
+      points: "[[-opening_width / 2, rail_y0 - drum_d], [opening_width / 2, rail_y0 - drum_d], [opening_width / 2, rail_y0], [-opening_width / 2, rail_y0], [-opening_width / 2, rail_y0 - drum_d]]"
   track_l_plan:
-    op: "rectangle"
+    op: "polyline"
     plane: "xy"
     when: "has_track"
     args:
-      min: "[-opening_width / 2, rail_y0 - track_length]"
-      max: "[panel_x0, rail_y0]"
+      points: "[[-opening_width / 2, rail_y0 - track_length], [panel_x0, rail_y0 - track_length], [panel_x0, rail_y0], [-opening_width / 2, rail_y0], [-opening_width / 2, rail_y0 - track_length]]"
   track_r_plan:
-    op: "rectangle"
+    op: "polyline"
     plane: "xy"
     when: "has_track"
     args:
-      min: "[panel_x1, rail_y0 - track_length]"
-      max: "[opening_width / 2, rail_y0]"
+      points: "[[panel_x1, rail_y0 - track_length], [opening_width / 2, rail_y0 - track_length], [opening_width / 2, rail_y0], [panel_x1, rail_y0], [panel_x1, rail_y0 - track_length]]"
 representations:
   model.low:
     context: "model"
