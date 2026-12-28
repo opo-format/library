@@ -1,6 +1,6 @@
 id: "stair-l-shaped"
 name: "L-shaped stair"
-version: "0.1.4"
+version: "0.1.5"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-02"
@@ -605,6 +605,24 @@ recipe:
     op: "union"
     args:
       items: "[if mirror_y then mirror(flight1, \"y\") else flight1, if mirror_y then mirror(flight2, \"y\") else flight2, if corner = \"landing\" then if mirror_y then mirror(landing_slab, \"y\") else landing_slab else null, if corner = \"winders\" then if mirror_y then mirror(winders, \"y\") else winders else null]"
+  piece_flight1:
+    op: "union"
+    args:
+      items: "[if mirror_y then mirror(flight1, \"y\") else flight1, if corner = \"winders\" then if mirror_y then mirror(winders, \"y\") else winders else null]"
+    note: "Flight 1 (with the winders, when the corner has them) as a piece of its own, for IFC: an IfcStairFlight. The three pieces share no space; together they are the body."
+  piece_flight2:
+    op: "difference"
+    args:
+      a: "[if mirror_y then mirror(flight2, \"y\") else flight2]"
+      b: "[piece_flight1]"
+    note: "Flight 2 less what flight 1 already has (the waist under the landing), so the pieces do not overlap."
+  piece_landing:
+    op: "difference"
+    when: "corner = \"landing\""
+    args:
+      a: "[if mirror_y then mirror(landing_slab, \"y\") else landing_slab]"
+      b: "[piece_flight1, piece_flight2]"
+    note: "The landing slab less what the two flights already have: an IfcSlab LANDING."
   p1_below:
     op: "rectangle"
     plane: "xy"
@@ -877,8 +895,15 @@ representations:
       context: "Body"
       targetView: "MODEL_VIEW"
     items:
-      - geometry: "body"
+      - geometry: "piece_flight1"
         material: "material"
+        part: "Flight 1"
+      - geometry: "piece_flight2"
+        material: "material"
+        part: "Flight 2"
+      - geometry: "piece_landing"
+        material: "material"
+        part: "Landing"
   model.medium:
     context: "model"
     lod: "medium"
@@ -890,8 +915,15 @@ representations:
       context: "Body"
       targetView: "MODEL_VIEW"
     items:
-      - geometry: "body"
+      - geometry: "piece_flight1"
         material: "material"
+        part: "Flight 1"
+      - geometry: "piece_flight2"
+        material: "material"
+        part: "Flight 2"
+      - geometry: "piece_landing"
+        material: "material"
+        part: "Landing"
       - geometry: "railing_outer_obj"
         part: "Railing"
       - geometry: "railing_inner_obj"
@@ -906,8 +938,15 @@ representations:
       context: "Body"
       targetView: "MODEL_VIEW"
     items:
-      - geometry: "body"
+      - geometry: "piece_flight1"
         material: "material"
+        part: "Flight 1"
+      - geometry: "piece_flight2"
+        material: "material"
+        part: "Flight 2"
+      - geometry: "piece_landing"
+        material: "material"
+        part: "Landing"
       - geometry: "railing_outer_obj"
         part: "Railing"
       - geometry: "railing_inner_obj"

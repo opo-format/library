@@ -28,7 +28,9 @@ MORE = {
     "stair-u-shaped": [{"turn": "right"}, {"well_width": 0.0}],
     "stair-spiral": [{"direction": "cw"}, {"structure": "blocks"}, {"structure": "slab"},
                      {"tread_angle": 20}, {"direction": "cw", "tread_angle": 24}],
-    "stair-walkline": [{"corner_1": "winders"}, {"corner_1": "winders", "corner_2": "winders"},
+    "stair-walkline": [{"landing_edges": "arc", "corner_1": "landing"},
+                       {"landing_edges": "arc", "corner_1": "landing", "landing_inner_radius": 0.3},
+                       {"corner_1": "winders"}, {"corner_1": "winders", "corner_2": "winders"},
                        {"corner_1": "winders", "floor_makes_last_riser": False}],
 }
 

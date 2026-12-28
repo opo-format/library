@@ -1,6 +1,6 @@
 id: "curtain-wall-unitised"
 name: "Unitised curtain wall"
-version: "0.1.3"
+version: "0.1.4"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-17"
@@ -813,6 +813,9 @@ rules:
     panel_shift:
       expr: "(if panel_place = \"outside\" then frame_centre + mullion_box_depth / 2 - glass_t / 2 else if panel_place = \"centre\" then frame_centre else if panel_place = \"inside\" then frame_centre - mullion_box_depth / 2 + glass_t / 2 else glass_shift) + panel_distance"
       note: "Centre of the glass in front of the baseline (+ is the outside). Where the place is in front of the frame it is the glass shift."
+    grid_holes:
+      expr: "for h in holes return (if min(for q in h.outline return q[2]) < 0.001 then (if h.id = null then {outline: (for q in h.outline return if q[2] < 0.001 then [q[1], -0.25] else q)} else {id: h.id, outline: (for q in h.outline return if q[2] < 0.001 then [q[1], -0.25] else q)}) else h)"
+      note: "The openings as the grid reads them. An opening that reaches the floor (its lowest edge on the base line) is drawn down below it, so the bottom member does not run through a door. Its size and area, inside the wall, stay the same. An opening off the floor is not changed."
     frame_rear:
       expr: "max(glass_offset + glass_t / 2 + md / 2 + mullion_box_depth / 2, glass_offset + glass_t / 2 + td / 2 + transom_box_depth / 2, glass_offset + glass_t / 2 + md, glass_offset + glass_t / 2 + edge_d_v, glass_offset + glass_t / 2 + edge_d_h) - glass_shift"
       note: "How far the back of the frame (corner posts included, which are not turned) is behind the baseline."
@@ -962,7 +965,7 @@ recipe:
       join: "join"
       inset: "if inset_base + inset_top + inset_ends > 0 then {base: inset_base, top: inset_top, start: inset_ends, end: inset_ends, member: max(mw, tw)} else null"
       overrides: "overrides"
-      holes: "holes"
+      holes: "grid_holes"
       supports: "if has_supports then [{direction: \"upright\", layout: {pattern: [{size: support_spacing}], distribution: \"max_spacing\"}, ends: support_ends, offset_across: max(frame_rear, spandrel_rear - panel_shift) + (if fire_stops and slab_edge_gap > 0 and is_face = false then slab_edge_gap else 0) + support_offset, turn: support_turn}] else []"
       classes:
         segment: "if segment.line_cls = \"corner\" then (if flatten(for t in corner_turns return if abs(t.x - segment.start[1]) + abs(t.y - segment.start[2]) < 0.001 then [t.left] else [])[1] = false then \"corner_inside\" else \"corner\") else if segment.line_cls = \"border\" then (if segment.direction = \"v\" then \"jamb\" else if segment.start[3] < surface.base + 0.001 then \"sill\" else \"head\") else if segment.direction = \"v\" then \"mullion\" else if count(flatten(for f in levels_within return if f != null and abs(segment.start[3] - surface.base - f) < 0.001 then [1] else [])) > 0 then \"stack\" else \"transom\""

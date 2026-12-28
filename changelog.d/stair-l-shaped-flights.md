@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **stair-l-shaped 0.1.5, flights and landing as separate parts:** the model now has three parts, `Flight 1`, `Flight 2` and `Landing` (with the winders, in `Flight 1`), that share no space and together are the same solid as before (same volume; plan, section and 3D are identical). In IFC (opo-rs with parts named by flight) the stair has two `IfcStairFlight` and one `IfcSlab` `LANDING` instead of one flight that held everything.

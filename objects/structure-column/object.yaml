@@ -1,6 +1,6 @@
 id: "structure-column"
 name: "Column"
-version: "0.2.0"
+version: "0.2.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "K-01"
@@ -62,6 +62,7 @@ parameters:
       - "rect_hollow"
       - "circ_hollow"
       - "channel"
+      - "t_section"
       - "angle"
       - "drawn"
     option_labels:
@@ -71,6 +72,7 @@ parameters:
       rect_hollow: "Rectangular hollow"
       circ_hollow: "Circular hollow"
       channel: "Channel (U)"
+      t_section: "T section"
       angle: "Angle (L)"
       drawn: "Drawn outline"
     description: "Profiles from the shared profile library set these values by variant. A drawn outline (lines and arcs) takes its size from the outline and holes slots."
@@ -105,21 +107,21 @@ parameters:
     default: 0.008
     label: "Web thickness"
     group: "Profile"
-    visible: "profile_kind = \"i_section\" or profile_kind = \"channel\""
+    visible: "profile_kind = \"i_section\" or profile_kind = \"channel\" or profile_kind = \"t_section\""
     limits:
       min: 0.001
       max: 0.2
-    description: "Thickness of the web, the plate joining the two flanges of an I-section or channel, in metres."
+    description: "Thickness of the web, the plate joining the two flanges of an I-section, channel or T section, in metres."
   flange_thickness:
     type: "length"
     default: 0.012
     label: "Flange thickness"
     group: "Profile"
-    visible: "profile_kind = \"i_section\" or profile_kind = \"channel\""
+    visible: "profile_kind = \"i_section\" or profile_kind = \"channel\" or profile_kind = \"t_section\""
     limits:
       min: 0.001
       max: 0.2
-    description: "Thickness of each flange of an I-section or channel, in metres."
+    description: "Thickness of each flange of an I-section, channel or T section, in metres."
   wall_thickness:
     type: "length"
     default: 0.008
@@ -555,7 +557,7 @@ rules:
       expr: "if path_is_list then (for p in axis_path return [p[1], p[2]]) else if path_is_level then {start: [axis_path.start[1], axis_path.start[2]], segments: for s in axis_path.segments return if s.line != null then {line: {to: [s.line.to[1], s.line.to[2]]}} else {arc: {through: [s.arc.through[1], s.arc.through[2]], to: [s.arc.to[1], s.arc.to[2]]}}} else (for p in divide(axis_path, 64) return [p[1], p[2]])"
       note: "The path in plan. A level path of lines and arcs keeps its arcs. A path that rises along an arc is drawn as 64 equal chords of its true length (an arc in a sloping plane is an ellipse in plan, and OPO has no ellipse): the derived plan at high detail is exact."
     area:
-      expr: "if profile_kind = \"rectangle\" then width * depth else if profile_kind = \"i_section\" then 2 * width * flange_thickness + (depth - 2 * flange_thickness) * web_thickness else if profile_kind = \"circle\" then 3.141592653589793 * (width / 2) ** 2 else if profile_kind = \"rect_hollow\" then width * depth - (width - 2 * wall_thickness) * (depth - 2 * wall_thickness) else if profile_kind = \"circ_hollow\" then 3.141592653589793 * ((width / 2) ** 2 - (width / 2 - wall_thickness) ** 2) else if profile_kind = \"channel\" then 2 * width * flange_thickness + (depth - 2 * flange_thickness) * web_thickness else if profile_kind = \"drawn\" then area(outline) - sum(concatenate([0], for h in holes return area(h))) else (width + depth - wall_thickness) * wall_thickness"
+      expr: "if profile_kind = \"rectangle\" then width * depth else if profile_kind = \"i_section\" then 2 * width * flange_thickness + (depth - 2 * flange_thickness) * web_thickness else if profile_kind = \"circle\" then 3.141592653589793 * (width / 2) ** 2 else if profile_kind = \"rect_hollow\" then width * depth - (width - 2 * wall_thickness) * (depth - 2 * wall_thickness) else if profile_kind = \"circ_hollow\" then 3.141592653589793 * ((width / 2) ** 2 - (width / 2 - wall_thickness) ** 2) else if profile_kind = \"t_section\" then width * flange_thickness + (depth - flange_thickness) * web_thickness else if profile_kind = \"channel\" then 2 * width * flange_thickness + (depth - 2 * flange_thickness) * web_thickness else if profile_kind = \"drawn\" then area(outline) - sum(concatenate([0], for h in holes return area(h))) else (width + depth - wall_thickness) * wall_thickness"
       note: "Cross-section area (fillets ignored); for a drawn outline the area inside the true outline minus the holes."
     density:
       expr: "if material = \"steel\" then 7850 else if material = \"reinforced_concrete\" then 2500 else if material = \"concrete\" then 2400 else null"
@@ -593,13 +595,17 @@ rules:
       expr: "not((profile_kind = \"i_section\" or profile_kind = \"channel\") and (2 * flange_thickness >= depth or web_thickness >= width))"
       severity: "error"
       message: "Flanges or web do not fit in the profile."
+    t_fits:
+      expr: "profile_kind != \"t_section\" or (flange_thickness < depth and web_thickness < width)"
+      severity: "error"
+      message: "The flange or stem of the T section does not fit in the profile."
   rulesets: {}
 recipe:
   profile_base:
     op: "union"
     plane: "profile"
     args:
-      items: "[if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else if profile_kind = \"drawn\" then move(difference(region(outline), for h in holes return region(h)), drawn_shift) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])])]"
+      items: "[if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"t_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2 - flange_thickness])]) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else if profile_kind = \"drawn\" then move(difference(region(outline), for h in holes return region(h)), drawn_shift) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])])]"
     note: "Profile in its own plane: u across (left of travel), v up."
   profile:
     op: "union"
@@ -711,7 +717,7 @@ recipe:
     op: "union"
     plane: "xy"
     args:
-      items: "[if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else if profile_kind = \"drawn\" then move(difference(region(outline), for h in holes return region(h)), drawn_shift) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])])]"
+      items: "[if profile_kind = \"rectangle\" then rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]) else if profile_kind = \"i_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2])]) else if profile_kind = \"circle\" then circle([cu, cv], width / 2) else if profile_kind = \"rect_hollow\" then difference(rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2 + wall_thickness, cv + -depth / 2 + wall_thickness], [cu + width / 2 - wall_thickness, cv + depth / 2 - wall_thickness])) else if profile_kind = \"circ_hollow\" then difference(circle([cu, cv], width / 2), circle([cu, cv], width / 2 - wall_thickness)) else if profile_kind = \"t_section\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -web_thickness / 2, cv + -depth / 2], [cu + web_thickness / 2, cv + depth / 2 - flange_thickness])]) else if profile_kind = \"channel\" then union([rectangle([cu + -width / 2, cv + depth / 2 - flange_thickness], [cu + width / 2, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + flange_thickness]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + web_thickness, cv + depth / 2])]) else if profile_kind = \"drawn\" then move(difference(region(outline), for h in holes return region(h)), drawn_shift) else union([rectangle([cu + -width / 2, cv + -depth / 2], [cu + -width / 2 + wall_thickness, cv + depth / 2]), rectangle([cu + -width / 2, cv + -depth / 2], [cu + width / 2, cv + -depth / 2 + wall_thickness])])]"
     note: "The profile as the plan section draws it, before the roll."
   plan_section:
     op: "union"
@@ -874,6 +880,12 @@ ifc:
       WallThickness: "wall_thickness"
     channel:
       entity: "IfcUShapeProfileDef"
+      Depth: "depth"
+      FlangeWidth: "width"
+      WebThickness: "web_thickness"
+      FlangeThickness: "flange_thickness"
+    t_section:
+      entity: "IfcTShapeProfileDef"
       Depth: "depth"
       FlangeWidth: "width"
       WebThickness: "web_thickness"
