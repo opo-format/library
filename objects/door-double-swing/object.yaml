@@ -1,6 +1,6 @@
 id: "door-double-swing"
 name: "Double swing door"
-version: "0.7.1"
+version: "0.7.2"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-02"
@@ -882,6 +882,7 @@ rules:
       expr: "if round_arch then min(leaf_height, arch_zc + sqrt(max(0, (arch_radius - d_leaf) ** 2 - (opening_width / 2 - d_leaf) ** 2)) - bottom_gap) else if pointed then min(leaf_height, arch_zc - bottom_gap) else leaf_height"
       note: "Height of the straight outer edge of a leaf, where the hinges are: in an arch the leaf's edge ends at the springing line."
     hinge_count: "if hinge_leaf_height > mm(2300) then 3 else 2"
+    hinge_notch_gap: "mm(5)"
     hinge_z:
       expr: "[bottom_gap + mm(250), bottom_gap + hinge_leaf_height - mm(250), bottom_gap + hinge_leaf_height / 2]"
       note: "Typical hinge positions (250 mm from leaf ends, third hinge centred). Not a norm value."
@@ -1338,11 +1339,17 @@ recipe:
       profile: "stop_profile"
       from: "stop_back"
       to: "leaf_back"
+  hinge_notches:
+    op: "union"
+    when: "has_casing and not(casing_drawn)"
+    args:
+      items: "[rectangle([hinge1[1] - mm(7) - hinge_notch_gap, hinge_z[1] - mm(50) - hinge_notch_gap], [hinge1[1] + mm(60), hinge_z[1] + mm(50) + hinge_notch_gap]), rectangle([hinge1[1] - mm(7) - hinge_notch_gap, hinge_z[2] - mm(50) - hinge_notch_gap], [hinge1[1] + mm(60), hinge_z[2] + mm(50) + hinge_notch_gap]), if hinge_count = 3 then rectangle([hinge1[1] - mm(7) - hinge_notch_gap, hinge_z[3] - mm(50) - hinge_notch_gap], [hinge1[1] + mm(60), hinge_z[3] + mm(50) + hinge_notch_gap]) else null, rectangle([hinge2[1] - mm(60), hinge_z[1] - mm(50) - hinge_notch_gap], [hinge2[1] + mm(7) + hinge_notch_gap, hinge_z[1] + mm(50) + hinge_notch_gap]), rectangle([hinge2[1] - mm(60), hinge_z[2] - mm(50) - hinge_notch_gap], [hinge2[1] + mm(7) + hinge_notch_gap, hinge_z[2] + mm(50) + hinge_notch_gap]), if hinge_count = 3 then rectangle([hinge2[1] - mm(60), hinge_z[3] - mm(50) - hinge_notch_gap], [hinge2[1] + mm(7) + hinge_notch_gap, hinge_z[3] + mm(50) + hinge_notch_gap]) else null, if arched then rectangle([hinge1[1] - mm(7) - hinge_notch_gap, jamb_height - mm(50)], [hinge1[1] + mm(60), jamb_height + mm(90)]) else null, if arched then rectangle([hinge2[1] - mm(60), jamb_height_right - mm(50)], [hinge2[1] + mm(7) + hinge_notch_gap, jamb_height_right + mm(90)]) else null]"
+    note: "Where the casing stands in the way of the hinges: a notch from its inner edge at each hinge, the hinge's height and a small gap, right through the board, so it works however far the board stands out."
   front_casing:
     op: "extrude"
     when: "has_casing and not(casing_drawn)"
     args:
-      profile: "difference(casing_outline, front_casing_hole)"
+      profile: "difference(difference(casing_outline, front_casing_hole), hinge_notches)"
       from: "frame_front"
       to: "frame_front + casing_d"
   back_casing:
