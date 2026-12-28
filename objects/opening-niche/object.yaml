@@ -1,6 +1,6 @@
 id: "opening-niche"
 name: "Opening / niche"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-15"
@@ -257,6 +257,13 @@ recipe:
     plane: "xz"
     args:
       region: "profile"
+  elev_frame:
+    op: "boundary_curves"
+    plane: "xz"
+    when: "has_frame"
+    args:
+      region: "frame_inner"
+    note: "The inner edge of the frame, so that an elevation shows the frame as well as the opening."
   elev_cross:
     op: "union"
     plane: "xz"
@@ -367,6 +374,8 @@ representations:
       targetView: "ELEVATION_VIEW"
     items:
       - geometry: "elev_outline"
+        class: "projected"
+      - geometry: "elev_frame"
         class: "projected"
       - geometry: "elev_cross"
         class: "annotation"
