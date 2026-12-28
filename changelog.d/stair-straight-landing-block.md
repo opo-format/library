@@ -1,0 +1,2 @@
+date: 2026-12-27
+- **stair-straight 0.1.4, 3D and section (landing with stringers only):** the landing block under the landing tread now stops at the underside of the tread. Before, it reached up to the tread top and shared 36 dm³ with the tread (found by `opo audit --pairs`). The look is the same; the volume of the landing part drops by the tread's share. Stairs without a landing, or with a waist, are unchanged.

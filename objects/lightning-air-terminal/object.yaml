@@ -1,0 +1,400 @@
+id: lightning-air-terminal
+name: Lightning air terminal
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-45
+description: 'Lightning protection air terminal (a rod) on a roof: a vertical round rod with a pointed tip standing on a base. Two bases: a concrete ballast block (a free standing base for a flat roof, no fixing through the membrane) and a base plate (a thin plate with a short socket, bolted to the roof, a parapet or a ridge). The rod stands on the roof surface (z = 0 of the host roof), upright. The down conductor and its fixings, the earthing, the ridge and perimeter conductors and the separation distances are not drawn; the port marks the foot of the down conductor at the base. Every size is an illustrative typical value, not a norm or maker value, and none is checked against the EN 62305 series, so every size is to_verify.'
+tags:
+- lightning
+- lightning protection
+- air terminal
+- rod
+- roof
+- earthing
+template: IfcBuildingElementProxy
+sheet:
+  scope: 'Air terminal rod on a flat roof ballast block or on a base plate: base, socket, rod and pointed tip, a down conductor port at the foot.'
+  not_in_scope:
+  - the conductors, the earthing and the test joints
+  - protection class, rolling sphere and the protected volume
+  - rods on a sloping roof surface (the rod is always vertical on a level base)
+  - 'values from the EN 62305 series (to_verify: none checked)'
+  ifc: IfcBuildingElementProxy · USERDEFINED (`ObjectType` LIGHTNING_AIR_TERMINAL; IFC has no lightning protection class)
+  based_on: 'air-terminal is an HVAC object: not related · IFC.'
+  inputs: Host roof or slab (the roof surface at z = 0); a point on it.
+  parameters: '`base` ballast | plate · `rod_height` · `rod_diameter` · `base_size`, `base_height` · `tip_height` · `down_size` (port).'
+  rules: Rod stands inside the base (error) · tip shorter than the rod (error) · rod taller than the base (error).
+  sizes: Typical sizes, to_verify.
+  lod: 'Plan: base outline and rod circle (low), plus the socket (medium) · model: base and rod (low), plus socket and tip (medium and high).'
+parameters:
+  base:
+    type: choice
+    default: ballast
+    label: Base
+    group: Type
+    options:
+    - ballast
+    - plate
+    option_labels:
+      ballast: Concrete ballast block
+      plate: Base plate (fixed to the roof)
+    description: A ballast block stands free on a flat roof. A base plate is a thin square plate with a short socket, bolted down.
+  rod_height:
+    type: length
+    default:
+      value: 1.0
+      status: to_verify
+      note: Typical value for a lightning air terminal, not from a norm or a maker. The relevant norms are the EN 62305 series; no value has been checked against them. To verify.
+    label: Rod height above the base
+    group: Size
+    limits:
+      min: 0.2
+      max: 6
+    description: From the top of the base to the tip.
+  rod_diameter:
+    type: length
+    default:
+      value: 0.016
+      status: to_verify
+      note: Typical value for a lightning air terminal, not from a norm or a maker. The relevant norms are the EN 62305 series; no value has been checked against them. To verify.
+    label: Rod diameter
+    group: Size
+    limits:
+      min: 0.006
+      max: 0.05
+  base_size:
+    type: length
+    default:
+      value: 0.0
+      status: to_verify
+      note: 0 means the typical size of the base type, entered under values and to be verified.
+    label: Base width
+    group: Size
+    limits:
+      min: 0
+      max: 0.8
+    description: 0 = typical size of the base type (see the values).
+  down_size:
+    type: length
+    default:
+      value: 0.01
+      status: to_verify
+      note: Typical value for a lightning air terminal, not from a norm or a maker. The relevant norms are the EN 62305 series; no value has been checked against them. To verify.
+    label: Down conductor size
+    group: Connection
+    limits:
+      min: 0.005
+      max: 0.05
+    description: Diameter of the down conductor that connects at the foot of the base.
+  symbol_code:
+    type: text
+    default: LP
+    label: Plan symbol code
+    group: Drawing
+  rod_material:
+    type: material
+    default: aluminium
+    label: Rod
+    group: Materials
+    options: materials
+  base_material:
+    type: material
+    default: reinforced_concrete
+    label: Base
+    group: Materials
+    options: materials
+values:
+  ballast_size:
+    value: 0.3
+    status: to_verify
+    note: Typical width of a ballast block; not from a maker or a norm.
+  ballast_h:
+    value: 0.15
+    status: to_verify
+    note: Typical height of a ballast block; not from a maker or a norm.
+  plate_size:
+    value: 0.15
+    status: to_verify
+    note: Typical width of a base plate; not from a maker or a norm.
+  plate_t:
+    value: 0.006
+    status: to_verify
+    note: Typical thickness of a base plate; not from a maker or a norm.
+  socket_h:
+    value: 0.05
+    status: illustrative
+    note: Height of the socket on a base plate as drawn; drawing size.
+  socket_ratio:
+    value: 2.0
+    status: illustrative
+    note: Diameter of the socket as a multiple of the rod diameter; drawing size.
+  tip_h:
+    value: 0.05
+    status: illustrative
+    note: Height of the pointed tip as drawn; drawing size.
+  label_gap:
+    value: 0.05
+    status: illustrative
+    note: Gap between the base and the symbol code in the plan; drawing size.
+  text_height:
+    value: 0.0025
+    status: illustrative
+    note: Height of the symbol code in the plan; drawing size.
+rules:
+  derived:
+    is_ballast: base = "ballast"
+    bw: if base_size > 0 then base_size else if is_ballast then ballast_size else plate_size
+    bh: if is_ballast then ballast_h else plate_t
+    rr: rod_diameter / 2
+    sock_r: rr * socket_ratio
+    z_base: bh
+    z_rod0: if is_ballast then bh else bh + socket_h
+    z_top: z_base + rod_height
+    z_tip0: z_top - tip_h
+  checks:
+    rod_in_base:
+      expr: rod_diameter < bw
+      severity: error
+      message: The rod is wider than the base.
+    tip_ok:
+      expr: tip_h < rod_height - (z_rod0 - z_base)
+      severity: error
+      message: The tip is longer than the rod.
+    socket_in_plate:
+      expr: is_ballast or 2 * sock_r < bw
+      severity: error
+      message: The socket is wider than the base plate.
+  rulesets: {}
+recipe:
+  base_body:
+    op: box
+    args:
+      min: '[-bw / 2, -bw / 2, 0]'
+      max: '[bw / 2, bw / 2, bh]'
+  socket:
+    op: cylinder
+    when: not(is_ballast)
+    args:
+      start: '[0, 0, bh]'
+      end: '[0, 0, z_rod0]'
+      radius: sock_r
+  rod:
+    op: cylinder
+    args:
+      start: '[0, 0, z_rod0]'
+      end: '[0, 0, z_tip0]'
+      radius: rr
+  tip_profile:
+    op: polygon
+    plane: xz
+    args:
+      points: '[[0, z_tip0], [rr, z_tip0], [0, z_top]]'
+  tip:
+    op: revolve
+    args:
+      profile: tip_profile
+      center: '[0, 0, 0]'
+      axis: '[0, 0, 1]'
+      angle: '360'
+      segments: '32'
+  plan_base:
+    op: rectangle
+    plane: xy
+    args:
+      min: '[-bw / 2, -bw / 2]'
+      max: '[bw / 2, bw / 2]'
+  plan_rod:
+    op: circle
+    plane: xy
+    args:
+      center: '[0, 0]'
+      radius: rr
+  plan_socket:
+    op: circle
+    plane: xy
+    when: not(is_ballast)
+    args:
+      center: '[0, 0]'
+      radius: sock_r
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args:
+      at: '[0, bw / 2 + label_gap]'
+      value: symbol_code
+      height: text_height
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: base_body
+      material: base_material
+      part: Base
+    - geometry: socket
+      material: rod_material
+      part: Socket
+    - geometry: rod
+      material: rod_material
+      part: Rod
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: base_body
+      material: base_material
+      part: Base
+    - geometry: socket
+      material: rod_material
+      part: Socket
+    - geometry: rod
+      material: rod_material
+      part: Rod
+    - geometry: tip
+      material: rod_material
+      part: Tip
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: base_body
+      material: base_material
+      part: Base
+    - geometry: socket
+      material: rod_material
+      part: Socket
+    - geometry: rod
+      material: rod_material
+      part: Rod
+    - geometry: tip
+      material: rod_material
+      part: Tip
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_base
+      class: projected
+    - geometry: plan_rod
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_base
+      class: projected
+    - geometry: plan_rod
+      class: projected
+    - geometry: plan_socket
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_base
+      class: projected
+    - geometry: plan_rod
+      class: projected
+    - geometry: plan_socket
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    derive:
+      from: model.{lod}
+      method: project
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+host:
+  is_host: false
+  hosts:
+  - IfcRoof
+  - IfcSlab
+  inputs: {}
+  mounting:
+    roof: 'on_face: the base on the roof surface (z = 0 of the host), upright'
+  insertion:
+    point: '[0, 0, 0]'
+    description: Middle of the base in plan, on the roof surface.
+  clearance: none
+ports:
+- name: down_conductor
+  system_type: NOTDEFINED
+  flow_direction: SOURCEANDSINK
+  port_type: CABLE
+  nominal_size: down_size
+  position: '[0, 0, 0]'
+  direction: '[0, 0, -1]'
+handles:
+- parameter: rod_height
+  view:
+  - elevation
+  - model
+  at: '[0, 0, z_top]'
+  axis: z
+materials:
+- aluminium
+- reinforced_concrete
+ifc:
+  class: IfcBuildingElementProxy
+  predefinedType: USERDEFINED
+  objectType: '"LIGHTNING_AIR_TERMINAL"'
+  parameter_pset: OPO_Parameters
