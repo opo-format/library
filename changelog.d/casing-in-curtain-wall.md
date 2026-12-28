@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **door-single-swing 0.12.2, door-double-swing 0.7.1, window-casement 0.12.2, window-fixed 0.4.3, window-hung 0.3.3, window-sliding 0.2.6, window-top-bottom-hung 0.2.6, a door or window in a curtain wall:** when the host says it is a curtain wall (`host.kind` is `curtain_wall`, as the stick curtain wall now does), the doors leave out their casing and the windows leave out their surround, which had lain over the jamb posts. A window with a surround set gets a warning that it is left out. In every other host, and when the host gives no kind, nothing changes.
