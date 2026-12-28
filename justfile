@@ -102,6 +102,10 @@ spiral-waist:
 slab-cut:
     OPO={{opo}} python3 ci/check_slab_cut.py build stair-straight stair-l-shaped stair-u-shaped stair-walkline stair-curved stair-spiral ramp
 
+# The plan of the floor above draws a stair or ramp as long as its own plan does, at other storey heights.
+plan-above:
+    OPO={{opo}} python3 ci/check_plan_above.py build
+
 # Every object that places a railing-guard stands the rail at the height set (not twice).
 rail-height:
     OPO={{opo}} python3 ci/check_rail_height.py build
