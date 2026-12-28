@@ -1,6 +1,6 @@
 id: window-bay
 name: Bay window
-version: "0.4.0"
+version: "0.4.1"
 status: draft
 priority: P2
 catalogue_id: O-13
@@ -748,21 +748,56 @@ representations:
     - geometry: plan_swings
       class: annotation
       role: opening
-  elevation:
+  elevation.low:
     context: elevation
-    lod: all
+    lod: low
+    scale:
+      min_scale: 200
     source: authored
     ifc:
       context: Profile
       targetView: ELEVATION_VIEW
     items:
-    - geometry: elev_outline
-      class: projected
-    - geometry: elev_posts
-      class: projected
-    - geometry: elev_opening
-      class: annotation
-      role: opening
+      - geometry: elev_outline
+        class: projected
+      - geometry: elev_posts
+        class: projected
+      - geometry: elev_opening
+        class: annotation
+        role: opening
+  elevation.medium:
+    context: elevation
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: derived
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    derive:
+      from: model.medium
+      method: project
+    overlay:
+      - geometry: elev_opening
+        class: annotation
+        role: opening
+  elevation.high:
+    context: elevation
+    lod: high
+    scale:
+      max_scale: 50
+    source: derived
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    derive:
+      from: model.high
+      method: project
+    overlay:
+      - geometry: elev_opening
+        class: annotation
+        role: opening
 host:
   hosts:
   - IfcWall
