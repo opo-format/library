@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **stair-walkline 0.2.8, the waist is its own part:** the slab under the flights and under the winders (structures `waist` and `slab_boards`) is now the part `Waist`; it was part of `Flights`, so a client could not give it a layer, colour or hatch of its own. The shapes, volumes and plans do not change. The part name `Flights` no longer exists on this object; the IFC file differs only in two names (the shape aspect and the material constituent, `Flights` becomes `Waist`). Corner steps, treads, risers and landings keep their names.
