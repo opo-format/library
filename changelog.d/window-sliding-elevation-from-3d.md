@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **window-sliding 0.2.6, elevations only:** the elevation is now split by level of detail. At low detail it draws what it drew before plus the outline of the opening. At medium and high detail it is projected from the 3D (as in the single door and the casement), so it draws the frame, sashes, glass edges, bars and sill boards; the opening symbols stay on top. The 3D, the plan and every quantity are unchanged.
