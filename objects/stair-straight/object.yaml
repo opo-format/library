@@ -1,6 +1,6 @@
 id: "stair-straight"
 name: "Straight stair"
-version: "0.1.4"
+version: "0.1.5"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-01"
@@ -558,7 +558,12 @@ rules:
     z_line:
       expr: "total_rise - floor_thickness - headroom"
       note: "Height of the line below which the steps are under the floor above: a tread whose top is above it needs the opening (proposal 0068)."
-    so_j1: "max(1, floor(z_line / riser) + 1)"
+    so_m:
+      expr: "max(1, min(treads, floor(z_line / riser)))"
+      note: "The last step edge (nosing) at or below the headroom line: the line of step edges crosses the headroom line between this edge and the next."
+    so_x0:
+      expr: "if z_line <= riser then 0 else tread_x[so_m] + (z_line / riser - so_m) * tread_d[so_m]"
+      note: "Where the opening starts: the point where the line of step edges is exactly the headroom below the underside of the floor above (proposal 0068). From there on the clearance is at least the headroom."
     so_left:
       expr: "if railing_left then max(hw, hw - rail_off + (if railing_left_fixing = \"wall\" then 0.1 else 0.05)) else hw"
       note: "Half the opening's width on the left: the steps, or the handrail and its posts (and, on a wall fixing, the stand-off) where they stand beyond them. The railing-guard's post and rail are 0.05 m wide by default."
@@ -798,8 +803,8 @@ recipe:
     op: "union"
     plane: "xy"
     args:
-      items: "[if so_j1 <= treads then rectangle([tread_x[so_j1], -so_right], [run, so_left]) else null]"
-    note: "The plan area the stair needs in the floor above (proposal 0068): from the first tread whose top is above the headroom line to the arrival edge, as wide as the steps, the handrails and their posts. Square corners; a clearance is added by the application. Empty for a stair too low to reach the line."
+      items: "[if so_x0 < top_end then rectangle([so_x0, -so_right], [top_end, so_left]) else null]"
+    note: "The plan area the stair needs in the floor above (proposal 0068): from where the line of step edges is the headroom below the underside of the floor to the arrival edge (the far edge of a flush last tread), as wide as the steps, the handrails and their posts. Square corners; a clearance is added by the application. Empty for a stair too low to reach the line."
   rail_solid_plan:
     op: "union"
     plane: "xy"
