@@ -1,0 +1,327 @@
+id: alarm-call-point-and-sounder
+name: Alarm call point, sounder, thermostat and control panel
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-25
+description: 'Surface-mounted wall devices in five kinds, all with the back on the host wall face and the middle at a mounting height: a manual call point (square plate with a frangible element), an alarm sounder (round base with a sound dome), a sounder with a flash beacon (round base with a beacon lens), a room thermostat (small plate with a display) and a control panel (cabinet with a display and a keypad). The accessibility option checks the mounting height of the call point, thermostat and panel against the controls range of the active accessibility rule set; sounders are high up and are not checked. A mounting height of 0 means the typical height for the kind. All sizes and heights are illustrative typical values, not maker or norm values; none is cited, so every size and height is to_verify. Wiring, flush back boxes, labels, colours and the siting rules for call points and sounders are not drawn or checked.'
+tags: [fire alarm, call point, sounder, beacon, thermostat, control panel, wall device]
+template: IfcAlarm
+sheet:
+  scope: 'Manual call point, alarm sounder, sounder with beacon, room thermostat and control panel, on a wall face at a mounting height.'
+  not_in_scope: ['siting, spacing and coverage of call points and sounders (project rules)', 'flush back box and the pocket in the wall (the objects are surface mounted)', 'cable runs, loops and wiring diagrams', 'colours, labels, pictograms and the break-glass action', 'maker catalogue sizes and mounting heights (to_verify: none cited)']
+  ifc: 'IfcAlarm · MANUALPULLBOX (call point), SIREN (sounder), LIGHT (beacon); thermostat and control panel are USERDEFINED with `ObjectType` THERMOSTAT and CONTROLPANEL (an object has one IFC class; IFC 4 has no thermostat type of its own)'
+  based_on: — · IFC.
+  inputs: 'Host wall and a mounting height (the middle of the device).'
+  parameters: '`kind` call_point | sounder | beacon | thermostat | control_panel · `width`, `height`, `depth` (0 = typical for the kind) · `mount_height` (0 = typical for the kind) · `symbol_code` (0 = by kind).'
+  rules: 'Device above the floor (error) · below the storey height (warning) · face parts fit the plate (error) · controls within the reach range of the active accessibility rule set (warning; call point, thermostat and panel).'
+  sizes: Typical sizes and heights by kind, to_verify against maker data and the project rules.
+  lod: 'Plan: outline plus code (low), plus clearance zone (medium), plus face parts (high) · model: envelope (low), plate or base and face parts (medium and high).'
+parameters:
+  kind:
+    type: choice
+    default: call_point
+    label: Kind
+    group: Type
+    options: [call_point, sounder, beacon, thermostat, control_panel]
+    option_labels: {call_point: Manual call point, sounder: Alarm sounder, beacon: Sounder with flash beacon, thermostat: Room thermostat, control_panel: Control panel}
+    description: 'Sets the shape, the typical size, the typical mounting height and the IFC type. Call point, thermostat and panel are square or rectangular plates; sounder and beacon are round.'
+  width:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Width (diameter for a sounder)
+    group: Size
+    limits: {min: 0, max: 1}
+    description: '0 = typical size for the kind (see the values below). Replace with the maker''s size.'
+  height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Height
+    group: Size
+    limits: {min: 0, max: 1.5}
+    description: '0 = typical size for the kind. Ignored by the round kinds (sounder, beacon).'
+    visible: kind != "sounder" and kind != "beacon"
+  depth:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Depth
+    group: Size
+    limits: {min: 0, max: 0.5}
+    description: '0 = typical size for the kind. How far the plate or base stands out of the wall, without the face parts.'
+  mount_height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical height of the kind (values below, to be verified against the project rules and the accessibility rule set).'}
+    label: Middle of the device above the floor
+    group: Placement
+    limits: {min: 0, max: 3}
+    description: '0 = typical height for the kind. Measured to the middle of the plate or base.'
+  clearance_front:
+    type: length
+    default: {value: 0, status: illustrative, note: 'Project value; none by default.'}
+    label: Clearance in front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only; for example the free space for a user in front of a control panel.
+  clearance_side:
+    type: length
+    default: {value: 0, status: illustrative, note: 'Project value; none by default.'}
+    label: Clearance at the sides
+    group: Clearance
+    limits: {min: 0, max: 1}
+    description: Plan annotation only.
+  cable_size:
+    type: length
+    default: {value: 0.02, status: to_verify, note: 'Illustrative value, not from a norm or a maker; check against the maker''s data.'}
+    label: Cable connection size
+    group: Connection
+    limits: {min: 0.005, max: 0.2}
+  symbol_code:
+    type: text
+    default: ''
+    label: Plan symbol code
+    group: Drawing
+    description: 'Empty = a code by kind (see the values below: MCP, SND, BCN, TH, FAP).'
+  casing_material: {type: material, default: plastic, label: 'Plate, base and cabinet', group: Materials, options: materials}
+  lens_material: {type: material, default: glass, label: Beacon lens, group: Materials, options: materials}
+values:
+  cp_width: {value: 0.09, status: to_verify, note: 'Typical width of a call point, not from a maker or a norm; no maker table entered.'}
+  cp_height: {value: 0.09, status: to_verify, note: 'Typical height of a call point, not from a maker or a norm; no maker table entered.'}
+  cp_depth: {value: 0.05, status: to_verify, note: 'Typical depth of a surface-mounted call point, not from a maker or a norm; no maker table entered.'}
+  cp_mount: {value: 1.4, status: to_verify, note: 'Typical mounting height of a call point, middle of the plate; depends on the project rules, the accessibility rule set and the maker. Not from a norm entered here.'}
+  sd_width: {value: 0.1, status: to_verify, note: 'Typical diameter of a sounder base, not from a maker or a norm; no maker table entered.'}
+  sd_depth: {value: 0.04, status: to_verify, note: 'Typical depth of a sounder base, not from a maker or a norm; no maker table entered.'}
+  sd_mount: {value: 2.3, status: to_verify, note: 'Typical mounting height of a wall sounder, middle of the base; depends on the project rules and the maker.'}
+  th_width: {value: 0.085, status: to_verify, note: 'Typical width of a room thermostat, not from a maker or a norm; no maker table entered.'}
+  th_height: {value: 0.085, status: to_verify, note: 'Typical height of a room thermostat, not from a maker or a norm; no maker table entered.'}
+  th_depth: {value: 0.03, status: to_verify, note: 'Typical depth of a room thermostat, not from a maker or a norm; no maker table entered.'}
+  th_mount: {value: 1.5, status: to_verify, note: 'Typical mounting height of a room thermostat, middle of the plate; depends on the project rules and the accessibility rule set.'}
+  cb_width: {value: 0.4, status: to_verify, note: 'Typical width of a small control panel cabinet, not from a maker or a norm; no maker table entered.'}
+  cb_height: {value: 0.5, status: to_verify, note: 'Typical height of a small control panel cabinet, not from a maker or a norm; no maker table entered.'}
+  cb_depth: {value: 0.12, status: to_verify, note: 'Typical depth of a surface-mounted control panel cabinet, not from a maker or a norm; no maker table entered.'}
+  cb_mount: {value: 1.4, status: to_verify, note: 'Typical mounting height of a control panel, middle of the cabinet; depends on the project rules and the accessibility rule set.'}
+  element_size: {value: 0.06, status: illustrative, note: Side of the square frangible element on a call point as drawn; drawing size.}
+  element_thickness: {value: 0.004, status: illustrative, note: How far the frangible element or the display stands out of the plate as drawn; drawing size.}
+  th_display_width: {value: 0.045, status: illustrative, note: Width of the thermostat display as drawn; drawing size.}
+  th_display_height: {value: 0.03, status: illustrative, note: Height of the thermostat display as drawn; drawing size.}
+  th_display_rise: {value: 0.015, status: illustrative, note: How far the middle of the thermostat display is above the middle of the plate as drawn; drawing size.}
+  cb_display_width: {value: 0.16, status: illustrative, note: Width of the control panel display as drawn; drawing size.}
+  cb_display_height: {value: 0.09, status: illustrative, note: Height of the control panel display as drawn; drawing size.}
+  cb_display_rise: {value: 0.15, status: illustrative, note: How far the middle of the control panel display is above the middle of the cabinet as drawn; drawing size.}
+  cb_keys_width: {value: 0.2, status: illustrative, note: Width of the control panel keypad as drawn; drawing size.}
+  cb_keys_height: {value: 0.1, status: illustrative, note: Height of the control panel keypad as drawn; drawing size.}
+  cb_keys_drop: {value: 0.1, status: illustrative, note: How far the middle of the control panel keypad is below the middle of the cabinet as drawn; drawing size.}
+  dome_share: {value: 0.7, status: illustrative, note: 'Radius of the sound dome or beacon lens as a share of the radius of the round base, as drawn; drawing size.'}
+  dome_depth: {value: 0.03, status: illustrative, note: How far the sound dome of a sounder stands out of its base as drawn; drawing size.}
+  lens_depth: {value: 0.045, status: illustrative, note: How far the beacon lens stands out of its base as drawn; drawing size.}
+  plate_margin: {value: 0.01, status: illustrative, note: Smallest distance from a face part to the edge of the plate as drawn; drawing size.}
+  code_call_point: {value: MCP, status: illustrative, note: Plan symbol code of a call point; drawing choice.}
+  code_sounder: {value: SND, status: illustrative, note: Plan symbol code of a sounder; drawing choice.}
+  code_beacon: {value: BCN, status: illustrative, note: Plan symbol code of a sounder with beacon; drawing choice.}
+  code_thermostat: {value: TH, status: illustrative, note: Plan symbol code of a thermostat; drawing choice.}
+  code_panel: {value: FAP, status: illustrative, note: Plan symbol code of a control panel; drawing choice.}
+  label_gap: {value: 0.03, status: illustrative, note: Gap between the front of the device and the symbol code in the plan; drawing size.}
+  text_height: {value: 0.0015, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_round: kind = "sounder" or kind = "beacon"
+    is_plate: not(is_round)
+    is_cp: kind = "call_point"
+    is_th: kind = "thermostat"
+    is_cb: kind = "control_panel"
+    is_beacon: kind = "beacon"
+    is_control: kind != "sounder" and kind != "beacon"
+    w: if width > 0 then width else if is_cp then cp_width else if is_th then th_width else if is_cb then cb_width else sd_width
+    h: if is_round then w else if height > 0 then height else if is_cp then cp_height else if is_th then th_height else cb_height
+    d: if depth > 0 then depth else if is_cp then cp_depth else if is_th then th_depth else if is_cb then cb_depth else sd_depth
+    mh: if mount_height > 0 then mount_height else if is_cp then cp_mount else if is_th then th_mount else if is_cb then cb_mount else sd_mount
+    fy:
+      expr: host.face_front
+      note: Front face of the host wall; the back of the device sits on it.
+    y0: fy
+    y1: fy + d
+    r: w / 2
+    zb: mh - h / 2
+    zt: mh + h / 2
+    face_w: if is_cp then element_size else if is_th then th_display_width else cb_display_width
+    face_h: if is_cp then element_size else if is_th then th_display_height else cb_display_height
+    face_z: if is_cp then mh else if is_th then mh + th_display_rise else mh + cb_display_rise
+    keys_z: mh - cb_keys_drop
+    r_dome: dome_share * r
+    y_top: if is_round then y1 + (if is_beacon then lens_depth else dome_depth) else y1 + element_thickness
+    code: if symbol_code != "" then symbol_code else if is_cp then code_call_point else if kind = "sounder" then code_sounder else if is_beacon then code_beacon else if is_th then code_thermostat else code_panel
+  checks:
+    above_floor:
+      expr: zb > 0
+      severity: error
+      message: The device reaches the floor; raise the mounting height.
+    fits_storey:
+      expr: zt < level.height
+      severity: warning
+      message: The device is above the storey height.
+    face_fits:
+      expr: if is_round then r_dome < r else (face_w + 2 * plate_margin <= w and face_h + 2 * plate_margin <= h and (not(is_cb) or (cb_keys_width + 2 * plate_margin <= w and keys_z - cb_keys_height / 2 >= zb + plate_margin and face_z - face_h / 2 >= keys_z + cb_keys_height / 2 and face_z + face_h / 2 <= zt - plate_margin)))
+      severity: error
+      message: The display, element or keypad does not fit on the plate, or the display and keypad overlap; widen or heighten the device.
+    reach_range:
+      expr: not(is_control) or rules.accessibility = null or rules.accessibility.controls_min = null or (mh >= rules.accessibility.controls_min and mh <= rules.accessibility.controls_max)
+      severity: warning
+      message: The device is outside the reach range of the active accessibility rule set.
+  rulesets:
+    accessibility:
+      default: null
+      note: 'No accessibility requirement by default. Layers activate one, e.g. layers/ruleset-iso-21542.ifcx (controls 800-1100 mm, to_verify) or layers/ruleset-us-ada.ifcx. The middle of the device is the measured height (to_verify). Sounders and beacons are not controls and are not checked.'
+recipe:
+  plate:
+    op: box
+    when: is_plate
+    args: {min: '[-w / 2, y0, zb]', max: '[w / 2, y1, zt]'}
+  base:
+    op: cylinder
+    when: is_round
+    args: {start: '[0, y0, mh]', end: '[0, y1, mh]', radius: r}
+  dome:
+    op: cylinder
+    when: kind = "sounder"
+    args: {start: '[0, y1, mh]', end: '[0, y1 + dome_depth, mh]', radius: r_dome}
+  lens:
+    op: cylinder
+    when: is_beacon
+    args: {start: '[0, y1, mh]', end: '[0, y1 + lens_depth, mh]', radius: r_dome}
+  face_part:
+    op: box
+    when: is_plate
+    args: {min: '[-face_w / 2, y1, face_z - face_h / 2]', max: '[face_w / 2, y1 + element_thickness, face_z + face_h / 2]'}
+  keypad:
+    op: box
+    when: is_cb
+    args: {min: '[-cb_keys_width / 2, y1, keys_z - cb_keys_height / 2]', max: '[cb_keys_width / 2, y1 + element_thickness, keys_z + cb_keys_height / 2]'}
+  envelope_low:
+    op: box
+    args: {min: '[-w / 2, y0, zb]', max: '[w / 2, y_top, zt]'}
+  plan_body:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, y0]', max: '[w / 2, y1]'}
+  plan_top:
+    op: rectangle
+    plane: xy
+    args: {min: '[-(if is_round then r_dome else face_w / 2), y1]', max: '[(if is_round then r_dome else face_w / 2), y_top]'}
+  plan_keys:
+    op: rectangle
+    plane: xy
+    when: is_cb
+    args: {min: '[-cb_keys_width / 2, y1]', max: '[cb_keys_width / 2, y_top]'}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    when: clearance_front > 0 or clearance_side > 0
+    args: {min: '[-w / 2 - clearance_side, y_top]', max: '[w / 2 + clearance_side, y_top + clearance_front]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: code != ""
+    args: {at: '[0, y_top + label_gap]', value: code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: envelope_low, material: casing_material, part: Body}
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: plate, material: casing_material, part: Plate}
+    - {geometry: base, material: casing_material, part: Base}
+    - {geometry: dome, material: casing_material, part: Sound dome}
+    - {geometry: lens, material: lens_material, part: Beacon lens}
+    - {geometry: face_part, material: casing_material, part: Face}
+    - {geometry: keypad, material: casing_material, part: Keypad}
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: plate, material: casing_material, part: Plate}
+    - {geometry: base, material: casing_material, part: Base}
+    - {geometry: dome, material: casing_material, part: Sound dome}
+    - {geometry: lens, material: lens_material, part: Beacon lens}
+    - {geometry: face_part, material: casing_material, part: Face}
+    - {geometry: keypad, material: casing_material, part: Keypad}
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_top, class: projected}
+    - {geometry: plan_keys, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  hosts: [IfcWall]
+  inputs:
+    face_front:
+      type: length
+      from: face_front
+      default: 0.0575
+  mounting: {wall: 'on_face: back of the device on the host wall face, middle at mount_height (0 = typical for the kind)'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the device on the wall face, at floor level; y points away from the wall.'}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: signal, system_type: FIREPROTECTION, flow_direction: SINK, port_type: CABLE, nominal_size: cable_size, position: '[0, y0, mh]', direction: '[0, -1, 0]', when: not(is_th)}
+- {name: control, system_type: CONTROL, flow_direction: SOURCE, port_type: CABLE, nominal_size: cable_size, position: '[0, y0, mh]', direction: '[0, -1, 0]', when: is_th}
+- {name: mains, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: cable_size, position: '[w / 4, y0, zb]', direction: '[0, -1, 0]', when: is_cb}
+handles:
+- parameter: mount_height
+  view: [elevation, model]
+  at: '[0, y0, mh]'
+  axis: z
+materials: [plastic, glass]
+ifc:
+  class: IfcAlarm
+  predefinedType: 'if kind = "call_point" then "MANUALPULLBOX" else if kind = "sounder" then "SIREN" else if kind = "beacon" then "LIGHT" else "USERDEFINED"'
+  objectType: 'if kind = "thermostat" then "THERMOSTAT" else if kind = "control_panel" then "CONTROLPANEL" else null'
+  parameter_pset: OPO_Parameters

@@ -33,6 +33,7 @@ parameters:
     limits:
       min: 0.4
       max: 8
+    description: "Distance between the inner faces of the two gate posts, in metres, measured along the gate. The leaves fill this opening."
   height:
     type: "length"
     default: {value: 1.8, status: "to_verify", note: "Top of the posts and leaves above the ground. Illustrative; match the fence, to_verify."}
@@ -41,6 +42,7 @@ parameters:
     limits:
       min: 0.4
       max: 4
+    description: "Height of the top of the posts and the leaves above the ground level of the object, in metres."
   leaves:
     type: "choice"
     default: "single"
@@ -52,6 +54,7 @@ parameters:
     option_labels:
       single: "Single leaf"
       double: "Double leaf"
+    description: "Whether the opening is closed by one leaf, hinged on one post, or by two leaves meeting in the middle."
   hinge_side:
     type: "choice"
     default: "left"
@@ -64,6 +67,7 @@ parameters:
     option_labels:
       left: "Left (start of the gate)"
       right: "Right (end of the gate)"
+    description: "For a single leaf, the post it is hinged on, looking along the gate from its start: the left post at the start, or the right post at the end. The swing arc in plan starts from that hinge."
   swing_side:
     type: "choice"
     default: "plus_y"
@@ -75,6 +79,7 @@ parameters:
     option_labels:
       plus_y: "+y side"
       minus_y: "-y side"
+    description: "Which side of the gate line the swing arcs are drawn on in plan: the +y side or the -y side. The leaves themselves are drawn closed."
   swing_angle:
     type: "angle"
     default: {value: 90, status: "to_verify", note: "Angle of the swing arc drawn in plan. Illustrative, to_verify."}
@@ -83,6 +88,7 @@ parameters:
     limits:
       min: 10
       max: 180
+    description: "Angle, in degrees, of the swing arc drawn in plan, from the closed leaf to the open position. It does not change the 3D leaves."
   post_size:
     type: "length"
     default: {value: 0.1, status: "to_verify", note: "Side of the square gate post; the same as the fence post. Illustrative, to_verify."}
@@ -91,6 +97,7 @@ parameters:
     limits:
       min: 0.03
       max: 0.4
+    description: "Side of each square gate post, in metres. The two posts stand outside the clear width, one at each end."
   post_depth:
     type: "length"
     default: {value: 0.6, status: "to_verify", note: "How far the post goes below the origin level. Illustrative, to_verify."}
@@ -99,6 +106,7 @@ parameters:
     limits:
       min: 0
       max: 2
+    description: "How far the foot of each post goes below the ground level of the object, in metres."
   leaf_thickness:
     type: "length"
     default: {value: 0.04, status: "to_verify", note: "Thickness of the stiles and rails across the gate. Illustrative, to_verify."}
@@ -107,6 +115,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.2
+    description: "Thickness of the leaf frame (stiles and rails) across the gate, in metres. It should not be more than the post size."
   stile_width:
     type: "length"
     default: {value: 0.05, status: "to_verify", note: "Width of the two upright frame members. Illustrative, to_verify."}
@@ -115,6 +124,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.3
+    description: "Width of each of the two upright frame members at the sides of a leaf, in metres."
   rail_height:
     type: "length"
     default: {value: 0.1, status: "to_verify", note: "Height of the top and the bottom rail of the leaf. Illustrative, to_verify."}
@@ -123,6 +133,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.3
+    description: "Height of the top rail and of the bottom rail of a leaf, in metres, measured up the leaf."
   ground_gap:
     type: "length"
     default: {value: 0.1, status: "to_verify", note: "Clear height between the ground and the underside of the leaf. Illustrative, to_verify."}
@@ -131,6 +142,7 @@ parameters:
     limits:
       min: 0
       max: 0.5
+    description: "Clear height between the ground level of the object and the underside of the leaf, in metres."
   leaf_gap:
     type: "length"
     default: {value: 0.0, status: "to_verify", note: "Gap between a leaf and the post it hangs on or shuts against; 0 so that the parts touch. A real gate has a small clearance: enter it here. Illustrative, to_verify."}
@@ -139,6 +151,7 @@ parameters:
     limits:
       min: 0
       max: 0.05
+    description: "Clear gap, in metres, between a leaf and the post it hangs on or shuts against. 0 means the parts touch."
   centre_gap:
     type: "length"
     default: {value: 0.0, status: "to_verify", note: "Gap where the two leaves of a double gate meet; 0 so that the parts touch. Illustrative, to_verify."}
@@ -148,6 +161,7 @@ parameters:
     limits:
       min: 0
       max: 0.1
+    description: "Clear gap, in metres, between the two leaves of a double gate where they meet. 0 means the leaves touch."
   infill:
     type: "choice"
     default: "bars"
@@ -161,6 +175,7 @@ parameters:
       bars: "Vertical bars"
       panel: "One panel"
       none: "Open (frame only)"
+    description: "What fills each leaf between the frame members: vertical bars, one solid panel, or nothing (frame only)."
   bar_width:
     type: "length"
     default: {value: 0.02, status: "to_verify", note: "Width of a bar. Illustrative, to_verify."}
@@ -170,6 +185,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.2
+    description: "Width of each vertical bar along the gate, in metres."
   bar_gap:
     type: "length"
     default: {value: 0.1, status: "to_verify", note: "Clear gap between bars. Illustrative, to_verify."}
@@ -179,6 +195,7 @@ parameters:
     limits:
       min: 0.005
       max: 0.3
+    description: "Clear gap between neighbouring bars, in metres. The bars are centred in each leaf, so the space between the end bars and the stiles may differ."
   infill_thickness:
     type: "length"
     default: {value: 0.02, status: "to_verify", note: "Thickness of a bar or the panel across the gate; at most the frame thickness. Illustrative, to_verify."}
@@ -188,18 +205,21 @@ parameters:
     limits:
       min: 0.003
       max: 0.1
+    description: "Thickness of each bar or of the panel across the gate, in metres. It should not be more than the leaf frame thickness."
   material:
     type: "material"
     default: "steel"
     label: "Posts and frame"
     group: "Materials"
     options: "materials"
+    description: "Material of the posts and the leaf frames (stiles and rails)."
   infill_material:
     type: "material"
     default: "steel"
     label: "Infill"
     group: "Materials"
     options: "materials"
+    description: "Material of the bars or the panel."
 values:
   min_leaf_width: {value: 0.2, status: illustrative, note: "Least leaf width for the drawing check only; no norm value."}
 rules:

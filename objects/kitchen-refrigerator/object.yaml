@@ -1,0 +1,343 @@
+id: kitchen-refrigerator
+name: "Commercial refrigerator"
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: F-35
+description: "Commercial refrigerator: an upright (tall) or under-counter stainless steel cabinet on feet with one door hinged left or right, or two doors hinged at the outer edges, each door solid or glass in a frame, with a vertical handle on the free edge. It stands free or with its back on a wall face. The plan shows the outline, the doors, the swing arcs and the clearance in front for the doors. An electrical port sits at the back. All sizes are illustrative design values, not maker or norm values; none is cited, so every size is to_verify. Freezers, blast chillers and cold rooms come later."
+tags:
+- kitchen
+- commercial
+- refrigerator
+- appliance
+template: IfcElectricAppliance
+sheet:
+  scope: "Commercial refrigerator: upright and under-counter, one or two doors, solid or glass, hinge side, feet, handles, door swing and clearance in the plan, power port."
+  not_in_scope:
+  - "freezers, blast chillers, display cabinets and cold rooms (later)"
+  - "refrigerant circuit and condensate drain (pipe objects)"
+  - "maker catalogue sizes and the energy label data (to_verify: none cited)"
+  - "the existing domestic appliance object stays unchanged"
+  ifc: "IfcElectricAppliance · REFRIGERATOR"
+  based_on: "— · IFC 4.3 IfcElectricApplianceTypeEnum · generic geometry (illustrative)."
+  inputs: "Insertion point at the middle of the back edge at floor level; rotation. The front faces +y. Against a wall, on the wall axis with the back on the wall face."
+  parameters: "`kind` upright | undercounter · `doors` 1 | 2 · `hinge` · `door_style` solid | glass · `width`, `depth`, `height` (0 = default of the kind) · `foot_height` · `placement` free | against_wall · `clearance_front` · materials."
+  rules: "Storey height (error) · feet fit the body (error) · glass frame fits the door (error)."
+  sizes: "Illustrative: upright 0.7 × 0.8 × 2.0 m, under-counter 0.7 × 0.7 × 0.85 m; to_verify."
+  lod: "Plan: outline (low), plus doors, swing arcs and clearance (medium, high) · model: envelope (low), body, feet and doors (medium), plus handles (high)."
+parameters:
+  kind:
+    type: choice
+    default: upright
+    label: "Kind"
+    group: Type
+    options:
+    - upright
+    - undercounter
+    option_labels: {upright: "Upright (tall) refrigerator", undercounter: "Under-counter refrigerator"}
+    description: "Sets the default size. Under-counter is worktop height."
+  doors:
+    type: integer
+    default: 1
+    label: "Doors"
+    group: Doors
+    limits: {min: 1, max: 2}
+    description: "One door, or two side by side hinged at the outer edges."
+  hinge:
+    type: choice
+    default: left
+    label: "Hinge side (one door)"
+    group: Doors
+    visible: "doors = 1"
+    options:
+    - left
+    - right
+    option_labels: {left: "Hinged left", right: "Hinged right"}
+    description: "Left means the hinges are at the minus x side. The handle is on the other side."
+  door_style:
+    type: choice
+    default: solid
+    label: "Door"
+    group: Doors
+    options:
+    - solid
+    - glass
+    option_labels: {solid: "Solid steel door", glass: "Glass door in a frame"}
+  width:
+    type: length
+    default: {value: 0, status: to_verify, note: "0 gives the default of the kind (0.7 m wide for both kinds), illustrative; check against maker data."}
+    label: "Width"
+    group: Size
+    limits: {min: 0, max: 2}
+    description: "0 gives the default of the kind."
+  depth:
+    type: length
+    default: {value: 0, status: to_verify, note: "0 gives the default of the kind (0.8 m upright, 0.7 m under-counter), illustrative; check against maker data."}
+    label: "Depth (without door and handle)"
+    group: Size
+    limits: {min: 0, max: 1.2}
+    description: "0 gives the default of the kind."
+  height:
+    type: length
+    default: {value: 0, status: to_verify, note: "0 gives the default of the kind (2.0 m upright, 0.85 m under-counter), illustrative; check against maker data."}
+    label: "Height"
+    group: Size
+    limits: {min: 0, max: 2.4}
+    description: "0 gives the default of the kind. Feet included."
+  foot_height:
+    type: length
+    default: {value: 0.1, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Foot height"
+    group: Size
+    limits: {min: 0, max: 0.3}
+    description: "Height of the feet, from the floor to the underside of the body."
+  placement:
+    type: choice
+    default: free
+    label: "Placement"
+    group: Placement
+    options:
+    - free
+    - against_wall
+    option_labels: {free: "Free-standing", against_wall: "Back on a wall face"}
+    description: "Against a wall, the back of the refrigerator sits on the face of the host wall."
+  clearance_front:
+    type: length
+    default: {value: 0, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Door clearance, front"
+    group: Clearance
+    limits: {min: 0, max: 2}
+    description: "Plan annotation: the zone in front for the door to open. 0 gives the door width."
+  symbol_code: {type: text, default: "RF", label: "Plan symbol code", group: Drawing}
+  cable_size:
+    type: length
+    default: {value: 0.02, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
+    label: "Cable connection size"
+    group: Connections
+    limits: {min: 0.005, max: 0.2}
+  body_material: {type: material, default: stainless_steel, label: "Body, doors and frames", group: Materials, options: materials}
+  glass_material: {type: material, default: glass, label: "Glass panes", group: Materials, options: materials}
+values:
+  up_w: {value: 0.7, status: to_verify, note: "Default width of the kind; illustrative."}
+  up_d: {value: 0.8, status: to_verify, note: "Default depth of the upright kind; illustrative."}
+  up_h: {value: 2.0, status: to_verify, note: "Default height of the upright kind; illustrative."}
+  uc_d: {value: 0.7, status: to_verify, note: "Default depth of the under-counter kind; illustrative."}
+  uc_h: {value: 0.85, status: to_verify, note: "Default height of the under-counter kind; illustrative."}
+  door_t: {value: 0.03, status: illustrative, note: "Thickness of a door in front of the body as drawn; drawing size."}
+  door_gap: {value: 0.005, status: illustrative, note: "Gap round a door as drawn; drawing size."}
+  frame_w: {value: 0.05, status: illustrative, note: "Width of a glass door frame as drawn; drawing size."}
+  handle_r: {value: 0.012, status: illustrative, note: "Radius of the handle bar as drawn; drawing size."}
+  handle_off: {value: 0.05, status: illustrative, note: "Distance of the handle bar in front of the door as drawn; drawing size."}
+  foot_size: {value: 0.05, status: illustrative, note: "Side of a square foot as drawn; drawing size."}
+  text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code in the plan; drawing size."}
+rules:
+  derived:
+    up: "kind = \"upright\""
+    w: "if width > 0 then width else up_w"
+    d: "if depth > 0 then depth else if up then up_d else uc_d"
+    h: "if height > 0 then height else if up then up_h else uc_h"
+    fy:
+      expr: "if placement = \"against_wall\" then host.face_front else 0"
+      note: "Back of the unit; on the wall face when placed against a wall."
+    fyf: "fy + d"
+    bz0: "foot_height"
+    dw:
+      expr: "(w - (doors + 1) * door_gap) / doors"
+      note: "Width of a door."
+    dz0: "bz0 + door_gap"
+    dz1: "h - door_gap"
+    door_list:
+      expr: "for i in 1..doors return {x0: -w / 2 + door_gap + (i - 1) * (dw + door_gap), x1: -w / 2 + door_gap + (i - 1) * (dw + door_gap) + dw, left: if doors = 1 then hinge = \"left\" else i = 1}"
+      note: "Door positions; with two doors the hinges are at the outer edges."
+    clear: "if clearance_front > 0 then clearance_front else dw"
+    is_glass: "door_style = \"glass\""
+    hz0: "if up then (dz0 + dz1) / 2 - 0.35 else dz1 - 0.3"
+    hz1: "if up then (dz0 + dz1) / 2 + 0.35 else dz1 - 0.06"
+    handle_x: "for k in door_list return if k.left then k.x1 - 0.04 else k.x0 + 0.04"
+  checks:
+    fits_storey:
+      expr: "h <= level.height"
+      severity: error
+      message: "The refrigerator is as tall as the storey or taller."
+    feet_below:
+      expr: "foot_height < h * 0.3"
+      severity: error
+      message: "The feet are too high for the body."
+    frame_fits:
+      expr: "not(is_glass) or 2 * frame_w < min(dw, h - bz0)"
+      severity: error
+      message: "The glass door frame is wider than the door allows."
+  rulesets: {}
+recipe:
+  body:
+    op: box
+    args: {min: "[-w / 2, fy, bz0]", max: "[w / 2, fyf, h]"}
+  feet:
+    op: for_each
+    when: "foot_height > 0"
+    args: {items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]", as: "c", do: "box([if c[1] < 0 then -w / 2 + 0.02 else w / 2 - 0.02 - foot_size, if c[2] < 0 then fy + 0.02 else fyf - 0.02 - foot_size, 0], [if c[1] < 0 then -w / 2 + 0.02 + foot_size else w / 2 - 0.02, if c[2] < 0 then fy + 0.02 + foot_size else fyf - 0.02, foot_height])"}
+  doors_solid:
+    op: for_each
+    when: "not(is_glass)"
+    args: {items: "door_list", as: "k", do: "box([k.x0, fyf, dz0], [k.x1, fyf + door_t, dz1])"}
+  frames:
+    op: for_each
+    when: "is_glass"
+    args: {items: "door_list", as: "k", do: "union([box([k.x0, fyf, dz0], [k.x0 + frame_w, fyf + door_t, dz1]), box([k.x1 - frame_w, fyf, dz0], [k.x1, fyf + door_t, dz1]), box([k.x0 + frame_w, fyf, dz0], [k.x1 - frame_w, fyf + door_t, dz0 + frame_w]), box([k.x0 + frame_w, fyf, dz1 - frame_w], [k.x1 - frame_w, fyf + door_t, dz1])])"}
+  panes:
+    op: for_each
+    when: "is_glass"
+    args: {items: "door_list", as: "k", do: "box([k.x0 + frame_w, fyf, dz0 + frame_w], [k.x1 - frame_w, fyf + door_t, dz1 - frame_w])"}
+  handles:
+    op: for_each
+    args: {items: "handle_x", as: "hx", do: "cylinder([hx, fyf + door_t + handle_off, hz0], [hx, fyf + door_t + handle_off, hz1], handle_r)"}
+  handle_stubs:
+    op: for_each
+    args: {items: "handle_x", as: "hx", do: "union([cylinder([hx, fyf + door_t, hz0 + 0.06], [hx, fyf + door_t + handle_off - handle_r, hz0 + 0.06], handle_r * 0.8), cylinder([hx, fyf + door_t, hz1 - 0.06], [hx, fyf + door_t + handle_off - handle_r, hz1 - 0.06], handle_r * 0.8)])"}
+  envelope:
+    op: box
+    args: {min: "[-w / 2, fy, 0]", max: "[w / 2, fyf + door_t + handle_off + handle_r, h]"}
+  plan_body:
+    op: rectangle
+    plane: xy
+    args: {min: "[-w / 2, fy]", max: "[w / 2, fyf]"}
+  plan_doors:
+    op: for_each
+    plane: xy
+    args: {items: "door_list", as: "k", do: "rectangle([k.x0, fyf], [k.x1, fyf + door_t])"}
+  plan_swing:
+    op: for_each
+    plane: xy
+    args: {items: "door_list", as: "k", do: "arc([if k.left then k.x0 else k.x1, fyf + door_t], dw, if k.left then 0 else 90, if k.left then 90 else 180)"}
+  plan_clearance:
+    op: rectangle
+    plane: xy
+    args: {min: "[-w / 2, fyf + door_t]", max: "[w / 2, fyf + door_t + clear]"}
+  plan_code:
+    op: text
+    plane: xy
+    when: "symbol_code != \"\""
+    args: {at: "[0, fyf - 0.1]", value: "symbol_code", height: "text_height"}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: body_material
+      part: "Envelope"
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: body
+      material: body_material
+      part: "Body"
+    - geometry: feet
+      material: body_material
+      part: "Feet"
+    - geometry: doors_solid
+      material: body_material
+      part: "Doors"
+    - geometry: frames
+      material: body_material
+      part: "Door frames"
+    - geometry: panes
+      material: glass_material
+      part: "Glass panes"
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: body
+      material: body_material
+      part: "Body"
+    - geometry: feet
+      material: body_material
+      part: "Feet"
+    - geometry: doors_solid
+      material: body_material
+      part: "Doors"
+    - geometry: frames
+      material: body_material
+      part: "Door frames"
+    - geometry: panes
+      material: glass_material
+      part: "Glass panes"
+    - geometry: handles
+      material: body_material
+      part: "Handles"
+    - geometry: handle_stubs
+      material: body_material
+      part: "Handle stubs"
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_doors, class: projected}
+    - {geometry: plan_swing, class: annotation, role: swing}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_doors, class: projected}
+    - {geometry: plan_swing, class: annotation, role: swing}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  hosts:
+  - IfcWall
+  inputs:
+    face_front: {type: length, from: face_front, default: 0.0575}
+  mounting: {free: 'free: stands on the floor', against_wall: 'on_face: back of the refrigerator on the wall face'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the back edge at floor level; against a wall, on the wall axis with the back on the wall face (y points away from the wall).'}
+  clearance: plan_clearance (annotation zone, used for clash checks; not exported as geometry)
+ports:
+- {name: power, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: cable_size, position: '[w / 2 - 0.1, fy, foot_height + 0.2]', direction: '[0, -1, 0]'}
+materials:
+- stainless_steel
+- glass
+ifc:
+  class: IfcElectricAppliance
+  predefinedType: REFRIGERATOR
+  parameter_pset: OPO_Parameters

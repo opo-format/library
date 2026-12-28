@@ -1,6 +1,6 @@
 id: "stair-u-shaped"
 name: "U-shaped stair"
-version: "0.1.1"
+version: "0.1.4"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-03"
@@ -116,6 +116,24 @@ parameters:
       min: 0.0
       max: 0.06
     description: "Tread overhang over the riser below (drawn in plan)."
+  headroom:
+    type: "length"
+    default: 2.0
+    label: "Headroom"
+    group: "Slab opening"
+    limits:
+      min: 1.8
+      max: 2.5
+    description: "Clear height above the steps that the opening in the floor above must give (proposal 0068). 2.0 m is a design value, to_verify against the headroom of the rule set in force (a rule set value replaces it)."
+  floor_thickness:
+    type: "length"
+    default: 0.2
+    label: "Floor thickness above"
+    group: "Slab opening"
+    limits:
+      min: 0.05
+      max: 0.6
+    description: "Thickness of the floor the stair arrives at, with its finish, used only to find where the opening in that floor starts (proposal 0068). 0.2 m is illustrative, to_verify."
   structure:
     type: "choice"
     default: "waist"
@@ -424,6 +442,23 @@ rules:
     cut_in_1: "j_cut < k"
     x_cut1: "if j_cut < 1 then 0 else min(run1, (j_cut - 0.5) * going)"
     u_cut2: "min(run2, max(0, (j_cut - k - 0.5) * going))"
+    z_line:
+      expr: "total_rise - floor_thickness - headroom"
+      note: "Height of the line of step edges at which the opening starts: the underside of the floor above minus the headroom (proposal 0068). Where the line of step edges is higher, the stair needs the opening."
+    so_x1:
+      expr: "max(0, (z_line / riser - 1) * going)"
+      note: "Where flight 1 enters the opening: the line of step edges is exactly the headroom below the underside of the floor above. From here the clearance is at least the headroom."
+    so_inland:
+      expr: "z_land + riser > z_line"
+      note: "The landing is in the opening when the first step edge of flight 2 is above the line."
+    so_x2s:
+      expr: "if so_inland then 0 else max(0, ((z_line - z_land) / riser - 1) * going)"
+      note: "Where flight 2 enters the opening, along the flight (the whole of it when the landing is in)."
+    so_x2e: "run2 + (if floor_makes_last_riser then 0 else going)"
+    so_in1: "z_line < z_land"
+    so_in2: "so_x2s < so_x2e"
+    so_well_a: "max(so_x1, run1 - so_x2e)"
+    so_well_b: "run1 - so_x2s"
     rail_y: "hw - 0.05"
     rail_outer:
       expr: "concatenate(for j in 1..k - 1 return [(j - 1) * going, -rail_y, j * riser + handrail_height], [[run1, -rail_y, z_land + handrail_height], [run1 + land_len - 0.05, -rail_y, z_land + handrail_height], [run1 + land_len - 0.05, land_w - hw - 0.05 + 0 * hw, z_land + handrail_height], [run1 + min(going, (land_len - 0.05) / 2), land_w - hw - 0.05, z_land + handrail_height]], for j in 1..n2 - 1 return [run1 - (j - 1) * going, land_w - hw - 0.05, z_land + j * riser + handrail_height], [[run1 - run2, land_w - hw - 0.05, total_rise + handrail_height]])"
@@ -435,10 +470,10 @@ rules:
     rail_zb_1: "(j_cut + 0.5) * riser + handrail_height + (if mirror_y then -1 else 1) * 0.145 * riser / going"
     sk_0: "flatten(for k in 1..count(rail_outer_m) return if rail_outer_m[k][3] <= rail_zb_0 then [k] else [])"
     rs_0: "concatenate(for k in sk_0 return [rail_outer_m[k][1], rail_outer_m[k][2]], if count(sk_0) >= 1 and count(sk_0) < count(rail_outer_m) then [[rail_outer_m[count(sk_0)][1] + (rail_zb_0 - rail_outer_m[count(sk_0)][3]) / (rail_outer_m[count(sk_0) + 1][3] - rail_outer_m[count(sk_0)][3]) * (rail_outer_m[count(sk_0) + 1][1] - rail_outer_m[count(sk_0)][1]), rail_outer_m[count(sk_0)][2] + (rail_zb_0 - rail_outer_m[count(sk_0)][3]) / (rail_outer_m[count(sk_0) + 1][3] - rail_outer_m[count(sk_0)][3]) * (rail_outer_m[count(sk_0) + 1][2] - rail_outer_m[count(sk_0)][2])]] else [])"
-    rd_0: "concatenate(if count(sk_0) >= 1 and count(sk_0) < count(rail_outer_m) then [[rail_outer_m[count(sk_0)][1] + (rail_zb_0 - rail_outer_m[count(sk_0)][3]) / (rail_outer_m[count(sk_0) + 1][3] - rail_outer_m[count(sk_0)][3]) * (rail_outer_m[count(sk_0) + 1][1] - rail_outer_m[count(sk_0)][1]), rail_outer_m[count(sk_0)][2] + (rail_zb_0 - rail_outer_m[count(sk_0)][3]) / (rail_outer_m[count(sk_0) + 1][3] - rail_outer_m[count(sk_0)][3]) * (rail_outer_m[count(sk_0) + 1][2] - rail_outer_m[count(sk_0)][2])]] else [], for k in count(sk_0) + 1..count(rail_outer_m) return [rail_outer_m[k][1], rail_outer_m[k][2]])"
+    rd_0: "concatenate(if count(sk_0) >= 1 and count(sk_0) < count(rail_outer_m) then [[rail_outer_m[count(sk_0)][1] + (rail_zb_0 - rail_outer_m[count(sk_0)][3]) / (rail_outer_m[count(sk_0) + 1][3] - rail_outer_m[count(sk_0)][3]) * (rail_outer_m[count(sk_0) + 1][1] - rail_outer_m[count(sk_0)][1]), rail_outer_m[count(sk_0)][2] + (rail_zb_0 - rail_outer_m[count(sk_0)][3]) / (rail_outer_m[count(sk_0) + 1][3] - rail_outer_m[count(sk_0)][3]) * (rail_outer_m[count(sk_0) + 1][2] - rail_outer_m[count(sk_0)][2])]] else [], if count(sk_0) + 1 <= count(rail_outer_m) then (for k in count(sk_0) + 1..count(rail_outer_m) return [rail_outer_m[k][1], rail_outer_m[k][2]]) else [])"
     sk_1: "flatten(for k in 1..count(rail_inner_m) return if rail_inner_m[k][3] <= rail_zb_1 then [k] else [])"
     rs_1: "concatenate(for k in sk_1 return [rail_inner_m[k][1], rail_inner_m[k][2]], if count(sk_1) >= 1 and count(sk_1) < count(rail_inner_m) then [[rail_inner_m[count(sk_1)][1] + (rail_zb_1 - rail_inner_m[count(sk_1)][3]) / (rail_inner_m[count(sk_1) + 1][3] - rail_inner_m[count(sk_1)][3]) * (rail_inner_m[count(sk_1) + 1][1] - rail_inner_m[count(sk_1)][1]), rail_inner_m[count(sk_1)][2] + (rail_zb_1 - rail_inner_m[count(sk_1)][3]) / (rail_inner_m[count(sk_1) + 1][3] - rail_inner_m[count(sk_1)][3]) * (rail_inner_m[count(sk_1) + 1][2] - rail_inner_m[count(sk_1)][2])]] else [])"
-    rd_1: "concatenate(if count(sk_1) >= 1 and count(sk_1) < count(rail_inner_m) then [[rail_inner_m[count(sk_1)][1] + (rail_zb_1 - rail_inner_m[count(sk_1)][3]) / (rail_inner_m[count(sk_1) + 1][3] - rail_inner_m[count(sk_1)][3]) * (rail_inner_m[count(sk_1) + 1][1] - rail_inner_m[count(sk_1)][1]), rail_inner_m[count(sk_1)][2] + (rail_zb_1 - rail_inner_m[count(sk_1)][3]) / (rail_inner_m[count(sk_1) + 1][3] - rail_inner_m[count(sk_1)][3]) * (rail_inner_m[count(sk_1) + 1][2] - rail_inner_m[count(sk_1)][2])]] else [], for k in count(sk_1) + 1..count(rail_inner_m) return [rail_inner_m[k][1], rail_inner_m[k][2]])"
+    rd_1: "concatenate(if count(sk_1) >= 1 and count(sk_1) < count(rail_inner_m) then [[rail_inner_m[count(sk_1)][1] + (rail_zb_1 - rail_inner_m[count(sk_1)][3]) / (rail_inner_m[count(sk_1) + 1][3] - rail_inner_m[count(sk_1)][3]) * (rail_inner_m[count(sk_1) + 1][1] - rail_inner_m[count(sk_1)][1]), rail_inner_m[count(sk_1)][2] + (rail_zb_1 - rail_inner_m[count(sk_1)][3]) / (rail_inner_m[count(sk_1) + 1][3] - rail_inner_m[count(sk_1)][3]) * (rail_inner_m[count(sk_1) + 1][2] - rail_inner_m[count(sk_1)][2])]] else [], if count(sk_1) + 1 <= count(rail_inner_m) then (for k in count(sk_1) + 1..count(rail_inner_m) return [rail_inner_m[k][1], rail_inner_m[k][2]]) else [])"
   checks:
     min_risers:
       expr: "risers >= 2"
@@ -539,6 +574,23 @@ recipe:
     op: "union"
     args:
       items: "[if mirror_y then mirror(flight1, \"y\") else flight1, if mirror_y then mirror(flight2, \"y\") else flight2, if mirror_y then mirror(landing_slab, \"y\") else landing_slab]"
+  piece_flight1:
+    op: "union"
+    args:
+      items: "[if mirror_y then mirror(flight1, \"y\") else flight1]"
+    note: "Flight 1 as a piece of its own, for IFC: an IfcStairFlight. The three pieces share no space; together they are the body."
+  piece_flight2:
+    op: "difference"
+    args:
+      a: "[if mirror_y then mirror(flight2, \"y\") else flight2]"
+      b: "[piece_flight1]"
+    note: "Flight 2 less what flight 1 already has (the waist under the landing), so the pieces do not overlap."
+  piece_landing:
+    op: "difference"
+    args:
+      a: "[if mirror_y then mirror(landing_slab, \"y\") else landing_slab]"
+      b: "[piece_flight1, piece_flight2]"
+    note: "The landing slab less what the two flights already have: an IfcSlab LANDING."
   p1_below:
     op: "rectangle"
     plane: "xy"
@@ -700,6 +752,17 @@ recipe:
     plane: "xy"
     args:
       items: "[if cut_in_1 and j_cut >= 1 then (if mirror_y then mirror(p1_cut_step, \"y\") else p1_cut_step) else null]"
+  slab_opening_upper_l:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if so_in1 then rectangle([so_x1, -hw], [run1, hw]) else null, if so_inland then rectangle([run1, -hw], [run1 + land_len, land_w - hw]) else null, if so_in2 then rectangle([run1 - so_x2e, width + well_width - hw], [run1 - so_x2s, width + well_width + hw]) else null, if so_in1 and so_in2 and well_width > 0 and so_well_a < so_well_b then rectangle([so_well_a, hw], [so_well_b, width + well_width - hw]) else null]"
+    note: "The plan area the stair needs in the floor above (proposal 0068): the steps whose top is above the headroom line, the landing, and the well between the flights where both flights are in it. Straight sides, square corners; a clearance is added by the application."
+  slab_opening_upper:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "[if mirror_y then mirror(slab_opening_upper_l, \"y\") else slab_opening_upper_l]"
   plan_above:
     op: "union"
     plane: "xy"
@@ -791,8 +854,15 @@ representations:
       context: "Body"
       targetView: "MODEL_VIEW"
     items:
-      - geometry: "body"
+      - geometry: "piece_flight1"
         material: "material"
+        part: "Flight 1"
+      - geometry: "piece_flight2"
+        material: "material"
+        part: "Flight 2"
+      - geometry: "piece_landing"
+        material: "material"
+        part: "Landing"
   model.medium:
     context: "model"
     lod: "medium"
@@ -804,8 +874,15 @@ representations:
       context: "Body"
       targetView: "MODEL_VIEW"
     items:
-      - geometry: "body"
+      - geometry: "piece_flight1"
         material: "material"
+        part: "Flight 1"
+      - geometry: "piece_flight2"
+        material: "material"
+        part: "Flight 2"
+      - geometry: "piece_landing"
+        material: "material"
+        part: "Landing"
       - geometry: "railing_outer_obj"
         part: "Railing"
       - geometry: "railing_inner_obj"
@@ -820,8 +897,15 @@ representations:
       context: "Body"
       targetView: "MODEL_VIEW"
     items:
-      - geometry: "body"
+      - geometry: "piece_flight1"
         material: "material"
+        part: "Flight 1"
+      - geometry: "piece_flight2"
+        material: "material"
+        part: "Flight 2"
+      - geometry: "piece_landing"
+        material: "material"
+        part: "Landing"
       - geometry: "railing_outer_obj"
         part: "Railing"
       - geometry: "railing_inner_obj"
@@ -1047,7 +1131,8 @@ host:
   is_host: false
   level: "Base on a storey, top at the next storey (or a set rise)."
   slab_opening:
-    note: "The application cuts the upper slab over flight 2 and the landing plus headroom."
+    upper: "slab_opening_upper"
+    note: "The outline of the opening in the floor above: the steps whose top is above the headroom line, the landing and the well (geometry slab_opening_upper, proposal 0068). The application adds its clearance."
   nested:
     objects:
       - "opo-format.org/library/objects/railing-guard"

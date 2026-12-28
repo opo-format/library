@@ -1,0 +1,541 @@
+"id": "bathroom-accessories"
+"name": "Bathroom accessories"
+"version": "0.1.0"
+"status": "draft"
+"priority": "P3"
+"catalogue_id": "F-20"
+"description": "One wall hung bathroom accessory with a kind option: a mirror (a thin glass panel), a towel rail (two end brackets and a round rail), a soap dispenser (a body with a nozzle) or a toilet roll holder (a back plate, two arms and a roll). Each kind has its own usual size and mounting height; a width, height, depth or mounting height above 0 overrides it. All sizes and heights are illustrative design values, not maker or norm values, and are to_verify. The IFC class is IfcBuildingElementProxy (ELEMENT) because IFC has no accessory class for these items; an application may map it to its own. Not done: shelves and hooks, heated towel rails (a radiator, see heating-radiator), shower screens, grab rails (see wc-accessible), mirror frames and lights."
+"tags":
+- "bathroom"
+- "accessory"
+- "mirror"
+- "towel rail"
+"template": "IfcBuildingElementProxy"
+"sheet":
+  "scope": "Mirror, towel rail, soap dispenser or toilet roll holder on a wall, at a mounting height."
+  "not_in_scope":
+  - "heated towel rails"
+  - "shelves and hooks"
+  - "grab rails"
+  - "mirror frames and lights"
+  - "shower screens"
+  "ifc": "IfcBuildingElementProxy · ELEMENT"
+  "based_on": "— · No norm or maker value entered; sizes and heights are illustrative drawing choices (decision 0017)."
+  "inputs": "Host wall (face)."
+  "parameters": "`kind` mirror | towel_rail | soap_dispenser | toilet_roll_holder · `width`, `height`, `depth`, `mount_height` (0 = the kind's usual value)."
+  "rules": "Item above the floor (error) · item inside the storey height (warning) · towel rail rail thinner than its brackets (error)."
+  "sizes": "—"
+  "lod": "Plan: outline and code · model: the parts of the kind."
+"parameters":
+  "kind":
+    "type": "choice"
+    "default": "mirror"
+    "label": "Accessory kind"
+    "group": "Type"
+    "options":
+    - "mirror"
+    - "towel_rail"
+    - "soap_dispenser"
+    - "toilet_roll_holder"
+    "option_labels":
+      "mirror": "Mirror"
+      "towel_rail": "Towel rail"
+      "soap_dispenser": "Soap dispenser"
+      "toilet_roll_holder": "Toilet roll holder"
+    "description": "Which accessory is drawn. Each kind has its own usual size and height."
+  "width":
+    "type": "length"
+    "default": 0
+    "label": "Width (0 = usual)"
+    "group": "Size"
+    "limits":
+      "min": 0
+      "max": 2
+    "description": "Width along the wall. 0 uses the usual width of the kind (values.*_w)."
+  "height":
+    "type": "length"
+    "default": 0
+    "label": "Height (0 = usual)"
+    "group": "Size"
+    "limits":
+      "min": 0
+      "max": 2
+    "description": "Height of the item (for a towel rail, of the end brackets). 0 uses the usual height of the kind (values.*_h)."
+  "depth":
+    "type": "length"
+    "default": 0
+    "label": "Depth (0 = usual)"
+    "group": "Size"
+    "limits":
+      "min": 0
+      "max": 0.5
+    "description": "How far the item stands out of the wall. 0 uses the usual depth of the kind (values.*_d)."
+  "mount_height":
+    "type": "length"
+    "default": 0
+    "label": "Centre above the floor (0 = usual)"
+    "group": "Placement"
+    "limits":
+      "min": 0
+      "max": 2.5
+    "description": "Height of the middle of the item above the floor. 0 uses the usual height of the kind (values.*_z)."
+  "symbol_code":
+    "type": "text"
+    "default": ""
+    "label": "Plan symbol code"
+    "group": "Drawing"
+    "description": "Text in the plan next to the item; none by default."
+  "body_material":
+    "type": "material"
+    "default": "stainless_steel"
+    "label": "Metal parts"
+    "group": "Materials"
+    "options": "materials"
+  "glass_material":
+    "type": "material"
+    "default": "glass"
+    "label": "Mirror glass"
+    "group": "Materials"
+    "options": "materials"
+  "plastic_material":
+    "type": "material"
+    "default": "plastic"
+    "label": "Dispenser and roll"
+    "group": "Materials"
+    "options": "materials"
+"slots": {}
+"values":
+  "mirror_w":
+    "value": 0.6
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual width of the mirror accessory."
+  "mirror_h":
+    "value": 0.8
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual height of the mirror accessory."
+  "mirror_d":
+    "value": 0.01
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual depth of the mirror accessory."
+  "mirror_z":
+    "value": 1.5
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual height of the middle of the mirror accessory above the floor."
+  "towel_w":
+    "value": 0.6
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual width of the towel accessory."
+  "towel_h":
+    "value": 0.04
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual height of the towel accessory."
+  "towel_d":
+    "value": 0.07
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual depth of the towel accessory."
+  "towel_z":
+    "value": 1.1
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual height of the middle of the towel accessory above the floor."
+  "soap_w":
+    "value": 0.08
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual width of the soap accessory."
+  "soap_h":
+    "value": 0.17
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual height of the soap accessory."
+  "soap_d":
+    "value": 0.06
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual depth of the soap accessory."
+  "soap_z":
+    "value": 1.1
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual height of the middle of the soap accessory above the floor."
+  "roll_w":
+    "value": 0.16
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual width of the roll accessory."
+  "roll_h":
+    "value": 0.15
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual height of the roll accessory."
+  "roll_d":
+    "value": 0.125
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual depth of the roll accessory."
+  "roll_z":
+    "value": 0.7
+    "status": "to_verify"
+    "note": "Illustrative value, not from a norm or a maker; check against the maker's data. Usual height of the middle of the roll accessory above the floor."
+  "rail_radius":
+    "value": 0.0125
+    "status": "illustrative"
+    "note": "Radius of the round towel rail. Illustrative drawn size, no maker table or norm value entered."
+  "bracket_t":
+    "value": 0.01
+    "status": "illustrative"
+    "note": "Thickness of the end brackets of the towel rail and of the arms of the roll holder. Illustrative drawn size, no maker table or norm value entered."
+  "nozzle_radius":
+    "value": 0.008
+    "status": "illustrative"
+    "note": "Radius of the nozzle of the soap dispenser. Illustrative drawn size, no maker table or norm value entered."
+  "nozzle_length":
+    "value": 0.02
+    "status": "illustrative"
+    "note": "Length of the nozzle of the soap dispenser. Illustrative drawn size, no maker table or norm value entered."
+  "plate_t":
+    "value": 0.01
+    "status": "illustrative"
+    "note": "Thickness of the back plate of the roll holder. Illustrative drawn size, no maker table or norm value entered."
+  "roll_gap":
+    "value": 0.005
+    "status": "illustrative"
+    "note": "Gap between the back plate and the roll. Illustrative drawn size, no maker table or norm value entered."
+  "arm_h":
+    "value": 0.04
+    "status": "illustrative"
+    "note": "Height of the arms of the roll holder. Illustrative drawn size, no maker table or norm value entered."
+  "label_gap":
+    "value": 0.04
+    "status": "illustrative"
+    "note": "Gap between the outline and the plan text. Illustrative drawn size, no maker table or norm value entered."
+  "code_text_height":
+    "value": 0.0025
+    "status": "illustrative"
+    "note": "Height of the symbol code text in the plan. Illustrative drawn size, no maker table or norm value entered."
+"rules":
+  "derived":
+    "fy":
+      "expr": "host.face_front"
+      "note": "Front face of the host wall: the back of the item sits on it."
+    "w": "if width > 0 then width else if kind = \"mirror\" then mirror_w else (if kind = \"towel_rail\" then towel_w else (if kind = \"soap_dispenser\" then soap_w else roll_w))"
+    "h": "if height > 0 then height else if kind = \"mirror\" then mirror_h else (if kind = \"towel_rail\" then towel_h else (if kind = \"soap_dispenser\" then soap_h else roll_h))"
+    "dp": "if depth > 0 then depth else if kind = \"mirror\" then mirror_d else (if kind = \"towel_rail\" then towel_d else (if kind = \"soap_dispenser\" then soap_d else roll_d))"
+    "z": "if mount_height > 0 then mount_height else if kind = \"mirror\" then mirror_z else (if kind = \"towel_rail\" then towel_z else (if kind = \"soap_dispenser\" then soap_z else roll_z))"
+    "roll_r":
+      "expr": "(dp - plate_t - roll_gap) / 2"
+      "note": "Radius of the toilet roll: the arms stop at its top."
+    "rail_y": "fy + dp - rail_radius"
+  "checks":
+    "above_floor":
+      "expr": "z - h / 2 > 0"
+      "severity": "error"
+      "message": "The accessory reaches the floor; raise the mounting height."
+    "fits_storey":
+      "expr": "z + h / 2 < level.height"
+      "severity": "warning"
+      "message": "The accessory is above the storey height."
+    "rail_fits":
+      "expr": "kind != \"towel_rail\" or (rail_radius * 2 <= h and rail_radius * 2 <= dp and w > 4 * bracket_t)"
+      "severity": "error"
+      "message": "The towel rail does not fit its brackets: make the brackets taller or deeper."
+    "roll_fits":
+      "expr": "kind != \"toilet_roll_holder\" or (roll_r > 0.01 and w > 4 * bracket_t and h > arm_h)"
+      "severity": "error"
+      "message": "The roll holder is too small for a roll."
+    "dispenser_fits":
+      "expr": "kind != \"soap_dispenser\" or dp / 2 > nozzle_radius"
+      "severity": "error"
+      "message": "The nozzle is wider than the dispenser."
+  "rulesets": {}
+"recipe":
+  "mirror":
+    "op": "box"
+    "when": "kind = \"mirror\""
+    "args":
+      "min": "[-w / 2, fy, z - h / 2]"
+      "max": "[w / 2, fy + dp, z + h / 2]"
+  "bracket_l":
+    "op": "box"
+    "when": "kind = \"towel_rail\""
+    "args":
+      "min": "[-w / 2, fy, z - h / 2]"
+      "max": "[-w / 2 + bracket_t, fy + dp, z + h / 2]"
+  "bracket_r":
+    "op": "box"
+    "when": "kind = \"towel_rail\""
+    "args":
+      "min": "[w / 2 - bracket_t, fy, z - h / 2]"
+      "max": "[w / 2, fy + dp, z + h / 2]"
+  "rail":
+    "op": "cylinder"
+    "when": "kind = \"towel_rail\""
+    "args":
+      "start": "[-w / 2 + bracket_t, rail_y, z]"
+      "end": "[w / 2 - bracket_t, rail_y, z]"
+      "radius": "rail_radius"
+  "dispenser":
+    "op": "box"
+    "when": "kind = \"soap_dispenser\""
+    "args":
+      "min": "[-w / 2, fy, z - h / 2]"
+      "max": "[w / 2, fy + dp, z + h / 2]"
+  "nozzle":
+    "op": "cylinder"
+    "when": "kind = \"soap_dispenser\""
+    "args":
+      "start": "[0, fy + dp / 2, z - h / 2 - nozzle_length]"
+      "end": "[0, fy + dp / 2, z - h / 2]"
+      "radius": "nozzle_radius"
+  "plate":
+    "op": "box"
+    "when": "kind = \"toilet_roll_holder\""
+    "args":
+      "min": "[-w / 2, fy, z - h / 2]"
+      "max": "[w / 2, fy + plate_t, z + h / 2]"
+  "arm_l":
+    "op": "box"
+    "when": "kind = \"toilet_roll_holder\""
+    "args":
+      "min": "[-w / 2, fy + plate_t, z - arm_h / 2]"
+      "max": "[-w / 2 + bracket_t, fy + dp, z + arm_h / 2]"
+  "arm_r":
+    "op": "box"
+    "when": "kind = \"toilet_roll_holder\""
+    "args":
+      "min": "[w / 2 - bracket_t, fy + plate_t, z - arm_h / 2]"
+      "max": "[w / 2, fy + dp, z + arm_h / 2]"
+  "roll":
+    "op": "cylinder"
+    "when": "kind = \"toilet_roll_holder\""
+    "args":
+      "start": "[-w / 2 + bracket_t, fy + plate_t + roll_gap + roll_r, z]"
+      "end": "[w / 2 - bracket_t, fy + plate_t + roll_gap + roll_r, z]"
+      "radius": "roll_r"
+  "plan_body":
+    "op": "rectangle"
+    "plane": "xy"
+    "args":
+      "min": "[-w / 2, fy]"
+      "max": "[w / 2, fy + dp]"
+  "plan_rail":
+    "op": "line"
+    "plane": "xy"
+    "when": "kind = \"towel_rail\""
+    "args":
+      "start": "[-w / 2 + bracket_t, rail_y]"
+      "end": "[w / 2 - bracket_t, rail_y]"
+  "plan_code":
+    "op": "text"
+    "plane": "xy"
+    "when": "symbol_code != \"\""
+    "args":
+      "at": "[0, fy + dp + label_gap]"
+      "value": "symbol_code"
+      "height": "code_text_height"
+"representations":
+  "model.low":
+    "context": "model"
+    "lod": "low"
+    "scale":
+      "min_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "mirror"
+      "material": "glass_material"
+      "part": "Mirror"
+    - "geometry": "bracket_l"
+      "material": "body_material"
+      "part": "Bracket"
+    - "geometry": "bracket_r"
+      "material": "body_material"
+      "part": "Bracket"
+    - "geometry": "rail"
+      "material": "body_material"
+      "part": "Rail"
+    - "geometry": "dispenser"
+      "material": "plastic_material"
+      "part": "Body"
+    - "geometry": "plate"
+      "material": "plastic_material"
+      "part": "Back plate"
+    - "geometry": "arm_l"
+      "material": "plastic_material"
+      "part": "Arm"
+    - "geometry": "arm_r"
+      "material": "plastic_material"
+      "part": "Arm"
+    - "geometry": "roll"
+      "material": "plastic_material"
+      "part": "Roll"
+  "model.medium":
+    "context": "model"
+    "lod": "medium"
+    "scale":
+      "min_scale": 50
+      "max_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "mirror"
+      "material": "glass_material"
+      "part": "Mirror"
+    - "geometry": "bracket_l"
+      "material": "body_material"
+      "part": "Bracket"
+    - "geometry": "bracket_r"
+      "material": "body_material"
+      "part": "Bracket"
+    - "geometry": "rail"
+      "material": "body_material"
+      "part": "Rail"
+    - "geometry": "dispenser"
+      "material": "plastic_material"
+      "part": "Body"
+    - "geometry": "plate"
+      "material": "plastic_material"
+      "part": "Back plate"
+    - "geometry": "arm_l"
+      "material": "plastic_material"
+      "part": "Arm"
+    - "geometry": "arm_r"
+      "material": "plastic_material"
+      "part": "Arm"
+    - "geometry": "roll"
+      "material": "plastic_material"
+      "part": "Roll"
+    - "geometry": "nozzle"
+      "material": "body_material"
+      "part": "Nozzle"
+  "model.high":
+    "context": "model"
+    "lod": "high"
+    "scale":
+      "max_scale": 50
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "mirror"
+      "material": "glass_material"
+      "part": "Mirror"
+    - "geometry": "bracket_l"
+      "material": "body_material"
+      "part": "Bracket"
+    - "geometry": "bracket_r"
+      "material": "body_material"
+      "part": "Bracket"
+    - "geometry": "rail"
+      "material": "body_material"
+      "part": "Rail"
+    - "geometry": "dispenser"
+      "material": "plastic_material"
+      "part": "Body"
+    - "geometry": "plate"
+      "material": "plastic_material"
+      "part": "Back plate"
+    - "geometry": "arm_l"
+      "material": "plastic_material"
+      "part": "Arm"
+    - "geometry": "arm_r"
+      "material": "plastic_material"
+      "part": "Arm"
+    - "geometry": "roll"
+      "material": "plastic_material"
+      "part": "Roll"
+    - "geometry": "nozzle"
+      "material": "body_material"
+      "part": "Nozzle"
+  "plan.low":
+    "context": "plan"
+    "lod": "low"
+    "scale":
+      "min_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_body"
+      "class": "projected"
+  "plan.medium":
+    "context": "plan"
+    "lod": "medium"
+    "scale":
+      "min_scale": 50
+      "max_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_body"
+      "class": "projected"
+    - "geometry": "plan_rail"
+      "class": "projected"
+    - "geometry": "plan_code"
+      "class": "annotation"
+  "plan.high":
+    "context": "plan"
+    "lod": "high"
+    "scale":
+      "max_scale": 50
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_body"
+      "class": "projected"
+    - "geometry": "plan_rail"
+      "class": "projected"
+    - "geometry": "plan_code"
+      "class": "annotation"
+  "elevation":
+    "context": "elevation"
+    "lod": "all"
+    "source": "derived"
+    "ifc":
+      "context": "Profile"
+      "targetView": "ELEVATION_VIEW"
+    "derive":
+      "from": "model.{lod}"
+      "method": "project"
+  "section":
+    "context": "section"
+    "lod": "all"
+    "source": "derived"
+    "ifc":
+      "context": "Profile"
+      "targetView": "SECTION_VIEW"
+    "derive":
+      "from": "model.{lod}"
+      "method": "cut"
+"host":
+  "is_host": false
+  "hosts":
+  - "IfcWall"
+  "inputs":
+    "face_front":
+      "type": "length"
+      "from": "face_front"
+      "default": 0.0575
+  "mounting":
+    "wall": "on_face: back of the item on the host wall face, middle at the mounting height"
+  "insertion":
+    "point": "[0, 0, 0]"
+    "description": "Middle of the item along the wall face, at floor level; y points away from the wall."
+"handles":
+- "parameter": "mount_height"
+  "view":
+  - "elevation"
+  - "model"
+  "at": "[0, 0, z]"
+  "axis": "z"
+"ports": []
+"materials":
+- "stainless_steel"
+- "glass"
+- "plastic"
+"ifc":
+  "class": "IfcBuildingElementProxy"
+  "predefinedType": "ELEMENT"
+  "parameter_pset": "OPO_Parameters"
