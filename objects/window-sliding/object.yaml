@@ -1,6 +1,6 @@
 id: "window-sliding"
 name: "Sliding window"
-version: "0.2.6"
+version: "0.2.7"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-10"
@@ -647,6 +647,12 @@ slots:
     description: 'Holes of the drawn frame section: closed outlines inside it, lines and arcs.'
 rules:
   derived:
+    sill_in_on:
+      expr: "interior_sill and host.kind != \"curtain_wall\""
+      note: "The interior sill board is made unless the host is a curtain wall, where the transom under the window is the sill."
+    sill_out_on:
+      expr: "exterior_sill and host.kind != \"curtain_wall\""
+      note: "The exterior sill board is made unless the host is a curtain wall, where the transom under the window is the sill."
     surround_on:
       expr: "surround and host.kind != \"curtain_wall\""
       note: "The surround is made unless the host is a curtain wall, where it does not belong."
@@ -843,13 +849,13 @@ recipe:
       to: "y_to"
   void_sill_inside:
     op: "box"
-    when: "interior_sill"
+    when: "sill_in_on"
     args:
       min: "[x0 - 0.02, y_from, sill_height - 0.02]"
       max: "[x1 + 0.02, fy - fd2, sill_height]"
   void_sill_outside:
     op: "box"
-    when: "exterior_sill"
+    when: "sill_out_on"
     args:
       min: "[x0 - 0.03, fy + fd2, sill_height - 0.03]"
       max: "[x1 + 0.03, y_to, sill_height]"
@@ -863,7 +869,7 @@ recipe:
   void:
     op: "union"
     args:
-      items: "[void_wall, if interior_sill then void_sill_inside else null, if exterior_sill then void_sill_outside else null, if lintel and lintel_profile = \"rectangle\" then void_lintel else null]"
+      items: "[void_wall, if sill_in_on then void_sill_inside else null, if sill_out_on then void_sill_outside else null, if lintel and lintel_profile = \"rectangle\" then void_lintel else null]"
     note: "The opening, plus the notches the sill boards and a solid lintel sit in, so they and the wall never share space."
   elev_outline:
     op: "boundary_curves"
@@ -934,13 +940,13 @@ recipe:
     note: "A pull on the stile of each moving sash that meets the next sash (closing stile)."
   sill_inside:
     op: "box"
-    when: "interior_sill"
+    when: "sill_in_on"
     args:
       min: "[x0 - 0.02, host.y_min - sill_projection, sill_height - 0.02]"
       max: "[x1 + 0.02, fy - fd2, sill_height]"
   sill_outside:
     op: "box"
-    when: "exterior_sill"
+    when: "sill_out_on"
     args:
       min: "[x0 - 0.03, fy + fd2, sill_height - 0.03]"
       max: "[x1 + 0.03, host.y_max + sill_projection, sill_height]"
@@ -985,13 +991,13 @@ recipe:
     op: "union"
     plane: "xy"
     args:
-      items: "[if interior_sill and min(for i in 1..n return abs(host.y_min - sill_projection - ty[i])) >= 0.07 then line([x0 - 0.02, host.y_min - sill_projection], [x1 + 0.02, host.y_min - sill_projection]) else null, if exterior_sill and min(for i in 1..n return abs(host.y_max + sill_projection - ty[i])) >= 0.07 then line([x0 - 0.03, host.y_max + sill_projection], [x1 + 0.03, host.y_max + sill_projection]) else null]"
+      items: "[if sill_in_on and min(for i in 1..n return abs(host.y_min - sill_projection - ty[i])) >= 0.07 then line([x0 - 0.02, host.y_min - sill_projection], [x1 + 0.02, host.y_min - sill_projection]) else null, if sill_out_on and min(for i in 1..n return abs(host.y_max + sill_projection - ty[i])) >= 0.07 then line([x0 - 0.03, host.y_max + sill_projection], [x1 + 0.03, host.y_max + sill_projection]) else null]"
     note: "Only for the 1:100 plan: the sill edges on the outside and inside as thin lines (below the cut), left out where they would come closer than 0.07 m (0.7 mm on paper at 1:100) to the glass line."
   plan_sills:
     op: "union"
     plane: "xy"
     args:
-      items: "[if interior_sill then rectangle([x0 - 0.02, host.y_min - sill_projection], [x1 + 0.02, fy - fd2]) else null, if exterior_sill then rectangle([x0 - 0.03, fy + fd2], [x1 + 0.03, host.y_max + sill_projection]) else null]"
+      items: "[if sill_in_on then rectangle([x0 - 0.02, host.y_min - sill_projection], [x1 + 0.02, fy - fd2]) else null, if sill_out_on then rectangle([x0 - 0.03, fy + fd2], [x1 + 0.03, host.y_max + sill_projection]) else null]"
   surround_2d:
     op: "band"
     plane: "xz"
@@ -1011,7 +1017,7 @@ recipe:
   surround_cut_2d:
     op: "difference"
     plane: "xz"
-    when: "surround_on and exterior_sill"
+    when: "surround_on and sill_out_on"
     args:
       a: "surround_2d"
       b: "rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])"
@@ -1019,7 +1025,7 @@ recipe:
   surround_outer_cut_2d:
     op: "difference"
     plane: "xz"
-    when: "surround_on and exterior_sill and surround_profile = \"stepped\""
+    when: "surround_on and sill_out_on and surround_profile = \"stepped\""
     args:
       a: "surround_outer_2d"
       b: "rectangle([x0 - 0.03, sill_height - 0.03], [x1 + 0.03, sill_height])"
@@ -1028,7 +1034,7 @@ recipe:
     plane: "xz"
     when: "surround_on"
     args:
-      profile: "if exterior_sill then surround_cut_2d else surround_2d"
+      profile: "if sill_out_on then surround_cut_2d else surround_2d"
       from: "host.y_max"
       to: "host.y_max + (if surround_profile = \"stepped\" then surround_depth / 2 else surround_depth)"
   surround_step:
@@ -1036,7 +1042,7 @@ recipe:
     plane: "xz"
     when: "surround_on and surround_profile = \"stepped\""
     args:
-      profile: "if exterior_sill then surround_outer_cut_2d else surround_outer_2d"
+      profile: "if sill_out_on then surround_outer_cut_2d else surround_outer_2d"
       from: "host.y_max + surround_depth / 2"
       to: "host.y_max + surround_depth"
   lintel_obj:

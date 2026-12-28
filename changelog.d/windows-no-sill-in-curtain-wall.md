@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **window-casement 0.12.3, window-fixed 0.4.4, window-hung 0.3.4, window-sliding 0.2.7, window-top-bottom-hung 0.2.7, no sill boards in a curtain wall:** when the host is a curtain wall (the host says so with `host.kind`), the interior and exterior sill boards are not made, because the transom under the window is the sill. Before, the sill board ran 20 to 30 mm past the frame on each side and sank into the posts (10.6 cm³ for a casement window at depth 0.05 m) or into the transom on the sill line. In a wall nothing changes.

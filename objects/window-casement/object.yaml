@@ -1,6 +1,6 @@
 id: "window-casement"
 name: "Casement / tilt-turn window"
-version: "0.12.2"
+version: "0.12.3"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-08"
@@ -1159,8 +1159,8 @@ rules:
     straight_bottom:
       expr: "outline_mode != \"round\""
       note: "A straight sill board can lie under the opening. A round outline has no straight bottom edge: the board would stand mostly in the wall, so it is left out (no warning: that is the normal case). A drawn outline keeps its boards, as wide as its box."
-    sill_in: "interior_sill and straight_bottom"
-    sill_out: "exterior_sill and straight_bottom"
+    sill_in: "interior_sill and straight_bottom and host.kind != \"curtain_wall\""
+    sill_out: "exterior_sill and straight_bottom and host.kind != \"curtain_wall\""
     round_win:
       expr: "outline_mode = \"round\" or outline_mode = \"custom\""
       note: "A round or drawn outline: the sash can pivot about the middle of the box around it."
