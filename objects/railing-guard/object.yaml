@@ -1,6 +1,6 @@
 id: "railing-guard"
 name: "Railing / guard"
-version: "0.10.0"
+version: "0.10.1"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-07"
@@ -873,7 +873,7 @@ rules:
     bay_u0: "for i in 1..n_seg return (ppath[i][1] - gpath[i][1]) * pd[i][1] + (ppath[i][2] - gpath[i][2]) * pd[i][2]"
     bay_u1: "for i in 1..n_seg return (ppath[i + 1][1] - gpath[i][1]) * pd[i][1] + (ppath[i + 1][2] - gpath[i][2]) * pd[i][2]"
     bays:
-      expr: "flatten(for i in 1..n_seg return for m in 0..post_n[i] - 1 return {i: i, a: bay_u0[i] + (bay_u1[i] - bay_u0[i]) * m / post_n[i] + post_shift[post_start[i] + m + 1], b: bay_u0[i] + (bay_u1[i] - bay_u0[i]) * (m + 1) / post_n[i] + post_shift[post_start[i] + m + 2]})"
+      expr: "flatten(for i in 1..n_seg return for m in 0..post_n[i] - 1 return {i: i, a: bay_u0[i] + (bay_u1[i] - bay_u0[i]) * m / post_n[i] + post_shift[post_start[i] + m + 1] + post_slope_shift[post_start[i] + m + 1], b: bay_u0[i] + (bay_u1[i] - bay_u0[i]) * (m + 1) / post_n[i] + post_shift[post_start[i] + m + 2] + (if m + 1 = post_n[i] and i < n_seg then post_slope_shift[post_start[i] + m + 2] * (pd[i + 1][1] * pd[i][1] + pd[i + 1][2] * pd[i][2]) else 0)})"
       note: "The bays between two posts of every stretch, as plan distances along the stretch from its first point."
     panels:
       expr: "if has_posts then for k in 1..count(bays) return {i: bays[k].i, a: (bays[k].a - bay_u0[bays[k].i]) / (bay_u1[bays[k].i] - bay_u0[bays[k].i]), b: (bays[k].b - bay_u0[bays[k].i]) / (bay_u1[bays[k].i] - bay_u0[bays[k].i])} else flatten(for i in 1..n_seg return for m in 0..panel_n[i] - 1 return {i: i, a: m / panel_n[i], b: (m + 1) / panel_n[i]})"
