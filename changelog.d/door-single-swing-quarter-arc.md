@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **door-single-swing 0.13.0, new head shape "quarter arc":** `top_shape: quarter` makes the head a quarter circle as wide as the opening, with the straight hinge side on the left (flip for the other side). Frame, stop, casing and leaf follow it with concentric arcs. Refused with a clear message when the straight side is too low for the hinges (least height 0.7 m, to verify) or with drawn sections or hollow metal frames. Existing doors do not change.
