@@ -1,6 +1,6 @@
 id: "shading-venetian-blind"
 name: "External venetian blind"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "S-03"
@@ -566,9 +566,11 @@ representations:
         class: "projected"
       - geometry: "plan_curtain"
         class: "projected"
-  elevation:
+  elevation.low:
     context: "elevation"
-    lod: "all"
+    lod: "low"
+    scale:
+      min_scale: 200
     source: "authored"
     ifc:
       context: "Profile"
@@ -582,6 +584,37 @@ representations:
         class: "projected"
       - geometry: "elev_slat_lines"
         class: "annotation"
+  elevation.medium:
+    context: "elevation"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "elev_outline"
+        class: "projected"
+      - geometry: "elev_guides"
+        class: "projected"
+      - geometry: "elev_box_line"
+        class: "projected"
+      - geometry: "elev_slat_lines"
+        class: "annotation"
+  elevation.high:
+    context: "elevation"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.high"
+      method: "project"
 host:
   hosts:
     - "IfcWall"
