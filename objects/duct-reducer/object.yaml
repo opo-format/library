@@ -1,6 +1,6 @@
 id: duct-reducer
 name: Duct reducer
-version: 0.1.0
+version: 0.1.1
 status: draft
 priority: P3
 description: 'Hollow concentric duct reducer: the section changes from the inlet size to the outlet size over its length, with a duct port at each end. Sizes, wall thickness and length are illustrative, not maker or norm values; sizes are to_verify. Port 1 (start, inlet) is at the origin pointing along -x.'
@@ -446,6 +446,10 @@ ports:
   nominal_size: width
   position: p_start
   direction: '[-1, 0, 0]'
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
 - name: end
   system_type: VENTILATION
   flow_direction: SOURCEANDSINK
@@ -453,6 +457,10 @@ ports:
   nominal_size: width_2
   position: p_end
   direction: '[1, 0, 0]'
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width_2 else null
+  width: if is_round then null else width_2
+  height: if is_round then null else depth_2
 materials:
 - sheet_metal
 - steel
