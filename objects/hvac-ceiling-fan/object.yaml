@@ -1,0 +1,412 @@
+id: hvac-ceiling-fan
+name: Ceiling fan
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-43
+description: 'Ceiling fan hung from the ceiling: a canopy against the ceiling underside, a down rod (or none for a flush "hugger" fan, drop 0), a motor housing, and 3 to 5 blades spread evenly around the housing, with an optional light bowl under the motor. The fan hangs at the underside of the ceiling or slab it is placed in, or at the storey height when there is no host; it does not cut the ceiling (a surface mounted fan needs no hole). The plan shows the sweep of the blades as a dashed circle and, from medium detail, the blades and the motor housing as solid outlines. A power port sits on top of the canopy. The blade tilt, the remote and the reversing function are not drawn. Every size is an illustrative typical value, not a maker or norm value, and is to_verify.'
+tags:
+- hvac
+- ceiling fan
+- fan
+- ventilation
+- ceiling
+template: IfcFan
+sheet:
+  scope: Ceiling fan with a down rod or flush, 3 to 5 blades and an optional light, hung under the ceiling.
+  not_in_scope:
+  - blade tilt and the airfoil shape (flat blades)
+  - the control, the remote and the electrical load (data only)
+  - clear height rules for the blades above the floor (a warning at an illustrative height, to_verify)
+  - a hole in the ceiling (none is needed for a surface mounted fan)
+  - 'maker catalogue sizes (to_verify: none cited)'
+  ifc: IfcFan · NOTDEFINED
+  based_on: ventilation-extract-fan (same IFC class) · IFC.
+  inputs: Host ceiling or slab underside (optional); the centre of the fan in plan, at floor level.
+  parameters: '`diameter` (blade sweep) · `blades` 3 | 4 | 5 · `drop` (down rod length, 0 = flush) · `light` · `symbol_code` · materials.'
+  rules: Blades clear of the floor at an illustrative height (warning) · drop not above the ceiling (error).
+  sizes: Typical sizes, to_verify against maker data.
+  lod: 'Plan: blade circle dashed and the hub (low), plus the blades as solid outlines (medium and high) · model: canopy, rod, motor (low), plus blades (medium), plus light (high).'
+parameters:
+  diameter:
+    type: length
+    default:
+      value: 1.32
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Blade sweep (diameter)
+    group: Size
+    limits:
+      min: 0.6
+      max: 2.5
+  blades:
+    type: integer
+    default: 4
+    label: Blades
+    group: Size
+    limits:
+      min: 3
+      max: 5
+  drop:
+    type: length
+    default:
+      value: 0.3
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Down rod length
+    group: Size
+    limits:
+      min: 0
+      max: 2
+    description: Length of the rod between the canopy and the motor. 0 = a flush (hugger) fan with the motor directly under the canopy.
+  light:
+    type: boolean
+    default: false
+    label: Light bowl
+    group: Options
+    description: Adds a light bowl under the motor housing.
+  symbol_code:
+    type: text
+    default: CF
+    label: Plan symbol code
+    group: Drawing
+  body_material:
+    type: material
+    default: sheet_metal
+    label: Canopy, rod, motor and light
+    group: Materials
+    options: materials
+  blade_material:
+    type: material
+    default: timber
+    label: Blades
+    group: Materials
+    options: materials
+values:
+  canopy_r:
+    value: 0.09
+    status: to_verify
+    note: Radius of the canopy as drawn; typical, not from a maker.
+  canopy_h:
+    value: 0.06
+    status: to_verify
+    note: Height of the canopy as drawn; typical, not from a maker.
+  rod_r:
+    value: 0.0125
+    status: to_verify
+    note: Radius of the down rod as drawn; typical, not from a maker.
+  motor_r:
+    value: 0.1
+    status: to_verify
+    note: Radius of the motor housing as drawn; typical, not from a maker.
+  motor_h:
+    value: 0.15
+    status: to_verify
+    note: Height of the motor housing as drawn; typical, not from a maker.
+  blade_w:
+    value: 0.17
+    status: to_verify
+    note: Width of a blade as drawn; typical, not from a maker.
+  blade_t:
+    value: 0.012
+    status: to_verify
+    note: Thickness of a blade as drawn; typical, not from a maker.
+  light_r:
+    value: 0.09
+    status: illustrative
+    note: Radius of the light bowl as drawn; drawing size.
+  light_h:
+    value: 0.1
+    status: illustrative
+    note: Height of the light bowl as drawn; drawing size.
+  blade_z_off:
+    value: 0.02
+    status: illustrative
+    note: Distance of the underside of the blades above the bottom of the motor housing; drawing size.
+  min_blade_height:
+    value: 2.1
+    status: to_verify
+    note: Lowest height of the blades above the floor for which no warning is given; illustrative, not from a norm. To verify against the local rules.
+  cable_size:
+    value: 0.01
+    status: to_verify
+    note: Size of the power cable; illustrative.
+  text_height:
+    value: 0.0025
+    status: illustrative
+    note: Height of the symbol code in the plan; drawing size.
+  label_gap:
+    value: 0.15
+    status: illustrative
+    note: Distance from the blade circle to the middle of the symbol code in the plan, so the code stands clear outside the circle at 1:50 and 1:100; drawing size.
+rules:
+  derived:
+    ceil_z:
+      expr: if host.underside = null then level.height else host.underside
+      note: The lower face of the ceiling or slab the fan hangs from; with no host, the storey height.
+    cz0: ceil_z - canopy_h
+    rod_z0: cz0 - drop
+    mz1: rod_z0
+    mz0: mz1 - motor_h
+    bz0: mz0 + blade_z_off
+    bz1: bz0 + blade_t
+    br: diameter / 2
+    ang: for k in 0..blades - 1 return 360 * k / blades
+    lz1: mz0
+    lz0: mz0 - light_h
+    low_z: if light then lz0 else bz0
+  checks:
+    drop_ok:
+      expr: cz0 - drop > 0.5
+      severity: error
+      message: The down rod is longer than the room is high.
+    blades_clear:
+      expr: bz0 >= min_blade_height
+      severity: warning
+      message: The blades are lower than the clear height given as a value (to verify); shorten the down rod or hang the fan higher.
+    blades_clear_hub:
+      expr: br > motor_r + 0.1
+      severity: error
+      message: The blades are too short for the motor housing; widen the sweep.
+  rulesets: {}
+recipe:
+  canopy:
+    op: cylinder
+    args:
+      start: '[0, 0, cz0]'
+      end: '[0, 0, ceil_z]'
+      radius: canopy_r
+  rod:
+    op: cylinder
+    when: drop > 0
+    args:
+      start: '[0, 0, rod_z0]'
+      end: '[0, 0, cz0]'
+      radius: rod_r
+  motor:
+    op: cylinder
+    args:
+      start: '[0, 0, mz0]'
+      end: '[0, 0, mz1]'
+      radius: motor_r
+  blades:
+    op: for_each
+    args:
+      items: ang
+      as: a
+      do: extrude(polygon([[motor_r * cos(a) - blade_w / 2 * sin(a), motor_r * sin(a) + blade_w / 2 * cos(a)], [br * cos(a) - blade_w / 2 * sin(a), br * sin(a) + blade_w / 2 * cos(a)], [br * cos(a) + blade_w / 2 * sin(a), br * sin(a) - blade_w / 2 * cos(a)], [motor_r * cos(a) + blade_w / 2 * sin(a), motor_r * sin(a) - blade_w / 2 * cos(a)]]), bz0, bz1)
+  light_bowl:
+    op: cylinder
+    when: light
+    args:
+      start: '[0, 0, lz0]'
+      end: '[0, 0, lz1]'
+      radius: light_r
+  plan_sweep:
+    op: circle
+    plane: xy
+    args:
+      center: '[0, 0]'
+      radius: br
+  plan_hub:
+    op: circle
+    plane: xy
+    args:
+      center: '[0, 0]'
+      radius: motor_r
+  plan_blades:
+    op: for_each
+    plane: xy
+    args:
+      items: ang
+      as: a
+      do: polygon([[motor_r * cos(a) - blade_w / 2 * sin(a), motor_r * sin(a) + blade_w / 2 * cos(a)], [br * cos(a) - blade_w / 2 * sin(a), br * sin(a) + blade_w / 2 * cos(a)], [br * cos(a) + blade_w / 2 * sin(a), br * sin(a) - blade_w / 2 * cos(a)], [motor_r * cos(a) + blade_w / 2 * sin(a), motor_r * sin(a) - blade_w / 2 * cos(a)]])
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args:
+      at: '[0, br + label_gap]'
+      value: symbol_code
+      height: text_height
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: canopy
+      material: body_material
+      part: Canopy
+    - geometry: rod
+      material: body_material
+      part: Down rod
+    - geometry: motor
+      material: body_material
+      part: Motor housing
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: canopy
+      material: body_material
+      part: Canopy
+    - geometry: rod
+      material: body_material
+      part: Down rod
+    - geometry: motor
+      material: body_material
+      part: Motor housing
+    - geometry: blades
+      material: blade_material
+      part: Blades
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: canopy
+      material: body_material
+      part: Canopy
+    - geometry: rod
+      material: body_material
+      part: Down rod
+    - geometry: motor
+      material: body_material
+      part: Motor housing
+    - geometry: blades
+      material: blade_material
+      part: Blades
+    - geometry: light_bowl
+      material: body_material
+      part: Light
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_sweep
+      class: overhead
+    - geometry: plan_hub
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_sweep
+      class: overhead
+    - geometry: plan_blades
+      class: projected
+    - geometry: plan_hub
+      class: projected
+      role: outline
+    - geometry: plan_code
+      class: annotation
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_sweep
+      class: overhead
+    - geometry: plan_blades
+      class: projected
+    - geometry: plan_hub
+      class: projected
+      role: outline
+    - geometry: plan_code
+      class: annotation
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    derive:
+      from: model.{lod}
+      method: project
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+host:
+  is_host: false
+  hosts:
+  - IfcSlab
+  - IfcCovering
+  inputs:
+    underside:
+      type: length
+      from: bottom
+      default: null
+  mounting:
+    ceiling: 'on_face: the canopy on the ceiling underside (or at the storey height when there is no host); the fan hangs below it'
+  insertion:
+    point: '[0, 0, 0]'
+    description: Centre of the fan in plan, at floor level.
+  clearance: none
+ports:
+- name: power
+  system_type: ELECTRICAL
+  flow_direction: SINK
+  port_type: CABLE
+  nominal_size: cable_size
+  position: '[0, 0, ceil_z]'
+  direction: '[0, 0, 1]'
+handles:
+- parameter: drop
+  view:
+  - elevation
+  - model
+  at: '[0, 0, rod_z0]'
+  axis: z
+materials:
+- sheet_metal
+- timber
+ifc:
+  class: IfcFan
+  predefinedType: NOTDEFINED
+  parameter_pset: OPO_Parameters

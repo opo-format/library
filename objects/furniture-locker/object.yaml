@@ -31,6 +31,7 @@ parameters:
     limits:
       min: 1
       max: 12
+    description: "Number of lockers side by side in the bank. The total width is this times the width of a column."
   tiers:
     type: "integer"
     default: 2
@@ -39,30 +40,34 @@ parameters:
     limits:
       min: 1
       max: 6
+    description: "Number of doors one above the other in each column. The height above the plinth is shared equally between them."
   column_width:
     type: "length"
-    default: {value: 0.3, status: to_verify, note: "Illustrative default, not from a norm or a maker; check against maker data."}
+    default: {value: 0.3, source: rs-pro-3-door-steel-locker, status: maker, note: "Matches the public listing of a 3-door steel locker: 300 mm wide per column (RS PRO 8332920, uk.rs-online.com, read 27 Dec 2026). One maker; other makers differ."}
     label: "Width of a column"
     group: "Size"
     limits:
       min: 0.2
       max: 0.6
+    description: "Width of one column of lockers, door included, in metres. The bank is this wide times the number of columns."
   depth:
     type: "length"
-    default: {value: 0.5, status: to_verify, note: "Illustrative default, not from a norm or a maker; check against maker data."}
+    default: {value: 0.5, source: rs-pro-3-door-steel-locker, status: to_verify, note: "The public listing gives 450 mm depth (RS PRO 8332920, read 27 Dec 2026); ours is 500 mm. A drawing choice for a deeper bay; settle with the locker chosen."}
     label: "Depth"
     group: "Size"
     limits:
       min: 0.3
       max: 0.8
+    description: "Overall depth of the bank from the front of the doors to the back, in metres."
   height:
     type: "length"
-    default: {value: 1.8, status: to_verify, note: "Illustrative default, not from a norm or a maker; check against maker data."}
+    default: {value: 1.8, source: rs-pro-3-door-steel-locker, status: maker, note: "Matches the public listing: external height 1800 mm (RS PRO 8332920, read 27 Dec 2026). Our height includes the plinth setting; check against the maker chosen."}
     label: "Height"
     group: "Size"
     limits:
       min: 0.6
       max: 2.4
+    description: "Overall height of the bank from the floor to the top, in metres, including the plinth."
   plinth_height:
     type: "length"
     default: {value: 0.1, status: to_verify, note: "Illustrative default, not from a norm or a maker."}
@@ -86,18 +91,21 @@ parameters:
     default: "LK"
     label: "Plan symbol code"
     group: "Drawing"
+    description: "Short text written in the middle of the outline in the plan. Leave empty to draw no text."
   body_material:
     type: "material"
     default: "steel"
     label: "Carcase and plinth"
     group: "Materials"
     options: "materials"
+    description: "Material of the carcase and the plinth."
   door_material:
     type: "material"
     default: "steel"
     label: "Doors"
     group: "Materials"
     options: "materials"
+    description: "Material of the doors."
 slots: {}
 values:
   door_thickness: {value: 0.02, status: to_verify, note: "Thickness of a door leaf drawn in front of the carcase. Illustrative drawn size."}

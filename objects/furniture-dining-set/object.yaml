@@ -1,0 +1,447 @@
+id: "furniture-dining-set"
+name: "Dining set"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "E-13"
+description: "Dining table with chairs around it: a rectangular table with chairs along both long sides (count and spacing as options) and at the ends, or a round table with chairs evenly around it. The table is the library object furniture-table and the chairs are furniture-chair, placed as nested instances; every chair faces the table. Sizes, counts and distances are illustrative design values, not maker or norm values; none is cited (to_verify). First version: chairs pushed out from the table, not tucked under it; benches, banquettes, extension leaves and oval tables come later."
+tags:
+  - "furniture"
+  - "dining"
+  - "table"
+  - "chair"
+  - "assembly"
+template: "IfcFurniture"
+sheet:
+  scope: "A dining table with its chairs: rectangular (chairs on both long sides, evenly spread or at a fixed pitch, and one or two at the ends) or round (chairs evenly around). The nested objects are furniture-table and furniture-chair; each chair is turned to face the table."
+  not_in_scope:
+    - "chairs tucked under the table, benches, banquettes, armchairs and oval tables (later)"
+    - "table leaves, place settings and the use zone around the set"
+    - "maker catalogue sizes (to_verify: no source entered)"
+  ifc: "IfcFurniture (aggregate) with the nested table (IfcFurniture TABLE) and the chairs (IfcFurniture CHAIR)"
+  based_on: "furniture-table and furniture-chair of this library · IFC."
+  inputs: "Insertion point at the middle of the table top in plan, at floor level; rotation. At rotation 0 the table length runs along x."
+  parameters: "`shape` rectangle | round · `table_width` (length or diameter), `table_depth`, `table_height`, `legs` · `chairs_per_side` (rectangular) · `chairs_at_ends` 0 | 1 | 2 · `chairs_round` · `spacing` even | fixed and `chair_pitch` · `chair_gap` · chair `chair_width`, `chair_depth`, `seat_height`, `back_height` · materials of table and chairs."
+  sizes: "Defaults: table 1.6 × 0.8 m, 0.75 m high, as the table object; chairs 0.45 × 0.45 m, seat 0.46 m, as the chair object; two chairs on each long side and one at each end: all illustrative, to_verify against market or norm sizes before the object is stable. Limits are design limits."
+  lod: "The table and chair objects at the same level of detail. Plan: seats and table outline (low); with chair backs (medium); with hidden legs (high) · model: table and chairs."
+parameters:
+  shape:
+    type: "choice"
+    default: "rectangle"
+    label: "Table shape"
+    group: "Table"
+    options:
+      - "rectangle"
+      - "round"
+    option_labels:
+      rectangle: "Rectangular"
+      round: "Round"
+    description: "Whether the table has a rectangular or a round top. A round table is as deep as it is wide, and its chairs stand evenly around it instead of along the sides."
+  table_width:
+    type: "length"
+    default: {value: 1.6, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Table length / diameter"
+    group: "Table"
+    limits:
+      min: 0.6
+      max: 5
+    description: "Length of a rectangular top, diameter of a round one."
+  table_depth:
+    type: "length"
+    default: {value: 0.8, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Table width"
+    group: "Table"
+    visible: "shape = \"rectangle\""
+    limits:
+      min: 0.5
+      max: 2
+    description: "Size of a rectangular top across the table (the y direction), in metres. Not used for a round table, which is as deep as its diameter."
+  table_height:
+    type: "length"
+    default: {value: 0.75, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Table height"
+    group: "Table"
+    limits:
+      min: 0.5
+      max: 1.3
+    description: "Height of the top of the table above the floor, in metres."
+  legs:
+    type: "choice"
+    default: "four"
+    label: "Table legs"
+    group: "Table"
+    options:
+      - "four"
+      - "pedestal"
+    option_labels:
+      four: "Four legs"
+      pedestal: "Central pedestal"
+    description: "How the table stands: on four legs or on one central pedestal. It changes the table only, not the chairs."
+  chairs_per_side:
+    type: "integer"
+    default: 2
+    label: "Chairs on each long side"
+    group: "Chairs"
+    visible: "shape = \"rectangle\""
+    limits:
+      min: 0
+      max: 8
+    description: "The same number on both long sides."
+  chairs_at_ends:
+    type: "integer"
+    default: 2
+    label: "Chairs at the ends"
+    group: "Chairs"
+    visible: "shape = \"rectangle\""
+    limits:
+      min: 0
+      max: 2
+    description: "0 none, 1 at the +x end, 2 at both ends."
+  chairs_round:
+    type: "integer"
+    default: 4
+    label: "Chairs around"
+    group: "Chairs"
+    visible: "shape = \"round\""
+    limits:
+      min: 0
+      max: 12
+    description: "Evenly around the table, the first at the front (-y)."
+  spacing:
+    type: "choice"
+    default: "even"
+    label: "Spacing along a side"
+    group: "Chairs"
+    visible: "shape = \"rectangle\""
+    options:
+      - "even"
+      - "fixed"
+    option_labels:
+      even: "Evenly over the table length"
+      fixed: "Fixed pitch, centred"
+    description: "How chairs on the long sides are spread: evenly over the table length, or at a fixed pitch (see the chair pitch) centred on the table. Applies to rectangular tables only."
+  chair_pitch:
+    type: "length"
+    default: {value: 0.6, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Chair pitch"
+    group: "Chairs"
+    visible: "shape = \"rectangle\" and spacing = \"fixed\""
+    limits:
+      min: 0.3
+      max: 1.5
+    description: "Centre to centre along a side."
+  chair_gap:
+    type: "length"
+    default: {value: 0.05, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Gap from table edge to seat front"
+    group: "Chairs"
+    limits:
+      min: 0
+      max: 0.5
+    description: "Chairs stand clear of the top; they are not tucked under it."
+  chair_width:
+    type: "length"
+    default: {value: 0.45, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Chair width"
+    group: "Chairs"
+    limits:
+      min: 0.25
+      max: 0.8
+    description: "Width of each chair across the seat, in metres."
+  chair_depth:
+    type: "length"
+    default: {value: 0.45, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Chair depth"
+    group: "Chairs"
+    limits:
+      min: 0.25
+      max: 0.8
+    description: "Depth of each chair from front to back, in metres. It also sets how far the chair stands out from the table edge, together with the gap."
+  seat_height:
+    type: "length"
+    default: {value: 0.46, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Seat height"
+    group: "Chairs"
+    limits:
+      min: 0.3
+      max: 0.8
+    description: "Height of the top of the seat above the floor, in metres."
+  back_height:
+    type: "length"
+    default: {value: 0.45, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Chair back height"
+    group: "Chairs"
+    limits:
+      min: 0
+      max: 1.0
+    description: "Height of the chair back above the seat, in metres. 0 gives a stool without a back."
+  table_material:
+    type: "material"
+    default: "timber"
+    label: "Table"
+    group: "Materials"
+    options: "materials"
+    description: "Material of the table, covering both the top and the legs or pedestal."
+  chair_material:
+    type: "material"
+    default: "timber"
+    label: "Chairs"
+    group: "Materials"
+    options: "materials"
+    description: "Material of the chairs, covering the seat, the back and the legs."
+values:
+  chair_min_space: {value: 0.02, status: illustrative, note: "Smallest clear space between two neighbouring chairs, used by the check. Illustrative design limit."}
+  round_start: {value: -90, status: illustrative, note: "Direction, in degrees from +x, of the first chair round a round table: -90 is the front (-y). Illustrative drawing choice."}
+  min_table_clearance: {value: 0.1, status: illustrative, note: "A chair seat must sit at least this far below the table top. Illustrative design limit."}
+rules:
+  derived:
+    is_round: "shape = \"round\""
+    td:
+      expr: "if is_round then table_width else table_depth"
+      note: "Depth of the top; a round top is as deep as it is wide."
+    hw: "table_width / 2"
+    hd: "td / 2"
+    ring: "hw + chair_gap + chair_depth"
+    n_side:
+      expr: "if is_round then 0 else chairs_per_side"
+      note: "Chairs on each long side."
+    n_ends: "if is_round then 0 else chairs_at_ends"
+    n_round: "if is_round then chairs_round else 0"
+    side_pitch:
+      expr: "if spacing = \"fixed\" then chair_pitch else if n_side = 0 then 0 else table_width / n_side"
+      note: "Centre to centre; with even spacing the table length is shared equally, so the gaps to both ends are half a gap."
+    side_xs:
+      expr: "if n_side = 0 then [] else (for i in 1..n_side return (i - (n_side + 1) / 2) * side_pitch)"
+      note: "Chair centres along x from the middle of the top."
+    front_chairs: "for x in side_xs return {x: x, y: 0 - hd - chair_gap - chair_depth, a: 0}"
+    back_chairs: "for x in side_xs return {x: x, y: hd + chair_gap + chair_depth, a: 180}"
+    right_end: "if n_ends >= 1 then [{x: ring, y: 0, a: 90}] else []"
+    left_end: "if n_ends >= 2 then [{x: 0 - ring, y: 0, a: -90}] else []"
+    ring_chairs:
+      expr: "if n_round = 0 then [] else (for i in 1..n_round return {x: ring * cos(round_start + 360 * (i - 1) / n_round), y: ring * sin(round_start + 360 * (i - 1) / n_round), a: round_start + 360 * (i - 1) / n_round + 90})"
+      note: "Each chair stands on the ring and is turned by the direction of the ring plus 90 degrees, so its front (+y) points at the middle."
+    chair_list: "concatenate(concatenate(front_chairs, back_chairs), concatenate(concatenate(right_end, left_end), ring_chairs))"
+    seats: "count(chair_list)"
+    table_values: "{shape: shape, width: table_width, depth: table_depth, height: table_height, legs: legs, top_material: table_material, leg_material: table_material}"
+    chair_values: "{width: chair_width, depth: chair_depth, seat_height: seat_height, back_height: back_height, seat_material: chair_material, back_material: chair_material, leg_material: chair_material}"
+  checks:
+    side_chairs_fit:
+      expr: "n_side = 0 or (side_pitch >= chair_width + chair_min_space and (n_side - 1) * side_pitch + chair_width <= table_width)"
+      severity: "error"
+      message: "The chairs along a long side do not fit the table length."
+    end_chair_fits:
+      expr: "n_ends = 0 or chair_width <= td"
+      severity: "error"
+      message: "An end chair is wider than the table."
+    round_chairs_fit:
+      expr: "n_round = 0 or 360 / n_round >= 2 * atan2(chair_width / 2, hw + chair_gap) + 2 * atan2(chair_min_space, hw + chair_gap)"
+      severity: "error"
+      message: "The chairs round the table touch each other at their inner corners."
+    seat_below_top:
+      expr: "seat_height <= table_height - min_table_clearance"
+      severity: "error"
+      message: "The seat is not clearly below the table top."
+    has_chairs:
+      expr: "seats > 0"
+      severity: "warning"
+      message: "The set has no chairs."
+  rulesets: {}
+recipe:
+  table_low:
+    op: "move"
+    args:
+      geometry: "instance(\"opo-format.org/library/objects/furniture-table\", table_values, {}, \"model.low\")"
+      by: "[0, 0 - hd, 0]"
+  chairs_low:
+    op: "for_each"
+    args:
+      items: "chair_list"
+      as: "c"
+      do: "move(rotate(instance(\"opo-format.org/library/objects/furniture-chair\", chair_values, {}, \"model.low\"), [0, 0, 0], c.a), [c.x, c.y, 0])"
+  table_medium:
+    op: "move"
+    args:
+      geometry: "instance(\"opo-format.org/library/objects/furniture-table\", table_values, {}, \"model.medium\")"
+      by: "[0, 0 - hd, 0]"
+  chairs_medium:
+    op: "for_each"
+    args:
+      items: "chair_list"
+      as: "c"
+      do: "move(rotate(instance(\"opo-format.org/library/objects/furniture-chair\", chair_values, {}, \"model.medium\"), [0, 0, 0], c.a), [c.x, c.y, 0])"
+  table_high:
+    op: "move"
+    args:
+      geometry: "instance(\"opo-format.org/library/objects/furniture-table\", table_values, {}, \"model.high\")"
+      by: "[0, 0 - hd, 0]"
+  chairs_high:
+    op: "for_each"
+    args:
+      items: "chair_list"
+      as: "c"
+      do: "move(rotate(instance(\"opo-format.org/library/objects/furniture-chair\", chair_values, {}, \"model.high\"), [0, 0, 0], c.a), [c.x, c.y, 0])"
+  plan_table_low:
+    op: "move"
+    args:
+      geometry: "instance(\"opo-format.org/library/objects/furniture-table\", table_values, {}, \"plan.low\")"
+      by: "[0, 0 - hd]"
+  plan_chairs_low:
+    op: "for_each"
+    args:
+      items: "chair_list"
+      as: "c"
+      do: "move(rotate(instance(\"opo-format.org/library/objects/furniture-chair\", chair_values, {}, \"plan.low\"), [0, 0], c.a), [c.x, c.y])"
+  plan_table_medium:
+    op: "move"
+    args:
+      geometry: "instance(\"opo-format.org/library/objects/furniture-table\", table_values, {}, \"plan.medium\")"
+      by: "[0, 0 - hd]"
+  plan_chairs_medium:
+    op: "for_each"
+    args:
+      items: "chair_list"
+      as: "c"
+      do: "move(rotate(instance(\"opo-format.org/library/objects/furniture-chair\", chair_values, {}, \"plan.medium\"), [0, 0], c.a), [c.x, c.y])"
+  plan_table_high:
+    op: "move"
+    args:
+      geometry: "instance(\"opo-format.org/library/objects/furniture-table\", table_values, {}, \"plan.high\")"
+      by: "[0, 0 - hd]"
+  plan_chairs_high:
+    op: "for_each"
+    args:
+      items: "chair_list"
+      as: "c"
+      do: "move(rotate(instance(\"opo-format.org/library/objects/furniture-chair\", chair_values, {}, \"plan.high\"), [0, 0], c.a), [c.x, c.y])"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "table_low"
+        material: "table_material"
+        part: "Table"
+      - geometry: "chairs_low"
+        material: "chair_material"
+        part: "Chairs"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "table_medium"
+        material: "table_material"
+        part: "Table"
+      - geometry: "chairs_medium"
+        material: "chair_material"
+        part: "Chairs"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "table_high"
+        material: "table_material"
+        part: "Table"
+      - geometry: "chairs_high"
+        material: "chair_material"
+        part: "Chairs"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_table_low"
+        class: "projected"
+      - geometry: "plan_chairs_low"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_table_medium"
+        class: "projected"
+      - geometry: "plan_chairs_medium"
+        class: "projected"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_table_high"
+        class: "projected"
+      - geometry: "plan_chairs_high"
+        class: "projected"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the table top in plan, at floor level; the table length runs along x."
+  nested:
+    objects:
+      - "opo-format.org/library/objects/furniture-table"
+      - "opo-format.org/library/objects/furniture-chair"
+    rule: "Nested objects are referenced by id and version; a packaged .opo embeds them (spec §4.9)."
+ports: []
+materials:
+  - "timber"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "USERDEFINED"
+  objectType: "\"DINING_SET\""
+  parameter_pset: "OPO_Parameters"
+  decomposition: "IfcFurniture (aggregate) aggregating the nested table (IfcFurniture TABLE) and one IfcFurniture CHAIR for each chair (IfcRelAggregates)."

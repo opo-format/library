@@ -33,6 +33,7 @@ parameters:
     options:
       - "FLEXIBLE"
       - "RIGID"
+    description: "Kind of pavement recorded in the IFC data: flexible or rigid. It is data only and does not change the geometry."
   length:
     type: "length"
     default: {value: 5.0, status: "to_verify", note: "Length of the strip. Illustrative design value, to_verify."}
@@ -41,6 +42,7 @@ parameters:
     limits:
       min: 0.3
       max: 200
+    description: "Length of the paved strip along its axis (the x direction), in metres, starting at the origin."
   width:
     type: "length"
     default: {value: 2.0, status: "to_verify", note: "Width of the strip, centred on the axis. Illustrative design value, to_verify."}
@@ -49,6 +51,7 @@ parameters:
     limits:
       min: 0.3
       max: 50
+    description: "Width of the paved strip across its axis, in metres, centred on the axis."
   unit_thickness:
     type: "length"
     default: {value: 0.08, status: "to_verify", note: "Thickness of the paving units. Illustrative; unit sizes come from the maker or the unit standard, to_verify."}
@@ -57,6 +60,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.4
+    description: "Thickness of the paving units forming the top layer, in metres. The top of the units is at the origin level."
   bedding_thickness:
     type: "length"
     default: {value: 0.04, status: "to_verify", note: "Thickness of the laying course. Illustrative, to_verify."}
@@ -65,6 +69,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.2
+    description: "Thickness of the laying course under the paving units, in metres."
   base_thickness:
     type: "length"
     default: {value: 0.15, status: "to_verify", note: "Thickness of the sub-base. Illustrative; set by the ground and the load, to_verify."}
@@ -73,24 +78,28 @@ parameters:
     limits:
       min: 0.05
       max: 1
+    description: "Thickness of the sub-base under the laying course, in metres. The total build-up reaches down from the origin level by the sum of the three thicknesses."
   unit_material:
     type: "material"
     default: "paving_unit"
     label: "Paving unit"
     group: "Materials"
     options: "materials"
+    description: "Material of the paving units, the top layer."
   bedding_material:
     type: "material"
     default: "gravel"
     label: "Laying course"
     group: "Materials"
     options: "materials"
+    description: "Material of the laying course under the paving units."
   base_material:
     type: "material"
     default: "gravel"
     label: "Sub-base"
     group: "Materials"
     options: "materials"
+    description: "Material of the sub-base, the bottom layer."
   joint_pattern:
     type: "material"
     default: "paving_joint_pattern"
