@@ -98,9 +98,9 @@ spiral-waist:
     OPO={{opo}} python3 ci/check_spiral_waist.py build
 
 # The automatic cut of a stair in the floor above (proposal 0068): no shared space with the slab, headroom kept.
-# Each stair is added here when its opening has been made to pass.
+# All six stairs are checked.
 slab-cut:
-    OPO={{opo}} python3 ci/check_slab_cut.py build stair-straight
+    OPO={{opo}} python3 ci/check_slab_cut.py build stair-straight stair-l-shaped stair-u-shaped stair-walkline stair-curved stair-spiral
 
 # Every object that places a railing-guard stands the rail at the height set (not twice).
 rail-height:
