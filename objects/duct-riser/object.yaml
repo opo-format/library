@@ -1,6 +1,6 @@
 id: duct-riser
 name: Duct riser
-version: 0.1.0
+version: 0.1.1
 status: draft
 priority: P3
 description: 'Hollow duct riser: a horizontal inlet turns through a right angle, up or down, into a straight vertical leg, with a duct port at each end. Sizes, wall thickness, the bend radius ratio and the leg length are illustrative, not maker or norm values; sizes are to_verify. Port 1 (start) is at the origin pointing along -x; port 2 points up or down.'
@@ -43,6 +43,7 @@ parameters:
     label: Object type (user-defined)
     group: IFC
     visible: predefined_type = "USERDEFINED"
+    description: "Free-text name of the fitting type, written to the IFC object type. Used only when the predefined type is user-defined."
   section:
     type: choice
     default: rect
@@ -66,6 +67,7 @@ parameters:
     limits:
       min: 0.05
       max: 2
+    description: "Width of the duct section across the run, in metres. For a round duct this is the outside diameter."
   depth:
     type: length
     default:
@@ -78,6 +80,7 @@ parameters:
     limits:
       min: 0.05
       max: 2
+    description: "Height of a rectangular duct section as it enters horizontally, in metres. A round duct uses the diameter instead. It sets the bend radius with the radius factor."
   wall_thickness:
     type: length
     default:
@@ -89,6 +92,7 @@ parameters:
     limits:
       min: 0.0003
       max: 0.01
+    description: "Thickness of the duct sheet, in metres. It is not the thickness of a host wall."
   elevation:
     type: length
     default: 2.6
@@ -109,6 +113,7 @@ parameters:
     option_labels:
       up: Up
       down: Down
+    description: "Whether the duct turns upwards or downwards after the horizontal inlet. It decides which way port 2 points."
   bend_radius_factor:
     type: number
     default:
@@ -120,6 +125,7 @@ parameters:
     limits:
       min: 0.6
       max: 10
+    description: "Radius of the bend, to the centre line of the duct, divided by the section height (the diameter for a round duct). A plain ratio with no unit."
   leg_length:
     type: length
     default: 0.5
@@ -138,6 +144,7 @@ parameters:
     label: Material
     group: Materials
     options: materials
+    description: "Material of the duct sheet."
   Pset_DuctFittingOccurrence:
     type: property_set
     default: {}
@@ -413,6 +420,10 @@ ports:
   nominal_size: width
   position: p_start
   direction: '[-1, 0, 0]'
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
 - name: end
   system_type: VENTILATION
   flow_direction: SOURCEANDSINK
@@ -420,6 +431,11 @@ ports:
   nominal_size: width
   position: p_end
   direction: '[0, 0, s]'
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
+  up: "[s, 0, 0]"
 materials:
 - sheet_metal
 - steel

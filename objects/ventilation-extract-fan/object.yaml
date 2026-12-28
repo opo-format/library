@@ -54,6 +54,7 @@ parameters:
     group: Placement
     limits: {min: 0, max: 5}
     visible: kind = "wall"
+    description: "Height of the underside of the wall fan housing above the floor, in metres. Used for a wall fan."
   ceiling_height:
     type: length
     default: 2.6
@@ -61,6 +62,7 @@ parameters:
     group: Placement
     limits: {min: 1.8, max: 6}
     visible: kind = "ceiling"
+    description: "Height of the underside of the ceiling above the floor, in metres. A ceiling fan hangs its grille plate here, with the housing above. Used for a ceiling fan."
   duct_exit:
     type: choice
     default: rear
@@ -76,6 +78,7 @@ parameters:
     label: Duct diameter
     group: Connection
     limits: {min: 0.05, max: 0.5}
+    description: "Diameter of the round duct connection, in metres."
   airflow:
     type: number
     default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
@@ -83,9 +86,9 @@ parameters:
     group: Data
     description: Data only, in m³/s at the maker's rating conditions. 0 means not given.
     limits: {min: 0, max: 20}
-  symbol_code: {type: text, default: EF, label: Plan symbol code, group: Drawing}
-  housing_material: {type: material, default: plastic, label: Housing and grille, group: Materials, options: materials}
-  duct_material: {type: material, default: sheet_metal, label: Spigot, group: Materials, options: materials}
+  symbol_code: {type: text, default: EF, label: Plan symbol code, group: Drawing, description: "Short text written at the middle of the fan in the plan. Leave empty to draw no text."}
+  housing_material: {type: material, default: plastic, label: Housing and grille, group: Materials, options: materials, description: "Material of the housing and the grille."}
+  duct_material: {type: material, default: sheet_metal, label: Spigot, group: Materials, options: materials, description: "Material of the duct spigot."}
 values:
   wall_width: {value: 0.25, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
   wall_depth: {value: 0.14, status: to_verify, note: 'Typical size for the kind, not from a maker or a norm; no maker table entered.'}
@@ -202,6 +205,7 @@ representations:
     - {geometry: housing, material: housing_material, part: Housing}
     - {geometry: wall_grille, material: housing_material, part: Grille}
     - {geometry: ceiling_plate, material: housing_material, part: Grille}
+    - {geometry: spigot, material: duct_material, part: Duct spigot}
   model.high:
     context: model
     lod: high

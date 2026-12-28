@@ -24,6 +24,7 @@ parameters:
     limits:
       min: 0.3
       max: 1.0
+    description: "Overall width of the unit from side to side, in metres. The unit is centred on its own middle line."
   height:
     type: "length"
     default: {value: 2.1, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data (the sheet says EU heights align with wall unit tops, by maker; US 84, 90 and 96 in are a separate catalogue)."}
@@ -50,6 +51,7 @@ parameters:
     limits:
       min: 0.05
       max: 0.2
+    description: "Height of the plinth, in metres, from the floor to the underside of the carcase. The lower front starts at this height."
   plinth_setback:
     type: "length"
     default: {value: 0.05, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
@@ -67,6 +69,7 @@ parameters:
     limits:
       min: 0.012
       max: 0.03
+    description: "Thickness of the carcase panels (sides, top and bottom) and of the plinth board, in metres."
   housing:
     type: "choice"
     default: "none"
@@ -84,6 +87,7 @@ parameters:
       oven_microwave: "Oven and microwave"
       fridge: "Built-in fridge"
       fridge_freezer: "Built-in fridge-freezer"
+    description: "Appliance built into the unit: none (a larder or broom unit with doors only), an oven, an oven with a microwave above it, a fridge, or a fridge-freezer. The appliance sits in a niche with a door above and, where there is room, below it."
   oven_niche_bottom:
     type: "length"
     default: {value: 0.65, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
@@ -122,6 +126,7 @@ parameters:
     option_labels:
       door_1: "One full-height door"
       split_2: "Two doors, split"
+    description: "Door layout when there is no appliance housing: one full-height door, or two doors split at the split height. Ignored when a housing is chosen."
   split_height:
     type: "length"
     default: {value: 1.0, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
@@ -142,6 +147,7 @@ parameters:
     option_labels:
       slab: "Slab"
       shaker: "Shaker"
+    description: "Look of the fronts: slab is flat; shaker has a raised panel set in from the edges of each front."
   handle:
     type: "choice"
     default: "bar"
@@ -157,6 +163,7 @@ parameters:
       knob: "Knob"
       recessed: "Recessed (pull slot)"
       none: "None"
+    description: "Type of handle on each door: a bar, a knob, a recessed vertical pull slot cut into the door face, or none."
   front_thickness:
     type: "length"
     default: {value: 0.018, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
@@ -165,6 +172,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.04
+    description: "Thickness of each door, in metres. The doors stand in front of the carcase front line by this amount."
   front_gap:
     type: "length"
     default: {value: 0.003, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
@@ -173,30 +181,35 @@ parameters:
     limits:
       min: 0.001
       max: 0.01
+    description: "Gap between a door and the edge of the unit or the neighbouring door or appliance front, in metres. Half the gap is left at each door edge."
   carcase_material:
     type: "material"
     default: "timber"
     label: "Carcase"
     group: "Materials"
     options: "materials"
+    description: "Material of the carcase panels and the plinth board."
   front_material:
     type: "material"
     default: "painted_timber"
     label: "Fronts"
     group: "Materials"
     options: "materials"
+    description: "Material of the doors, including the raised panel of a shaker front."
   handle_material:
     type: "material"
     default: "stainless_steel"
     label: "Handles"
     group: "Materials"
     options: "materials"
+    description: "Material of the bar and knob handles. It has no effect when the handle is recessed or none."
   appliance_material:
     type: "material"
     default: "stainless_steel"
     label: "Appliance front"
     group: "Materials"
     options: "materials"
+    description: "Material of the appliance front shown in the niche. It has no effect when there is no appliance housing."
 values:
   shaker_relief: {value: 0.004, status: illustrative, note: "How far the raised panel of a shaker front stands proud of the front, and so how far a handle moves out; illustrative size."}
   shaker_inset: {value: 0.06, status: illustrative, note: "Distance of the raised panel of a shaker front from the edges of the front; illustrative size."}

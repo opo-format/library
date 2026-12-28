@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **curtain-wall-stick 0.17.2, support set 3 gap:** the default gap of set 3 behind the frame is now 0.30 m (was 0.15 m, the same as set 2, so two sets of the same kind lay in the same place and shared their whole volume). Sets 1 to 6 now step 0, 0.15, 0.30, 0.45, 0.60, 0.75 m. Only files with set 3 turned on at the default gap change: set 3 moves 0.15 m further back. A file that set the gap itself does not change.

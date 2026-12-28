@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **window-fixed 0.4.4, elevations only:** the elevation is now split by level of detail. At low detail it draws the outline of the opening and the pane outline (before, only the pane outline, so a window with no frame line looked empty). At medium and high detail it is projected from the 3D (as in the single door and the casement), so it draws the frame, the glazing bars, the glass edges and the sill boards. The 3D, the plan and every quantity are unchanged.
