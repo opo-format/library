@@ -1,6 +1,6 @@
 id: "curtain-wall-stick"
 name: "Stick curtain wall"
-version: "0.14.0"
+version: "0.15.0"
 status: "draft"
 priority: "P1"
 catalogue_id: "O-16"
@@ -449,7 +449,7 @@ parameters:
     option_labels:
       spacing: "At the spacing below, equal bays"
       grid: "On the mullion and transom lines"
-    visible: "has_supports or support2_kind != \"none\" or support3_kind != \"none\""
+    visible: "has_supports or support2_kind != \"none\" or support3_kind != \"none\" or support4_kind != \"none\" or support5_kind != \"none\" or support6_kind != \"none\""
     description: "Where the middle supports stand along their run. Spacing: equal bays no wider than the support spacing (the default, and what walls made before this setting have). On the grid lines: upright supports behind each mullion line and level supports behind each transom line, following the wall's own layout, so a support never stands between two mullions. The ends of a run are still set by the setting for the ends."
   support_spacing:
     type: "length"
@@ -788,6 +788,339 @@ parameters:
       box: "Box (face width and depth)"
       drawn: "Drawn outline"
     description: "A drawn outline (slot support3_outline) takes the size of the member from the box around it."
+  support4_kind:
+    type: "choice"
+    default: "none"
+    label: "Support set 3"
+    group: "Supports"
+    options:
+      - "none"
+      - "upright"
+      - "level"
+    option_labels:
+      none: "None"
+      upright: "Upright"
+      level: "Level"
+    description: "A further set of supports behind the panels: none, upright or level. It has its own spacing, ends, offsets and profile."
+  support4_spacing:
+    type: "length"
+    default: 1.2
+    label: "Set 4 spacing (at most)"
+    group: "Supports"
+    visible: "support4_kind != \"none\""
+    limits:
+      min: 0.3
+      max: 4.0
+    description: "The most the supports of this set may be apart; each straight run (or the height, for level supports) is divided into the fewest equal bays that fit. Illustrative design value."
+  support4_middle:
+    type: "boolean"
+    default: true
+    label: "Set 4 between the ends"
+    group: "Supports"
+    visible: "support4_kind != \"none\""
+    description: "Off keeps only the ends."
+  support4_ends:
+    type: "choice"
+    default: "none"
+    label: "Set 4 at the ends"
+    group: "Supports"
+    visible: "support4_kind != \"none\""
+    options:
+      - "none"
+      - "both"
+      - "start"
+      - "end"
+    option_labels:
+      none: "Neither end"
+      both: "Both ends"
+      start: "Start only"
+      end: "End only"
+    description: "Where this set has a support at an end of each run (or at the base and the top, for level supports)."
+  support4_offset_along:
+    type: "length"
+    default: 0.0
+    label: "Set 4 move along the layout"
+    group: "Supports"
+    visible: "support4_kind != \"none\""
+    limits:
+      min: -2.0
+      max: 2.0
+    description: "Moves the supports of this set along their layout; one moved off its run is not made."
+  support4_offset:
+    type: "length"
+    default: 0.45
+    label: "Set 4 gap behind the frame"
+    group: "Supports"
+    visible: "support4_kind != \"none\""
+    limits:
+      min: 0.0
+      max: 1.0
+    description: "The gap between the back of the frame and the front face of the support, as for the first set."
+  support4_width:
+    type: "length"
+    default: 0.05
+    label: "Set 4 face width"
+    group: "Supports"
+    visible: "support4_kind != \"none\""
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Illustrative design value."
+  support4_depth:
+    type: "length"
+    default: 0.15
+    label: "Set 4 depth"
+    group: "Supports"
+    visible: "support4_kind != \"none\""
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Illustrative design value."
+  support4_turn:
+    type: "angle"
+    default: 0.0
+    label: "Set 4 turn"
+    group: "Supports"
+    visible: "support4_kind != \"none\""
+    limits:
+      min: -180.0
+      max: 180.0
+    description: "Turns the profile of each support of this set about its axis."
+  support4_profile:
+    type: "choice"
+    default: "box"
+    label: "Set 4 profile"
+    group: "Supports"
+    visible: "support4_kind != \"none\""
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (face width and depth)"
+      drawn: "Drawn outline"
+    description: "A drawn outline (slot support4_outline) takes the size of the member from the box around it."
+  support5_kind:
+    type: "choice"
+    default: "none"
+    label: "Support set 3"
+    group: "Supports"
+    options:
+      - "none"
+      - "upright"
+      - "level"
+    option_labels:
+      none: "None"
+      upright: "Upright"
+      level: "Level"
+    description: "A further set of supports behind the panels: none, upright or level. It has its own spacing, ends, offsets and profile."
+  support5_spacing:
+    type: "length"
+    default: 1.2
+    label: "Set 5 spacing (at most)"
+    group: "Supports"
+    visible: "support5_kind != \"none\""
+    limits:
+      min: 0.3
+      max: 4.0
+    description: "The most the supports of this set may be apart; each straight run (or the height, for level supports) is divided into the fewest equal bays that fit. Illustrative design value."
+  support5_middle:
+    type: "boolean"
+    default: true
+    label: "Set 5 between the ends"
+    group: "Supports"
+    visible: "support5_kind != \"none\""
+    description: "Off keeps only the ends."
+  support5_ends:
+    type: "choice"
+    default: "none"
+    label: "Set 5 at the ends"
+    group: "Supports"
+    visible: "support5_kind != \"none\""
+    options:
+      - "none"
+      - "both"
+      - "start"
+      - "end"
+    option_labels:
+      none: "Neither end"
+      both: "Both ends"
+      start: "Start only"
+      end: "End only"
+    description: "Where this set has a support at an end of each run (or at the base and the top, for level supports)."
+  support5_offset_along:
+    type: "length"
+    default: 0.0
+    label: "Set 5 move along the layout"
+    group: "Supports"
+    visible: "support5_kind != \"none\""
+    limits:
+      min: -2.0
+      max: 2.0
+    description: "Moves the supports of this set along their layout; one moved off its run is not made."
+  support5_offset:
+    type: "length"
+    default: 0.6
+    label: "Set 5 gap behind the frame"
+    group: "Supports"
+    visible: "support5_kind != \"none\""
+    limits:
+      min: 0.0
+      max: 1.0
+    description: "The gap between the back of the frame and the front face of the support, as for the first set."
+  support5_width:
+    type: "length"
+    default: 0.05
+    label: "Set 5 face width"
+    group: "Supports"
+    visible: "support5_kind != \"none\""
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Illustrative design value."
+  support5_depth:
+    type: "length"
+    default: 0.15
+    label: "Set 5 depth"
+    group: "Supports"
+    visible: "support5_kind != \"none\""
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Illustrative design value."
+  support5_turn:
+    type: "angle"
+    default: 0.0
+    label: "Set 5 turn"
+    group: "Supports"
+    visible: "support5_kind != \"none\""
+    limits:
+      min: -180.0
+      max: 180.0
+    description: "Turns the profile of each support of this set about its axis."
+  support5_profile:
+    type: "choice"
+    default: "box"
+    label: "Set 5 profile"
+    group: "Supports"
+    visible: "support5_kind != \"none\""
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (face width and depth)"
+      drawn: "Drawn outline"
+    description: "A drawn outline (slot support5_outline) takes the size of the member from the box around it."
+  support6_kind:
+    type: "choice"
+    default: "none"
+    label: "Support set 3"
+    group: "Supports"
+    options:
+      - "none"
+      - "upright"
+      - "level"
+    option_labels:
+      none: "None"
+      upright: "Upright"
+      level: "Level"
+    description: "A further set of supports behind the panels: none, upright or level. It has its own spacing, ends, offsets and profile."
+  support6_spacing:
+    type: "length"
+    default: 1.2
+    label: "Set 6 spacing (at most)"
+    group: "Supports"
+    visible: "support6_kind != \"none\""
+    limits:
+      min: 0.3
+      max: 4.0
+    description: "The most the supports of this set may be apart; each straight run (or the height, for level supports) is divided into the fewest equal bays that fit. Illustrative design value."
+  support6_middle:
+    type: "boolean"
+    default: true
+    label: "Set 6 between the ends"
+    group: "Supports"
+    visible: "support6_kind != \"none\""
+    description: "Off keeps only the ends."
+  support6_ends:
+    type: "choice"
+    default: "none"
+    label: "Set 6 at the ends"
+    group: "Supports"
+    visible: "support6_kind != \"none\""
+    options:
+      - "none"
+      - "both"
+      - "start"
+      - "end"
+    option_labels:
+      none: "Neither end"
+      both: "Both ends"
+      start: "Start only"
+      end: "End only"
+    description: "Where this set has a support at an end of each run (or at the base and the top, for level supports)."
+  support6_offset_along:
+    type: "length"
+    default: 0.0
+    label: "Set 6 move along the layout"
+    group: "Supports"
+    visible: "support6_kind != \"none\""
+    limits:
+      min: -2.0
+      max: 2.0
+    description: "Moves the supports of this set along their layout; one moved off its run is not made."
+  support6_offset:
+    type: "length"
+    default: 0.75
+    label: "Set 6 gap behind the frame"
+    group: "Supports"
+    visible: "support6_kind != \"none\""
+    limits:
+      min: 0.0
+      max: 1.0
+    description: "The gap between the back of the frame and the front face of the support, as for the first set."
+  support6_width:
+    type: "length"
+    default: 0.05
+    label: "Set 6 face width"
+    group: "Supports"
+    visible: "support6_kind != \"none\""
+    limits:
+      min: 0.02
+      max: 0.3
+    description: "Illustrative design value."
+  support6_depth:
+    type: "length"
+    default: 0.15
+    label: "Set 6 depth"
+    group: "Supports"
+    visible: "support6_kind != \"none\""
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Illustrative design value."
+  support6_turn:
+    type: "angle"
+    default: 0.0
+    label: "Set 6 turn"
+    group: "Supports"
+    visible: "support6_kind != \"none\""
+    limits:
+      min: -180.0
+      max: 180.0
+    description: "Turns the profile of each support of this set about its axis."
+  support6_profile:
+    type: "choice"
+    default: "box"
+    label: "Set 6 profile"
+    group: "Supports"
+    visible: "support6_kind != \"none\""
+    options:
+      - "box"
+      - "drawn"
+    option_labels:
+      box: "Box (face width and depth)"
+      drawn: "Drawn outline"
+    description: "A drawn outline (slot support6_outline) takes the size of the member from the box around it."
   joint_vertical:
     type: "choice"
     default: "captured"
@@ -1040,6 +1373,51 @@ slots:
     rules:
       inside: "support3_outline"
     description: "Holes of a drawn support profile of the third set."
+  support4_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.075, -0.025], [0.075, -0.025], [0.075, 0.025], [-0.075, 0.025]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Closed outline of a drawn support profile of the fourth set, in metres: lines and arcs, or a circle. u is the depth of the member (towards the front of the wall) and v its width."
+  support4_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "support4_outline"
+    description: "Holes of a drawn support profile of the fourth set."
+  support5_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.075, -0.025], [0.075, -0.025], [0.075, 0.025], [-0.075, 0.025]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Closed outline of a drawn support profile of the fifth set, in metres: lines and arcs, or a circle. u is the depth of the member (towards the front of the wall) and v its width."
+  support5_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "support5_outline"
+    description: "Holes of a drawn support profile of the fifth set."
+  support6_outline:
+    type: "curve_loop"
+    plane: "profile"
+    default: [[-0.075, -0.025], [0.075, -0.025], [0.075, 0.025], [-0.075, 0.025]]
+    rules:
+      closed: true
+      non_self_intersecting: true
+    description: "Closed outline of a drawn support profile of the sixth set, in metres: lines and arcs, or a circle. u is the depth of the member (towards the front of the wall) and v its width."
+  support6_holes:
+    type: "curve_loop_list"
+    plane: "profile"
+    default: []
+    rules:
+      inside: "support6_outline"
+    description: "Holes of a drawn support profile of the sixth set."
   edge_outline:
     type: "curve_loop"
     plane: "profile"
@@ -1285,8 +1663,8 @@ rules:
       expr: "if rows_mode = \"sections\" then {sections: [{length: lower_height, pattern: lower_pattern, distribution: \"fixed\"}, {length: height - lower_height, pattern: upper_pattern, distribution: \"fixed\"}]} else if rows_mode = \"count\" then {pattern: [{size: rows_count, cls: \"vision\"}], distribution: \"count\"} else if rows_mode = \"size\" then {pattern: [{size: row_size, cls: \"vision\"}], distribution: \"fixed\", origin: rows_anchor, infill: \"partial\"} else {pattern: v_pattern, distribution: \"best_division\", within: flatten(for f in levels_within return if f = null then [] else [f])}"
       note: "The layout of the grid up (v): the rows."
     support_sets:
-      expr: "concatenate(if has_supports then [{set: 1, dir: support_direction, spacing: support_spacing, middle: support_middle, start: support_ends and support_ends_side != \"end\", end: support_ends and support_ends_side != \"start\", along: support_offset_along, gap: support_offset, width: support_width, depth: support_depth, turn: support_turn, profile: support_profile, outline: support_outline, holes: support_holes}] else [], if support2_kind != \"none\" then [{set: 2, dir: support2_kind, spacing: support2_spacing, middle: support2_middle, start: support2_ends = \"both\" or support2_ends = \"start\", end: support2_ends = \"both\" or support2_ends = \"end\", along: support2_offset_along, gap: support2_offset, width: support2_width, depth: support2_depth, turn: support2_turn, profile: support2_profile, outline: support2_outline, holes: support2_holes}] else [], if support3_kind != \"none\" then [{set: 3, dir: support3_kind, spacing: support3_spacing, middle: support3_middle, start: support3_ends = \"both\" or support3_ends = \"start\", end: support3_ends = \"both\" or support3_ends = \"end\", along: support3_offset_along, gap: support3_offset, width: support3_width, depth: support3_depth, turn: support3_turn, profile: support3_profile, outline: support3_outline, holes: support3_holes}] else [])"
-      note: "The support sets that are on, in order: the first set (has_supports), then sets 2 and 3."
+      expr: "concatenate(if has_supports then [{set: 1, dir: support_direction, spacing: support_spacing, middle: support_middle, start: support_ends and support_ends_side != \"end\", end: support_ends and support_ends_side != \"start\", along: support_offset_along, gap: support_offset, width: support_width, depth: support_depth, turn: support_turn, profile: support_profile, outline: support_outline, holes: support_holes}] else [], if support2_kind != \"none\" then [{set: 2, dir: support2_kind, spacing: support2_spacing, middle: support2_middle, start: support2_ends = \"both\" or support2_ends = \"start\", end: support2_ends = \"both\" or support2_ends = \"end\", along: support2_offset_along, gap: support2_offset, width: support2_width, depth: support2_depth, turn: support2_turn, profile: support2_profile, outline: support2_outline, holes: support2_holes}] else [], if support3_kind != \"none\" then [{set: 3, dir: support3_kind, spacing: support3_spacing, middle: support3_middle, start: support3_ends = \"both\" or support3_ends = \"start\", end: support3_ends = \"both\" or support3_ends = \"end\", along: support3_offset_along, gap: support3_offset, width: support3_width, depth: support3_depth, turn: support3_turn, profile: support3_profile, outline: support3_outline, holes: support3_holes}] else [], if support4_kind != \"none\" then [{set: 4, dir: support4_kind, spacing: support4_spacing, middle: support4_middle, start: support4_ends = \"both\" or support4_ends = \"start\", end: support4_ends = \"both\" or support4_ends = \"end\", along: support4_offset_along, gap: support4_offset, width: support4_width, depth: support4_depth, turn: support4_turn, profile: support4_profile, outline: support4_outline, holes: support4_holes}] else [], if support5_kind != \"none\" then [{set: 5, dir: support5_kind, spacing: support5_spacing, middle: support5_middle, start: support5_ends = \"both\" or support5_ends = \"start\", end: support5_ends = \"both\" or support5_ends = \"end\", along: support5_offset_along, gap: support5_offset, width: support5_width, depth: support5_depth, turn: support5_turn, profile: support5_profile, outline: support5_outline, holes: support5_holes}] else [], if support6_kind != \"none\" then [{set: 6, dir: support6_kind, spacing: support6_spacing, middle: support6_middle, start: support6_ends = \"both\" or support6_ends = \"start\", end: support6_ends = \"both\" or support6_ends = \"end\", along: support6_offset_along, gap: support6_offset, width: support6_width, depth: support6_depth, turn: support6_turn, profile: support6_profile, outline: support6_outline, holes: support6_holes}] else [])"
+      note: "The support sets that are on, in order: the first set (has_supports), then sets 2 to 6."
     support_defs:
       expr: "for i in index_of(for st in support_sets return st.middle or st.start or st.end, true) return support_sets[i]"
       note: "The sets that place something: one grid rule each, in this order (the rule number of a support is its place in this list, from 0)."
