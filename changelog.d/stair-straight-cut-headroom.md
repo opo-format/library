@@ -1,0 +1,2 @@
+date: 2026-12-27
+- **stair-straight 0.1.5, opening in the floor above:** the opening for the stair (proposal 0068, not drawn; used only when the cut is switched on) now starts where the line of step edges is exactly the headroom below the underside of the floor, not at the next step, and with a flush last tread it ends at the far end of the stair's solid instead of 0.22 m short. 3D, plan, section and IFC are unchanged.

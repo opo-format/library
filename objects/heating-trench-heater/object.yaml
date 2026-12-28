@@ -1,0 +1,524 @@
+id: heating-trench-heater
+name: Trench heater
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-42
+description: 'Trench (floor channel) convector set in a floor slab, in front of glazing or along a facade: a steel channel with its open top flush with the finished floor, a finned convector element standing in it, and a grille on top (a roll-up grille of cross slats or a linear grille of long bars) that is flush with the floor. The object sits in the host floor slab and cuts its hole: the cut is the outline of the channel from its bottom to just above the floor, and the channel fills it exactly. The flow and return pipes are ports at one end of the channel, at the left or the right end. The pipes, the fan of a fan-assisted heater and the thermal output are not drawn (output is a data field). Every size is an illustrative typical value, not a maker or norm value, and is to_verify. It is a separate object from the trench kind of heating-radiator, which does not cut a hole: use this one when the floor must be cut.'
+tags:
+- heating
+- trench heater
+- convector
+- floor channel
+- underfloor
+- glazing
+template: IfcSpaceHeater
+sheet:
+  scope: 'Trench heater in a floor slab: channel, convector element, grille (roll-up or linear), cutting the slab hole, flow and return ports at one end.'
+  not_in_scope:
+  - the fan of a fan-assisted heater and the control
+  - the pipes and the pipe duct below the slab
+  - thermal output and water temperatures (data only, to_verify)
+  - curved and corner trench heaters (straight only)
+  - 'maker catalogue sizes (to_verify: none cited)'
+  ifc: IfcSpaceHeater · CONVECTOR
+  based_on: heating-radiator (trench kind) · IFC.
+  inputs: 'Host floor slab (top face at z = 0, thickness) · a point: the middle of the channel in plan, on the finished floor.'
+  parameters: '`length`, `width`, `depth` · `grille_type` roll_up | linear · `connection_end` left | right · `pipe_size` · `output_w` (data).'
+  rules: Channel inside the slab (error) · convector fits the channel (error) · grille wider than the pipe stubs (n/a).
+  sizes: Typical sizes, to_verify against maker data.
+  lod: 'Plan: outline (low), plus grille lines (medium and high) · model: channel and grille slab (low), plus convector (medium), plus grille bars (high).'
+parameters:
+  length:
+    type: length
+    default:
+      value: 2.0
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Length
+    group: Size
+    limits:
+      min: 0.5
+      max: 8
+    description: 'Length of the channel along x, in metres, over its outer ends.'
+  width:
+    type: length
+    default:
+      value: 0.25
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Width over the channel
+    group: Size
+    limits:
+      min: 0.1
+      max: 0.6
+    description: 'Width of the channel across the heater (along y), in metres, over its outer walls. The grille covers this width.'
+  depth:
+    type: length
+    default:
+      value: 0.1
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Depth of the trench below the floor
+    group: Size
+    limits:
+      min: 0.06
+      max: 0.3
+    description: From the finished floor to the bottom of the channel; the channel must stay inside the host slab.
+  grille_type:
+    type: choice
+    default: roll_up
+    label: Grille
+    group: Type
+    options:
+    - roll_up
+    - linear
+    option_labels:
+      roll_up: Roll-up grille (cross slats)
+      linear: Linear grille (long bars)
+    description: 'Pattern of the grille on top of the channel: cross slats that roll up, or long bars that run along the channel.'
+  connection_end:
+    type: choice
+    default: left
+    label: Pipe connections at
+    group: Connection
+    options:
+    - left
+    - right
+    option_labels:
+      left: Left end
+      right: Right end
+    description: 'Which end of the channel the pipe connections are at: the left end (towards -x) or the right end (towards +x).'
+  pipe_size:
+    type: length
+    default:
+      value: 0.015
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Pipe connection outside diameter
+    group: Connection
+    limits:
+      min: 0.01
+      max: 0.05
+    description: 'Outside diameter of the pipe connections, in metres.'
+  output_w:
+    type: number
+    default:
+      value: 0
+      status: to_verify
+      note: No value is entered; it comes from the maker data sheet.
+    label: Thermal output (W)
+    group: Data
+    limits:
+      min: 0
+      max: 20000
+    description: Data only. 0 means not given.
+  symbol_code:
+    type: text
+    default: TH
+    label: Plan symbol code
+    group: Drawing
+    description: Text written beside the channel in plan views. Leave empty for no text.
+  channel_material:
+    type: material
+    default: steel
+    label: Channel and convector
+    group: Materials
+    options: materials
+    description: Material of the channel and the convector element in it.
+  grille_material:
+    type: material
+    default: aluminium
+    label: Grille
+    group: Materials
+    options: materials
+    description: Material of the grille on top of the channel.
+values:
+  channel_t:
+    value: 0.003
+    status: to_verify
+    note: Sheet thickness of the channel as drawn; typical, not from a maker.
+  grille_t:
+    value: 0.02
+    status: to_verify
+    note: Thickness of the grille as drawn; typical, not from a maker.
+  exchanger_gap:
+    value: 0.01
+    status: illustrative
+    note: Space between the convector element and the channel walls and the grille as drawn; drawing size.
+  exchanger_h:
+    value: 0.06
+    status: illustrative
+    note: Height of the convector element as drawn; drawing size.
+  end_gap:
+    value: 0.05
+    status: illustrative
+    note: Distance from the ends of the channel to the end of the convector element as drawn; drawing size.
+  frame:
+    value: 0.02
+    status: illustrative
+    note: Width of the grille frame all round as drawn; drawing size.
+  bar_t:
+    value: 0.012
+    status: illustrative
+    note: Width of a grille bar or slat as drawn; drawing size.
+  bar_gap:
+    value: 0.012
+    status: illustrative
+    note: Gap between grille bars or slats as drawn; drawing size.
+  void_margin:
+    value: 0.01
+    status: illustrative
+    note: The cut in the slab starts this far above the finished floor so that the grille is cut free; the object fills the rest.
+  label_gap:
+    value: 0.15
+    status: illustrative
+    note: Distance from the long edge of the channel to the middle of the symbol code in the plan, so the code stands clear outside the channel at 1:50 and 1:100; drawing size.
+  text_height:
+    value: 0.0025
+    status: illustrative
+    note: Height of the symbol code in the plan; drawing size.
+rules:
+  derived:
+    hl: length / 2
+    hw: width / 2
+    slab_t:
+      expr: host.host_thickness
+      note: Thickness of the slab the heater is set in; 0.2 m when there is none (to_verify).
+    ct: channel_t
+    z_floor: -depth + ct
+    z_grille0: -grille_t
+    ex_z0: z_floor
+    ex_z1: z_floor + exchanger_h
+    ex_hl: hl - ct - end_gap
+    ex_hw: hw - ct - exchanger_gap
+    inner_hw: hw - ct
+    bar_inner: width - 2 * frame
+    n_lin:
+      expr: max(1, floor((bar_inner + bar_gap) / (bar_t + bar_gap)))
+      note: Number of long bars of a linear grille.
+    lin_pitch: (bar_inner - bar_t) / max(n_lin - 1, 1)
+    lin_y: for k in 0..n_lin - 1 return -bar_inner / 2 + bar_t / 2 + k * lin_pitch
+    n_slat:
+      expr: max(1, floor(((length - 2 * frame) + bar_gap) / (bar_t + bar_gap)))
+      note: Number of cross slats of a roll-up grille.
+    slat_pitch: ((length - 2 * frame) - bar_t) / max(n_slat - 1, 1)
+    slat_x: for k in 0..n_slat - 1 return -hl + frame + bar_t / 2 + k * slat_pitch
+    es: if connection_end = "left" then -1 else 1
+    port_z: z_floor + pipe_size
+    port_y: width / 4
+  checks:
+    in_slab:
+      expr: depth < slab_t
+      severity: error
+      message: The channel is deeper than the slab; reduce the depth.
+    exchanger_fits:
+      expr: ex_z1 + exchanger_gap <= z_grille0 and ex_hw > 0.02 and ex_hl > 0.1
+      severity: error
+      message: The convector element does not fit in the channel; make the channel deeper or wider.
+    pipes_fit:
+      expr: port_y + pipe_size / 2 < inner_hw and port_z + pipe_size / 2 < z_grille0
+      severity: error
+      message: The pipe stubs do not fit in the channel end; make it wider or deeper.
+  rulesets: {}
+recipe:
+  outer:
+    op: box
+    args:
+      min: '[-hl, -hw, -depth]'
+      max: '[hl, hw, z_grille0]'
+  inner:
+    op: box
+    args:
+      min: '[-hl + ct, -inner_hw, z_floor]'
+      max: '[hl - ct, inner_hw, 0]'
+  channel:
+    op: difference
+    args:
+      a: outer
+      b: inner
+  exchanger:
+    op: box
+    args:
+      min: '[-ex_hl, -ex_hw, ex_z0]'
+      max: '[ex_hl, ex_hw, ex_z1]'
+  grille_slab:
+    op: box
+    args:
+      min: '[-hl, -hw, z_grille0]'
+      max: '[hl, hw, 0]'
+  grille_open:
+    op: box
+    args:
+      min: '[-hl + frame, -hw + frame, z_grille0 - 1]'
+      max: '[hl - frame, hw - frame, 1]'
+  grille_frame:
+    op: difference
+    args:
+      a: grille_slab
+      b: grille_open
+  bars_lin:
+    op: for_each
+    when: grille_type = "linear"
+    args:
+      items: lin_y
+      as: y
+      do: box([-hl + frame, y - bar_t / 2, z_grille0], [hl - frame, y + bar_t / 2, 0])
+  bars_slat:
+    op: for_each
+    when: grille_type = "roll_up"
+    args:
+      items: slat_x
+      as: x
+      do: box([x - bar_t / 2, -hw + frame, z_grille0], [x + bar_t / 2, hw - frame, 0])
+  stub_flow:
+    op: cylinder
+    args:
+      start: '[es * (hl - ct), port_y, port_z]'
+      end: '[es * (hl - ct - end_gap), port_y, port_z]'
+      radius: pipe_size / 2
+  stub_return:
+    op: cylinder
+    args:
+      start: '[es * (hl - ct), -port_y, port_z]'
+      end: '[es * (hl - ct - end_gap), -port_y, port_z]'
+      radius: pipe_size / 2
+  void_body:
+    op: box
+    args:
+      min: '[-hl, -hw, -depth]'
+      max: '[hl, hw, void_margin]'
+  plan_body:
+    op: rectangle
+    plane: xy
+    args:
+      min: '[-hl, -hw]'
+      max: '[hl, hw]'
+  plan_inner:
+    op: rectangle
+    plane: xy
+    args:
+      min: '[-hl + frame, -hw + frame]'
+      max: '[hl - frame, hw - frame]'
+  plan_lin:
+    op: for_each
+    plane: xy
+    when: grille_type = "linear"
+    args:
+      items: lin_y
+      as: y
+      do: line([-hl + frame, y], [hl - frame, y])
+  plan_slat:
+    op: for_each
+    plane: xy
+    when: grille_type = "roll_up"
+    args:
+      items: slat_x
+      as: x
+      do: line([x, -hw + frame], [x, hw - frame])
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args:
+      at: '[0, hw + label_gap]'
+      value: symbol_code
+      height: text_height
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: channel
+      material: channel_material
+      part: Channel
+    - geometry: grille_slab
+      material: grille_material
+      part: Grille
+    - geometry: void_body
+      role: void
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: channel
+      material: channel_material
+      part: Channel
+    - geometry: exchanger
+      material: channel_material
+      part: Convector
+    - geometry: grille_slab
+      material: grille_material
+      part: Grille
+    - geometry: void_body
+      role: void
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: channel
+      material: channel_material
+      part: Channel
+    - geometry: exchanger
+      material: channel_material
+      part: Convector
+    - geometry: grille_frame
+      material: grille_material
+      part: Grille
+    - geometry: bars_lin
+      material: grille_material
+      part: Grille
+    - geometry: bars_slat
+      material: grille_material
+      part: Grille
+    - geometry: stub_flow
+      material: channel_material
+      part: Pipe stubs
+    - geometry: stub_return
+      material: channel_material
+      part: Pipe stubs
+    - geometry: void_body
+      role: void
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_body
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_body
+      class: projected
+    - geometry: plan_inner
+      class: projected
+    - geometry: plan_lin
+      class: projected
+    - geometry: plan_slat
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_body
+      class: projected
+    - geometry: plan_inner
+      class: projected
+    - geometry: plan_lin
+      class: projected
+    - geometry: plan_slat
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    derive:
+      from: model.{lod}
+      method: project
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+host:
+  is_host: false
+  hosts:
+  - IfcSlab
+  inputs:
+    host_thickness:
+      type: length
+      from: thickness
+      default: 0.2
+  void:
+    geometry: void_body
+    ifc: IfcOpeningElement
+    note: The channel outline from its bottom to 0.01 m above the finished floor; the channel and the grille fill it exactly.
+  mounting:
+    floor: 'in_face: grille flush with the top face of the host slab (z = 0), channel below'
+  insertion:
+    point: '[0, 0, 0]'
+    description: Middle of the channel in plan, on the finished floor face; the channel runs along x.
+  clearance: none
+handles:
+- parameter: length
+  view:
+  - plan
+  - model
+  at: '[hl, 0, 0]'
+  axis: x
+  symmetric: true
+ports:
+- name: flow
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[es * (hl - ct), port_y, port_z]'
+  direction: '[es, 0, 0]'
+- name: return
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[es * (hl - ct), -port_y, port_z]'
+  direction: '[es, 0, 0]'
+materials:
+- steel
+- aluminium
+ifc:
+  class: IfcSpaceHeater
+  predefinedType: CONVECTOR
+  parameter_pset: OPO_Parameters

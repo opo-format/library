@@ -1,6 +1,6 @@
 id: "door-garage"
 name: "Garage door"
-version: "0.1.0"
+version: "0.1.2"
 status: "draft"
 priority: "P3"
 catalogue_id: "O-07"
@@ -66,7 +66,7 @@ parameters:
       sectional: "Sectional"
       up_and_over: "Up-and-over"
       roller: "Roller"
-    description: "Sectional: stacked sections on horizontal tracks. Up-and-over: one panel on horizontal tracks. Roller: one panel (slats not drawn) with a drum box behind the head instead of tracks."
+    description: "Sectional: stacked sections on horizontal tracks. Up-and-over: one panel on horizontal tracks. Roller: one panel with a drum box behind the head instead of tracks; the slat joints are drawn as horizontal lines in elevation (the panel is one solid in 3D)."
   section_height:
     type: "length"
     default: {value: 0.5, status: to_verify, note: "Illustrative default, to verify against maker ranges."}
@@ -76,6 +76,16 @@ parameters:
       min: 0.3
       max: 0.8
     description: "Wanted height of one section (sectional only). The number of sections is derived from the panel height, each section being the same."
+  slat_pitch:
+    type: "length"
+    default: {value: 0.08, status: to_verify, note: "Illustrative slat height for the lines drawn in elevation; roller shutter slats vary with the maker."}
+    label: "Slat height (drawn)"
+    group: "Door"
+    visible: "door_type = \"roller\""
+    limits:
+      min: 0.03
+      max: 0.3
+    description: "Height of one roller slat, used only for the horizontal lines drawn in elevation. The 3D panel stays one solid."
   leaf_thickness:
     type: "length"
     default: {value: 0.04, status: to_verify, note: "Illustrative default (40 mm sandwich panel), to verify against maker ranges."}
@@ -302,6 +312,20 @@ recipe:
     args:
       min: "[-opening_width / 2, rail_y0 - drum_d, panel_h]"
       max: "[opening_width / 2, rail_y0, panel_h + drum_d]"
+  elev_slats:
+    op: "union"
+    plane: "xz"
+    when: "roller"
+    args:
+      items: "for i in 1..(max(ceiling(panel_h / slat_pitch), 1) - 1) return line([panel_x0, i * slat_pitch], [panel_x1, i * slat_pitch])"
+    note: "The joints between roller slats, drawn as thin lines in elevation."
+  elev_opening:
+    op: "polyline"
+    plane: "xz"
+    when: "door_type = \"up_and_over\""
+    args:
+      points: "[[panel_x0, panel_h], [0, 0], [panel_x1, panel_h]]"
+    note: "The opening symbol of a door that swings up and in at the bottom: the lines meet at the free (bottom) edge, as for a top-hung window."
   panel_outline:
     op: "rectangle"
     plane: "xz"
@@ -386,33 +410,29 @@ recipe:
       min: "[panel_x1, rail_y0]"
       max: "[opening_width / 2, rail_y1]"
   open_plan:
-    op: "rectangle"
+    op: "polyline"
     plane: "xy"
     when: "has_track"
     args:
-      min: "[panel_x0, rail_y0 - track_length]"
-      max: "[panel_x1, rail_y0 - track_length + leaf_thickness]"
+      points: "[[panel_x0, rail_y0 - track_length], [panel_x1, rail_y0 - track_length], [panel_x1, rail_y0 - track_length + leaf_thickness], [panel_x0, rail_y0 - track_length + leaf_thickness], [panel_x0, rail_y0 - track_length]]"
   drum_plan:
-    op: "rectangle"
+    op: "polyline"
     plane: "xy"
     when: "roller"
     args:
-      min: "[-opening_width / 2, rail_y0 - drum_d]"
-      max: "[opening_width / 2, rail_y0]"
+      points: "[[-opening_width / 2, rail_y0 - drum_d], [opening_width / 2, rail_y0 - drum_d], [opening_width / 2, rail_y0], [-opening_width / 2, rail_y0], [-opening_width / 2, rail_y0 - drum_d]]"
   track_l_plan:
-    op: "rectangle"
+    op: "polyline"
     plane: "xy"
     when: "has_track"
     args:
-      min: "[-opening_width / 2, rail_y0 - track_length]"
-      max: "[panel_x0, rail_y0]"
+      points: "[[-opening_width / 2, rail_y0 - track_length], [panel_x0, rail_y0 - track_length], [panel_x0, rail_y0], [-opening_width / 2, rail_y0], [-opening_width / 2, rail_y0 - track_length]]"
   track_r_plan:
-    op: "rectangle"
+    op: "polyline"
     plane: "xy"
     when: "has_track"
     args:
-      min: "[panel_x1, rail_y0 - track_length]"
-      max: "[opening_width / 2, rail_y0]"
+      points: "[[panel_x1, rail_y0 - track_length], [opening_width / 2, rail_y0 - track_length], [opening_width / 2, rail_y0], [panel_x1, rail_y0], [panel_x1, rail_y0 - track_length]]"
 representations:
   model.low:
     context: "model"
@@ -486,6 +506,18 @@ representations:
       - geometry: "head"
         material: "frame_material"
         part: "Head"
+        category: "frame"
+      - geometry: "track_l"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+      - geometry: "track_r"
+        material: "frame_material"
+        part: "Track"
+        category: "frame"
+      - geometry: "drum"
+        material: "frame_material"
+        part: "Drum box"
         category: "frame"
   model.high:
     context: "model"
@@ -683,6 +715,12 @@ representations:
         class: "projected"
       - geometry: "head_outline"
         class: "projected"
+      - geometry: "elev_slats"
+        class: "annotation"
+        role: "glass_line"
+      - geometry: "elev_opening"
+        class: "annotation"
+        role: "opening"
   elevation.high:
     context: "elevation"
     lod: "high"
@@ -711,6 +749,12 @@ representations:
         class: "projected"
       - geometry: "head_outline"
         class: "projected"
+      - geometry: "elev_slats"
+        class: "annotation"
+        role: "glass_line"
+      - geometry: "elev_opening"
+        class: "annotation"
+        role: "opening"
   section:
     context: "section"
     lod: "all"

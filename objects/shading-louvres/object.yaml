@@ -1,6 +1,6 @@
 id: "shading-louvres"
 name: "Louvres / brise-soleil"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "S-01"
@@ -81,6 +81,7 @@ parameters:
     option_labels:
       horizontal: "Horizontal blades"
       vertical: "Vertical blades"
+    description: "Whether the blades run horizontally (stacked one above the other) or vertically (side by side). It changes which way the blades run and how the frame and brackets are arranged."
   blade_profile:
     type: "choice"
     default: "flat"
@@ -94,6 +95,7 @@ parameters:
       flat: "Flat plate"
       aerofoil: "Aerofoil (lens)"
       tube: "Rectangular tube"
+    description: "Shape of the blade section: a flat plate, an aerofoil (lens) or a rectangular tube. For the tube, the wall thickness setting applies and pivot pins are not drawn."
   blade_depth:
     type: "length"
     default: {value: 0.2, status: to_verify, note: "Illustrative default (0.2 m), to verify against maker ranges."}
@@ -111,6 +113,7 @@ parameters:
     limits:
       min: 0.005
       max: 0.15
+    description: "Thickness of the blade section, across its depth, in metres. For a tube it is the outside thickness."
   blade_wall:
     type: "length"
     default: {value: 0.003, status: to_verify, note: "Illustrative default, to verify against maker ranges."}
@@ -120,6 +123,7 @@ parameters:
     limits:
       min: 0.001
       max: 0.03
+    description: "Wall thickness of the rectangular tube blade, in metres. It must be less than half the blade thickness."
   layout:
     type: "choice"
     default: "spacing"
@@ -131,6 +135,7 @@ parameters:
     option_labels:
       spacing: "By spacing"
       count: "By count"
+    description: "Whether the blades are placed by the wanted spacing or by a fixed number of blades. Either way the blades are spread evenly over the opening."
   spacing:
     type: "length"
     default: {value: 0.3, status: to_verify, note: "Illustrative default (0.3 m), to verify."}
@@ -150,6 +155,7 @@ parameters:
     limits:
       min: 1
       max: 100
+    description: "Number of blades, spread evenly over the opening between the frame members, if any."
   blade_angle:
     type: "angle"
     default: 0
@@ -181,6 +187,7 @@ parameters:
       none: "None (each blade end on its own bracket)"
       end_plates: "End plates"
       perimeter: "Perimeter frame"
+    description: "What holds the blade ends: none (each blade end sits on its own bracket), end plates at the blade ends, or a full frame round the whole opening. The brackets cross the gap to the wall."
   frame_width:
     type: "length"
     default: {value: 0.04, status: illustrative, note: "Illustrative default."}
@@ -218,6 +225,7 @@ parameters:
     limits:
       min: 0.5
       max: 10
+    description: "Longest blade length between supports that the louvre should have, in metres. Longer blades raise a warning when there is a frame. Not drawn."
   pivot_pins:
     type: "boolean"
     default: true
@@ -234,18 +242,21 @@ parameters:
     limits:
       min: 0.003
       max: 0.05
+    description: "Length of each pivot pin at the two ends of a blade, in metres. The blade is shortened by this at each end so the pin takes its place."
   blade_material:
     type: "material"
     default: "aluminium"
     label: "Blades"
     group: "Materials"
     options: "materials"
+    description: "Material of the blades."
   frame_material:
     type: "material"
     default: "aluminium"
     label: "Frame and brackets"
     group: "Materials"
     options: "materials"
+    description: "Material of the frame members and brackets."
   Pset_ShadingDeviceCommon:
     type: "property_set"
     default: {}
@@ -702,9 +713,11 @@ representations:
         class: "projected"
       - geometry: "plan_blades"
         class: "projected"
-  elevation:
+  elevation.low:
     context: "elevation"
-    lod: "all"
+    lod: "low"
+    scale:
+      min_scale: 200
     source: "authored"
     ifc:
       context: "Profile"
@@ -718,6 +731,37 @@ representations:
         class: "projected"
       - geometry: "elev_blades"
         class: "annotation"
+  elevation.medium:
+    context: "elevation"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    items:
+      - geometry: "elev_outline"
+        class: "projected"
+      - geometry: "elev_frame"
+        class: "projected"
+      - geometry: "elev_rails"
+        class: "projected"
+      - geometry: "elev_blades"
+        class: "annotation"
+  elevation.high:
+    context: "elevation"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.high"
+      method: "project"
 host:
   hosts:
     - "IfcWall"

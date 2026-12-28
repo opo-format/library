@@ -1,0 +1,416 @@
+id: "furniture-bedside-table"
+name: "Bedside table"
+version: "0.1.0"
+status: "draft"
+priority: "P3"
+catalogue_id: "E-14"
+description: "Bedside table: a small cabinet with drawers, one door or an open shelf, standing on legs or a plinth, or hung on the wall beside a bed. It stands free, with its back on a wall face, or hung on the wall face. Plan shows the outline with the base hidden beneath. Sizes and heights are illustrative design values, not maker or norm values; none is cited."
+tags:
+  - "furniture"
+  - "bedside table"
+  - "bedroom"
+template: "IfcFurniture"
+sheet:
+  scope: "Small cabinet with stacked drawers, a door or an open shelf; legs, plinth or wall hung; free or against the wall. Simple solids; the plan symbol is the outline."
+  not_in_scope:
+    - "handles and drawer interiors"
+    - "lamp and other objects on top"
+    - "maker catalogue sizes (to_verify: no source entered)"
+  ifc: "IfcFurniture \u00b7 USERDEFINED (BEDSIDETABLE); IFC has no predefined type for it"
+  based_on: "\u2014 \u00b7 IFC."
+  inputs: "Insertion point at the middle of the back edge of the carcass; the front is towards +y. Against or hung on a wall, the back is on the wall face of the host wall (y points away from the wall); rotation."
+  parameters: "`width`, `depth`, `height` (with the base) \u00b7 `kind` drawers | door | shelf \u00b7 `drawers` \u00b7 `base` legs | plinth | wall_hung \u00b7 `base_height` \u00b7 `against_wall` \u00b7 front and panel thicknesses \u00b7 materials."
+  rules: "Base leaves room for the carcass (error) \u00b7 drawers not lower than 0.1 m (error) \u00b7 under the storey height (error)."
+  sizes: "Defaults 0.45 \u00d7 0.4 m, 0.55 m high with a 0.15 m base: to_verify against market sizes before the object is stable. Limits are design limits."
+  lod: "Plan: outline (low); with the hidden base (medium, high) \u00b7 model: carcass, fronts or shelf, legs or plinth."
+parameters:
+  width:
+    type: "length"
+    default: {value: 0.45, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Width"
+    group: "Size"
+    limits:
+      min: 0.25
+      max: 0.9
+    description: "Overall width of the table from side to side, in metres."
+  depth:
+    type: "length"
+    default: {value: 0.4, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Depth"
+    group: "Size"
+    limits:
+      min: 0.2
+      max: 0.7
+    description: "Depth of the carcass; fronts stand proud of it."
+  height:
+    type: "length"
+    default: {value: 0.55, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Height"
+    group: "Size"
+    limits:
+      min: 0.25
+      max: 1.0
+    description: "Overall, from the floor (or from the underside when hung, plus base_height) to the top."
+  kind:
+    type: "choice"
+    default: "drawers"
+    label: "Kind"
+    group: "Fronts"
+    options:
+      - "drawers"
+      - "door"
+      - "shelf"
+    option_labels:
+      drawers: "Drawers"
+      door: "One door"
+      shelf: "Open shelf"
+    description: "What closes the front: a stack of drawers, one door, or an open shelf. It changes the fronts drawn on the carcass."
+  drawers:
+    type: "integer"
+    default: 2
+    label: "Drawers"
+    group: "Fronts"
+    visible: "kind = \"drawers\""
+    limits:
+      min: 1
+      max: 4
+    description: "Number of drawers, stacked one above the other. They share the carcass height equally, so each must be at least 0.1 m high."
+  base:
+    type: "choice"
+    default: "legs"
+    label: "Base"
+    group: "Base"
+    options:
+      - "legs"
+      - "plinth"
+      - "wall_hung"
+    option_labels:
+      legs: "On legs"
+      plinth: "On a plinth"
+      wall_hung: "Hung on the wall"
+    description: "What carries the carcass: four legs, a plinth, or hanging on the wall with no support below. For a table hung on the wall, the base height setting is the height of its underside above the floor."
+  base_height:
+    type: "length"
+    default: {value: 0.15, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
+    label: "Base height"
+    group: "Base"
+    limits:
+      min: 0.03
+      max: 0.6
+    description: "Height of the legs or plinth, or of the underside above the floor when wall hung."
+  against_wall:
+    type: "boolean"
+    default: false
+    label: "Back on the wall face"
+    group: "Placement"
+    visible: "base != \"wall_hung\""
+    description: "The back of the carcass sits on the host wall face. A wall-hung table always does."
+  front_thickness:
+    type: "length"
+    default: {value: 0.02, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Front thickness"
+    group: "Fronts"
+    visible: "kind != \"shelf\""
+    limits:
+      min: 0.01
+      max: 0.05
+    description: "Thickness of each drawer or door front, in metres. The fronts stand proud of the carcass depth, towards the front. Not used for an open shelf."
+  front_gap:
+    type: "length"
+    default: {value: 0.004, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
+    label: "Gap around fronts"
+    group: "Fronts"
+    visible: "kind != \"shelf\""
+    limits:
+      min: 0.001
+      max: 0.02
+    description: "Gap left between neighbouring fronts and round their edges, in metres. Not used for an open shelf."
+  carcass_material:
+    type: "material"
+    default: "timber"
+    label: "Carcass and shelf"
+    group: "Materials"
+    options: "materials"
+    description: "Material of the carcass box and the shelf board."
+  front_material:
+    type: "material"
+    default: "painted_timber"
+    label: "Fronts"
+    group: "Materials"
+    options: "materials"
+    description: "Material of the drawer or door fronts."
+  leg_material:
+    type: "material"
+    default: "timber"
+    label: "Legs and plinth"
+    group: "Materials"
+    options: "materials"
+    description: "Material of the legs or the plinth."
+slots: {}
+values:
+  panel: {value: 0.018, status: illustrative, note: "Thickness of the carcass panels, drawn in section. Illustrative drawn size."}
+  leg_size: {value: 0.04, status: illustrative, note: "Side of a square leg. Illustrative drawn size."}
+  leg_inset: {value: 0.02, status: illustrative, note: "Leg inset from the carcass edge. Illustrative drawn size."}
+  plinth_inset: {value: 0.03, status: illustrative, note: "Plinth set back from the carcass edge on all sides. Illustrative drawn size."}
+  min_drawer: {value: 0.1, status: illustrative, note: "Smallest drawer front height allowed by the check. Illustrative design limit."}
+rules:
+  derived:
+    wall: "against_wall or base = \"wall_hung\""
+    fy:
+      expr: "if wall then host.face_front else 0"
+      note: "Front face of the host wall; the back of the carcass sits on it."
+    carcass_height: "height - base_height"
+    front_t: "if kind = \"shelf\" then 0 else front_thickness"
+    drawer_h: "carcass_height / drawers"
+    front_zs:
+      expr: "if kind = \"drawers\" then (for i in 1..drawers return base_height + (i - 1) * drawer_h) else [base_height]"
+      note: "Bottom of each front."
+    front_h: "if kind = \"drawers\" then drawer_h else carcass_height"
+    lx: "width / 2 - leg_inset"
+    ly0: "fy + leg_inset"
+    ly1: "fy + depth - leg_inset"
+  checks:
+    base_lower_than_unit:
+      expr: "base_height < height - 0.2"
+      severity: "error"
+      message: "The base leaves less than 20 cm for the carcass."
+    drawers_high_enough:
+      expr: "kind != \"drawers\" or drawer_h >= min_drawer"
+      severity: "error"
+      message: "The drawers are lower than 10 cm."
+    under_ceiling:
+      expr: "height < level.height"
+      severity: "error"
+      message: "The table is as tall as the storey or taller."
+  rulesets: {}
+recipe:
+  carcass_box:
+    op: "box"
+    args:
+      min: "[-width / 2, fy, base_height]"
+      max: "[width / 2, fy + depth, height]"
+  carcass_inside:
+    op: "box"
+    args:
+      min: "[-width / 2 + panel, fy + panel, base_height + panel]"
+      max: "[width / 2 - panel, fy + depth + panel, height - panel]"
+    note: "The inside, open at the front, so a section shows panels and not solid timber."
+  carcass_body:
+    op: "difference"
+    args:
+      a: "[carcass_box]"
+      b: "[carcass_inside]"
+  shelf_board:
+    op: "box"
+    when: "kind = \"shelf\""
+    args:
+      min: "[-width / 2 + panel, fy + panel, base_height + carcass_height / 2 - panel / 2]"
+      max: "[width / 2 - panel, fy + depth, base_height + carcass_height / 2 + panel / 2]"
+  fronts:
+    op: "for_each"
+    when: "kind != \"shelf\""
+    args:
+      items: "front_zs"
+      as: "c"
+      do: "box([-width / 2 + front_gap / 2, fy + depth, c + front_gap / 2], [width / 2 - front_gap / 2, fy + depth + front_thickness, c + front_h - front_gap / 2])"
+  legs_four:
+    op: "for_each"
+    when: "base = \"legs\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "box([if c[1] < 0 then -lx else lx - leg_size, if c[2] < 0 then ly0 else ly1 - leg_size, 0], [if c[1] < 0 then -lx + leg_size else lx, if c[2] < 0 then ly0 + leg_size else ly1, base_height])"
+  plinth_body:
+    op: "box"
+    when: "base = \"plinth\""
+    args:
+      min: "[-width / 2 + plinth_inset, fy + plinth_inset, 0]"
+      max: "[width / 2 - plinth_inset, fy + depth - plinth_inset, base_height]"
+  plan_outline:
+    op: "rectangle"
+    plane: "xy"
+    args:
+      min: "[-width / 2, fy]"
+      max: "[width / 2, fy + depth + front_t]"
+  plan_legs_four:
+    op: "for_each"
+    when: "base = \"legs\""
+    args:
+      items: "[[-1, -1], [1, -1], [1, 1], [-1, 1]]"
+      as: "c"
+      do: "rectangle([if c[1] < 0 then -lx else lx - leg_size, if c[2] < 0 then ly0 else ly1 - leg_size], [if c[1] < 0 then -lx + leg_size else lx, if c[2] < 0 then ly0 + leg_size else ly1])"
+  plan_plinth:
+    op: "rectangle"
+    when: "base = \"plinth\""
+    plane: "xy"
+    args:
+      min: "[-width / 2 + plinth_inset, fy + plinth_inset]"
+      max: "[width / 2 - plinth_inset, fy + depth - plinth_inset]"
+representations:
+  model.low:
+    context: "model"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcass_body"
+        material: "carcass_material"
+        part: "Carcass"
+      - geometry: "shelf_board"
+        material: "carcass_material"
+        part: "Shelf"
+      - geometry: "fronts"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "legs_four"
+        material: "leg_material"
+        part: "Legs"
+      - geometry: "plinth_body"
+        material: "leg_material"
+        part: "Plinth"
+  model.medium:
+    context: "model"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcass_body"
+        material: "carcass_material"
+        part: "Carcass"
+      - geometry: "shelf_board"
+        material: "carcass_material"
+        part: "Shelf"
+      - geometry: "fronts"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "legs_four"
+        material: "leg_material"
+        part: "Legs"
+      - geometry: "plinth_body"
+        material: "leg_material"
+        part: "Plinth"
+  model.high:
+    context: "model"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Body"
+      targetView: "MODEL_VIEW"
+    items:
+      - geometry: "carcass_body"
+        material: "carcass_material"
+        part: "Carcass"
+      - geometry: "shelf_board"
+        material: "carcass_material"
+        part: "Shelf"
+      - geometry: "fronts"
+        material: "front_material"
+        part: "Fronts"
+      - geometry: "legs_four"
+        material: "leg_material"
+        part: "Legs"
+      - geometry: "plinth_body"
+        material: "leg_material"
+        part: "Plinth"
+  plan.low:
+    context: "plan"
+    lod: "low"
+    scale:
+      min_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+  plan.medium:
+    context: "plan"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+      - geometry: "plan_plinth"
+        class: "hidden"
+  plan.high:
+    context: "plan"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "authored"
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    items:
+      - geometry: "plan_outline"
+        class: "projected"
+      - geometry: "plan_legs_four"
+        class: "hidden"
+      - geometry: "plan_plinth"
+        class: "hidden"
+  elevation:
+    context: "elevation"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "project"
+  section:
+    context: "section"
+    lod: "all"
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "SECTION_VIEW"
+    derive:
+      from: "model.{lod}"
+      method: "cut"
+host:
+  is_host: false
+  hosts:
+    - "IfcWall"
+  inputs:
+    face_front:
+      type: "length"
+      from: "face_front"
+      default: 0.0575
+  mounting:
+    free: "free: stands on the floor"
+    against_wall: "on_face: the back of the carcass on the wall face"
+    wall_hung: "on_face: hung on the wall face, underside at base_height"
+  insertion:
+    point: "[0, 0, 0]"
+    description: "Middle of the back edge of the carcass at floor level; against or hung on a wall, on the wall axis with the back on the wall face (y points away from the wall)."
+  clearance: "none"
+ports: []
+materials:
+  - "timber"
+  - "painted_timber"
+ifc:
+  class: "IfcFurniture"
+  predefinedType: "USERDEFINED"
+  objectType: "\"BEDSIDETABLE\""
+  parameter_pset: "OPO_Parameters"

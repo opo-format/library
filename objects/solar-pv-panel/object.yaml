@@ -1,0 +1,569 @@
+"id": "solar-pv-panel"
+"name": "Solar PV panel"
+"version": "0.1.0"
+"status": "draft"
+"priority": "P3"
+"catalogue_id": "M-20"
+"description": "Photovoltaic panel or array of panels (columns × rows) on a roof, in two mountings. Flat roof: each row is tilted by the tilt angle on two rails and faces +y, with a clear gap between rows. Pitched roof: the panels lie parallel to the slope on two rails, a stand-off above the roof surface, drawn in the roof plane (x across the slope, z up the slope, y through the roof, positive outside), like window-roof. One column and one row is a single panel. The plan shows the panel outlines, seen from above. Every size is an illustrative design value, not a maker or norm value, and is to_verify: panel sizes differ by maker, and rack, stand-off and row gaps depend on the design. Not done: shading and row spacing calculation, wind and snow loads, ballast and fixings, the roof penetrations and flashing, inverters and cabling, frames drawn on the panels, landscape and portrait mixing, panels on a facade."
+"tags":
+- "solar"
+- "photovoltaic"
+- "roof"
+- "energy"
+"template": "IfcSolarDevice"
+"sheet":
+  "scope": "One panel or an array of panels on a flat roof (tilted on rails) or a pitched roof (parallel to the slope)."
+  "not_in_scope":
+  - "shading and spacing calculation"
+  - "wind, snow and ballast"
+  - "roof penetrations and flashing"
+  - "inverters and cabling"
+  - "panel frames"
+  - "facade mounting"
+  "ifc": "IfcSolarDevice · SOLARPANEL"
+  "based_on": "— · No norm or maker value entered; the sizes are illustrative drawing choices (decision 0017)."
+  "inputs": "Host roof (flat: roof surface at z = 0; pitched: roof outer face y_max and the slope pitch)."
+  "parameters": "`mount` flat | pitched · `tilt` (flat) · `cols`, `rows` · `panel_width`, `panel_length`, `panel_thickness` · `col_gap`, `row_gap` (flat), `slope_gap` (pitched) · `rack_low` (flat), `standoff` (pitched)."
+  "rules": "Tilt 0–60° (error) · rails fit under the panel (error) · pitched roof pitch given (warning)."
+  "sizes": "—"
+  "lod": "Plan: panel outlines · model: panels and rails."
+"parameters":
+  "mount":
+    "type": "choice"
+    "default": "flat"
+    "label": "Roof"
+    "group": "Placement"
+    "options":
+    - "flat"
+    - "pitched"
+    "option_labels":
+      "flat": "Flat roof (tilted on rails)"
+      "pitched": "Pitched roof (parallel to the slope)"
+    "description": "Flat: rows tilted on rails above the roof surface (z = 0). Pitched: panels parallel to the slope, drawn in the roof plane at a stand-off from the outer face."
+  "tilt":
+    "type": "angle"
+    "default":
+      "value": 15.0
+      "status": "to_verify"
+      "note": "Illustrative value 15 degrees, to verify against the design (latitude, roof)."
+    "label": "Tilt"
+    "group": "Placement"
+    "limits":
+      "min": 0
+      "max": 60
+    "description": "Angle of the panels above the horizontal on a flat roof; the panels face +y."
+    "visible": "mount = \"flat\""
+  "cols":
+    "type": "integer"
+    "default": 1
+    "label": "Panels across"
+    "group": "Size"
+    "limits":
+      "min": 1
+      "max": 20
+    "description": "Number of panels along x."
+  "rows":
+    "type": "integer"
+    "default": 1
+    "label": "Rows"
+    "group": "Size"
+    "limits":
+      "min": 1
+      "max": 20
+    "description": "Number of rows: along y on a flat roof, up the slope on a pitched roof."
+  "panel_width":
+    "type": "length"
+    "default":
+      "value": 1.13
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Panel width"
+    "group": "Size"
+    "limits":
+      "min": 0.3
+      "max": 3.0
+    "description": "Width of one panel along x."
+  "panel_length":
+    "type": "length"
+    "default":
+      "value": 1.72
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Panel length"
+    "group": "Size"
+    "limits":
+      "min": 0.3
+      "max": 3.0
+    "description": "Length of one panel (up the tilt or the slope)."
+  "panel_thickness":
+    "type": "length"
+    "default":
+      "value": 0.035
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Panel thickness"
+    "group": "Size"
+    "limits":
+      "min": 0.01
+      "max": 0.1
+    "description": "Thickness of one panel."
+  "col_gap":
+    "type": "length"
+    "default":
+      "value": 0.02
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Gap between panels"
+    "group": "Size"
+    "limits":
+      "min": 0
+      "max": 0.2
+    "description": "Clear gap between neighbouring panels along x."
+  "row_gap":
+    "type": "length"
+    "default":
+      "value": 0.6
+      "status": "to_verify"
+      "note": "Illustrative value 0.6 m, to verify: set by the shading design, not calculated here."
+    "label": "Gap between rows (flat roof)"
+    "group": "Size"
+    "limits":
+      "min": 0
+      "max": 5
+    "description": "Clear horizontal gap between the rows on a flat roof."
+    "visible": "mount = \"flat\""
+  "slope_gap":
+    "type": "length"
+    "default":
+      "value": 0.02
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Gap between rows (pitched roof)"
+    "group": "Size"
+    "limits":
+      "min": 0
+      "max": 0.2
+    "description": "Clear gap between rows up the slope."
+    "visible": "mount = \"pitched\""
+  "rack_low":
+    "type": "length"
+    "default":
+      "value": 0.3
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Low edge above the roof (flat)"
+    "group": "Placement"
+    "limits":
+      "min": 0.05
+      "max": 2
+    "description": "Height of the low edge of a tilted panel above the roof surface."
+    "visible": "mount = \"flat\""
+  "standoff":
+    "type": "length"
+    "default":
+      "value": 0.1
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "Stand-off above the roof (pitched)"
+    "group": "Placement"
+    "limits":
+      "min": 0.02
+      "max": 0.5
+    "description": "Distance from the roof outer face to the underside of the panels."
+    "visible": "mount = \"pitched\""
+  "cable_size":
+    "type": "length"
+    "default":
+      "value": 0.006
+      "status": "to_verify"
+      "note": "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."
+    "label": "DC cable outside diameter"
+    "group": "Connections"
+    "limits":
+      "min": 0.003
+      "max": 0.03
+    "description": "DC cable of the array."
+  "symbol_code":
+    "type": "text"
+    "default": "PV"
+    "label": "Plan symbol code"
+    "group": "Drawing"
+  "panel_material":
+    "type": "material"
+    "default": "glass"
+    "label": "Panel"
+    "group": "Materials"
+    "options": "materials"
+  "rail_material":
+    "type": "material"
+    "default": "aluminium"
+    "label": "Rails"
+    "group": "Materials"
+    "options": "materials"
+"slots": {}
+"values":
+  "rail_width":
+    "value": 0.04
+    "status": "illustrative"
+    "note": "Width of a rail (across the panel's slope). Illustrative drawn size, no maker table or norm value entered."
+  "rail_inset":
+    "value": 0.25
+    "status": "illustrative"
+    "note": "Distance from the panel edge to the middle of a rail, along the panel's length. Illustrative drawn size, no maker table or norm value entered."
+  "label_gap":
+    "value": 0.04
+    "status": "illustrative"
+    "note": "Gap between the outline and the plan text. Illustrative drawn size, no maker table or norm value entered."
+  "code_text_height":
+    "value": 0.0025
+    "status": "illustrative"
+    "note": "Height of the symbol code text in the plan. Illustrative drawn size, no maker table or norm value entered."
+"rules":
+  "derived":
+    "is_flat": "mount = \"flat\""
+    "run":
+      "expr": "panel_length * cos(tilt)"
+      "note": "Horizontal depth of a tilted panel."
+    "rise": "panel_length * sin(tilt)"
+    "row_pitch": "run + row_gap"
+    "total_w": "cols * panel_width + (cols - 1) * col_gap"
+    "col_pitch": "panel_width + col_gap"
+    "slope_pitch": "panel_length + slope_gap"
+    "roof_pitch":
+      "expr": "if host.pitch = null then 30 else host.pitch"
+      "note": "The slope of the roof, for the plan outline on a pitched roof (30 degrees without a host)."
+    "ys":
+      "expr": "if host.y_max = null then 0 else host.y_max"
+      "note": "The outer face of the roof host along y (pitched mounting)."
+    "cells":
+      "expr": "for n in 0..cols * rows - 1 return [(n - cols * floor(n / cols)) * col_pitch - total_w / 2, floor(n / cols)]"
+      "note": "Left edge along x and row number of each panel."
+    "row_ys": "for j in 0..rows - 1 return j * row_pitch + run"
+    "row_zs": "for j in 0..rows - 1 return j * slope_pitch"
+    "tan_t": "sin(tilt) / cos(tilt)"
+    "panel_poly":
+      "expr": "[[0, rack_low], [-run, rack_low + rise], [-run + panel_thickness * sin(tilt), rack_low + rise + panel_thickness * cos(tilt)], [panel_thickness * sin(tilt), rack_low + panel_thickness * cos(tilt)]]"
+      "note": "Section of one tilted panel in y and z: low edge at y = 0, then up and back, plus the thickness."
+    "front_rail_poly": "[[-rail_width, 0], [0, 0], [0, rack_low], [-rail_width, rack_low + rail_width * tan_t]]"
+    "rear_rail_poly": "[[-run, 0], [-run + rail_width, 0], [-run + rail_width, rack_low + (run - rail_width) * tan_t], [-run, rack_low + rise]]"
+    "port_at": "if is_flat then [-total_w / 2 + panel_width / 2, run / 2, rack_low + rise / 2] else [-total_w / 2 + panel_width / 2, ys + standoff, panel_length / 2]"
+    "port_dir": "if is_flat then [0, -sin(tilt), -cos(tilt)] else [0, -1, 0]"
+    "plan_depth": "if is_flat then (rows - 1) * row_pitch + run else ((rows - 1) * slope_pitch + panel_length) * cos(roof_pitch)"
+  "checks":
+    "tilt_range":
+      "expr": "not(is_flat) or (tilt >= 0 and tilt <= 60)"
+      "severity": "error"
+      "message": "The tilt is outside 0 to 60 degrees."
+    "rails_fit":
+      "expr": "2 * rail_inset + 2 * rail_width < panel_length"
+      "severity": "error"
+      "message": "The rails do not fit under the panel: shorten the rail inset or the rail width."
+    "rack_fits":
+      "expr": "not(is_flat) or rack_low + rail_width * tan_t > 0.01"
+      "severity": "error"
+      "message": "The panel low edge is too close to the roof."
+    "pitch_given":
+      "expr": "is_flat or host.pitch != null"
+      "severity": "warning"
+      "message": "No roof pitch from the host: the plan uses 30 degrees."
+  "rulesets": {}
+"recipe":
+  "panel_profile":
+    "op": "region"
+    "plane": "yz"
+    "when": "is_flat"
+    "args":
+      "curve": "panel_poly"
+  "panel_flat0":
+    "op": "extrude"
+    "plane": "yz"
+    "when": "is_flat"
+    "args":
+      "profile": "panel_profile"
+      "from": "0"
+      "to": "panel_width"
+  "panels_flat":
+    "op": "for_each"
+    "when": "is_flat"
+    "args":
+      "items": "cells"
+      "as": "c"
+      "do": "move(panel_flat0, [c[1], c[2] * row_pitch + run, 0])"
+  "front_profile":
+    "op": "region"
+    "plane": "yz"
+    "when": "is_flat"
+    "args":
+      "curve": "front_rail_poly"
+  "front_rail0":
+    "op": "extrude"
+    "plane": "yz"
+    "when": "is_flat"
+    "args":
+      "profile": "front_profile"
+      "from": "0"
+      "to": "total_w"
+  "rear_profile":
+    "op": "region"
+    "plane": "yz"
+    "when": "is_flat"
+    "args":
+      "curve": "rear_rail_poly"
+  "rear_rail0":
+    "op": "extrude"
+    "plane": "yz"
+    "when": "is_flat"
+    "args":
+      "profile": "rear_profile"
+      "from": "0"
+      "to": "total_w"
+  "rails_front":
+    "op": "for_each"
+    "when": "is_flat"
+    "args":
+      "items": "row_ys"
+      "as": "y"
+      "do": "move(front_rail0, [-total_w / 2, y, 0])"
+  "rails_rear":
+    "op": "for_each"
+    "when": "is_flat"
+    "args":
+      "items": "row_ys"
+      "as": "y"
+      "do": "move(rear_rail0, [-total_w / 2, y, 0])"
+  "panels_pitched":
+    "op": "for_each"
+    "when": "not(is_flat)"
+    "args":
+      "items": "cells"
+      "as": "c"
+      "do": "box([c[1], ys + standoff, c[2] * slope_pitch], [c[1] + panel_width, ys + standoff + panel_thickness, c[2] * slope_pitch + panel_length])"
+  "rails_low":
+    "op": "for_each"
+    "when": "not(is_flat)"
+    "args":
+      "items": "row_zs"
+      "as": "z"
+      "do": "box([-total_w / 2, ys, z + rail_inset - rail_width / 2], [total_w / 2, ys + standoff, z + rail_inset + rail_width / 2])"
+  "rails_high":
+    "op": "for_each"
+    "when": "not(is_flat)"
+    "args":
+      "items": "row_zs"
+      "as": "z"
+      "do": "box([-total_w / 2, ys, z + panel_length - rail_inset - rail_width / 2], [total_w / 2, ys + standoff, z + panel_length - rail_inset + rail_width / 2])"
+  "plan_outline":
+    "op": "rectangle"
+    "plane": "xy"
+    "args":
+      "min": "[-total_w / 2, if is_flat then 0 else 0]"
+      "max": "[total_w / 2, plan_depth]"
+  "plan_panels_flat":
+    "op": "for_each"
+    "when": "is_flat"
+    "args":
+      "items": "cells"
+      "as": "c"
+      "do": "rectangle([c[1], c[2] * row_pitch], [c[1] + panel_width, c[2] * row_pitch + run])"
+  "plan_panels_pitched":
+    "op": "for_each"
+    "when": "not(is_flat)"
+    "args":
+      "items": "cells"
+      "as": "c"
+      "do": "rectangle([c[1], c[2] * slope_pitch * cos(roof_pitch)], [c[1] + panel_width, (c[2] * slope_pitch + panel_length) * cos(roof_pitch)])"
+  "plan_code":
+    "op": "text"
+    "plane": "xy"
+    "when": "symbol_code != \"\""
+    "args":
+      "at": "[0, plan_depth + label_gap]"
+      "value": "symbol_code"
+      "height": "code_text_height"
+"representations":
+  "model.low":
+    "context": "model"
+    "lod": "low"
+    "scale":
+      "min_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "panels_flat"
+      "material": "panel_material"
+      "part": "Panels"
+    - "geometry": "panels_pitched"
+      "material": "panel_material"
+      "part": "Panels"
+    - "geometry": "rails_front"
+      "material": "rail_material"
+      "part": "Rails"
+    - "geometry": "rails_rear"
+      "material": "rail_material"
+      "part": "Rails"
+    - "geometry": "rails_low"
+      "material": "rail_material"
+      "part": "Rails"
+    - "geometry": "rails_high"
+      "material": "rail_material"
+      "part": "Rails"
+  "model.medium":
+    "context": "model"
+    "lod": "medium"
+    "scale":
+      "min_scale": 50
+      "max_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "panels_flat"
+      "material": "panel_material"
+      "part": "Panels"
+    - "geometry": "panels_pitched"
+      "material": "panel_material"
+      "part": "Panels"
+    - "geometry": "rails_front"
+      "material": "rail_material"
+      "part": "Rails"
+    - "geometry": "rails_rear"
+      "material": "rail_material"
+      "part": "Rails"
+    - "geometry": "rails_low"
+      "material": "rail_material"
+      "part": "Rails"
+    - "geometry": "rails_high"
+      "material": "rail_material"
+      "part": "Rails"
+  "model.high":
+    "context": "model"
+    "lod": "high"
+    "scale":
+      "max_scale": 50
+    "source": "authored"
+    "ifc":
+      "context": "Body"
+      "targetView": "MODEL_VIEW"
+    "items":
+    - "geometry": "panels_flat"
+      "material": "panel_material"
+      "part": "Panels"
+    - "geometry": "panels_pitched"
+      "material": "panel_material"
+      "part": "Panels"
+    - "geometry": "rails_front"
+      "material": "rail_material"
+      "part": "Rails"
+    - "geometry": "rails_rear"
+      "material": "rail_material"
+      "part": "Rails"
+    - "geometry": "rails_low"
+      "material": "rail_material"
+      "part": "Rails"
+    - "geometry": "rails_high"
+      "material": "rail_material"
+      "part": "Rails"
+  "plan.low":
+    "context": "plan"
+    "lod": "low"
+    "scale":
+      "min_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_outline"
+      "class": "projected"
+  "plan.medium":
+    "context": "plan"
+    "lod": "medium"
+    "scale":
+      "min_scale": 50
+      "max_scale": 200
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_panels_flat"
+      "class": "projected"
+    - "geometry": "plan_panels_pitched"
+      "class": "projected"
+    - "geometry": "plan_code"
+      "class": "annotation"
+  "plan.high":
+    "context": "plan"
+    "lod": "high"
+    "scale":
+      "max_scale": 50
+    "source": "authored"
+    "ifc":
+      "context": "Plan"
+      "targetView": "PLAN_VIEW"
+    "items":
+    - "geometry": "plan_panels_flat"
+      "class": "projected"
+    - "geometry": "plan_panels_pitched"
+      "class": "projected"
+    - "geometry": "plan_code"
+      "class": "annotation"
+  "elevation":
+    "context": "elevation"
+    "lod": "all"
+    "source": "derived"
+    "ifc":
+      "context": "Profile"
+      "targetView": "ELEVATION_VIEW"
+    "derive":
+      "from": "model.{lod}"
+      "method": "project"
+  "section":
+    "context": "section"
+    "lod": "all"
+    "source": "derived"
+    "ifc":
+      "context": "Profile"
+      "targetView": "SECTION_VIEW"
+    "derive":
+      "from": "model.{lod}"
+      "method": "cut"
+"host":
+  "is_host": false
+  "hosts":
+  - "IfcRoof"
+  - "IfcSlab"
+  "inputs":
+    "y_max":
+      "type": "length"
+      "from": "y_max"
+      "default": 0.0
+    "pitch":
+      "type": "angle"
+      "from": "pitch"
+      "default": null
+  "mounting":
+    "flat": "on the roof surface (z = 0): rails stand on it, the panels are tilted above the rails"
+    "pitched": "on_face: rails on the roof outer face (host.y_max), panels parallel to the slope"
+  "insertion":
+    "point": "[0, 0, 0]"
+    "description": "Flat roof: the middle of the array along x, at the back edge of the rows on the roof surface. Pitched roof: the middle of the array across the slope, at the bottom edge of the lowest row, on the roof plane; the application orients the object along the slope (host.pitch is the slope angle)."
+"handles": []
+"ports":
+- "name": "dc"
+  "system_type": "ELECTRICAL"
+  "flow_direction": "SOURCE"
+  "port_type": "CABLE"
+  "nominal_size": "cable_size"
+  "position": "port_at"
+  "direction": "port_dir"
+"materials":
+- "glass"
+- "aluminium"
+"ifc":
+  "class": "IfcSolarDevice"
+  "predefinedType": "SOLARPANEL"
+  "parameter_pset": "OPO_Parameters"
