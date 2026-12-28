@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **railing-guard-arc 0.4.0, 3D, plan and IFC:** the top rail now runs on straight over the whole start and end post (half a post, 25 mm for the default post), so the post no longer stands out past the rail's end. New settings `rail_cover_start_post` and `rail_cover_end_post` (on by default); switch them off where the guard ends at a wall, a newel or another guard to get the old rail ends. Posts, balusters and the rest are unchanged.
