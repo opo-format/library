@@ -1,6 +1,6 @@
 id: duct-tee
 name: Duct tee
-version: 0.1.0
+version: 0.1.1
 status: draft
 priority: P3
 description: 'Hollow duct tee: a straight run with a branch standing out to the left (+y) from its middle, with a duct port at each of the three ends. Sizes, wall thickness and stub lengths are illustrative, not maker or norm values; sizes are to_verify. Port 1 (run start) is at the origin pointing along -x. Round and rectangular tees are both hollow and open at the three ends.'
@@ -504,6 +504,10 @@ ports:
   nominal_size: width
   position: p_start
   direction: '[-1, 0, 0]'
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
 - name: run_end
   system_type: VENTILATION
   flow_direction: SOURCEANDSINK
@@ -511,6 +515,10 @@ ports:
   nominal_size: width
   position: run_end
   direction: '[1, 0, 0]'
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
 - name: branch
   system_type: VENTILATION
   flow_direction: SOURCEANDSINK
@@ -518,6 +526,10 @@ ports:
   nominal_size: branch_width
   position: branch_end
   direction: '[0, 1, 0]'
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then branch_width else null
+  width: if is_round then null else branch_width
+  height: if is_round then null else branch_depth
 materials:
 - sheet_metal
 - steel
