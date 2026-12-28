@@ -1,6 +1,6 @@
 id: "window-hung"
 name: "Hung window (single / double hung)"
-version: "0.3.2"
+version: "0.3.3"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-09"
@@ -1280,9 +1280,11 @@ representations:
     derive:
       from: "model.high"
       method: "cut_or_project"
-  elevation:
+  elevation.low:
     context: "elevation"
-    lod: "all"
+    lod: "low"
+    scale:
+      min_scale: 200
     source: "authored"
     ifc:
       context: "Profile"
@@ -1294,6 +1296,41 @@ representations:
       - geometry: "elev_upper"
         class: "annotation"
         role: "glass_line"
+      - geometry: "elev_arrows"
+        class: "annotation"
+        role: "opening"
+      - geometry: "elev_outline"
+        class: "projected"
+  elevation.medium:
+    context: "elevation"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.medium"
+      method: "project"
+    overlay:
+      - geometry: "elev_arrows"
+        class: "annotation"
+        role: "opening"
+  elevation.high:
+    context: "elevation"
+    lod: "high"
+    scale:
+      max_scale: 50
+    source: "derived"
+    ifc:
+      context: "Profile"
+      targetView: "ELEVATION_VIEW"
+    derive:
+      from: "model.high"
+      method: "project"
+    overlay:
       - geometry: "elev_arrows"
         class: "annotation"
         role: "opening"
