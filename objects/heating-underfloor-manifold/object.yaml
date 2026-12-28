@@ -1,0 +1,722 @@
+id: heating-underfloor-manifold
+name: Underfloor heating manifold
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-41
+description: 'Manifold of an underfloor heating system in a surface mounted cabinet on a wall: a flow bar above a return bar, each with one outlet stub pointing down for every heating circuit (2 to 12 circuits at a set pitch), the main flow and return connections at the left or the right end, held on brackets against the back of the cabinet. The cabinet is a shell (back, top and two sides) without bottom and front, open towards the room unless the door option is on, so that the bars and the circuit pipes (which leave downwards) stay visible. The cabinet hangs on the host wall face at a mounting height. Every circuit has a flow and a return port at the bottom, the main supply and return have a port each at the side wall; no pipe is drawn through the cabinet, and valves, flow meters, the pump and the mixing group are not drawn. Every size is an illustrative typical value, not a maker or norm value, and is to_verify.'
+tags:
+- heating
+- underfloor heating
+- manifold
+- distributor
+- cabinet
+- circuits
+template: IfcPipeFitting
+sheet:
+  scope: 'Underfloor heating manifold with 2 to 12 circuits in a surface mounted wall cabinet: flow and return bars, outlet stubs, brackets, a port for each circuit and for the main flow and return.'
+  not_in_scope:
+  - a cabinet recessed in the wall (needs a niche opening in the host)
+  - valves, flow meters, the actuators, the pump and the mixing group
+  - the pipes of the circuits and the floor screed (pipe layout is not an object)
+  - sizing of the circuits and the thermal output (data only)
+  - 'maker catalogue sizes (to_verify: none cited)'
+  ifc: IfcPipeFitting · JUNCTION (valid in IFC4 and IFC 4.3)
+  based_on: — · IFC.
+  inputs: Host wall (face) and a point along it; the middle of the cabinet on the wall face, floor level.
+  parameters: '`circuits` 2–12 · `pitch` · `connection_side` left | right · `door` · `height`, `depth` · `mount_height` · `pipe_size`, `main_size`, `clearance_front`.'
+  rules: Bars fit the cabinet (error) · cabinet inside the storey height (warning).
+  sizes: Typical sizes, to_verify against maker data.
+  lod: 'Plan: cabinet outline (low), plus the clearance (medium and high) · model: cabinet (low), plus bars (medium), plus stubs, brackets and main connections (high).'
+parameters:
+  circuits:
+    type: integer
+    default: 6
+    label: Heating circuits
+    group: Size
+    limits:
+      min: 2
+      max: 12
+    description: 'Number of circuits: one flow and one return outlet each.'
+  pitch:
+    type: length
+    default:
+      value: 0.05
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Pitch of the circuits
+    group: Size
+    limits:
+      min: 0.04
+      max: 0.1
+    description: Distance between the axes of two neighbouring outlets.
+  connection_side:
+    type: choice
+    default: left
+    label: Main connections at
+    group: Connection
+    options:
+    - left
+    - right
+    option_labels:
+      left: Left end
+      right: Right end
+  door:
+    type: boolean
+    default: false
+    label: Cabinet door
+    group: Options
+    description: Adds a door on the front of the cabinet (it hides the bars).
+  height:
+    type: length
+    default:
+      value: 0.5
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Cabinet height
+    group: Size
+    limits:
+      min: 0.3
+      max: 1.2
+  depth:
+    type: length
+    default:
+      value: 0.11
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Cabinet depth
+    group: Size
+    limits:
+      min: 0.1
+      max: 0.3
+    description: How far the cabinet stands out of the wall face.
+  mount_height:
+    type: length
+    default:
+      value: 0.3
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; the height of the underside of the cabinet above the floor. To verify.
+    label: Underside of the cabinet above the floor
+    group: Placement
+    limits:
+      min: 0
+      max: 2
+  pipe_size:
+    type: length
+    default:
+      value: 0.016
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Circuit pipe outside diameter
+    group: Connection
+    limits:
+      min: 0.01
+      max: 0.032
+  main_size:
+    type: length
+    default:
+      value: 0.028
+      status: to_verify
+      note: Illustrative value, not from a norm or a maker; to verify against maker data (decision 0017).
+    label: Main flow and return outside diameter
+    group: Connection
+    limits:
+      min: 0.015
+      max: 0.054
+  clearance_front:
+    type: length
+    default:
+      value: 0.3
+      status: to_verify
+      note: Free space in front of the cabinet for service depends on the project; illustrative.
+    label: Clearance, front
+    group: Clearance
+    limits:
+      min: 0
+      max: 2
+    description: Plan annotation only.
+  symbol_code:
+    type: text
+    default: UFH
+    label: Plan symbol code
+    group: Drawing
+  cabinet_material:
+    type: material
+    default: sheet_metal
+    label: Cabinet and door
+    group: Materials
+    options: materials
+  pipe_material:
+    type: material
+    default: copper
+    label: Bars, stubs and brackets
+    group: Materials
+    options: materials
+values:
+  shell_t:
+    value: 0.003
+    status: to_verify
+    note: Sheet thickness of the cabinet as drawn; typical, not from a maker.
+  bar_w:
+    value: 0.03
+    status: to_verify
+    note: Width and height of a bar as drawn (square section); typical, not from a maker.
+  bar_end:
+    value: 0.05
+    status: illustrative
+    note: How far a bar runs beyond the outermost outlet as drawn; drawing size.
+  side_space:
+    value: 0.1
+    status: illustrative
+    note: Clear space between the end of a bar and the side wall of the cabinet as drawn (where the main connection runs); drawing size.
+  bracket_w:
+    value: 0.02
+    status: illustrative
+    note: Width of a bar bracket as drawn; drawing size.
+  stub_out:
+    value: 0.1
+    status: illustrative
+    note: How far an outlet stub reaches below the underside of the cabinet as drawn; drawing size.
+  flow_y:
+    value: 0.035
+    status: illustrative
+    note: Distance of the axis of the flow bar from the back inside of the cabinet; drawing size.
+  return_y:
+    value: 0.075
+    status: illustrative
+    note: Distance of the axis of the return bar from the back inside of the cabinet; drawing size.
+  flow_level:
+    value: 0.65
+    status: illustrative
+    note: Height of the axis of the flow bar as a share of the cabinet height; drawing size.
+  return_level:
+    value: 0.4
+    status: illustrative
+    note: Height of the axis of the return bar as a share of the cabinet height; drawing size.
+  door_t:
+    value: 0.015
+    status: illustrative
+    note: Thickness of the door as drawn; drawing size.
+  label_gap:
+    value: 0.15
+    status: illustrative
+    note: Distance from the outer edge of the front clearance to the middle of the symbol code in the plan; drawing size, chosen so the code stays clear of the lines at 1:50 and 1:100.
+  text_height:
+    value: 0.0025
+    status: illustrative
+    note: Height of the symbol code in the plan; drawing size.
+rules:
+  derived:
+    fy:
+      expr: host.face_front
+      note: Front face of the host wall; the back of the cabinet sits on it.
+    c: (circuits - 1) * pitch / 2
+    bl: 2 * (c + bar_end)
+    wi: bl + 2 * side_space
+    w: wi + 2 * shell_t
+    zb: mount_height
+    zt: zb + height
+    yb: fy + shell_t
+    y1: fy + depth
+    es: if connection_side = "left" then -1 else 1
+    zf: zb + flow_level * height
+    zr: zb + return_level * height
+    yf: yb + flow_y
+    yr: yb + return_y
+    xs: for k in 0..circuits - 1 return -c + k * pitch
+    z_stub: zb - stub_out
+    brx: c + 0.015
+    x_wall: wi / 2
+  checks:
+    bars_fit:
+      expr: zf + bar_w / 2 < zt - shell_t and zr - bar_w / 2 > zb and zf - bar_w / 2 > zr + bar_w / 2 and yr + bar_w / 2 < y1
+      severity: error
+      message: The bars do not fit in the cabinet; make it higher or deeper.
+    stubs_clear:
+      expr: yr - yf > bar_w / 2 + pipe_size / 2
+      severity: error
+      message: The flow stubs would run into the return bar.
+    fits_storey:
+      expr: zt < level.height
+      severity: warning
+      message: The cabinet reaches the storey height.
+  rulesets: {}
+recipe:
+  shell_outer:
+    op: box
+    args:
+      min: '[-w / 2, fy, zb]'
+      max: '[w / 2, y1, zt]'
+  shell_cavity:
+    op: box
+    args:
+      min: '[-w / 2 + shell_t, yb, zb - 1]'
+      max: '[w / 2 - shell_t, y1 + 1, zt - shell_t]'
+  shell:
+    op: difference
+    args:
+      a: shell_outer
+      b: shell_cavity
+  door_panel:
+    op: box
+    when: door
+    args:
+      min: '[-w / 2, y1, zb]'
+      max: '[w / 2, y1 + door_t, zt]'
+  flow_bar:
+    op: box
+    args:
+      min: '[-bl / 2, yf - bar_w / 2, zf - bar_w / 2]'
+      max: '[bl / 2, yf + bar_w / 2, zf + bar_w / 2]'
+  return_bar:
+    op: box
+    args:
+      min: '[-bl / 2, yr - bar_w / 2, zr - bar_w / 2]'
+      max: '[bl / 2, yr + bar_w / 2, zr + bar_w / 2]'
+  flow_stubs:
+    op: for_each
+    args:
+      items: xs
+      as: x
+      do: cylinder([x, yf, zf - bar_w / 2], [x, yf, z_stub], pipe_size / 2)
+  return_stubs:
+    op: for_each
+    args:
+      items: xs
+      as: x
+      do: cylinder([x, yr, zr - bar_w / 2], [x, yr, z_stub], pipe_size / 2)
+  brackets:
+    op: for_each
+    args:
+      items: '[-1, 1]'
+      as: s
+      do: union(box([s * brx - bracket_w / 2 + s * 0.015 - s * 0.0, yb, zf - bar_w / 2], [s * brx + bracket_w / 2 + s * 0.015, yf - bar_w / 2, zf + bar_w / 2]), box([s * brx - bracket_w / 2 + s * 0.015, yb, zr - bar_w / 2], [s * brx + bracket_w / 2 + s * 0.015, yr - bar_w / 2, zr + bar_w / 2]))
+  main_flow:
+    op: cylinder
+    args:
+      start: '[es * bl / 2, yf, zf]'
+      end: '[es * x_wall, yf, zf]'
+      radius: main_size / 2
+  main_return:
+    op: cylinder
+    args:
+      start: '[es * bl / 2, yr, zr]'
+      end: '[es * x_wall, yr, zr]'
+      radius: main_size / 2
+  plan_body:
+    op: rectangle
+    plane: xy
+    args:
+      min: '[-w / 2, fy]'
+      max: '[w / 2, y1]'
+  plan_door:
+    op: rectangle
+    plane: xy
+    when: door
+    args:
+      min: '[-w / 2, y1]'
+      max: '[w / 2, y1 + door_t]'
+  plan_clear:
+    op: rectangle
+    plane: xy
+    args:
+      min: '[-w / 2, y1 + (if door then door_t else 0)]'
+      max: '[w / 2, y1 + (if door then door_t else 0) + clearance_front]'
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args:
+      at: '[0, y1 + (if door then door_t else 0) + clearance_front + label_gap]'
+      value: symbol_code
+      height: text_height
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: shell
+      material: cabinet_material
+      part: Cabinet
+    - geometry: door_panel
+      material: cabinet_material
+      part: Door
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: shell
+      material: cabinet_material
+      part: Cabinet
+    - geometry: door_panel
+      material: cabinet_material
+      part: Door
+    - geometry: flow_bar
+      material: pipe_material
+      part: Flow bar
+    - geometry: return_bar
+      material: pipe_material
+      part: Return bar
+    - geometry: flow_stubs
+    - geometry: return_stubs
+    - geometry: main_flow
+    - geometry: main_return
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: shell
+      material: cabinet_material
+      part: Cabinet
+    - geometry: door_panel
+      material: cabinet_material
+      part: Door
+    - geometry: flow_bar
+      material: pipe_material
+      part: Flow bar
+    - geometry: return_bar
+      material: pipe_material
+      part: Return bar
+    - geometry: flow_stubs
+      material: pipe_material
+      part: Circuit stubs
+    - geometry: return_stubs
+      material: pipe_material
+      part: Circuit stubs
+    - geometry: brackets
+      material: pipe_material
+      part: Brackets
+    - geometry: main_flow
+      material: pipe_material
+      part: Main connections
+    - geometry: main_return
+      material: pipe_material
+      part: Main connections
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_body
+      class: projected
+    - geometry: plan_door
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_body
+      class: projected
+    - geometry: plan_door
+      class: projected
+    - geometry: plan_clear
+      class: annotation
+    - geometry: plan_code
+      class: annotation
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_body
+      class: projected
+    - geometry: plan_door
+      class: projected
+    - geometry: plan_clear
+      class: annotation
+    - geometry: plan_code
+      class: annotation
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    derive:
+      from: model.{lod}
+      method: project
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+host:
+  is_host: false
+  hosts:
+  - IfcWall
+  inputs:
+    face_front:
+      type: length
+      from: face_front
+      default: 0.0575
+  mounting:
+    wall: 'on_face: the back of the cabinet on the wall face, underside at mount_height'
+  insertion:
+    point: '[0, 0, 0]'
+    description: Middle of the cabinet on the wall face, at floor level; y points away from the wall (the front).
+  clearance: plan_clear (annotation zone in front, used for clash checks; not exported as geometry)
+ports:
+- name: main_flow
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: main_size
+  position: '[es * x_wall, yf, zf]'
+  direction: '[es, 0, 0]'
+- name: main_return
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: main_size
+  position: '[es * x_wall, yr, zr]'
+  direction: '[es, 0, 0]'
+- name: circuit_1_flow
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[1], yf, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 1
+- name: circuit_1_return
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[1], yr, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 1
+- name: circuit_2_flow
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[2], yf, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 2
+- name: circuit_2_return
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[2], yr, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 2
+- name: circuit_3_flow
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[3], yf, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 3
+- name: circuit_3_return
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[3], yr, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 3
+- name: circuit_4_flow
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[4], yf, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 4
+- name: circuit_4_return
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[4], yr, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 4
+- name: circuit_5_flow
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[5], yf, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 5
+- name: circuit_5_return
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[5], yr, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 5
+- name: circuit_6_flow
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[6], yf, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 6
+- name: circuit_6_return
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[6], yr, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 6
+- name: circuit_7_flow
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[7], yf, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 7
+- name: circuit_7_return
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[7], yr, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 7
+- name: circuit_8_flow
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[8], yf, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 8
+- name: circuit_8_return
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[8], yr, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 8
+- name: circuit_9_flow
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[9], yf, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 9
+- name: circuit_9_return
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[9], yr, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 9
+- name: circuit_10_flow
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[10], yf, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 10
+- name: circuit_10_return
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[10], yr, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 10
+- name: circuit_11_flow
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[11], yf, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 11
+- name: circuit_11_return
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[11], yr, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 11
+- name: circuit_12_flow
+  system_type: HEATING
+  flow_direction: SOURCE
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[12], yf, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 12
+- name: circuit_12_return
+  system_type: HEATING
+  flow_direction: SINK
+  port_type: PIPE
+  nominal_size: pipe_size
+  position: '[xs[12], yr, z_stub]'
+  direction: '[0, 0, -1]'
+  when: circuits >= 12
+handles:
+- parameter: mount_height
+  view:
+  - elevation
+  - model
+  at: '[0, fy, mount_height]'
+  axis: z
+materials:
+- sheet_metal
+- copper
+ifc:
+  class: IfcPipeFitting
+  predefinedType: JUNCTION
+  parameter_pset: OPO_Parameters

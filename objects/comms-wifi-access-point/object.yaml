@@ -1,0 +1,465 @@
+id: comms-wifi-access-point
+name: Wi-Fi access point and loudspeaker
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-44
+description: 'One small communications item with a kind option: a Wi-Fi access point or a loudspeaker, each on a ceiling or on a wall. A ceiling access point is a round puck under the ceiling; a wall access point is the same puck on the wall face. A ceiling loudspeaker is a round surface mounted speaker (a flange with a grille drum under it); a wall loudspeaker is a small box on the wall face. The ceiling item sits on the ceiling underside (the host slab or covering) or at the storey height with no host; the wall item sits on the wall face at a mounting height. The plan shows a full circle or a rectangle (a full line, because the item is small and a dash pattern breaks a small circle unevenly) with a code. A cable port is on the back. Antenna patterns, coverage and the cable run are not drawn. Every size and height is an illustrative typical value, not a maker or norm value, and is to_verify. IFC has the loudspeaker as IfcAudioVisualAppliance SPEAKER and the access point as IfcCommunicationsAppliance; as one object has one class, both are IfcCommunicationsAppliance here, the loudspeaker as USERDEFINED (LOUDSPEAKER).'
+tags:
+- communications
+- wifi
+- access point
+- loudspeaker
+- speaker
+- ceiling
+- wall
+- antenna
+template: IfcCommunicationsAppliance
+sheet:
+  scope: 'Wi-Fi access point or loudspeaker, ceiling or wall mounted: puck, speaker drum or speaker box, a code in the plan and a cable port.'
+  not_in_scope:
+  - coverage, antenna patterns and the radio planning
+  - flush (recessed) speakers and the ceiling hole (needs the ceiling opening proposal)
+  - the cable, patch panel and amplifier
+  - outdoor and external-antenna access points
+  - 'maker catalogue sizes and mounting heights (to_verify: none cited)'
+  ifc: IfcCommunicationsAppliance · NETWORKAPPLIANCE (access point), USERDEFINED `ObjectType` LOUDSPEAKER (loudspeaker; IFC has IfcAudioVisualAppliance SPEAKER for it, which needs another class)
+  based_on: smoke-detector and security-camera (mounting) · IFC.
+  inputs: Host ceiling or slab (underside) or wall (face); the centre of the item in plan at floor level; for a wall item the middle of its back on the wall face.
+  parameters: '`kind` access_point | loudspeaker · `mount` ceiling | wall · `mount_height` (wall) · `size` (diameter or width, 0 = typical) · `symbol_code`.'
+  rules: Wall item inside the storey (warning) · size within range (error).
+  sizes: Typical sizes by kind, to_verify against maker data.
+  lod: 'Plan: full outline (low), plus the code (medium), plus the inner symbol (high) · model: body (low), plus the details (medium and high).'
+parameters:
+  kind:
+    type: choice
+    default: access_point
+    label: Kind
+    group: Type
+    options:
+    - access_point
+    - loudspeaker
+    option_labels:
+      access_point: Wi-Fi access point
+      loudspeaker: Loudspeaker
+  mount:
+    type: choice
+    default: ceiling
+    label: Mounting
+    group: Placement
+    options:
+    - ceiling
+    - wall
+    option_labels:
+      ceiling: Under the ceiling
+      wall: On the wall
+    description: A ceiling item sits on the ceiling underside (or at the storey height with no host); a wall item sits on the wall face at the mounting height.
+  mount_height:
+    type: length
+    default:
+      value: 2.4
+      status: to_verify
+      note: Illustrative height of the centre of a wall mounted item above the floor; not from a norm or a maker. To verify against the design.
+    label: Centre above the floor
+    group: Placement
+    limits:
+      min: 0.3
+      max: 3.5
+    visible: mount = "wall"
+  size:
+    type: length
+    default:
+      value: 0
+      status: to_verify
+      note: 0 means the typical size of the kind, entered under values and to be verified.
+    label: Diameter or width
+    group: Size
+    limits:
+      min: 0
+      max: 0.6
+    description: 0 = typical size for the kind (see the values). The diameter of a round item, the width of a wall loudspeaker.
+  symbol_code:
+    type: text
+    default: ''
+    label: Plan symbol code
+    group: Drawing
+    description: Empty = AP for an access point, LS for a loudspeaker.
+  body_material:
+    type: material
+    default: plastic
+    label: Body
+    group: Materials
+    options: materials
+values:
+  ap_size:
+    value: 0.2
+    status: to_verify
+    note: Typical diameter of an access point puck; not from a maker.
+  ap_h:
+    value: 0.035
+    status: to_verify
+    note: Typical height of an access point puck; not from a maker.
+  cs_size:
+    value: 0.2
+    status: to_verify
+    note: Typical diameter of a surface mounted ceiling loudspeaker flange; not from a maker.
+  cs_flange_h:
+    value: 0.01
+    status: illustrative
+    note: Height of the flange of a ceiling loudspeaker as drawn; drawing size.
+  cs_drum_ratio:
+    value: 0.8
+    status: illustrative
+    note: Diameter of the grille drum as a share of the flange diameter; drawing size.
+  cs_drum_h:
+    value: 0.04
+    status: to_verify
+    note: Height of the grille drum of a ceiling loudspeaker as drawn; typical, not from a maker.
+  ws_w:
+    value: 0.16
+    status: to_verify
+    note: Typical width of a wall loudspeaker box; not from a maker.
+  ws_d:
+    value: 0.12
+    status: to_verify
+    note: Typical depth of a wall loudspeaker box; not from a maker.
+  ws_h:
+    value: 0.25
+    status: to_verify
+    note: Typical height of a wall loudspeaker box; not from a maker.
+  led_r:
+    value: 0.008
+    status: illustrative
+    note: Radius of the status light of an access point as drawn; drawing size.
+  led_h:
+    value: 0.003
+    status: illustrative
+    note: Height of the status light of an access point as drawn; drawing size.
+  cable_size:
+    value: 0.008
+    status: to_verify
+    note: Size of the cable; illustrative.
+  label_gap:
+    value: 0.05
+    status: illustrative
+    note: Gap between the item and the symbol code in the plan; drawing size.
+  text_height:
+    value: 0.0025
+    status: illustrative
+    note: Height of the symbol code in the plan; drawing size.
+rules:
+  derived:
+    is_ap: kind = "access_point"
+    is_ceil: mount = "ceiling"
+    is_round: is_ap or is_ceil
+    ceil_z:
+      expr: if host.underside = null then level.height else host.underside
+      note: The lower face of the ceiling or slab the item sits under; with no host, the storey height.
+    fy:
+      expr: host.face_front
+      note: Front face of the host wall; a wall item sits on it.
+    sz: if size > 0 then size else if is_ap then ap_size else if is_ceil then cs_size else ws_w
+    r: sz / 2
+    h: if is_ap then ap_h else if is_ceil then cs_flange_h + cs_drum_h else ws_h
+    zc: if is_ceil then ceil_z - h / 2 else mount_height
+    drum_r: r * cs_drum_ratio
+    depth: if is_ap then ap_h else if is_ceil then 0 else ws_d
+    plan_y: if is_ceil then 0 else fy
+    wb_w: if is_ap then sz else if size > 0 then size else ws_w
+    wb_d: if is_ap then ap_h else ws_d
+    code: if symbol_code != "" then symbol_code else if is_ap then "AP" else "LS"
+    plan_front: if is_ceil then r else fy + wb_d
+  checks:
+    inside_storey:
+      expr: (if is_ceil then ceil_z - h else mount_height + (if is_ap then r else ws_h / 2)) > 0 and (if is_ceil then true else mount_height + (if is_ap then r else ws_h / 2) < level.height)
+      severity: warning
+      message: The item is below the floor or above the storey height.
+    led_fits:
+      expr: (not(is_ap)) or led_r < r
+      severity: error
+      message: The status light is larger than the puck.
+  rulesets: {}
+recipe:
+  ap_ceiling:
+    op: cylinder
+    when: is_ap and is_ceil
+    args:
+      start: '[0, 0, ceil_z - ap_h]'
+      end: '[0, 0, ceil_z]'
+      radius: r
+  ap_wall:
+    op: cylinder
+    when: is_ap and not(is_ceil)
+    args:
+      start: '[0, fy, mount_height]'
+      end: '[0, fy + ap_h, mount_height]'
+      radius: r
+  led_ceiling:
+    op: cylinder
+    when: is_ap and is_ceil
+    args:
+      start: '[0, 0, ceil_z - ap_h - led_h]'
+      end: '[0, 0, ceil_z - ap_h]'
+      radius: led_r
+  led_wall:
+    op: cylinder
+    when: is_ap and not(is_ceil)
+    args:
+      start: '[0, fy + ap_h, mount_height]'
+      end: '[0, fy + ap_h + led_h, mount_height]'
+      radius: led_r
+  sp_flange:
+    op: cylinder
+    when: not(is_ap) and is_ceil
+    args:
+      start: '[0, 0, ceil_z - cs_flange_h]'
+      end: '[0, 0, ceil_z]'
+      radius: r
+  sp_drum:
+    op: cylinder
+    when: not(is_ap) and is_ceil
+    args:
+      start: '[0, 0, ceil_z - cs_flange_h - cs_drum_h]'
+      end: '[0, 0, ceil_z - cs_flange_h]'
+      radius: drum_r
+  sp_box:
+    op: box
+    when: not(is_ap) and not(is_ceil)
+    args:
+      min: '[-wb_w / 2, fy, mount_height - ws_h / 2]'
+      max: '[wb_w / 2, fy + wb_d, mount_height + ws_h / 2]'
+  plan_round:
+    op: circle
+    plane: xy
+    when: is_ceil
+    args:
+      center: '[0, 0]'
+      radius: r
+  plan_wall_box:
+    op: rectangle
+    plane: xy
+    when: not(is_ceil)
+    args:
+      min: '[-wb_w / 2, fy]'
+      max: '[wb_w / 2, fy + wb_d]'
+  plan_inner:
+    op: circle
+    plane: xy
+    when: is_ceil
+    args:
+      center: '[0, 0]'
+      radius: if is_ap then led_r * 3 else drum_r
+  plan_inner_wall:
+    op: line
+    plane: xy
+    when: not(is_ceil)
+    args:
+      start: '[-wb_w / 2, fy + wb_d / 2]'
+      end: '[wb_w / 2, fy + wb_d / 2]'
+  plan_code:
+    op: text
+    plane: xy
+    args:
+      at: '[0, plan_front + label_gap]'
+      value: code
+      height: text_height
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: ap_ceiling
+      material: body_material
+      part: Access point
+    - geometry: ap_wall
+      material: body_material
+      part: Access point
+    - geometry: sp_flange
+      material: body_material
+      part: Loudspeaker
+    - geometry: sp_drum
+      material: body_material
+      part: Loudspeaker
+    - geometry: sp_box
+      material: body_material
+      part: Loudspeaker
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: ap_ceiling
+      material: body_material
+      part: Access point
+    - geometry: ap_wall
+      material: body_material
+      part: Access point
+    - geometry: sp_flange
+      material: body_material
+      part: Loudspeaker
+    - geometry: sp_drum
+      material: body_material
+      part: Loudspeaker
+    - geometry: sp_box
+      material: body_material
+      part: Loudspeaker
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: ap_ceiling
+      material: body_material
+      part: Access point
+    - geometry: ap_wall
+      material: body_material
+      part: Access point
+    - geometry: sp_flange
+      material: body_material
+      part: Loudspeaker
+    - geometry: sp_drum
+      material: body_material
+      part: Loudspeaker
+    - geometry: sp_box
+      material: body_material
+      part: Loudspeaker
+    - geometry: led_ceiling
+      material: body_material
+      part: Status light
+    - geometry: led_wall
+      material: body_material
+      part: Status light
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_round
+      class: projected
+    - geometry: plan_wall_box
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_round
+      class: projected
+    - geometry: plan_wall_box
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    items:
+    - geometry: plan_round
+      class: projected
+    - geometry: plan_wall_box
+      class: projected
+    - geometry: plan_inner
+      class: projected
+    - geometry: plan_inner_wall
+      class: projected
+    - geometry: plan_code
+      class: annotation
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    derive:
+      from: model.{lod}
+      method: project
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc:
+      context: Profile
+      targetView: SECTION_VIEW
+    derive:
+      from: model.{lod}
+      method: cut
+host:
+  is_host: false
+  hosts:
+  - IfcSlab
+  - IfcCovering
+  - IfcWall
+  inputs:
+    underside:
+      type: length
+      from: bottom
+      default: null
+    face_front:
+      type: length
+      from: face_front
+      default: 0.0575
+  mounting:
+    ceiling: 'on_face: on the ceiling underside (or at the storey height with no host), hanging below it'
+    wall: 'on_face: the back on the wall face, centre at mount_height'
+  insertion:
+    point: '[0, 0, 0]'
+    description: 'Ceiling item: the centre in plan, at floor level. Wall item: the middle of the back on the wall face (y points away from the wall).'
+  clearance: none
+ports:
+- name: cable
+  system_type: if is_ap then "DATA" else "ELECTRICAL"
+  flow_direction: SINK
+  port_type: CABLE
+  nominal_size: cable_size
+  position: if is_ceil then [0, 0, ceil_z] else [0, fy, mount_height]
+  direction: if is_ceil then [0, 0, 1] else [0, -1, 0]
+handles:
+- parameter: mount_height
+  view:
+  - elevation
+  - model
+  at: '[0, fy, mount_height]'
+  axis: z
+materials:
+- plastic
+ifc:
+  class: IfcCommunicationsAppliance
+  predefinedType: if is_ap then "NETWORKAPPLIANCE" else "USERDEFINED"
+  objectType: if is_ap then "" else "LOUDSPEAKER"
+  parameter_pset: OPO_Parameters

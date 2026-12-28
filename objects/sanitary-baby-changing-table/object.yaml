@@ -1,0 +1,372 @@
+id: sanitary-baby-changing-table
+name: Baby changing table
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: F-38
+description: 'Wall-mounted fold-down baby changing table for a washroom: a shallow housing fixed to the wall with a padded bed panel hinged at its bottom edge. The table is closed (the panel stands flat against the housing and the unit is a shallow slab on the wall) or open (the panel is lowered about the hinge until it lies flat, pad up, with a raised rim along both long sides). A latch sits on the outside of the panel. The plan shows the housing, the panel (a thin strip when closed, the full bed when open), the zone in front of the table and a symbol code in front of it (on the bed when it is open). All sizes are illustrative design values, not maker or norm values; none is cited, so every size is to_verify. Load limits, straps and the accessibility rules for the mounting height are not modelled and must be checked.'
+tags:
+- sanitary
+- baby changing table
+- washroom
+- fold-down
+template: IfcFurniture
+sheet:
+  scope: 'Wall-mounted fold-down baby changing table: housing on the wall, bed panel hinged at the bottom, pad, side rims, latch, zone in front in the plan, closed or open.'
+  not_in_scope:
+  - 'load limits, safety straps and the product standard of changing tables (to_verify: none cited)'
+  - 'accessibility mounting heights and clearances of a country (to_verify: none cited)'
+  - 'maker catalogue sizes (to_verify: none cited)'
+  - free-standing changing units and tables with shelves or bins
+  ifc: IfcFurniture · USERDEFINED (ObjectType BABY_CHANGING_TABLE)
+  based_on: — · IFC.
+  inputs: Point on the wall face, middle of the table; the back of the housing on the wall face; y points away from the wall.
+  parameters: '`state` closed | open · `width`, `length` (of the bed panel) · `mount_height` (hinge line above the floor) · `housing_depth` · `clearance_front` · `symbol_code` · materials of body, pad and latch.'
+  rules: Open panel above the floor (error) · rim fits the housing (error) · reaches the storey height (warning).
+  sizes: 'Defaults: 0.9 m wide, 0.55 m long bed, hinge line 0.8 m above the floor, housing 0.1 m deep: illustrative, to_verify against maker data and local rules.'
+  lod: 'Plan: housing and panel (low); plus zone in front (medium); plus latch (high) · model: housing and panel (low); plus pad, rims and latch (medium, high).'
+parameters:
+  state:
+    type: choice
+    default: closed
+    label: Position
+    group: Type
+    options:
+    - closed
+    - open
+    option_labels: {closed: Closed (folded up), open: Open (ready to use)}
+    description: 'Closed stands the panel flat against the housing on the wall. Open lowers it about its bottom hinge edge until it lies flat in front of the wall, pad up, with the rim raised along both long sides.'
+  width:
+    type: length
+    default: {value: 0.9, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data sheet and the accessibility rules in use before the object is stable.'}
+    label: Width
+    group: Size
+    limits: {min: 0.5, max: 1.4}
+    description: Width of the table from side to side, in metres. The housing and the panel have the same width.
+  length:
+    type: length
+    default: {value: 0.55, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data sheet and the accessibility rules in use before the object is stable.'}
+    label: Length of the bed
+    group: Size
+    limits: {min: 0.4, max: 0.9}
+    description: Length of the bed panel from the hinge to its free end, in metres. When closed, this is the height of the folded unit on the wall.
+  housing_depth:
+    type: length
+    default: {value: 0.1, status: to_verify, note: 'Illustrative depth of the housing; to verify against the maker''s data.'}
+    label: Housing depth
+    group: Size
+    limits: {min: 0.05, max: 0.25}
+    description: Depth of the housing from the wall face to the panel when closed, in metres. The raised rim of the open bed tucks into it when closed.
+  mount_height:
+    type: length
+    default: {value: 0.8, status: to_verify, note: 'Illustrative; the usable height depends on the maker and on local accessibility rules; to verify.'}
+    label: Hinge line above the floor
+    group: Placement
+    limits: {min: 0.4, max: 1.2}
+    description: Height of the bottom hinge edge above the floor, in metres. This is also the height of the top of the pad when the table is open.
+  clearance_front:
+    type: length
+    default: {value: 0, status: illustrative, note: '0 means the length of the bed plus a small margin, as drawn; the zone depends on the project and the maker''s instructions.'}
+    label: Zone in front
+    group: Clearance
+    limits: {min: 0, max: 2}
+    description: Zone in front of the table kept free for the open bed, in metres. Plan annotation only. 0 = the length of the bed plus a small margin.
+  symbol_code: {type: text, default: BCT, label: Plan symbol code, group: Drawing, description: 'Short code written in front of the table in the plan. Empty for none.'}
+  body_material: {type: material, default: plastic, label: Housing and panel, group: Materials, options: materials, description: 'Material of the housing, the bed panel and the rims.'}
+  pad_material: {type: material, default: plastic, label: Pad, group: Materials, options: materials, description: 'Placeholder: the library has no padding material yet (to_verify).'}
+  latch_material: {type: material, default: stainless_steel, label: Latch, group: Materials, options: materials, description: 'Material of the latch on the outside of the panel.'}
+values:
+  back_t: {value: 0.015, status: illustrative, note: 'Thickness of the back plate of the housing as drawn; drawing size.'}
+  wall_t: {value: 0.015, status: illustrative, note: 'Thickness of the side and top walls of the housing as drawn; drawing size.'}
+  pad_t: {value: 0.04, status: illustrative, note: 'Thickness of the pad as drawn; drawing size.'}
+  panel_t: {value: 0.03, status: illustrative, note: 'Thickness of the bed panel as drawn; drawing size.'}
+  rim_t: {value: 0.02, status: illustrative, note: 'Width of a rim along a long side as drawn; drawing size.'}
+  rim_h: {value: 0.06, status: illustrative, note: 'Height of the rim above the pad as drawn; drawing size.'}
+  latch_w: {value: 0.1, status: illustrative, note: 'Width of the latch as drawn; drawing size.'}
+  latch_h: {value: 0.04, status: illustrative, note: 'Height of the latch as drawn; drawing size.'}
+  latch_t: {value: 0.02, status: illustrative, note: 'How far the latch stands out from the panel as drawn; drawing size.'}
+  top_gap: {value: 0.04, status: illustrative, note: 'Distance from the free edge of the panel to the latch as drawn; drawing size.'}
+  zone_extra: {value: 0.1, status: illustrative, note: 'Margin added to the bed length for the zone in front when clearance_front is 0; drawing choice.'}
+  label_gap: {value: 0.05, status: illustrative, note: 'Smallest clear distance, in model metres, between the symbol code and the lines round it in the plan; drawing size.'}
+  label_scale: {value: 100, status: illustrative, note: 'Largest plan scale (1:100) the symbol code is placed for; the code clears the lines at that scale and so at every smaller one; drawing choice.'}
+  label_chars: {value: 3, status: illustrative, note: 'Number of letters of the symbol code the space in front of the table is kept for; drawing choice.'}
+  text_height: {value: 0.0025, status: illustrative, note: 'Height of the symbol code in the plan, in model metres per drawing unit; drawing size.'}
+rules:
+  derived:
+    isopen: state = "open"
+    angle: if isopen then -90 else 0
+    pt: pad_t + panel_t
+    top: mount_height + length
+    latch_z0: mount_height + length - top_gap - latch_h
+    latch_z1: latch_z0 + latch_h
+    zy0: if isopen then housing_depth else housing_depth + pt
+    zone: if clearance_front > 0 then clearance_front else length + zone_extra
+    label_h: text_height * label_scale
+    label_w: 0.6 * label_h * label_chars
+    label_y: if isopen then housing_depth + length / 2 else zy0 + zone / 2
+  checks:
+    open_above_floor:
+      expr: mount_height >= pt + latch_t
+      severity: error
+      message: 'The open bed and its latch would go below the floor: raise the hinge line.'
+    rim_fits_housing:
+      expr: rim_h <= housing_depth - back_t
+      severity: error
+      message: 'The rim is taller than the space inside the housing: make the housing deeper or the rim lower.'
+    rim_fits_width:
+      expr: 2 * (wall_t + rim_t) < width
+      severity: error
+      message: 'The rims leave no room between the housing walls: make the table wider.'
+    label_fits:
+      expr: symbol_code = "" or (width >= label_w + 2 * label_gap and (if isopen then length else zone) >= label_h + 2 * label_gap)
+      severity: warning
+      message: 'The symbol code does not fit in front of the table in the plan: shorten the code or widen the zone.'
+    fits_storey:
+      expr: top <= level.height
+      severity: warning
+      message: 'The folded table reaches above the storey height.'
+  rulesets: {}
+recipe:
+  back_plate:
+    op: box
+    args:
+      min: '[-width / 2, 0, mount_height]'
+      max: '[width / 2, back_t, top]'
+  side_walls:
+    op: for_each
+    args:
+      items: '[-1, 1]'
+      as: 's'
+      do: 'box([if s < 0 then -width / 2 else width / 2 - wall_t, back_t, mount_height], [if s < 0 then -width / 2 + wall_t else width / 2, housing_depth, top])'
+  top_wall:
+    op: box
+    args:
+      min: '[-width / 2 + wall_t, back_t, top - wall_t]'
+      max: '[width / 2 - wall_t, housing_depth, top]'
+  pad_closed:
+    op: box
+    args:
+      min: '[-width / 2, housing_depth, mount_height]'
+      max: '[width / 2, housing_depth + pad_t, top]'
+  panel_closed:
+    op: box
+    args:
+      min: '[-width / 2, housing_depth + pad_t, mount_height]'
+      max: '[width / 2, housing_depth + pt, top]'
+  rims_closed:
+    op: for_each
+    args:
+      items: '[-1, 1]'
+      as: 's'
+      do: 'box([if s < 0 then -width / 2 + wall_t else width / 2 - wall_t - rim_t, housing_depth - rim_h, mount_height], [if s < 0 then -width / 2 + wall_t + rim_t else width / 2 - wall_t, housing_depth, top - wall_t])'
+  latch_closed:
+    op: box
+    args:
+      min: '[-latch_w / 2, housing_depth + pt, latch_z0]'
+      max: '[latch_w / 2, housing_depth + pt + latch_t, latch_z1]'
+  pad:
+    op: rotate
+    args:
+      geometry: 'pad_closed'
+      center: '[0, housing_depth, mount_height]'
+      axis: '[1, 0, 0]'
+      angle: 'angle'
+  panel:
+    op: rotate
+    args:
+      geometry: 'panel_closed'
+      center: '[0, housing_depth, mount_height]'
+      axis: '[1, 0, 0]'
+      angle: 'angle'
+  rims:
+    op: rotate
+    args:
+      geometry: 'rims_closed'
+      center: '[0, housing_depth, mount_height]'
+      axis: '[1, 0, 0]'
+      angle: 'angle'
+  latch:
+    op: rotate
+    args:
+      geometry: 'latch_closed'
+      center: '[0, housing_depth, mount_height]'
+      axis: '[1, 0, 0]'
+      angle: 'angle'
+  envelope:
+    op: box
+    args:
+      min: '[-width / 2, 0, mount_height]'
+      max: '[width / 2, housing_depth, top]'
+  plan_housing:
+    op: rectangle
+    plane: 'xy'
+    args:
+      min: '[-width / 2, 0]'
+      max: '[width / 2, housing_depth]'
+  plan_panel_closed:
+    op: rectangle
+    plane: 'xy'
+    when: 'not(isopen)'
+    args:
+      min: '[-width / 2, housing_depth]'
+      max: '[width / 2, housing_depth + pt]'
+  plan_panel_open:
+    op: rectangle
+    plane: 'xy'
+    when: 'isopen'
+    args:
+      min: '[-width / 2, housing_depth]'
+      max: '[width / 2, housing_depth + length]'
+  plan_latch:
+    op: rectangle
+    plane: 'xy'
+    args:
+      min: '[-latch_w / 2, if isopen then housing_depth + latch_z0 - mount_height else housing_depth + pt]'
+      max: '[latch_w / 2, if isopen then housing_depth + latch_z1 - mount_height else housing_depth + pt + latch_t]'
+  plan_clearance:
+    op: rectangle
+    plane: 'xy'
+    args:
+      min: '[-width / 2, zy0]'
+      max: '[width / 2, zy0 + zone]'
+  plan_code:
+    op: text
+    plane: 'xy'
+    when: 'symbol_code != ""'
+    args:
+      at: '[0, label_y]'
+      value: 'symbol_code'
+      height: 'text_height'
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: envelope
+      material: body_material
+      part: 'Housing'
+    - geometry: panel
+      material: body_material
+      part: 'Bed panel'
+    - geometry: pad
+      material: pad_material
+      part: 'Pad'
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: back_plate
+      material: body_material
+      part: 'Housing'
+    - geometry: side_walls
+      material: body_material
+      part: 'Housing'
+    - geometry: top_wall
+      material: body_material
+      part: 'Housing'
+    - geometry: panel
+      material: body_material
+      part: 'Bed panel'
+    - geometry: pad
+      material: pad_material
+      part: 'Pad'
+    - geometry: rims
+      material: body_material
+      part: 'Rim'
+    - geometry: latch
+      material: latch_material
+      part: 'Latch'
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - geometry: back_plate
+      material: body_material
+      part: 'Housing'
+    - geometry: side_walls
+      material: body_material
+      part: 'Housing'
+    - geometry: top_wall
+      material: body_material
+      part: 'Housing'
+    - geometry: panel
+      material: body_material
+      part: 'Bed panel'
+    - geometry: pad
+      material: pad_material
+      part: 'Pad'
+    - geometry: rims
+      material: body_material
+      part: 'Rim'
+    - geometry: latch
+      material: latch_material
+      part: 'Latch'
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_housing, class: projected}
+    - {geometry: plan_panel_closed, class: projected}
+    - {geometry: plan_panel_open, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_housing, class: projected}
+    - {geometry: plan_panel_closed, class: projected}
+    - {geometry: plan_panel_open, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_housing, class: projected}
+    - {geometry: plan_panel_closed, class: projected}
+    - {geometry: plan_panel_open, class: projected}
+    - {geometry: plan_clearance, class: annotation, role: clearance}
+    - {geometry: plan_latch, class: projected}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  mounting: {wall_mounted: 'on_face: back of the housing on the wall face (y = 0), hinge line at mount_height'}
+  insertion: {point: '[0, 0, 0]', description: 'Middle of the table on the wall face at floor level; y points away from the wall.'}
+  clearance: plan_clearance (annotation zone for the open bed, used for clash checks; not exported as geometry)
+handles:
+- {parameter: width, view: [plan, model], at: '[width / 2, housing_depth / 2, top]', axis: x, symmetric: true}
+- {parameter: mount_height, view: [elevation, model], at: '[0, housing_depth / 2, mount_height]', axis: z}
+materials:
+- plastic
+- stainless_steel
+ifc: {class: IfcFurniture, predefinedType: USERDEFINED, objectType: BABY_CHANGING_TABLE, parameter_pset: OPO_Parameters}
