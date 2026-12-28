@@ -33,6 +33,7 @@ parameters:
     option_labels:
       storey: "Storey height"
       value: "Value"
+    description: "Where the total rise comes from: the storey height of the level the escalator is placed in, or the value entered in the total rise setting."
   rise_value:
     type: "length"
     default: {value: 3.5, status: illustrative, note: "Design choice for the default; not taken from a norm or a maker."}
@@ -42,6 +43,7 @@ parameters:
     limits:
       min: 1.0
       max: 20
+    description: "Vertical distance from the lower landing floor to the upper landing floor, in metres. Used only when the total rise is set to Value; otherwise the storey height is used."
   inclination:
     type: "choice"
     default: "a30"
@@ -69,6 +71,7 @@ parameters:
       w600: "0.6 m"
       w800: "0.8 m"
       w1000: "1.0 m"
+    description: "Width of the steps across the escalator, between the sides, in metres: 0.6, 0.8 or 1.0. The panels and handrails are added outside this width."
   riser:
     type: "length"
     default: {value: 0.2, status: to_verify, note: "Illustrative value, to verify against EN 115-1 and the maker."}
@@ -143,6 +146,7 @@ parameters:
     option_labels:
       glass: "Glass"
       panel: "Panel"
+    description: "Type of balustrade on each side: glass panels or solid panels. It changes the panel material used."
   balustrade_height:
     type: "length"
     default: {value: 0.9, status: to_verify, note: "Sheet default 0.9 m, typical; EN 115-1 value to verify."}
@@ -216,36 +220,42 @@ parameters:
     default: "ESC"
     label: "Plan symbol code"
     group: "Drawing"
+    description: "Short text written on the escalator in plan, next to the UP or DOWN direction text. Leave empty for no text."
   truss_material:
     type: "material"
     default: "steel"
     label: "Truss and bearing blocks"
     group: "Materials"
     options: "materials"
+    description: "Material of the truss and of the bearing blocks under its two ends."
   step_material:
     type: "material"
     default: "aluminium"
     label: "Steps and comb plates"
     group: "Materials"
     options: "materials"
+    description: "Material of the steps, the flat steps at the ends and the comb plates."
   panel_material:
     type: "material"
     default: "stainless_steel"
     label: "Side panels and solid balustrade"
     group: "Materials"
     options: "materials"
+    description: "Material of the side panels and, when the balustrade is solid, of the balustrade panels."
   glass_material:
     type: "material"
     default: "glass"
     label: "Glass balustrade"
     group: "Materials"
     options: "materials"
+    description: "Material of the glass balustrade panels. Used only when the balustrade is glass."
   handrail_material:
     type: "material"
     default: "plastic"
     label: "Handrails"
     group: "Materials"
     options: "materials"
+    description: "Material of the two moving handrails."
 slots: {}
 values:
   max_inclination: {value: 30, status: to_verify, note: "Inclination allowed for every rise and speed, in degrees, as entered from the object sheet. Check against EN 115-1."}
