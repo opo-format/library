@@ -1,6 +1,6 @@
 id: "railing-guard"
 name: "Railing / guard"
-version: "0.9.5"
+version: "0.9.6"
 status: "draft"
 priority: "P1"
 catalogue_id: "C-07"
@@ -255,6 +255,19 @@ parameters:
       square: "Square to the rail"
       plumb: "Plumb (vertical)"
     description: "The cut at the two ends of the top rail. Square to the rail is the same as plumb on a level rail; on a slope, plumb leaves the end face vertical. The cuts at corners stay mitred."
+  rail_orientation:
+    type: "choice"
+    default: "slope"
+    label: "Square top rail on a slope"
+    group: "Top rail"
+    visible: "mount != \"wall\" and rail_shape = \"square\""
+    options:
+      - "slope"
+      - "upright"
+    option_labels:
+      slope: "Square to the slope"
+      upright: "Upright"
+    description: "On a sloping path, a square top rail has its section square to the slope (today), or upright: its sides stay vertical and level, as drawn in elevation, so a level cut through the rail across the path is the full section. On a level path both are the same. Not used for a round rail, which looks the same both ways, or for a drawn outline."
   rail_turn:
     type: "angle"
     default: 0.0
@@ -931,7 +944,7 @@ rules:
       expr: "for d in rail_d return if abs(d[3]) > 0.99 then [0, -1, 0] else [-d[2] / sqrt(d[1] ** 2 + d[2] ** 2), d[1] / sqrt(d[1] ** 2 + d[2] ** 2), 0]"
       note: "Horizontal direction across each rail stretch."
     rail_v:
-      expr: "for i in 1..n_seg return [rail_d[i][2] * rail_a[i][3] - rail_d[i][3] * rail_a[i][2], rail_d[i][3] * rail_a[i][1] - rail_d[i][1] * rail_a[i][3], rail_d[i][1] * rail_a[i][2] - rail_d[i][2] * rail_a[i][1]]"
+      expr: "for i in 1..n_seg return if rail_orientation = \"upright\" and rail_shape = \"square\" and abs(rail_d[i][3]) < 0.99 then [0, 0, 1] else [rail_d[i][2] * rail_a[i][3] - rail_d[i][3] * rail_a[i][2], rail_d[i][3] * rail_a[i][1] - rail_d[i][1] * rail_a[i][3], rail_d[i][1] * rail_a[i][2] - rail_d[i][2] * rail_a[i][1]]"
       note: "Direction up across each rail stretch."
     rail_tilt:
       expr: "for i in 1..n_seg return {sa: (rail_a[i][1] * rail_m[i][1] + rail_a[i][2] * rail_m[i][2] + rail_a[i][3] * rail_m[i][3]) / (rail_d[i][1] * rail_m[i][1] + rail_d[i][2] * rail_m[i][2] + rail_d[i][3] * rail_m[i][3]), sv: (rail_v[i][1] * rail_m[i][1] + rail_v[i][2] * rail_m[i][2] + rail_v[i][3] * rail_m[i][3]) / (rail_d[i][1] * rail_m[i][1] + rail_d[i][2] * rail_m[i][2] + rail_d[i][3] * rail_m[i][3]), ea: (rail_a[i][1] * rail_m[i + 1][1] + rail_a[i][2] * rail_m[i + 1][2] + rail_a[i][3] * rail_m[i + 1][3]) / (rail_d[i][1] * rail_m[i + 1][1] + rail_d[i][2] * rail_m[i + 1][2] + rail_d[i][3] * rail_m[i + 1][3]), ev: (rail_v[i][1] * rail_m[i + 1][1] + rail_v[i][2] * rail_m[i + 1][2] + rail_v[i][3] * rail_m[i + 1][3]) / (rail_d[i][1] * rail_m[i + 1][1] + rail_d[i][2] * rail_m[i + 1][2] + rail_d[i][3] * rail_m[i + 1][3])}"
