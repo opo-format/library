@@ -1,0 +1,360 @@
+id: ev-charger
+name: Electric vehicle charger
+version: 0.1.0
+status: draft
+priority: P3
+catalogue_id: M-24
+description: 'Electric vehicle charge point in two kinds: a wall box (housing on the host wall face at a mounting height) and a pedestal (a post on a plinth, free standing in a parking bay, with one or two charging faces). Each charging face has a status display and either a tethered connector (a holster on the face with the connector handle seated in it) or a socket outlet (a round socket boss). The cable itself is not drawn. The power port is at the back of the wall box, or at the foot of the pedestal pointing down for a cable from the ground. Charging power is a data field only. All sizes and the mounting height are illustrative typical values, not maker or norm values; none is cited, so every size is to_verify. Load management, payment terminals, the cable run, the foundation of a pedestal and the bay marking are not drawn.'
+tags: [electrical, ev charger, charge point, parking, wall box]
+template: IfcElectricAppliance
+sheet:
+  scope: 'Electric vehicle charge point, wall box or pedestal: housing or post and plinth, display, holster with connector or socket outlet, service clearance in the plan.'
+  not_in_scope: ['charging power, mode and protocol (power is data only)', 'the supply cable, the trench and the foundation of a pedestal', 'load management, payment terminal, canopy and bay marking (site objects)', 'the hanging cable of a tethered connector', 'maker catalogue sizes and mounting heights (to_verify: none cited)']
+  ifc: IfcElectricAppliance · USERDEFINED (`ObjectType` EVCHARGER; the IFC predefined types of an electric appliance have no charge point)
+  based_on: — · IFC.
+  inputs: 'Wall box: host wall and a mounting height. Pedestal: a point on the floor or ground.'
+  parameters: '`kind` wallbox | pedestal · `connector` tethered | socket · `outlets` 1 | 2 (pedestal) · `width`, `depth`, `height` (0 = typical for the kind) · `mount_height` (wall box) · `clearance_front`, `clearance_side` · `power_kw` (data).'
+  rules: 'Housing above the floor (error) · reaches the storey height (warning) · connector and display fit the face (error).'
+  sizes: Typical sizes by kind, to_verify against maker data.
+  lod: 'Plan: outline (low), plus clearance zone and plinth (medium), plus connector (high) · model: envelope (low), housing, display and connector holster or socket (medium), plus the connector handle (high).'
+parameters:
+  kind:
+    type: choice
+    default: wallbox
+    label: Kind
+    group: Type
+    options: [wallbox, pedestal]
+    option_labels: {wallbox: Wall box, pedestal: Pedestal}
+    description: A wall box hangs on the host wall face at the mounting height. A pedestal is a post on a plinth that stands free in a parking bay.
+  connector:
+    type: choice
+    default: tethered
+    label: Connector
+    group: Type
+    options: [tethered, socket]
+    option_labels: {tethered: Tethered connector in a holster, socket: Socket outlet}
+    description: Tethered - a holster on the face with the connector handle seated in it (the cable is not drawn). Socket - a round socket outlet on the face for the driver's own cable.
+  outlets:
+    type: integer
+    default: 1
+    label: Charging faces
+    group: Type
+    limits: {min: 1, max: 2}
+    visible: kind = "pedestal"
+    description: 'A pedestal with 2 has a display and a connector on both faces, for two bays.'
+  width:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Width
+    group: Size
+    limits: {min: 0, max: 1}
+    description: '0 = typical size for the kind (see the values below). Replace with the maker''s size.'
+  depth:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Depth
+    group: Size
+    limits: {min: 0, max: 1}
+    description: '0 = typical size for the kind. How far a wall box stands out of the wall, or the post front to back.'
+  height:
+    type: length
+    default: {value: 0, status: to_verify, note: '0 means the typical size of the kind, entered under values and to be verified.'}
+    label: Height
+    group: Size
+    limits: {min: 0, max: 3}
+    description: '0 = typical size for the kind. The housing of a wall box, or the post of a pedestal above its plinth.'
+  mount_height:
+    type: length
+    default: {value: 1.0, status: to_verify, note: 'Illustrative value, not from a norm or a maker; the height of the underside of the wall box above the floor, to verify against the maker''s installation instructions and the project rules.'}
+    label: Underside of the wall box above the floor
+    group: Placement
+    limits: {min: 0.05, max: 2.5}
+    visible: kind = "wallbox"
+  clearance_front:
+    type: length
+    default: {value: 0.8, status: to_verify, note: 'Clear space in front of the unit for the user and the cable depends on the project and the maker; this default is illustrative, to verify.'}
+    label: Clearance, front
+    group: Clearance
+    limits: {min: 0, max: 3}
+    description: Plan annotation only; for a pedestal with two faces also drawn behind.
+  clearance_side:
+    type: length
+    default: {value: 0.1, status: to_verify, note: 'Clear space at the sides depends on the project and the maker; this default is illustrative, to verify.'}
+    label: Clearance, sides
+    group: Clearance
+    limits: {min: 0, max: 2}
+    description: Plan annotation only.
+  cable_size:
+    type: length
+    default: {value: 0.032, status: to_verify, note: 'Illustrative value, not from a norm or a maker; the supply cable or conduit diameter, to verify.'}
+    label: Supply cable connection size
+    group: Connection
+    limits: {min: 0.01, max: 0.1}
+  power_kw:
+    type: number
+    default: {value: 0, status: to_verify, note: No value is entered; it comes from the maker's data sheet.}
+    label: Charging power (kW)
+    group: Data
+    description: Data only, in kW at the maker's rating. 0 means not given.
+    limits: {min: 0, max: 500}
+  symbol_code: {type: text, default: EV, label: Plan symbol code, group: Drawing}
+  housing_material: {type: material, default: plastic, label: Housing and post, group: Materials, options: materials}
+  base_material: {type: material, default: steel, label: Plinth, group: Materials, options: materials}
+values:
+  wb_width: {value: 0.22, status: to_verify, note: 'Typical size of a wall box, not from a maker or a norm; no maker table entered.'}
+  wb_depth: {value: 0.1, status: to_verify, note: 'Typical size of a wall box, not from a maker or a norm; no maker table entered.'}
+  wb_height: {value: 0.45, status: to_verify, note: 'Typical size of a wall box, not from a maker or a norm; no maker table entered.'}
+  pd_width: {value: 0.25, status: to_verify, note: 'Typical size of a pedestal post, not from a maker or a norm; no maker table entered.'}
+  pd_depth: {value: 0.15, status: to_verify, note: 'Typical size of a pedestal post, not from a maker or a norm; no maker table entered.'}
+  pd_height: {value: 1.3, status: to_verify, note: 'Typical height of a pedestal post above its plinth, not from a maker or a norm; no maker table entered.'}
+  plinth_height: {value: 0.05, status: to_verify, note: 'Height of the plinth under a pedestal; typical, not from a maker.'}
+  plinth_margin: {value: 0.04, status: to_verify, note: 'How far the plinth of a pedestal stands out beyond the post on each side; typical, not from a maker.'}
+  display_width: {value: 0.1, status: illustrative, note: Width of the status display as drawn; drawing size.}
+  display_height: {value: 0.06, status: illustrative, note: Height of the status display as drawn; drawing size.}
+  display_thickness: {value: 0.005, status: illustrative, note: How far the status display stands out of the face as drawn; drawing size.}
+  display_level: {value: 0.8, status: illustrative, note: 'Height of the middle of the display as a share of the housing height; drawing size.'}
+  connector_level: {value: 0.2, status: illustrative, note: 'Height of the middle of the socket or holster as a share of the housing height; drawing size.'}
+  socket_radius: {value: 0.04, status: illustrative, note: Radius of the socket outlet boss as drawn; drawing size.}
+  socket_height: {value: 0.02, status: illustrative, note: How far the socket outlet boss stands out of the face as drawn; drawing size.}
+  holster_width: {value: 0.08, status: illustrative, note: Width of the connector holster as drawn; drawing size.}
+  holster_height: {value: 0.1, status: illustrative, note: Height of the connector holster as drawn; drawing size.}
+  holster_depth: {value: 0.04, status: illustrative, note: How far the connector holster stands out of the face as drawn; drawing size.}
+  handle_length: {value: 0.14, status: illustrative, note: Length of the connector handle seated in its holster as drawn; drawing size.}
+  edge_margin: {value: 0.02, status: illustrative, note: Smallest distance from the display or connector to the edge of the face as drawn; drawing size.}
+  label_gap: {value: 0.05, status: illustrative, note: 'Smallest clear distance, in model metres, between the symbol code and the symbol or the clearance line in the plan; drawing size.'}
+  label_scale: {value: 100, status: illustrative, note: 'Largest plan scale (1:100) the symbol code is placed for; the code is placed to clear the lines at that scale and so at every smaller one; drawing choice.'}
+  label_chars: {value: 3, status: illustrative, note: 'Number of letters of the symbol code the space beside the symbol is kept for; drawing choice.'}
+  text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+rules:
+  derived:
+    is_wall: kind = "wallbox"
+    is_ped: kind = "pedestal"
+    two_faces: is_ped and outlets = 2
+    tethered: connector = "tethered"
+    w: if width > 0 then width else if is_wall then wb_width else pd_width
+    d: if depth > 0 then depth else if is_wall then wb_depth else pd_depth
+    h: if height > 0 then height else if is_wall then wb_height else pd_height
+    fy:
+      expr: host.face_front
+      note: Front face of the host wall; the back of the wall box sits on it. The pedestal does not use it.
+    y0: if is_wall then fy else -d / 2
+    y1: y0 + d
+    bottom: if is_wall then mount_height else plinth_height
+    top: bottom + h
+    plinth_w: w + 2 * plinth_margin
+    plinth_d: d + 2 * plinth_margin
+    conn_out: if tethered then holster_depth else socket_height
+    sym_front: if is_ped then max(y1 + conn_out, plinth_d / 2) else y1 + conn_out
+    label_h: text_height * label_scale
+    label_w: 0.6 * label_h * label_chars
+    label_in_zone: y1 + conn_out + clearance_front - sym_front >= label_h + 2 * label_gap
+    label_x: if label_in_zone then 0 else max((if is_ped then plinth_w else w) / 2, w / 2 + clearance_side) + label_gap + label_w / 2
+    label_y: if label_in_zone then sym_front + label_gap + label_h / 2 else (y0 + y1) / 2
+    zd: bottom + display_level * h
+    zc: bottom + connector_level * h
+    hx: w / 2 - edge_margin - holster_width / 2
+    hz0: zc - holster_height / 2
+    hz1: zc + holster_height / 2
+    ports_z: if is_wall then (bottom + top) / 2 else 0
+  checks:
+    above_floor:
+      expr: bottom > 0
+      severity: error
+      message: The housing is on or under the floor; raise the mounting height.
+    fits_storey:
+      expr: top < level.height
+      severity: warning
+      message: The charger reaches the storey height.
+    display_fits:
+      expr: display_width + 2 * edge_margin <= w and zd + display_height / 2 <= top - edge_margin
+      severity: error
+      message: The status display does not fit on the face; widen or raise the housing.
+    connector_fits:
+      expr: (if tethered then holster_width + 2 * edge_margin <= w and hz1 + handle_length <= top - edge_margin else 2 * socket_radius + 2 * edge_margin <= w) and zc - (if tethered then holster_height / 2 else socket_radius) >= bottom + edge_margin
+      severity: error
+      message: The connector does not fit on the face; widen or heighten the housing.
+    display_clear_of_connector:
+      expr: zd - display_height / 2 >= (if tethered then hz1 + handle_length else zc + socket_radius)
+      severity: warning
+      message: The display overlaps the connector on the face (the display is above the connector in the drawing).
+  rulesets: {}
+recipe:
+  body:
+    op: box
+    args: {min: '[-w / 2, y0, bottom]', max: '[w / 2, y1, top]'}
+  plinth:
+    op: box
+    when: is_ped
+    args: {min: '[-plinth_w / 2, -plinth_d / 2, 0]', max: '[plinth_w / 2, plinth_d / 2, plinth_height]'}
+  display_a:
+    op: box
+    args: {min: '[-display_width / 2, y1, zd - display_height / 2]', max: '[display_width / 2, y1 + display_thickness, zd + display_height / 2]'}
+  display_b:
+    op: box
+    when: two_faces
+    args: {min: '[-display_width / 2, y0 - display_thickness, zd - display_height / 2]', max: '[display_width / 2, y0, zd + display_height / 2]'}
+  socket_a:
+    op: cylinder
+    when: not(tethered)
+    args: {start: '[0, y1, zc]', end: '[0, y1 + socket_height, zc]', radius: socket_radius}
+  socket_b:
+    op: cylinder
+    when: not(tethered) and two_faces
+    args: {start: '[0, y0, zc]', end: '[0, y0 - socket_height, zc]', radius: socket_radius}
+  holster_a:
+    op: box
+    when: tethered
+    args: {min: '[hx - holster_width / 2, y1, hz0]', max: '[hx + holster_width / 2, y1 + holster_depth, hz1]'}
+  holster_b:
+    op: box
+    when: tethered and two_faces
+    args: {min: '[hx - holster_width / 2, y0 - holster_depth, hz0]', max: '[hx + holster_width / 2, y0, hz1]'}
+  handle_a:
+    op: cylinder
+    when: tethered
+    args: {start: '[hx, y1 + holster_depth / 2, hz1]', end: '[hx, y1 + holster_depth / 2, hz1 + handle_length]', radius: holster_depth / 2}
+  handle_b:
+    op: cylinder
+    when: tethered and two_faces
+    args: {start: '[hx, y0 - holster_depth / 2, hz1]', end: '[hx, y0 - holster_depth / 2, hz1 + handle_length]', radius: holster_depth / 2}
+  plan_body:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2, y0]', max: '[w / 2, y1]'}
+  plan_plinth:
+    op: rectangle
+    plane: xy
+    when: is_ped
+    args: {min: '[-plinth_w / 2, -plinth_d / 2]', max: '[plinth_w / 2, plinth_d / 2]'}
+  plan_conn_a:
+    op: rectangle
+    plane: xy
+    args: {min: '[(if tethered then hx - holster_width / 2 else -socket_radius), y1]', max: '[(if tethered then hx + holster_width / 2 else socket_radius), y1 + (if tethered then holster_depth else socket_height)]'}
+  plan_conn_b:
+    op: rectangle
+    plane: xy
+    when: two_faces
+    args: {min: '[(if tethered then hx - holster_width / 2 else -socket_radius), y0 - (if tethered then holster_depth else socket_height)]', max: '[(if tethered then hx + holster_width / 2 else socket_radius), y0]'}
+  plan_clearance_a:
+    op: rectangle
+    plane: xy
+    args: {min: '[-w / 2 - clearance_side, y1 + (if tethered then holster_depth else socket_height)]', max: '[w / 2 + clearance_side, y1 + (if tethered then holster_depth else socket_height) + clearance_front]'}
+  plan_clearance_b:
+    op: rectangle
+    plane: xy
+    when: two_faces
+    args: {min: '[-w / 2 - clearance_side, y0 - (if tethered then holster_depth else socket_height) - clearance_front]', max: '[w / 2 + clearance_side, y0 - (if tethered then holster_depth else socket_height)]'}
+  plan_code:
+    op: text
+    plane: xy
+    when: symbol_code != ""
+    args: {at: '[label_x, label_y]', value: symbol_code, height: text_height}
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body, material: housing_material, part: Housing}
+    - {geometry: plinth, material: base_material, part: Plinth}
+  model.medium:
+    context: model
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body, material: housing_material, part: Housing}
+    - {geometry: plinth, material: base_material, part: Plinth}
+    - {geometry: display_a, material: housing_material, part: Display}
+    - {geometry: display_b, material: housing_material, part: Display}
+    - {geometry: socket_a, material: housing_material, part: Socket}
+    - {geometry: socket_b, material: housing_material, part: Socket}
+    - {geometry: holster_a, material: housing_material, part: Holster}
+    - {geometry: holster_b, material: housing_material, part: Holster}
+  model.high:
+    context: model
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Body, targetView: MODEL_VIEW}
+    items:
+    - {geometry: body, material: housing_material, part: Housing}
+    - {geometry: plinth, material: base_material, part: Plinth}
+    - {geometry: display_a, material: housing_material, part: Display}
+    - {geometry: display_b, material: housing_material, part: Display}
+    - {geometry: socket_a, material: housing_material, part: Socket}
+    - {geometry: socket_b, material: housing_material, part: Socket}
+    - {geometry: holster_a, material: housing_material, part: Holster}
+    - {geometry: holster_b, material: housing_material, part: Holster}
+    - {geometry: handle_a, material: housing_material, part: Connector}
+    - {geometry: handle_b, material: housing_material, part: Connector}
+  plan.low:
+    context: plan
+    lod: low
+    scale: {min_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_code, class: annotation}
+  plan.medium:
+    context: plan
+    lod: medium
+    scale: {min_scale: 50, max_scale: 200}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_plinth, class: projected}
+    - {geometry: plan_clearance_a, class: annotation}
+    - {geometry: plan_clearance_b, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  plan.high:
+    context: plan
+    lod: high
+    scale: {max_scale: 50}
+    source: authored
+    ifc: {context: Plan, targetView: PLAN_VIEW}
+    items:
+    - {geometry: plan_body, class: projected}
+    - {geometry: plan_plinth, class: projected}
+    - {geometry: plan_conn_a, class: projected}
+    - {geometry: plan_conn_b, class: projected}
+    - {geometry: plan_clearance_a, class: annotation}
+    - {geometry: plan_clearance_b, class: annotation}
+    - {geometry: plan_code, class: annotation}
+  elevation:
+    context: elevation
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: ELEVATION_VIEW}
+    derive: {from: 'model.{lod}', method: project}
+  section:
+    context: section
+    lod: all
+    source: derived
+    ifc: {context: Profile, targetView: SECTION_VIEW}
+    derive: {from: 'model.{lod}', method: cut}
+host:
+  is_host: false
+  hosts: [IfcWall]
+  inputs:
+    face_front:
+      type: length
+      from: face_front
+      default: 0.0575
+  mounting: {wallbox: 'on_face: back of the housing on the wall face, underside at mount_height', pedestal: 'free: on its plinth on the floor or ground, the middle of the post at the insertion point'}
+  insertion: {point: '[0, 0, 0]', description: 'Wall box: middle of the back on the wall face. Pedestal: the centre of the post in plan. Floor level; y points away from the wall (the front of the unit).'}
+  clearance: plan_clearance_a and plan_clearance_b (annotation zones, used for clash checks; not exported as geometry)
+ports:
+- {name: power, system_type: ELECTRICAL, flow_direction: SINK, port_type: CABLE, nominal_size: cable_size, position: 'if is_wall then [0, y0, (bottom + top) / 2] else [0, 0, 0]', direction: 'if is_wall then [0, -1, 0] else [0, 0, -1]'}
+handles:
+- parameter: mount_height
+  view: [elevation, model]
+  at: '[0, y0, mount_height]'
+  axis: z
+materials: [plastic, steel]
+ifc: {class: IfcElectricAppliance, predefinedType: USERDEFINED, objectType: '"EVCHARGER"', parameter_pset: OPO_Parameters}
