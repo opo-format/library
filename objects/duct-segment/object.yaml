@@ -1,6 +1,6 @@
 id: duct-segment
 name: Duct segment
-version: 0.1.0
+version: 0.1.1
 status: draft
 priority: P3
 description: 'Straight hollow duct segment, round or rectangular, swept along a path with a duct port at each end (start and end). Sizes and wall thickness are illustrative defaults, not maker or norm values; none is cited, so every size is to_verify. Fittings (bend, tee, reducer, riser) are separate objects that meet its ends: the port position and direction of one are the port position and the opposite direction of the other.'
@@ -492,6 +492,10 @@ ports:
   nominal_size: width
   position: p_start
   direction: for k in 1..3 return -seg_start[k] / len_start
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
 - name: end
   system_type: VENTILATION
   flow_direction: SOURCEANDSINK
@@ -499,6 +503,10 @@ ports:
   nominal_size: width
   position: p_end
   direction: for k in 1..3 return seg_end[k] / len_end
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
 materials:
 - sheet_metal
 - steel
