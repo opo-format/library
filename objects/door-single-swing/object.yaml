@@ -954,6 +954,9 @@ rules:
     deadbolt_z: "handle_height + deadbolt_above_handle"
     hinge_count: "if leaf_height > mm(2300) then 3 else 2"
     hinge_notch_gap: "mm(5)"
+    hinge_notch_x0:
+      expr: "max(-leaf_width / 2 - mm(7) - hinge_notch_gap, -(opening_width / 2 - fit_gap + cwl) + mm(20))"
+      note: "The inner end of the hinge notches in the casing: past the hinge pin, and never nearer than 20 mm to the outer edge of the casing (in a narrow casing)."
     hinge_z:
       expr: "[bottom_gap + mm(250), bottom_gap + leaf_height - mm(250), bottom_gap + leaf_height / 2]"
       note: "Typical hinge positions (250 mm from leaf ends, third hinge centred). Not a norm value."
@@ -1446,8 +1449,8 @@ recipe:
     op: "union"
     when: "has_casing and not(casing_drawn)"
     args:
-      items: "[rectangle([-leaf_width / 2 - mm(7) - hinge_notch_gap, hinge_z[1] - mm(50) - hinge_notch_gap], [-leaf_width / 2 + mm(60), hinge_z[1] + mm(50) + hinge_notch_gap]), rectangle([-leaf_width / 2 - mm(7) - hinge_notch_gap, hinge_z[2] - mm(50) - hinge_notch_gap], [-leaf_width / 2 + mm(60), hinge_z[2] + mm(50) + hinge_notch_gap]), if hinge_count = 3 then rectangle([-leaf_width / 2 - mm(7) - hinge_notch_gap, hinge_z[3] - mm(50) - hinge_notch_gap], [-leaf_width / 2 + mm(60), hinge_z[3] + mm(50) + hinge_notch_gap]) else null, if arched or quarter then rectangle([-leaf_width / 2 - mm(7) - hinge_notch_gap, jamb_height - mm(50)], [-leaf_width / 2 + mm(60), jamb_height + mm(300)]) else null]"
-    note: "Where the casing stands in the way of the hinges: a notch from its inner edge, the height of each hinge and a small gap, right through the board, so it works however far the board stands out."
+      items: "[rectangle([hinge_notch_x0, hinge_z[1] - mm(50) - hinge_notch_gap], [-leaf_width / 2 + mm(60), hinge_z[1] + mm(50) + hinge_notch_gap]), rectangle([hinge_notch_x0, hinge_z[2] - mm(50) - hinge_notch_gap], [-leaf_width / 2 + mm(60), hinge_z[2] + mm(50) + hinge_notch_gap]), if hinge_count = 3 then rectangle([hinge_notch_x0, hinge_z[3] - mm(50) - hinge_notch_gap], [-leaf_width / 2 + mm(60), hinge_z[3] + mm(50) + hinge_notch_gap]) else null, if quarter then rectangle([hinge_notch_x0, jamb_height + mm(30)], [-leaf_width / 2 + mm(40), jamb_height + mm(180)]) else null]"
+    note: "Where the casing stands in the way of the hinges: a notch from its inner edge, the height of each hinge and a small gap, right through the board, so it works however far the board stands out. The casing always keeps a board of at least 15 mm on its outer side of the notch, so it stays one piece. In a quarter arc a second, shorter notch is made where the head starts to curve, for the open leaf."
   front_casing:
     op: "extrude"
     when: "has_casing and not(casing_drawn)"
