@@ -449,7 +449,7 @@ parameters:
     label: "Fixed light below the opening panels"
     group: "Panels"
     visible: "outline_mode = \"rectangle\""
-    description: "A fixed pane across the whole width at the bottom of the frame (a sill light or low picture glass), under the opening panels and a horizontal bar. Off by default."
+    description: "A fixed pane across the whole width at the bottom of the frame (a sill light or low picture glass), under the opening panels and a horizontal bar. Off by default. With the top light on as well, the window needs more height than the default: the panels between need more than 0.3 m clear."
   base_light_height:
     type: "length"
     default: 0.6
@@ -1336,7 +1336,7 @@ rules:
     transom_fits:
       expr: "not(transom or base_light) or zi1 - zi0 > 0.3"
       severity: "error"
-      message: "The top light leaves no room for the panels below."
+      message: "The top light and the base light leave too little room for the opening panels between them: the clear height between the frame bars must be more than 0.3 m. Make the window taller (with both lights on, the default height of 1.35 m is too low) or the lights lower."
     escape_area:
       expr: "rules.escape_windows = null or net_area >= rules.escape_windows.net_area_min"
       severity: "warning"
