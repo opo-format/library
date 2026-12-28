@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cut every library object at several places and fail if a section cannot be drawn.
 
-    python3 -I ci/section_check.py OPO LIBRARY_BUILD
+    python3 -I ci/section_check.py OPO LIBRARY_BUILD [ID ...]
 
 The same script runs in the opo-rs repository against this library; here it runs on every pull
 request, so that a new object cannot break the section drawing after it is merged.
@@ -98,6 +98,13 @@ def main():
     opo = str(pathlib.Path(shutil.which(sys.argv[1]) or sys.argv[1]).resolve())
     root = pathlib.Path(sys.argv[2]).resolve()
     objects = sorted(p for p in (root / "library" / "objects").iterdir() if p.is_dir())
+    # Optional ids (one argument, space separated, or several): cut only those objects.
+    only = {i for a in sys.argv[3:] for i in a.split()}
+    if only:
+        missing = only - {o.name for o in objects}
+        if missing:
+            sys.exit(f"section_check: not built: {' '.join(sorted(missing))}")
+        objects = [o for o in objects if o.name in only]
     jobs = [(object_jobs, o) for o in objects]
     jobs += [(hosted_jobs, o) for o in objects if re.match(r"(door|window)-", o.name)]
     jobs += [(free_jobs, o) for o in objects]
