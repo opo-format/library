@@ -64,6 +64,7 @@ parameters:
     limits:
       min: -5
       max: 50
+    description: "Height of the bottom of the opening (the sill) above the base of the host wall, in metres. The opening height is added to this to find the underside of the cassette."
   drop_below_sill:
     type: "length"
     default: 0.0
@@ -89,6 +90,7 @@ parameters:
     limits:
       min: 0.05
       max: 0.3
+    description: "Height of the cassette box above the top of the opening, in metres."
   cassette_depth:
     type: "length"
     default: {value: 0.1, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
@@ -97,6 +99,7 @@ parameters:
     limits:
       min: 0.05
       max: 0.3
+    description: "Depth of the cassette box measured outwards from the outside face of the wall, in metres. The wound fabric must fit inside it."
   axle_diameter:
     type: "length"
     default: {value: 0.05, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
@@ -105,6 +108,7 @@ parameters:
     limits:
       min: 0.03
       max: 0.15
+    description: "Diameter of the winding tube inside the cassette, in metres. With the fabric length and thickness it sets the size of the wound roll, which the cassette must hold."
   guide:
     type: "choice"
     default: "zip"
@@ -118,6 +122,7 @@ parameters:
       zip: "Zip guides: a bar on each side that holds the fabric edge"
       cable: "Cables: a thin steel cable on each side"
       none: "No guides: fabric hangs free"
+    description: "Choose how the fabric is held at its sides: zip guides (bars on each side), thin cables, or no guides. The guides run from the top of the opening down to the lowest point the fabric reaches."
   guide_width:
     type: "length"
     default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
@@ -127,6 +132,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.1
+    description: "Width of each zip guide, measured across the opening, in metres. The guides sit outside the opening width, one on each side."
   guide_depth:
     type: "length"
     default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
@@ -136,6 +142,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.1
+    description: "Depth of each zip guide, measured outwards from the outside face of the wall, in metres. It must not exceed the cassette depth."
   cable_diameter:
     type: "length"
     default: {value: 0.004, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
@@ -154,6 +161,7 @@ parameters:
     limits:
       min: 0.0005
       max: 0.004
+    description: "Thickness of the fabric, in metres. It sets the drawn thickness of the panel and the size of the wound roll in the cassette."
   bar_height:
     type: "length"
     default: {value: 0.04, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
@@ -162,6 +170,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.1
+    description: "Height of the bottom bar at the lower edge of the fabric, in metres. The bar is shortened if the lowered fabric is shorter than this."
   bar_depth:
     type: "length"
     default: {value: 0.03, status: to_verify, note: "Illustrative default, to verify against maker data sheets."}
@@ -170,6 +179,7 @@ parameters:
     limits:
       min: 0.015
       max: 0.1
+    description: "Depth of the bottom bar, measured outwards from the outside face of the wall, in metres. When there are guides, it is limited to their depth."
   lowered:
     type: "number"
     default: 1.0
@@ -181,6 +191,7 @@ parameters:
       step:
         metric: 0.25
         imperial: 0.25
+    description: "How far the fabric is drawn down: 0 is fully wound up, 1 is fully down, with steps of 0.25. It changes the drawing only, as a fraction of the distance from the cassette to the lowest point the fabric reaches."
   openness:
     type: "number"
     default: {value: 0.0, status: to_verify, note: "0 means unset: to verify against the fabric maker's data sheet."}
@@ -202,6 +213,7 @@ parameters:
     label: "Cassette, guides and bottom bar"
     group: "Materials"
     options: "materials"
+    description: "Material of the cassette, the guides and the bottom bar."
   fabric_material:
     type: "material"
     default: {value: "plastic", status: illustrative, note: "Illustrative."}

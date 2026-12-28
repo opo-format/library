@@ -1,0 +1,786 @@
+id: window-bay
+name: Bay window
+version: "0.3.0"
+status: draft
+priority: P2
+catalogue_id: O-13
+description: 'Bay window: a rectangular opening in one straight wall with a glazed bay projecting from the outside face, made of a front pane and two side panes. The side panes are splayed at an angle you choose (45 degrees and 30 degrees are common); 90 degrees makes a box bay. The frame is one mitred ring round the three panes, each pane is a sheet of glass in its own hole in the frame, with a floor board under the bay, a flat roof over it and, if wanted, a solid base below. Every default is illustrative (status field), not a maker or norm value. For straight walls: on a curved wall the flat back of the bay would not fit the wall face, so the object is refused there (it reads the curve of the wall, proposal 0073). A bay hosted in two walls (a corner window) is not covered: it needs a proposal.'
+tags:
+- window
+- bay
+- oriel
+- projecting
+template: IfcWindow
+references:
+- ref: ifc-4.3-add2-ifcwindow
+  role: IFC parameters
+  used: Class and the OverallWidth, OverallHeight property names.
+sheet:
+  scope: "Projecting bay window in one straight wall: three panes (front and two splayed sides), floor board, flat roof, optional solid base."
+  not_in_scope:
+  - corner window in two walls (needs a proposal)
+  - opening sashes (use window-casement units fitted in the panes later)
+  ifc: "IfcWindow · WINDOW"
+  parameters: "`width`, `height`, `sill_height`, `projection`, `splay_angle`, `frame_width`, `frame_depth`, `roof`, `base_height`."
+  rules: "The front pane must stay wider than the frame needs (check, error). Splay angle 90 degrees gives a box bay."
+parameters:
+  width:
+    type: length
+    default: {value: 1.8, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Opening width in the wall
+    group: Size
+    limits:
+      min: 0.6
+      max: 10
+  height:
+    type: length
+    default: {value: 1.4, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Height of the glazing
+    group: Size
+    limits:
+      min: 0.5
+      max: 5
+  sill_height:
+    type: length
+    default: {value: 0.6, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Bottom above host base
+    group: Placement
+    limits:
+      min: -5
+      max: 50
+  projection:
+    type: length
+    default: {value: 0.5, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Projection from the wall face
+    group: Size
+    limits:
+      min: 0.1
+      max: 3
+    description: 'How far the front pane stands out from the outside face of the wall.'
+  splay_angle:
+    type: angle
+    default: {value: 45, status: illustrative, note: "Common bay angles are 30 and 45 degrees; a design choice, not a norm value."}
+    label: Angle of the side panes to the wall
+    group: Size
+    limits:
+      min: 15
+      max: 90
+    description: 'The angle between each side pane and the wall face. 90 degrees makes a box bay with side panes at right angles to the wall.'
+  side_panes:
+    type: choice
+    default: fixed
+    label: Side panes
+    group: Panes
+    options:
+    - fixed
+    - side_hung
+    - tilt_turn
+    option_labels:
+      fixed: Fixed
+      side_hung: Side-hung (opens like a casement)
+      tilt_turn: Tilt and turn
+    description: 'How the two side panes open. The front pane is always fixed. A pane that opens has a sash inside its hole in the frame, with the glass held in the sash, and its opening lines in elevation (the lines meet on the side the pane opens to).'
+  side_hinge:
+    type: choice
+    default: wall
+    label: Hinge of the side panes
+    group: Panes
+    visible: side_panes != "fixed"
+    options:
+    - wall
+    - corner
+    option_labels:
+      wall: At the wall (the pane swings out at the front corner)
+      corner: At the front corner (the pane swings out at the wall)
+  sash_width:
+    type: length
+    default: {value: 0.05, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Sash width
+    group: Panes
+    visible: side_panes != "fixed"
+    limits:
+      min: 0.02
+      max: 0.15
+  frame_width:
+    type: length
+    default: {value: 0.07, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Frame width
+    group: Frame
+    limits:
+      min: 0.02
+      max: 0.2
+    description: 'Visible width of the frame round each pane, and half the width of the post between two panes.'
+  frame_depth:
+    type: length
+    default: {value: 0.08, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Frame depth
+    group: Frame
+    limits:
+      min: 0.03
+      max: 0.3
+    description: 'Thickness of the frame across the pane (measured square to each pane).'
+  lining_width:
+    type: length
+    default: {value: 0.03, status: to_verify, note: "Illustrative section of the lining in the wall opening; check against maker data."}
+    label: Lining in the opening
+    group: Frame
+    limits:
+      min: 0.0
+      max: 0.15
+    description: 'A lining of this width on the sill, jambs and head of the wall opening, through the wall. 0 leaves the opening bare.'
+  glass_thickness:
+    type: length
+    default: {value: 0.024, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Glass thickness
+    group: Glazing
+    limits:
+      min: 0.004
+      max: 0.06
+  floor_thickness:
+    type: length
+    default: {value: 0.04, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Floor board thickness
+    group: Base and roof
+    limits:
+      min: 0.01
+      max: 0.3
+    description: 'Board under the bay, below the frame.'
+  base_height:
+    type: length
+    default: 0.0
+    label: Solid base below the floor board
+    group: Base and roof
+    limits:
+      min: 0.0
+      max: 5
+    description: 'Height of a solid base under the bay, down from the floor board. 0 means no base.'
+  roof:
+    type: boolean
+    default: true
+    label: Flat roof
+    group: Base and roof
+  roof_thickness:
+    type: length
+    default: {value: 0.1, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Roof thickness
+    group: Base and roof
+    visible: roof
+    limits:
+      min: 0.02
+      max: 0.5
+  roof_overhang:
+    type: length
+    default: {value: 0.05, status: illustrative, note: "Illustrative design value, not a maker or norm value."}
+    label: Roof overhang
+    group: Base and roof
+    visible: roof
+    limits:
+      min: 0.0
+      max: 0.5
+  frame_material:
+    type: material
+    default: painted_timber
+    label: Frame
+    group: Materials
+    options: materials
+  base_material:
+    type: material
+    default: render
+    label: Base and roof
+    group: Materials
+    options: materials
+values:
+  void_margin: {value: 0.01, status: illustrative, note: "How far the cut in the host reaches past its faces; a design choice."}
+rules:
+  derived:
+    fw: frame_width
+    ft: frame_depth
+    ymax: host.y_max
+    dx: "projection * cos(splay_angle) / sin(splay_angle)"
+    front_w: "width - 2 * dx"
+    pts: "[[-width / 2, ymax], [-width / 2 + dx, ymax + projection], [width / 2 - dx, ymax + projection], [width / 2, ymax]]"
+    seg_len: "for i in 1..3 return sqrt((pts[i + 1][1] - pts[i][1]) * (pts[i + 1][1] - pts[i][1]) + (pts[i + 1][2] - pts[i][2]) * (pts[i + 1][2] - pts[i][2]))"
+    ux: "for i in 1..3 return (pts[i + 1][1] - pts[i][1]) / seg_len[i]"
+    uy: "for i in 1..3 return (pts[i + 1][2] - pts[i][2]) / seg_len[i]"
+    hole_polys: "for i in 1..3 return [[pts[i][1] + ux[i] * fw - uy[i] * (ft / 2 + 0.001), pts[i][2] + uy[i] * fw + ux[i] * (ft / 2 + 0.001)], [pts[i + 1][1] - ux[i] * fw - uy[i] * (ft / 2 + 0.001), pts[i + 1][2] - uy[i] * fw + ux[i] * (ft / 2 + 0.001)], [pts[i + 1][1] - ux[i] * fw + uy[i] * (ft / 2 + 0.001), pts[i + 1][2] - uy[i] * fw - ux[i] * (ft / 2 + 0.001)], [pts[i][1] + ux[i] * fw + uy[i] * (ft / 2 + 0.001), pts[i][2] + uy[i] * fw - ux[i] * (ft / 2 + 0.001)]]"
+    glass_polys: "for i in 1..3 return [[pts[i][1] + ux[i] * fw - uy[i] * glass_thickness / 2, pts[i][2] + uy[i] * fw + ux[i] * glass_thickness / 2], [pts[i + 1][1] - ux[i] * fw - uy[i] * glass_thickness / 2, pts[i + 1][2] - uy[i] * fw + ux[i] * glass_thickness / 2], [pts[i + 1][1] - ux[i] * fw + uy[i] * glass_thickness / 2, pts[i + 1][2] - uy[i] * fw - ux[i] * glass_thickness / 2], [pts[i][1] + ux[i] * fw + uy[i] * glass_thickness / 2, pts[i][2] + uy[i] * fw - ux[i] * glass_thickness / 2]]"
+    ext_pts: "[[pts[1][1] + (pts[1][1] - pts[2][1]), ymax - projection], pts[2], pts[3], [pts[4][1] + (pts[4][1] - pts[3][1]), ymax - projection]]"
+    opens: "side_panes != \"fixed\""
+    sww: sash_width
+    sclear: "0.005"
+    sash_polys: "for i in 1..3 return [[pts[i][1] + ux[i] * (fw + sclear) - uy[i] * ((ft - 0.01) / 2), pts[i][2] + uy[i] * (fw + sclear) + ux[i] * ((ft - 0.01) / 2)], [pts[i + 1][1] - ux[i] * (fw + sclear) - uy[i] * ((ft - 0.01) / 2), pts[i + 1][2] - uy[i] * (fw + sclear) + ux[i] * ((ft - 0.01) / 2)], [pts[i + 1][1] - ux[i] * (fw + sclear) + uy[i] * ((ft - 0.01) / 2), pts[i + 1][2] - uy[i] * (fw + sclear) - ux[i] * ((ft - 0.01) / 2)], [pts[i][1] + ux[i] * (fw + sclear) + uy[i] * ((ft - 0.01) / 2), pts[i][2] + uy[i] * (fw + sclear) - ux[i] * ((ft - 0.01) / 2)]]"
+    sash_inner_polys: "for i in 1..3 return [[pts[i][1] + ux[i] * (fw + sclear + sww) - uy[i] * ((ft - 0.01) / 2 + 0.001), pts[i][2] + uy[i] * (fw + sclear + sww) + ux[i] * ((ft - 0.01) / 2 + 0.001)], [pts[i + 1][1] - ux[i] * (fw + sclear + sww) - uy[i] * ((ft - 0.01) / 2 + 0.001), pts[i + 1][2] - uy[i] * (fw + sclear + sww) + ux[i] * ((ft - 0.01) / 2 + 0.001)], [pts[i + 1][1] - ux[i] * (fw + sclear + sww) + uy[i] * ((ft - 0.01) / 2 + 0.001), pts[i + 1][2] - uy[i] * (fw + sclear + sww) - ux[i] * ((ft - 0.01) / 2 + 0.001)], [pts[i][1] + ux[i] * (fw + sclear + sww) + uy[i] * ((ft - 0.01) / 2 + 0.001), pts[i][2] + uy[i] * (fw + sclear + sww) - ux[i] * ((ft - 0.01) / 2 + 0.001)]]"
+    glass_sash_polys: "for i in 1..3 return [[pts[i][1] + ux[i] * (fw + sclear + sww) - uy[i] * (glass_thickness / 2), pts[i][2] + uy[i] * (fw + sclear + sww) + ux[i] * (glass_thickness / 2)], [pts[i + 1][1] - ux[i] * (fw + sclear + sww) - uy[i] * (glass_thickness / 2), pts[i + 1][2] - uy[i] * (fw + sclear + sww) + ux[i] * (glass_thickness / 2)], [pts[i + 1][1] - ux[i] * (fw + sclear + sww) + uy[i] * (glass_thickness / 2), pts[i + 1][2] - uy[i] * (fw + sclear + sww) - ux[i] * (glass_thickness / 2)], [pts[i][1] + ux[i] * (fw + sclear + sww) + uy[i] * (glass_thickness / 2), pts[i][2] + uy[i] * (fw + sclear + sww) - ux[i] * (glass_thickness / 2)]]"
+    xa: "[pts[1][1] + ux[1] * fw, pts[3][1] + ux[3] * fw]"
+    xb: "[pts[2][1] - ux[1] * fw, pts[4][1] - ux[3] * fw]"
+    zb: "sill_height + fw"
+    zt: "sill_height + height - fw"
+    zmid: "(zb + zt) / 2"
+    open_width: width
+    open_height: height
+    area: "width * height"
+    profile_points: "[[-width / 2, sill_height], [width / 2, sill_height], [width / 2, sill_height + height], [-width / 2, sill_height + height]]"
+  checks:
+    front_pane_fits:
+      expr: "front_w > 2 * fw + 0.1"
+      severity: error
+      message: "The splayed side panes leave no room for the front pane. Reduce the projection, increase the width or the angle."
+    panes_fit:
+      expr: "height > 2 * fw + 0.1"
+      severity: error
+      message: "The frame leaves no clear glass height."
+    sash_fits:
+      expr: "not(opens) or (seg_len[1] - 2 * fw - 2 * sclear - 2 * sww > 0.1 and height - 2 * fw - 2 * sclear - 2 * sww > 0.1)"
+      severity: error
+      message: "The side panes are too small for a sash of this width. Make the panes larger or the sash narrower."
+    straight_wall:
+      expr: "host.radius = null"
+      severity: error
+      message: "A bay window has a flat back and stands on a straight wall; the wall here bends. Use a straight stretch of wall."
+  rulesets: {}
+recipe:
+  void:
+    op: box
+    args:
+      min: "[-width / 2, host.y_min - void_margin, sill_height]"
+      max: "[width / 2, host.y_max + void_margin, sill_height + height]"
+    note: The opening in the wall, the width and height of the glazing.
+  lining_outer:
+    op: polygon
+    plane: xz
+    when: "lining_width > 0"
+    args:
+      points: profile_points
+  lining_inner:
+    op: polygon
+    plane: xz
+    when: "lining_width > 0"
+    args:
+      points: "[[-width / 2 + lining_width, sill_height + lining_width], [width / 2 - lining_width, sill_height + lining_width], [width / 2 - lining_width, sill_height + height - lining_width], [-width / 2 + lining_width, sill_height + height - lining_width]]"
+  lining_ring:
+    op: difference
+    plane: xz
+    when: "lining_width > 0"
+    args:
+      a: "[lining_outer]"
+      b: "[lining_inner]"
+  lining:
+    op: extrude
+    plane: xz
+    when: "lining_width > 0"
+    args:
+      profile: lining_ring
+      from: "host.y_min"
+      to: "host.y_max"
+    note: A lining ring in the wall opening, through the wall, so the bay is fixed to something.
+  ext_poly:
+    op: polygon
+    plane: xy
+    args:
+      points: "ext_pts"
+  outer:
+    op: offset
+    plane: xy
+    args:
+      shape: ext_poly
+      distance: "ft / 2"
+      join: '"mitre"'
+  inner:
+    op: offset
+    plane: xy
+    args:
+      shape: ext_poly
+      distance: "-ft / 2"
+      join: '"mitre"'
+  wall_clip:
+    op: rectangle
+    plane: xy
+    args:
+      min: "[-width / 2 - 20, ymax - 20]"
+      max: "[width / 2 + 20, ymax]"
+    note: Everything on the wall side of the outside face is cut off, so the bay starts at the wall face.
+  ring:
+    op: difference
+    plane: xy
+    args:
+      a: "[outer]"
+      b: "[inner, wall_clip]"
+    note: The frame in plan, one mitred ring round the three panes.
+  frame_block:
+    op: extrude
+    plane: xy
+    args:
+      profile: ring
+      from: sill_height
+      to: "sill_height + height"
+  hole_1:
+    op: polygon
+    plane: xy
+    args:
+      points: "hole_polys[1]"
+  hole_1_3d:
+    op: extrude
+    plane: xy
+    args:
+      profile: hole_1
+      from: "sill_height + fw"
+      to: "sill_height + height - fw"
+  glass_1_poly:
+    op: polygon
+    plane: xy
+    args:
+      points: "glass_polys[1]"
+  glass_1:
+    op: extrude
+    plane: xy
+    when: "not(opens)"
+    args:
+      profile: glass_1_poly
+      from: "sill_height + fw"
+      to: "sill_height + height - fw"
+  hole_2:
+    op: polygon
+    plane: xy
+    args:
+      points: "hole_polys[2]"
+  hole_2_3d:
+    op: extrude
+    plane: xy
+    args:
+      profile: hole_2
+      from: "sill_height + fw"
+      to: "sill_height + height - fw"
+  glass_2_poly:
+    op: polygon
+    plane: xy
+    args:
+      points: "glass_polys[2]"
+  glass_2:
+    op: extrude
+    plane: xy
+    args:
+      profile: glass_2_poly
+      from: "sill_height + fw"
+      to: "sill_height + height - fw"
+  hole_3:
+    op: polygon
+    plane: xy
+    args:
+      points: "hole_polys[3]"
+  hole_3_3d:
+    op: extrude
+    plane: xy
+    args:
+      profile: hole_3
+      from: "sill_height + fw"
+      to: "sill_height + height - fw"
+  glass_3_poly:
+    op: polygon
+    plane: xy
+    args:
+      points: "glass_polys[3]"
+  glass_3:
+    op: extrude
+    plane: xy
+    when: "not(opens)"
+    args:
+      profile: glass_3_poly
+      from: "sill_height + fw"
+      to: "sill_height + height - fw"
+  frame:
+    op: difference
+    args:
+      a: "[frame_block]"
+      b: "[hole_1_3d, hole_2_3d, hole_3_3d]"
+    note: The frame with a hole for each pane.
+  sash_1_outer:
+    op: polygon
+    plane: xy
+    when: opens
+    args:
+      points: "sash_polys[1]"
+  sash_1_inner:
+    op: polygon
+    plane: xy
+    when: opens
+    args:
+      points: "sash_inner_polys[1]"
+  sash_1_block:
+    op: extrude
+    plane: xy
+    when: opens
+    args:
+      profile: sash_1_outer
+      from: "zb + sclear"
+      to: "zt - sclear"
+  sash_1_hole:
+    op: extrude
+    plane: xy
+    when: opens
+    args:
+      profile: sash_1_inner
+      from: "zb + sclear + sww"
+      to: "zt - sclear - sww"
+  sash_1:
+    op: difference
+    when: opens
+    args:
+      a: "[sash_1_block]"
+      b: "[sash_1_hole]"
+  glass_sash_1_poly:
+    op: polygon
+    plane: xy
+    when: opens
+    args:
+      points: "glass_sash_polys[1]"
+  glass_sash_1:
+    op: extrude
+    plane: xy
+    when: opens
+    args:
+      profile: glass_sash_1_poly
+      from: "zb + sclear + sww"
+      to: "zt - sclear - sww"
+  sash_3_outer:
+    op: polygon
+    plane: xy
+    when: opens
+    args:
+      points: "sash_polys[3]"
+  sash_3_inner:
+    op: polygon
+    plane: xy
+    when: opens
+    args:
+      points: "sash_inner_polys[3]"
+  sash_3_block:
+    op: extrude
+    plane: xy
+    when: opens
+    args:
+      profile: sash_3_outer
+      from: "zb + sclear"
+      to: "zt - sclear"
+  sash_3_hole:
+    op: extrude
+    plane: xy
+    when: opens
+    args:
+      profile: sash_3_inner
+      from: "zb + sclear + sww"
+      to: "zt - sclear - sww"
+  sash_3:
+    op: difference
+    when: opens
+    args:
+      a: "[sash_3_block]"
+      b: "[sash_3_hole]"
+  glass_sash_3_poly:
+    op: polygon
+    plane: xy
+    when: opens
+    args:
+      points: "glass_sash_polys[3]"
+  glass_sash_3:
+    op: extrude
+    plane: xy
+    when: opens
+    args:
+      profile: glass_sash_3_poly
+      from: "zb + sclear + sww"
+      to: "zt - sclear - sww"
+
+  glass:
+    op: union
+    args:
+      items: "[if opens then null else glass_1, glass_2, if opens then null else glass_3, if opens then glass_sash_1 else null, if opens then glass_sash_3 else null]"
+  sashes:
+    op: union
+    when: opens
+    args:
+      items: "[sash_1, sash_3]"
+    note: The two side sashes, each in its hole in the frame.
+  floor_outer:
+    op: offset
+    plane: xy
+    args:
+      shape: ext_poly
+      distance: "ft / 2 + 0.02"
+      join: '"mitre"'
+  floor_region:
+    op: difference
+    plane: xy
+    args:
+      a: "[floor_outer]"
+      b: "[wall_clip]"
+  floor:
+    op: extrude
+    plane: xy
+    args:
+      profile: floor_region
+      from: "sill_height - floor_thickness"
+      to: sill_height
+  base:
+    op: extrude
+    plane: xy
+    when: "base_height > 0"
+    args:
+      profile: floor_region
+      from: "sill_height - floor_thickness - base_height"
+      to: "sill_height - floor_thickness"
+  roof_outer:
+    op: offset
+    plane: xy
+    when: roof
+    args:
+      shape: ext_poly
+      distance: "ft / 2 + roof_overhang"
+      join: '"mitre"'
+  roof_region:
+    op: difference
+    plane: xy
+    when: roof
+    args:
+      a: "[roof_outer]"
+      b: "[wall_clip]"
+  roof_slab:
+    op: extrude
+    plane: xy
+    when: roof
+    args:
+      profile: roof_region
+      from: "sill_height + height"
+      to: "sill_height + height + roof_thickness"
+  profile:
+    op: polygon
+    plane: xz
+    args:
+      points: profile_points
+  elev_outline:
+    op: boundary_curves
+    plane: xz
+    args:
+      region: profile
+  elev_posts:
+    op: union
+    plane: xz
+    args:
+      items: "[line([pts[2][1], sill_height], [pts[2][1], sill_height + height]), line([pts[3][1], sill_height], [pts[3][1], sill_height + height])]"
+  elev_opening:
+    op: union
+    plane: xz
+    when: opens
+    args:
+      items: "[if abs(xb[1] - xa[1]) <= 0.05 then null else if side_hinge = \"wall\" then polyline([[xa[1], zb], [xb[1], zmid], [xa[1], zt]]) else polyline([[xb[1], zb], [xa[1], zmid], [xb[1], zt]]), if abs(xb[2] - xa[2]) <= 0.05 then null else if side_hinge = \"wall\" then polyline([[xb[2], zb], [xa[2], zmid], [xb[2], zt]]) else polyline([[xa[2], zb], [xb[2], zmid], [xa[2], zt]]), if side_panes = \"tilt_turn\" and abs(xb[1] - xa[1]) > 0.05 then polyline([[xa[1], zb], [(xa[1] + xb[1]) / 2, zt], [xb[1], zb]]) else null, if side_panes = \"tilt_turn\" and abs(xb[2] - xa[2]) > 0.05 then polyline([[xa[2], zb], [(xa[2] + xb[2]) / 2, zt], [xb[2], zb]]) else null]"
+    note: Opening lines of the side panes as seen from outside; they meet on the side the pane opens to, as in window-casement. A pane seen edge-on (a box bay) has none.
+representations:
+  model.low:
+    context: model
+    lod: low
+    scale:
+      min_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: void
+      role: void
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: lining
+      material: frame_material
+      part: Lining
+    - geometry: sashes
+      material: frame_material
+      part: Sash
+    - geometry: glass
+      material: '"glass"'
+      part: Glazing
+    - geometry: floor
+      material: frame_material
+      part: Floor
+    - geometry: base
+      material: base_material
+      part: Base
+    - geometry: roof_slab
+      material: base_material
+      part: Roof
+  model.medium:
+    context: model
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: void
+      role: void
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: lining
+      material: frame_material
+      part: Lining
+    - geometry: sashes
+      material: frame_material
+      part: Sash
+    - geometry: glass
+      material: '"glass"'
+      part: Glazing
+    - geometry: floor
+      material: frame_material
+      part: Floor
+    - geometry: base
+      material: base_material
+      part: Base
+    - geometry: roof_slab
+      material: base_material
+      part: Roof
+  model.high:
+    context: model
+    lod: high
+    scale:
+      max_scale: 50
+    source: authored
+    ifc:
+      context: Body
+      targetView: MODEL_VIEW
+    items:
+    - geometry: void
+      role: void
+    - geometry: frame
+      material: frame_material
+      part: Frame
+    - geometry: lining
+      material: frame_material
+      part: Lining
+    - geometry: sashes
+      material: frame_material
+      part: Sash
+    - geometry: glass
+      material: '"glass"'
+      part: Glazing
+    - geometry: floor
+      material: frame_material
+      part: Floor
+    - geometry: base
+      material: base_material
+      part: Base
+    - geometry: roof_slab
+      material: base_material
+      part: Roof
+  plan.low:
+    context: plan
+    lod: low
+    scale:
+      min_scale: 200
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    source: derived
+    derive:
+      from: model.low
+      method: cut
+  plan.medium:
+    context: plan
+    lod: medium
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    source: derived
+    derive:
+      from: model.medium
+      method: cut_or_project
+  plan.high:
+    context: plan
+    lod: high
+    scale:
+      max_scale: 50
+    ifc:
+      context: Plan
+      targetView: PLAN_VIEW
+    source: derived
+    derive:
+      from: model.high
+      method: cut_or_project
+  elevation:
+    context: elevation
+    lod: all
+    source: authored
+    ifc:
+      context: Profile
+      targetView: ELEVATION_VIEW
+    items:
+    - geometry: elev_outline
+      class: projected
+    - geometry: elev_posts
+      class: projected
+    - geometry: elev_opening
+      class: annotation
+      role: opening
+host:
+  hosts:
+  - IfcWall
+  inputs:
+    thickness:
+      type: length
+      default: 0.2
+    y_min:
+      type: length
+      default: -0.1
+    y_max:
+      type: length
+      default: 0.1
+    bottom:
+      type: length
+      default: 0.0
+    top:
+      type: length
+      default: 3.0
+  void:
+    geometry: void
+    ifc: this element (IfcRelVoidsElement to the host)
+  insertion:
+    point: "[0, 0, 0]"
+    description: Centre of the opening width on the host axis at the host base.
+handles:
+- parameter: width
+  view:
+  - elevation
+  - model
+  at: "[width / 2, 0, sill_height + height / 2]"
+  axis: x
+  symmetric: true
+- parameter: height
+  view:
+  - elevation
+  - model
+  at: "[0, 0, sill_height + height]"
+  axis: z
+materials:
+- painted_timber
+- glass
+- render
+ifc:
+  class: IfcWindow
+  predefinedType: '"WINDOW"'
+  property_sets: all parameters of type property_set, with the values set by `value` formulas
+  properties:
+    bsi::ifc::prop::OverallWidth: open_width
+    bsi::ifc::prop::OverallHeight: open_height
+  quantities:
+    Qto_WindowBaseQuantities:
+      values:
+        Width: open_width
+        Height: open_height
+        Area: area
+      from_geometry: []
+  parameter_pset: OPO_Parameters
