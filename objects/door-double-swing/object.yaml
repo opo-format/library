@@ -1,6 +1,6 @@
 id: "door-double-swing"
 name: "Double swing door"
-version: "0.7.0"
+version: "0.7.1"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-02"
@@ -172,7 +172,7 @@ parameters:
     limits:
       min: 0.0
       max: 0.15
-    description: "IFC CasingThickness (dimension in the plane of the leaf)."
+    description: "IFC CasingThickness (dimension in the plane of the leaf). In a curtain wall (the host says kind curtain_wall) it is left out; anywhere else it is as set."
   casing_side_left:
     type: "choice"
     default: "same"
@@ -842,7 +842,7 @@ rules:
     lining_depth:
       expr: "if lining_drawn then lining_box.size[1] else if frame_type = \"block\" then block_depth else host.thickness"
       note: "IFC LiningDepth; wrap-around, lining and hollow metal frames span the wall. A drawn section: its depth."
-    has_casing: "frame_type != \"block\""
+    has_casing: "frame_type != \"block\" and host.kind != \"curtain_wall\""
     casing_d: "if has_casing then cdd else 0"
     frame_front:
       expr: "lining_depth / 2"

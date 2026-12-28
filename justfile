@@ -52,17 +52,27 @@ check: build
     shopt -s nullglob
     {{opo}} catalogue --library . -o build/catalogue.md
     {{opo}} coverage --library . --ifc build/ifc -o build/coverage.md
-    dirs=(build/library/templates/*/ build/library/objects/*/)
+    # On a pull request that changes only objects, only those objects (and the ones that nest
+    # them) are checked, audited and cut (ci/scope.sh); main and any other change check all.
+    scope=$(ci/scope.sh "${CHECK_BASE:-}")
+    if [ -n "$scope" ]; then
+        echo "scope: $scope"
+        dirs=(build/library/templates/*/)
+        for n in $scope; do dirs+=("build/library/objects/$n/"); done
+    else
+        echo "scope: every object"
+        dirs=(build/library/templates/*/ build/library/objects/*/)
+    fi
     if [ ${#dirs[@]} -gt 0 ]; then {{opo}} check --root build --ifc build/ifc/psets.json "${dirs[@]}"; fi
-    {{opo}} audit --known audit/known-overlaps.txt build
-    {{opo}} audit --sizes --known audit/known-overlaps.txt build
-    {{opo}} audit --ports build
+    {{opo}} audit --known audit/known-overlaps.txt build $scope
+    {{opo}} audit --sizes --known audit/known-overlaps.txt build $scope
+    {{opo}} audit --ports build $scope
     just opo={{opo}} golden
     just layered-one-solid
     just opo={{opo}} spiral-waist
     just opo={{opo}} rail-height
     just opo={{opo}} desk-modesty
-    just opo={{opo}} sections
+    just opo={{opo}} sections "$scope"
     just changelog-check
 
 # Hosted objects (windows, doors, openings) in walls of several kinds, with every head shape,
@@ -79,8 +89,8 @@ scenes: build
 
 # Every object cut along x and y at five places, hosted objects in three wall types, free objects
 # in a scene: a section that cannot be drawn, or a part left out of it, fails. About 2 minutes.
-sections:
-    python3 -I ci/section_check.py {{opo}} build
+sections scope="":
+    python3 -I ci/section_check.py {{opo}} build {{scope}}
 
 # Changelog fragments (changelog.d/*.md): `just changelog` gathers them into CHANGELOG.md.
 changelog:
@@ -142,7 +152,10 @@ previews: build
     set -euo pipefail
     shopt -s nullglob
     mkdir -p build/previews
-    for d in build/library/templates/*/ build/library/objects/*/; do
+    scope=$(ci/scope.sh "${CHECK_BASE:-}")
+    dirs=(build/library/templates/*/ build/library/objects/*/)
+    if [ -n "$scope" ]; then dirs=(build/library/templates/*/); for n in $scope; do dirs+=("build/library/objects/$n/"); done; fi
+    for d in "${dirs[@]}"; do
         n=$(basename "$d")
         {{opo}} render "$d" --root build -o "build/previews/$n-plan.svg"
         {{opo}} render "$d" --root build --view model -o "build/previews/$n-model.svg"
