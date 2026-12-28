@@ -14,12 +14,12 @@
 set -euo pipefail
 base=${1:-}
 [ -n "$base" ] || exit 0
-git cat-file -e "$base^{commit}" 2>/dev/null || exit 0
 # On a pull request the checkout is a merge of the pull request into the base branch as it is
 # now (HEAD^1 is the base branch, HEAD^2 the pull request). What the pull request changes is the
 # difference to HEAD^1; the base sha in the event can be older and would count other pull
 # requests' files. Without a merge commit, use the sha given.
 if [ "$(git rev-list --parents -n1 HEAD | wc -w)" = 3 ]; then base=HEAD^1; fi
+git cat-file -e "$base^{commit}" 2>/dev/null || exit 0
 
 declare -A in_scope=()
 objects_changed=0

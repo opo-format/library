@@ -19,6 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Two commits: on a pull request the checkout is a merge commit, and ci/scope.sh
+          # compares it with its first parent.
+          fetch-depth: 2
       - name: "Standard repository at the pinned commit (golden comparison)"
         uses: actions/checkout@v5
         with:
