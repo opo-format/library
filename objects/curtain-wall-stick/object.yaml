@@ -1718,10 +1718,6 @@ rules:
       expr: "not(bl_curve) or count(index_of(for r in bl_arc_radius return r > 0 and r <= max(md, td), true)) = 0"
       severity: "error"
       message: "An arc of the baseline has a radius that is not larger than the depth of the members: the members cannot follow it. Use a larger radius or shallower members."
-    holes_not_on_arc:
-      expr: "not(bl_curve) or count(index_of(for h in holes return count(index_of(for k in 1..count(run_lengths) return bl_arcs[k] != null and min(for q in h.outline return q[1]) < sum(append(for j in 1..k - 1 return run_lengths[j], 0)) + run_lengths[k] - 0.0001 and max(for q in h.outline return q[1]) > sum(append(for j in 1..k - 1 return run_lengths[j], 0)) + 0.0001, true)) > 0, true)) = 0"
-      severity: "error"
-      message: "A hole (a door or a window) lies on an arc of the baseline. Holes and hosted doors and windows are not placed on an arc yet (proposal 0069): move it to a straight run of the baseline."
     level_supports_skip_arc:
       expr: "not(bl_curve) or count(index_of(for k in 1..count(bl_arcs) return bl_arcs[k] != null, true)) = 0 or count(index_of(for d in support_defs return d.dir = \"level\", true)) = 0"
       severity: "warning"
