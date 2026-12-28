@@ -42,6 +42,7 @@ parameters:
     label: Object type (user-defined)
     group: IFC
     visible: predefined_type = "USERDEFINED"
+    description: "Free-text name of the segment type, written to the IFC object type. Used only when the predefined type is user-defined."
   section:
     type: choice
     default: rect
@@ -65,6 +66,7 @@ parameters:
     limits:
       min: 0.05
       max: 2
+    description: "Width of the duct section across the run, in metres. For a round duct this is the outside diameter."
   depth:
     type: length
     default:
@@ -77,6 +79,7 @@ parameters:
     limits:
       min: 0.05
       max: 2
+    description: "Height of a rectangular duct section, in metres. A round duct uses the diameter instead."
   wall_thickness:
     type: length
     default:
@@ -88,6 +91,7 @@ parameters:
     limits:
       min: 0.0003
       max: 0.01
+    description: "Thickness of the duct sheet, in metres. It is not the thickness of a host wall."
   material:
     type: material
     default:
@@ -97,11 +101,13 @@ parameters:
     label: Material
     group: Materials
     options: materials
+    description: "Material of the duct sheet."
   load_bearing:
     type: boolean
     default: false
     label: Load bearing
     group: Data
+    description: "Data flag that says whether the duct is load bearing. It is only recorded; no geometry or rule of the object uses it."
   Pset_DuctSegmentOccurrence:
     type: property_set
     default: {}

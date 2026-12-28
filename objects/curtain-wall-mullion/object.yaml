@@ -1,6 +1,6 @@
 id: "curtain-wall-mullion"
 name: "Curtain wall mullion or transom"
-version: "0.3.0"
+version: "0.4.0"
 status: "draft"
 priority: "P1"
 description: "A stick curtain wall member along one grid segment: a box profile behind the glass and, for captured glazing, a pressure plate and cap in front. Fills the frame interface; trims and the front come from the curtain wall. Defaults are illustrative design values."
@@ -98,6 +98,15 @@ parameters:
       min: 0.0
       max: 0.05
     description: "Gasket or pressure space between the back of the glass and the front of the member."
+  depth_shift:
+    type: "length"
+    default: 0.0
+    label: "Move back"
+    group: "Placement"
+    limits:
+      min: 0.0
+      max: 0.5
+    description: "Moves a straight member back from the glass by this much. 0 keeps its front face at the back of the glass (and the gasket gap), as before. A curtain wall passes it when its mullions and transoms are set flush with the back or the middle of a deeper frame."
   shape:
     type: "choice"
     default: "straight"
@@ -243,7 +252,7 @@ rules:
       expr: "eff_width * turn_sin + eff_depth * turn_cos"
       note: "Depth of the box of the turned profile."
     centre_u:
-      expr: "-(glass_offset + glass_thickness / 2) - eff_depth / 2"
+      expr: "-(glass_offset + glass_thickness / 2) - eff_depth / 2 - depth_shift"
       note: "Centre of the profile box in front of the glass centre (negative: behind). The profile is turned about it."
     frame_front:
       expr: "centre_u + turned_depth / 2"

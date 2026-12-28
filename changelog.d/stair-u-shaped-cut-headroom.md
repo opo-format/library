@@ -1,0 +1,2 @@
+date: 2026-12-27
+- **stair-u-shaped 0.1.3, opening in the floor above:** the opening for the stair (proposal 0068, not drawn; used only when the cut is switched on) now starts where the line of step edges is exactly the headroom below the underside of the floor, not at the next step, and the landing is opened when the first step edge of flight 2 is above the line. 3D, plan, section and IFC are unchanged.

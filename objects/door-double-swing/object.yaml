@@ -1,6 +1,6 @@
 id: "door-double-swing"
 name: "Double swing door"
-version: "0.6.1"
+version: "0.7.0"
 status: "draft"
 priority: "P2"
 catalogue_id: "O-02"
@@ -167,6 +167,56 @@ parameters:
       min: 0.0
       max: 0.15
     description: "IFC CasingThickness (dimension in the plane of the leaf)."
+  casing_side_left:
+    type: "choice"
+    default: "same"
+    label: "Casing, left side"
+    group: "Frame"
+    visible: "frame_type != \"block\""
+    options:
+      - "same"
+      - "own"
+      - "none"
+    option_labels:
+      same: "As the casing width"
+      own: "Own width"
+      none: "Does not stick out"
+    description: "The casing on the left jamb (the side of negative x, before any hinge flip), on both faces of the wall. Same: the casing width, as today. Own: the width below. None: the casing does not stick out beyond the frame on that side, for a door next to a wall or a room corner. Used with a straight or slanted head and a box casing only; arches and drawn casings keep the single width."
+  casing_width_left:
+    type: "length"
+    default: 0.03
+    label: "Casing width, left side"
+    group: "Frame"
+    visible: "frame_type != \"block\" and casing_side_left = \"own\""
+    limits:
+      min: 0.0
+      max: 0.15
+    description: "Width of the casing on the left jamb when its side is set to Own width. Illustrative."
+  casing_side_right:
+    type: "choice"
+    default: "same"
+    label: "Casing, right side"
+    group: "Frame"
+    visible: "frame_type != \"block\""
+    options:
+      - "same"
+      - "own"
+      - "none"
+    option_labels:
+      same: "As the casing width"
+      own: "Own width"
+      none: "Does not stick out"
+    description: "The casing on the right jamb (the side of positive x, before any hinge flip), on both faces of the wall. Same: the casing width, as today. Own: the width below. None: the casing does not stick out beyond the frame on that side, for a door next to a wall or a room corner. Used with a straight or slanted head and a box casing only; arches and drawn casings keep the single width."
+  casing_width_right:
+    type: "length"
+    default: 0.03
+    label: "Casing width, right side"
+    group: "Frame"
+    visible: "frame_type != \"block\" and casing_side_right = \"own\""
+    limits:
+      min: 0.0
+      max: 0.15
+    description: "Width of the casing on the right jamb when its side is set to Own width. Illustrative."
   casing_depth:
     type: "length"
     default: 0.01
@@ -599,6 +649,12 @@ rules:
     cwd:
       expr: "if casing_drawn then casing_box.size[2] else casing_width"
       note: "Width of the casing: the drawn section's v extent, or the casing width."
+    cwl:
+      expr: "if casing_drawn or casing_side_left = \"same\" then cwd else if casing_side_left = \"none\" then 0 else casing_width_left"
+      note: "Width of the casing on the left jamb: as the casing width, its own value, or none."
+    cwr:
+      expr: "if casing_drawn or casing_side_right = \"same\" then cwd else if casing_side_right = \"none\" then 0 else casing_width_right"
+      note: "Width of the casing on the right jamb: as the casing width, its own value, or none."
     cdd:
       expr: "if casing_drawn then casing_box.size[1] else casing_depth"
       note: "Depth of the casing: the drawn section's u extent, or the casing depth."
@@ -849,7 +905,7 @@ rules:
     pointed_rise_makes_apex:
       expr: "not(pointed) or arch_rise >= opening_width / 2 - 0.000001"
       severity: "warning"
-      message: "The rise of the pointed arch is less than half the width of the opening: the two arcs would cross below their tops and leave a notch, so the head is drawn with a rise of half the opening width."
+      message: "The rise of the pointed arch is less than half the width of the opening, so the head is drawn as a round arch (half the width as its rise), not a pointed one. Set the rise above half the width; 0.87 times the width gives an equilateral pointed arch."
     arch_rise_fits_width:
       expr: "not(round_arch) or arch_rise <= opening_width / 2 + 0.000001"
       severity: "error"
@@ -942,7 +998,7 @@ recipe:
     plane: "xz"
     when: "has_casing"
     args:
-      curve: "if round_arch then {start: [(-frame_width / 2 - cwd), (0)], segments: [{line: {to: [(frame_width / 2 + cwd), (0)]}}, {line: {to: [(frame_width / 2 + cwd), (arch_zc + sqrt(max(0, (arch_radius - (fit_gap - cwd)) ** 2 - ((frame_width / 2 + cwd)) ** 2)))]}}, {arc: {through: [(((-frame_width / 2 - cwd)) + ((frame_width / 2 + cwd))) / 2, (arch_zc + sqrt(max(0, (arch_radius - (fit_gap - cwd)) ** 2 - ((((-frame_width / 2 - cwd)) + ((frame_width / 2 + cwd))) / 2) ** 2)))], to: [(-frame_width / 2 - cwd), (arch_zc + sqrt(max(0, (arch_radius - (fit_gap - cwd)) ** 2 - ((-frame_width / 2 - cwd)) ** 2)))]}}], closed: true} else if pointed then {start: [(-frame_width / 2 - cwd), (0)], segments: [{line: {to: [(frame_width / 2 + cwd), (0)]}}, {line: {to: [(frame_width / 2 + cwd), arch_zc]}}, {arc: {through: [-([(-opening_width / 2 + arch_pointed_radius) + (arch_pointed_radius - (fit_gap - cwd)) * (((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) / sqrt((((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2), arch_zc + (arch_pointed_radius - (fit_gap - cwd)) * (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) / sqrt((((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2)][1]), [(-opening_width / 2 + arch_pointed_radius) + (arch_pointed_radius - (fit_gap - cwd)) * (((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) / sqrt((((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2), arch_zc + (arch_pointed_radius - (fit_gap - cwd)) * (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) / sqrt((((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2)][2]], to: [0, (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))]}}, {arc: {through: [(-opening_width / 2 + arch_pointed_radius) + (arch_pointed_radius - (fit_gap - cwd)) * (((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) / sqrt((((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2), arch_zc + (arch_pointed_radius - (fit_gap - cwd)) * (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) / sqrt((((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2)], to: [(-frame_width / 2 - cwd), arch_zc]}}], closed: true} else if slanted then [[(-frame_width / 2 - cwd), (0)], [(frame_width / 2 + cwd), (0)], [(frame_width / 2 + cwd), (opening_height + slant_slope * ((frame_width / 2 + cwd) + opening_width / 2) - (fit_gap - cwd) * slant_k)], [(-frame_width / 2 - cwd), (opening_height + slant_slope * ((-frame_width / 2 - cwd) + opening_width / 2) - (fit_gap - cwd) * slant_k)]] else [[(-frame_width / 2 - cwd), (0)], [(frame_width / 2 + cwd), (0)], [(frame_width / 2 + cwd), (frame_height + cwd)], [(-frame_width / 2 - cwd), (frame_height + cwd)]]"
+      curve: "if round_arch then {start: [(-frame_width / 2 - cwd), (0)], segments: [{line: {to: [(frame_width / 2 + cwd), (0)]}}, {line: {to: [(frame_width / 2 + cwd), (arch_zc + sqrt(max(0, (arch_radius - (fit_gap - cwd)) ** 2 - ((frame_width / 2 + cwd)) ** 2)))]}}, {arc: {through: [(((-frame_width / 2 - cwd)) + ((frame_width / 2 + cwd))) / 2, (arch_zc + sqrt(max(0, (arch_radius - (fit_gap - cwd)) ** 2 - ((((-frame_width / 2 - cwd)) + ((frame_width / 2 + cwd))) / 2) ** 2)))], to: [(-frame_width / 2 - cwd), (arch_zc + sqrt(max(0, (arch_radius - (fit_gap - cwd)) ** 2 - ((-frame_width / 2 - cwd)) ** 2)))]}}], closed: true} else if pointed then {start: [(-frame_width / 2 - cwd), (0)], segments: [{line: {to: [(frame_width / 2 + cwd), (0)]}}, {line: {to: [(frame_width / 2 + cwd), arch_zc]}}, {arc: {through: [-([(-opening_width / 2 + arch_pointed_radius) + (arch_pointed_radius - (fit_gap - cwd)) * (((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) / sqrt((((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2), arch_zc + (arch_pointed_radius - (fit_gap - cwd)) * (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) / sqrt((((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2)][1]), [(-opening_width / 2 + arch_pointed_radius) + (arch_pointed_radius - (fit_gap - cwd)) * (((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) / sqrt((((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2), arch_zc + (arch_pointed_radius - (fit_gap - cwd)) * (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) / sqrt((((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2)][2]], to: [0, (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))]}}, {arc: {through: [(-opening_width / 2 + arch_pointed_radius) + (arch_pointed_radius - (fit_gap - cwd)) * (((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) / sqrt((((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2), arch_zc + (arch_pointed_radius - (fit_gap - cwd)) * (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) / sqrt((((-(opening_width / 2 - (fit_gap - cwd))) / 2) - (-opening_width / 2 + arch_pointed_radius)) ** 2 + (((arch_zc + (arch_zc + sqrt(max(0, (arch_pointed_radius - (fit_gap - cwd)) ** 2 - (arch_pointed_radius - opening_width / 2) ** 2)))) / 2) - arch_zc) ** 2)], to: [(-frame_width / 2 - cwd), arch_zc]}}], closed: true} else if slanted then [[(-frame_width / 2 - cwd), (0)], [(frame_width / 2 + cwd), (0)], [(frame_width / 2 + cwd), (opening_height + slant_slope * ((frame_width / 2 + cwd) + opening_width / 2) - (fit_gap - cwd) * slant_k)], [(-frame_width / 2 - cwd), (opening_height + slant_slope * ((-frame_width / 2 - cwd) + opening_width / 2) - (fit_gap - cwd) * slant_k)]] else [[-frame_width / 2 - cwl, (0)], [frame_width / 2 + cwr, (0)], [frame_width / 2 + cwr, (frame_height + cwd)], [-frame_width / 2 - cwl, (frame_height + cwd)]]"
   front_casing_hole:
     op: "region"
     plane: "xz"

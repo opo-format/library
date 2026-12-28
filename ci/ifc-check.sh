@@ -35,7 +35,7 @@ if [ -n "$base" ]; then
 fi
 
 mkdir -p ifc-out
-curl -fsSL "https://raw.githubusercontent.com/opo-format/opo-rs/$rev/ci/validate_library_ifc.py" -o ifc-out/validate_library_ifc.py
+curl -fsSL --retry 6 --retry-delay 5 --retry-all-errors "https://raw.githubusercontent.com/opo-format/opo-rs/$rev/ci/validate_library_ifc.py" -o ifc-out/validate_library_ifc.py
 python3 -m venv ifc-out/.venv
 ifc-out/.venv/bin/pip install -q ifcopenshell pytest
 
