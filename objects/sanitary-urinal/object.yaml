@@ -33,6 +33,7 @@ parameters:
     limits:
       min: 0.25
       max: 0.6
+    description: "Width of the bowl across the wall, in metres. The flush valve box is centred on it."
   projection:
     type: "length"
     default: {value: 0.35, status: "to_verify", note: "Illustrative default; to verify against EN 80 and maker data."}
@@ -41,6 +42,7 @@ parameters:
     limits:
       min: 0.25
       max: 0.6
+    description: "Distance from the wall face to the front of the bowl, in metres."
   bowl_height:
     type: "length"
     default: {value: 0.65, status: "to_verify", note: "Illustrative default; to verify against EN 80 and maker data."}
@@ -58,6 +60,7 @@ parameters:
     limits:
       min: 0.05
       max: 0.3
+    description: "Distance, in metres, from the front lip of the bowl down to the underside of the bowl body. The underside of the body is the rim height minus this."
   wall_thickness:
     type: "length"
     default: {value: 0.025, status: "to_verify", note: "Illustrative default; to verify against EN 80 and maker data."}
@@ -66,6 +69,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.06
+    description: "Thickness of the bowl's own sides, back and floor, in metres. It is not the thickness of a host wall."
   screen:
     type: "boolean"
     default: false
@@ -81,6 +85,7 @@ parameters:
     limits:
       min: 0.2
       max: 0.8
+    description: "Distance from the wall face to the front edge of the privacy screen, in metres."
   screen_height:
     type: "length"
     default: {value: 1.2, status: "to_verify", note: "Illustrative default; to verify against EN 80 and maker data."}
@@ -90,6 +95,7 @@ parameters:
     limits:
       min: 0.8
       max: 2
+    description: "Height of the top of the privacy screen above the floor, in metres."
   screen_bottom:
     type: "length"
     default: {value: 0.4, status: "to_verify", note: "Illustrative default; to verify against EN 80 and maker data."}
@@ -99,6 +105,7 @@ parameters:
     limits:
       min: 0
       max: 0.8
+    description: "Height of the underside of the privacy screen above the floor, in metres."
   screen_thickness:
     type: "length"
     default: 0.02
@@ -108,6 +115,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.06
+    description: "Thickness of the privacy screen, in metres, measured across the screen (along the width of the bowl)."
   valve_height:
     type: "length"
     default: {value: 0.25, status: "to_verify", note: "Illustrative default; to verify against EN 80 and maker data."}
@@ -125,6 +133,7 @@ parameters:
     limits:
       min: 0.08
       max: 0.3
+    description: "Width of the flush valve or sensor box, in metres. The box is centred on the bowl."
   valve_gap:
     type: "length"
     default: {value: 0.1, status: "to_verify", note: "Illustrative default; to verify against EN 80 and maker data."}
@@ -133,6 +142,7 @@ parameters:
     limits:
       min: 0
       max: 0.4
+    description: "Vertical gap, in metres, between the top of the bowl body and the underside of the flush valve or sensor box."
   clearance_front:
     type: "length"
     default: {value: 0.6, status: "to_verify", note: "Illustrative default; to verify against ISO 21542 and the accessibility rule-set."}
@@ -141,6 +151,7 @@ parameters:
     limits:
       min: 0
       max: 2
+    description: "Depth of the clearance zone drawn in plan, in metres, measured from the front of the bowl outwards."
   clearance_side:
     type: "length"
     default: {value: 0.2, status: "to_verify", note: "Illustrative default; to verify against EN 80 and maker data."}
@@ -149,29 +160,34 @@ parameters:
     limits:
       min: 0
       max: 1
+    description: "Width of the clearance zone drawn in plan at each side of the bowl, in metres, measured from the side of the bowl."
   symbol_code:
     type: "text"
     default: "UR"
     label: "Plan symbol code"
     group: "Drawing"
+    description: "Text drawn in plan at the middle of the bowl. Leave empty to draw no text."
   bowl_material:
     type: "material"
     default: "vitreous_china"
     label: "Bowl"
     group: "Materials"
     options: "materials"
+    description: "Material of the bowl."
   screen_material:
     type: "material"
     default: "plastic"
     label: "Screen"
     group: "Materials"
     options: "materials"
+    description: "Material of the privacy screen."
   valve_material:
     type: "material"
     default: "stainless_steel"
     label: "Flush valve (stand-in for chrome)"
     group: "Materials"
     options: "materials"
+    description: "Material of the flush valve or sensor box."
 values:
   screen_min_extra: {value: 0.2, status: illustrative, note: "Least height of the screen above its bottom edge; illustrative check limit."}
   cavity_top_wall: {value: 0.2, status: illustrative, note: "Height of the solid wall of the bowl body above the cavity; illustrative size."}
@@ -332,6 +348,9 @@ representations:
       - geometry: "valve_box"
         material: "valve_material"
         part: "Flush valve"
+      - geometry: "supply"
+        material: "valve_material"
+        part: "Supply"
   model.high:
     context: "model"
     lod: "high"

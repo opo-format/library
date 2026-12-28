@@ -1,6 +1,6 @@
 id: pipe-bend
 name: Pipe bend
-version: 0.1.0
+version: 0.1.1
 status: draft
 priority: P3
 description: 'Hollow pipe bend in plan: a section swept along a circular arc, with a pipe port at each end. Sizes, wall thickness and the bend radius ratio are illustrative, not maker or norm values; each is to_verify. Port 1 (start) is at the origin pointing along -x; the bend turns left or right in plan.'
@@ -42,6 +42,7 @@ parameters:
     label: Object type (user-defined)
     group: IFC
     visible: predefined_type = "USERDEFINED"
+    description: Your own name for the fitting type, in the IFC data. Only used when the predefined type is user-defined.
   outer_diameter:
     type: length
     default:
@@ -53,6 +54,7 @@ parameters:
     limits:
       min: 0.008
       max: 0.6
+    description: Outside diameter of the pipe, in metres. The wall thickness is taken inwards from this.
   wall_thickness:
     type: length
     default:
@@ -64,6 +66,7 @@ parameters:
     limits:
       min: 0.0005
       max: 0.05
+    description: Thickness of the pipe wall, in metres, not of a host wall. It is measured inwards from the outside diameter.
   elevation:
     type: length
     default: 2.5
@@ -81,6 +84,7 @@ parameters:
     limits:
       min: 1
       max: 180
+    description: Angle in degrees through which the pipe changes direction, from the straight line at port 1 (the start) to the direction at port 2. 90 is a right-angle bend.
   turn:
     type: choice
     default: left
@@ -92,6 +96,7 @@ parameters:
     option_labels:
       left: Left (towards +y)
       right: Right (towards -y)
+    description: 'Which way the pipe turns in plan, seen from port 1 looking along the pipe: left (towards +y) or right (towards -y).'
   bend_radius_factor:
     type: number
     default:
@@ -103,6 +108,7 @@ parameters:
     limits:
       min: 0.6
       max: 10
+    description: Radius of the centre line of the bend, divided by the outside diameter of the pipe. For example 1.5 on a 0.028 m pipe gives a centre-line radius of 0.042 m.
   material:
     type: material
     default:
@@ -112,6 +118,7 @@ parameters:
     label: Material
     group: Materials
     options: materials
+    description: Material of the pipe fitting.
   Pset_PipeFittingOccurrence:
     type: property_set
     default: {}
@@ -393,6 +400,7 @@ ports:
   nominal_size: outer_diameter
   position: p_start
   direction: '[-1, 0, 0]'
+  diameter: outer_diameter
 - name: end
   system_type: NOTDEFINED
   flow_direction: SOURCEANDSINK
@@ -400,6 +408,7 @@ ports:
   nominal_size: outer_diameter
   position: bend_end
   direction: bend_dir
+  diameter: outer_diameter
 materials:
 - copper
 - steel

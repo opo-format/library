@@ -27,12 +27,13 @@ sheet:
 parameters:
   length:
     type: "length"
-    default: {value: 6.0, status: "to_verify", note: "Fence length from the centre of the first post to the centre of the last. Illustrative design value, to_verify."}
+    default: {value: 6.0, status: "to_verify", note: "Overall fence length, from the outer face of the first post to the outer face of the last. Illustrative design value, to_verify."}
     label: "Length"
     group: "Size"
     limits:
       min: 0.5
       max: 200
+    description: "Overall length of the fence along its axis, in metres, from the start of the first post to the end of the last post."
   height:
     type: "length"
     default: {value: 1.8, status: "to_verify", note: "Top of the fence above the ground. Illustrative; set by the project or local rules, to_verify."}
@@ -41,6 +42,7 @@ parameters:
     limits:
       min: 0.4
       max: 4
+    description: "Height of the top of the fence (the posts and the top rail) above the ground, in metres."
   post_size:
     type: "length"
     default: {value: 0.1, status: "to_verify", note: "Side of the square post. Illustrative, to_verify."}
@@ -49,6 +51,7 @@ parameters:
     limits:
       min: 0.03
       max: 0.4
+    description: "Side of each square post, in metres."
   max_post_spacing:
     type: "length"
     default: {value: 2.4, status: "to_verify", note: "Posts are spread evenly, no further apart (centre to centre) than this. Illustrative, to_verify."}
@@ -57,6 +60,7 @@ parameters:
     limits:
       min: 0.5
       max: 6
+    description: "Largest centre-to-centre distance between posts, in metres. The posts are spread evenly, so the real spacing is this or less."
   post_depth:
     type: "length"
     default: {value: 0.6, status: "to_verify", note: "How far the post goes below the origin level. Illustrative, to_verify."}
@@ -65,6 +69,7 @@ parameters:
     limits:
       min: 0
       max: 2
+    description: "How far each post goes down into the ground below the origin level, in metres."
   rail_height:
     type: "length"
     default: {value: 0.1, status: "to_verify", note: "Height of the rail section. Illustrative, to_verify."}
@@ -73,6 +78,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.3
+    description: "Height of the section of the top and bottom rail, in metres. The top rail is flush with the top of the posts."
   rail_thickness:
     type: "length"
     default: {value: 0.05, status: "to_verify", note: "Thickness of the rail across the fence. Illustrative, to_verify."}
@@ -81,6 +87,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.2
+    description: "Thickness of the rails across the fence, in metres. It must not exceed the post size."
   ground_gap:
     type: "length"
     default: {value: 0.1, status: "to_verify", note: "Clear height between the ground and the underside of the bottom rail. Illustrative, to_verify."}
@@ -89,6 +96,7 @@ parameters:
     limits:
       min: 0
       max: 0.5
+    description: "Clear height between the ground and the underside of the bottom rail, in metres."
   infill:
     type: "choice"
     default: "pickets"
@@ -102,6 +110,7 @@ parameters:
       pickets: "Vertical pickets"
       panel: "One panel"
       none: "Open (rails only)"
+    description: "What fills the space between the two rails: vertical pickets, one solid panel in each bay, or nothing (open rails)."
   picket_width:
     type: "length"
     default: {value: 0.09, status: "to_verify", note: "Width of a picket along the fence. Illustrative, to_verify."}
@@ -111,6 +120,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.3
+    description: "Width of one picket along the fence, in metres. Used only for pickets."
   picket_gap:
     type: "length"
     default: {value: 0.04, status: "to_verify", note: "Clear gap between pickets. Illustrative, to_verify."}
@@ -120,6 +130,7 @@ parameters:
     limits:
       min: 0.005
       max: 0.3
+    description: "Clear gap between neighbouring pickets, in metres. The pickets in each bay are centred between the posts."
   infill_thickness:
     type: "length"
     default: {value: 0.02, status: "to_verify", note: "Thickness of a picket or the panel across the fence; at most the rail thickness. Illustrative, to_verify."}
@@ -129,18 +140,21 @@ parameters:
     limits:
       min: 0.003
       max: 0.1
+    description: "Thickness of a picket or panel across the fence, in metres. It must not exceed the rail thickness."
   material:
     type: "material"
     default: "timber"
     label: "Posts and rails"
     group: "Materials"
     options: "materials"
+    description: "Material of the posts and the rails."
   infill_material:
     type: "material"
     default: "timber"
     label: "Infill"
     group: "Materials"
     options: "materials"
+    description: "Material of the pickets or panels."
 values:
   min_bays: {value: 1, status: illustrative, note: "A fence has at least one bay, so at least two posts."}
 rules:

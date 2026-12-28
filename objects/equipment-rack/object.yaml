@@ -4,12 +4,12 @@ version: 0.1.1
 status: draft
 priority: P3
 catalogue_id: M-18
-description: 'Floor-standing 19 inch equipment cabinet (server or network rack) for a comms room: side panels, top and bottom panels, four mounting rails inside, feet, and a front and a rear door that are glass, perforated or solid, hinged left or right, with the door swing and service zones in front and behind in the plan. The height follows the number of rack units. Cable entries at the top or the bottom are ports. Heat load is a data field only. All sizes are illustrative design values for the kind, not maker or norm values; the 19 inch opening and the rack unit are standard values entered as to_verify because no edition of the standard is cited here. Equipment in the rack is not drawn.'
+description: 'Floor-standing 19 inch equipment cabinet (server or network rack) for a comms room: side panels, top and bottom panels, four mounting rails inside, feet, and a front and a rear door (none, glass in a frame, perforated with vertical slots, or solid) with three hinges, hinged left or right as seen from outside, with the open leaf and swing and the service zones in front and behind in the plan. The height follows the number of rack units. Cable entries at the top or the bottom are ports; the panel on that side has a cable slot cut through it across both entries. Heat load is a data field only. All sizes are illustrative design values for the kind, not maker or norm values; the 19 inch opening and the rack unit are standard values entered as to_verify because no edition of the standard is cited here. Equipment in the rack is not drawn.'
 tags: [equipment rack, server cabinet, 19 inch, comms room, data]
 template: IfcCommunicationsAppliance
 sheet:
   scope: 'Floor-standing 19 inch cabinet: panels, mounting rails, feet, front and rear door with swing, cable entry ports, service zones in the plan.'
-  not_in_scope: ['equipment mounted in the rack, patch panels, cable management and power distribution units (separate objects or later)', 'cooling, airflow and fire rating of the cabinet', 'wall-mounted and open-frame racks (later kinds)', 'maker catalogue sizes and clearances (to_verify: none cited)', 'the raised floor cut-out or cable tray above (those are other objects)']
+  not_in_scope: ['equipment mounted in the rack, patch panels, cable management and power distribution units (separate objects or later)', 'cooling, airflow and fire rating of the cabinet', 'wall-mounted and open-frame racks (later kinds)', 'maker catalogue sizes and clearances (to_verify: none cited)', 'the perforation pattern of a real door (the slots are a drawing stand-in) and door locks and handles', 'the raised floor cut-out or cable tray above (those are other objects)']
   ifc: IfcCommunicationsAppliance · USERDEFINED (`ObjectType` EQUIPMENTRACK; IFC has no rack type)
   based_on: '— · IFC (the 19 inch opening and the rack unit: EIA-310 and IEC 60297 as commonly cited, to_verify).'
   inputs: Point on the floor of a comms room, the middle of the cabinet.
@@ -43,29 +43,30 @@ parameters:
     label: Front door
     group: Doors
     options: [none, glass, perforated, solid]
-    option_labels: {none: No door, glass: Glass door, perforated: Perforated door, solid: Solid door}
-    description: The front is the +y side.
+    option_labels: {none: No door (open front), glass: Glass door in a metal frame, perforated: Perforated door (vertical slots), solid: Solid door}
+    description: 'The front is the +y side. None leaves the front open (the rails show). Glass is a metal frame round a glass pane. Perforated is a metal leaf with a border and rows of vertical slots; the slots are drawn through the leaf in 3D, elevation, section and plan. Solid is a plain metal leaf. Every door has three hinges on its hinge edge.'
   rear_door:
     type: choice
     default: perforated
     label: Rear door
     group: Doors
     options: [none, glass, perforated, solid]
-    option_labels: {none: No door, glass: Glass door, perforated: Perforated door, solid: Solid door}
+    option_labels: {none: No door (open rear), glass: Glass door in a metal frame, perforated: Perforated door (vertical slots), solid: Solid door}
+    description: The rear is the -y side; the options are those of the front door.
   hinge_side:
     type: choice
     default: left
     label: Hinge side
     group: Doors
     options: [left, right]
-    description: Seen from outside, in front of each door.
+    description: 'Seen from outside, standing in front of each door: left puts the hinges on the left hand edge of that door, so on the +x side of the front door and the -x side of the rear door. The three hinges and the open leaf and swing arc in the plan show it.'
   door_open_angle:
     type: angle
     default: 90
     label: Door swing drawn in plan
     group: Doors
     limits: {min: 0, max: 180}
-    description: How far the doors are drawn open in the plan (the 3D model shows them closed).
+    description: How far the doors are drawn open in the plan, as a leaf line and a swing arc (the 3D model shows them closed).
   cable_entry:
     type: choice
     default: top
@@ -73,6 +74,7 @@ parameters:
     group: Connection
     options: [top, bottom]
     option_labels: {top: From above (tray or ladder), bottom: From below (raised floor)}
+    description: 'Where the cables enter. The top or the bottom panel has a cable slot cut through it across both entries (power and data ports), and the other panel stays closed. In the plan a top slot is drawn solid and a bottom slot dashed.'
   clearance_front:
     type: length
     default: {value: 1.0, status: to_verify, note: 'Service clearance depends on the project and the maker; this default is illustrative, to verify.'}
@@ -110,6 +112,15 @@ values:
   rail_depth: {value: 0.02, status: illustrative, note: Depth of a mounting rail along the cabinet as drawn; drawing size.}
   rail_setback: {value: 0.1, status: illustrative, note: Distance of the front rails from the front face and of the rear rails from the rear face; drawing choice.}
   door_thickness: {value: 0.03, status: illustrative, note: How far a door stands out of the front or rear face as drawn; drawing size.}
+  door_frame: {value: 0.04, status: illustrative, note: Width of the frame border of a glass door and the border round the slots of a perforated door as drawn; drawing size.}
+  glass_thickness: {value: 0.006, status: illustrative, note: Thickness of the glass pane as drawn; drawing size.}
+  slot_width: {value: 0.01, status: illustrative, note: 'Width of one slot of a perforated door as drawn; a drawing stand-in for the perforation pattern, not a maker pattern.'}
+  slot_pitch: {value: 0.02, status: illustrative, note: Distance between slot centres of a perforated door as drawn; drawing size.}
+  hinge_width: {value: 0.012, status: illustrative, note: How far a hinge stands out of the door edge as drawn; drawing size.}
+  hinge_depth: {value: 0.016, status: illustrative, note: 'Depth of a hinge, square to the door face, as drawn; drawing size.'}
+  hinge_length: {value: 0.08, status: illustrative, note: Height of one hinge as drawn; drawing size.}
+  hinge_inset: {value: 0.15, status: illustrative, note: Distance of the lowest and the highest hinge from the top and the bottom of the door as drawn; drawing size.}
+  cut_over: {value: 0.01, status: illustrative, note: 'How far a cutter reaches past the face it cuts; keeps the cut clean, no effect on the result.'}
   entry_size: {value: 0.1, status: illustrative, note: Nominal size of a cable entry port; drawing size.}
   text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
 rules:
@@ -121,15 +132,26 @@ rules:
     z_in0: base + cap_thickness
     z_in1: base + cap_thickness + inner_h
     top: base + 2 * cap_thickness + inner_h
-    hs: if hinge_side = "left" then -1 else 1
+    hs: if hinge_side = "left" then 1 else -1
+    lx0: -w / 2 + panel_thickness
+    lx1: w / 2 - panel_thickness
+    leaf_w: w - 2 * panel_thickness
+    slot_h: inner_h - 2 * door_frame
+    slot_span: 2 * floor((leaf_w - 2 * door_frame - slot_width) / (2 * slot_pitch))
+    slot_xs: for i in 0..slot_span return (i - slot_span / 2) * slot_pitch
+    zc: (z_in0 + z_in1) / 2
+    hinge_zs: '[z_in0 + hinge_inset, zc - hinge_length / 2, z_in1 - hinge_inset - hinge_length]'
+    fhx0: if hs > 0 then lx1 else lx0 - hinge_width
+    rhx0: if hs > 0 then lx0 - hinge_width else lx1
     has_front: front_door != "none"
     has_rear: rear_door != "none"
     front_t: if has_front then door_thickness else 0
     rear_t: if has_rear then door_thickness else 0
     rail_x: rack_opening / 2
+    entry_half: rail_x / 2 + entry_size / 2
+    entry_y: -d / 4
     rail_y_front: d / 2 - rail_setback
     rail_y_rear: -d / 2 + rail_setback
-    zc: (z_in0 + z_in1) / 2
     entry_pos: if cable_entry = "top" then [0, -d / 4, top] else [0, -d / 4, 0]
     entry_dir: if cable_entry = "top" then [0, 0, 1] else [0, 0, -1]
     power_pos: if cable_entry = "top" then [rail_x / 2, -d / 4, top] else [rail_x / 2, -d / 4, 0]
@@ -161,12 +183,26 @@ recipe:
   foot_rr:
     op: box
     args: {min: '[w / 2 - foot_inset - foot_size, -d / 2 + foot_inset, 0]', max: '[w / 2 - foot_inset, -d / 2 + foot_inset + foot_size, base]'}
-  bottom_panel:
+  bottom_blank:
     op: box
     args: {min: '[-w / 2, -d / 2, base]', max: '[w / 2, d / 2, base + cap_thickness]'}
-  top_panel:
+  top_blank:
     op: box
     args: {min: '[-w / 2, -d / 2, z_in1]', max: '[w / 2, d / 2, top]'}
+  entry_cut_bottom:
+    op: box
+    when: cable_entry = "bottom"
+    args: {min: '[-entry_half, entry_y - entry_size / 2, base - cut_over]', max: '[entry_half, entry_y + entry_size / 2, base + cap_thickness + cut_over]'}
+  entry_cut_top:
+    op: box
+    when: cable_entry = "top"
+    args: {min: '[-entry_half, entry_y - entry_size / 2, z_in1 - cut_over]', max: '[entry_half, entry_y + entry_size / 2, top + cut_over]'}
+  bottom_panel:
+    op: difference
+    args: {a: bottom_blank, b: 'if cable_entry = "bottom" then entry_cut_bottom else null'}
+  top_panel:
+    op: difference
+    args: {a: top_blank, b: 'if cable_entry = "top" then entry_cut_top else null'}
   side_left:
     op: box
     args: {min: '[-w / 2, -d / 2, z_in0]', max: '[-w / 2 + panel_thickness, d / 2, z_in1]'}
@@ -185,22 +221,86 @@ recipe:
   rail_rr:
     op: box
     args: {min: '[rail_x, rail_y_rear, z_in0]', max: '[rail_x + rail_width, rail_y_rear + rail_depth, z_in1]'}
-  front_glass:
+  front_glass_stile_a:
     op: box
     when: front_door = "glass"
-    args: {min: '[-w / 2 + panel_thickness, d / 2, z_in0]', max: '[w / 2 - panel_thickness, d / 2 + door_thickness, z_in1]'}
-  front_metal:
+    args: {min: '[lx0, d / 2, z_in0]', max: '[lx0 + door_frame, d / 2 + door_thickness, z_in1]'}
+  front_glass_stile_b:
     op: box
-    when: front_door = "perforated" or front_door = "solid"
-    args: {min: '[-w / 2 + panel_thickness, d / 2, z_in0]', max: '[w / 2 - panel_thickness, d / 2 + door_thickness, z_in1]'}
-  rear_glass:
+    when: front_door = "glass"
+    args: {min: '[lx1 - door_frame, d / 2, z_in0]', max: '[lx1, d / 2 + door_thickness, z_in1]'}
+  front_glass_rail_lo:
+    op: box
+    when: front_door = "glass"
+    args: {min: '[lx0 + door_frame, d / 2, z_in0]', max: '[lx1 - door_frame, d / 2 + door_thickness, z_in0 + door_frame]'}
+  front_glass_rail_hi:
+    op: box
+    when: front_door = "glass"
+    args: {min: '[lx0 + door_frame, d / 2, z_in1 - door_frame]', max: '[lx1 - door_frame, d / 2 + door_thickness, z_in1]'}
+  front_glass_pane:
+    op: box
+    when: front_door = "glass"
+    args: {min: '[lx0 + door_frame, (d / 2 + d / 2 + door_thickness) / 2 - glass_thickness / 2, z_in0 + door_frame]', max: '[lx1 - door_frame, (d / 2 + d / 2 + door_thickness) / 2 + glass_thickness / 2, z_in1 - door_frame]'}
+  front_solid_leaf:
+    op: box
+    when: front_door = "solid"
+    args: {min: '[lx0, d / 2, z_in0]', max: '[lx1, d / 2 + door_thickness, z_in1]'}
+  front_perf_blank:
+    op: box
+    when: front_door = "perforated"
+    args: {min: '[lx0, d / 2, z_in0]', max: '[lx1, d / 2 + door_thickness, z_in1]'}
+  front_perf_cutters:
+    op: for_each
+    when: front_door = "perforated"
+    args: {items: slot_xs, as: sx, do: 'box([sx - slot_width / 2, d / 2 - cut_over, z_in0 + door_frame], [sx + slot_width / 2, d / 2 + door_thickness + cut_over, z_in1 - door_frame])'}
+  front_perf_leaf:
+    op: difference
+    when: front_door = "perforated"
+    args: {a: front_perf_blank, b: front_perf_cutters}
+  front_hinges:
+    op: for_each
+    when: has_front
+    args: {items: hinge_zs, as: hz, do: 'box([fhx0, (d / 2 + d / 2 + door_thickness) / 2 - hinge_depth / 2, hz], [fhx0 + hinge_width, (d / 2 + d / 2 + door_thickness) / 2 + hinge_depth / 2, hz + hinge_length])'}
+  rear_glass_stile_a:
     op: box
     when: rear_door = "glass"
-    args: {min: '[-w / 2 + panel_thickness, -d / 2 - door_thickness, z_in0]', max: '[w / 2 - panel_thickness, -d / 2, z_in1]'}
-  rear_metal:
+    args: {min: '[lx0, -d / 2 - door_thickness, z_in0]', max: '[lx0 + door_frame, -d / 2, z_in1]'}
+  rear_glass_stile_b:
     op: box
-    when: rear_door = "perforated" or rear_door = "solid"
-    args: {min: '[-w / 2 + panel_thickness, -d / 2 - door_thickness, z_in0]', max: '[w / 2 - panel_thickness, -d / 2, z_in1]'}
+    when: rear_door = "glass"
+    args: {min: '[lx1 - door_frame, -d / 2 - door_thickness, z_in0]', max: '[lx1, -d / 2, z_in1]'}
+  rear_glass_rail_lo:
+    op: box
+    when: rear_door = "glass"
+    args: {min: '[lx0 + door_frame, -d / 2 - door_thickness, z_in0]', max: '[lx1 - door_frame, -d / 2, z_in0 + door_frame]'}
+  rear_glass_rail_hi:
+    op: box
+    when: rear_door = "glass"
+    args: {min: '[lx0 + door_frame, -d / 2 - door_thickness, z_in1 - door_frame]', max: '[lx1 - door_frame, -d / 2, z_in1]'}
+  rear_glass_pane:
+    op: box
+    when: rear_door = "glass"
+    args: {min: '[lx0 + door_frame, (-d / 2 - door_thickness + -d / 2) / 2 - glass_thickness / 2, z_in0 + door_frame]', max: '[lx1 - door_frame, (-d / 2 - door_thickness + -d / 2) / 2 + glass_thickness / 2, z_in1 - door_frame]'}
+  rear_solid_leaf:
+    op: box
+    when: rear_door = "solid"
+    args: {min: '[lx0, -d / 2 - door_thickness, z_in0]', max: '[lx1, -d / 2, z_in1]'}
+  rear_perf_blank:
+    op: box
+    when: rear_door = "perforated"
+    args: {min: '[lx0, -d / 2 - door_thickness, z_in0]', max: '[lx1, -d / 2, z_in1]'}
+  rear_perf_cutters:
+    op: for_each
+    when: rear_door = "perforated"
+    args: {items: slot_xs, as: sx, do: 'box([sx - slot_width / 2, -d / 2 - door_thickness - cut_over, z_in0 + door_frame], [sx + slot_width / 2, -d / 2 + cut_over, z_in1 - door_frame])'}
+  rear_perf_leaf:
+    op: difference
+    when: rear_door = "perforated"
+    args: {a: rear_perf_blank, b: rear_perf_cutters}
+  rear_hinges:
+    op: for_each
+    when: has_rear
+    args: {items: hinge_zs, as: hz, do: 'box([rhx0, (-d / 2 - door_thickness + -d / 2) / 2 - hinge_depth / 2, hz], [rhx0 + hinge_width, (-d / 2 - door_thickness + -d / 2) / 2 + hinge_depth / 2, hz + hinge_length])'}
   envelope:
     op: box
     args: {min: '[-w / 2, -d / 2 - rear_t, 0]', max: '[w / 2, d / 2 + front_t, top]'}
@@ -208,26 +308,92 @@ recipe:
     op: rectangle
     plane: xy
     args: {min: '[-w / 2, -d / 2]', max: '[w / 2, d / 2]'}
-  plan_front_door:
+  plan_front_glass:
+    op: for_each
+    when: front_door = "glass"
+    args: {items: '[[lx0, lx0 + door_frame, d / 2, d / 2 + door_thickness], [lx1 - door_frame, lx1, d / 2, d / 2 + door_thickness], [lx0 + door_frame, lx1 - door_frame, (d / 2 + d / 2 + door_thickness) / 2 - glass_thickness / 2, (d / 2 + d / 2 + door_thickness) / 2 + glass_thickness / 2]]', as: k, do: 'rectangle([k[1], k[3]], [k[2], k[4]])'}
+  plan_front_solid:
+    op: rectangle
+    plane: xy
+    when: front_door = "solid"
+    args: {min: '[lx0, d / 2]', max: '[lx1, d / 2 + door_thickness]'}
+  plan_front_perf_blank:
+    op: rectangle
+    plane: xy
+    when: front_door = "perforated"
+    args: {min: '[lx0, d / 2]', max: '[lx1, d / 2 + door_thickness]'}
+  plan_front_perf_cutters:
+    op: for_each
+    when: front_door = "perforated"
+    args: {items: slot_xs, as: sx, do: 'rectangle([sx - slot_width / 2, d / 2 - cut_over], [sx + slot_width / 2, d / 2 + door_thickness + cut_over])'}
+  plan_front_perf:
+    op: difference
+    plane: xy
+    when: front_door = "perforated"
+    args: {a: plan_front_perf_blank, b: plan_front_perf_cutters}
+  plan_front_hinges:
     op: rectangle
     plane: xy
     when: has_front
-    args: {min: '[-w / 2 + panel_thickness, d / 2]', max: '[w / 2 - panel_thickness, d / 2 + door_thickness]'}
-  plan_rear_door:
+    args: {min: '[fhx0, (d / 2 + d / 2 + door_thickness) / 2 - hinge_depth / 2]', max: '[fhx0 + hinge_width, (d / 2 + d / 2 + door_thickness) / 2 + hinge_depth / 2]'}
+  plan_rear_glass:
+    op: for_each
+    when: rear_door = "glass"
+    args: {items: '[[lx0, lx0 + door_frame, -d / 2 - door_thickness, -d / 2], [lx1 - door_frame, lx1, -d / 2 - door_thickness, -d / 2], [lx0 + door_frame, lx1 - door_frame, (-d / 2 - door_thickness + -d / 2) / 2 - glass_thickness / 2, (-d / 2 - door_thickness + -d / 2) / 2 + glass_thickness / 2]]', as: k, do: 'rectangle([k[1], k[3]], [k[2], k[4]])'}
+  plan_rear_solid:
+    op: rectangle
+    plane: xy
+    when: rear_door = "solid"
+    args: {min: '[lx0, -d / 2 - door_thickness]', max: '[lx1, -d / 2]'}
+  plan_rear_perf_blank:
+    op: rectangle
+    plane: xy
+    when: rear_door = "perforated"
+    args: {min: '[lx0, -d / 2 - door_thickness]', max: '[lx1, -d / 2]'}
+  plan_rear_perf_cutters:
+    op: for_each
+    when: rear_door = "perforated"
+    args: {items: slot_xs, as: sx, do: 'rectangle([sx - slot_width / 2, -d / 2 - door_thickness - cut_over], [sx + slot_width / 2, -d / 2 + cut_over])'}
+  plan_rear_perf:
+    op: difference
+    plane: xy
+    when: rear_door = "perforated"
+    args: {a: plan_rear_perf_blank, b: plan_rear_perf_cutters}
+  plan_rear_hinges:
     op: rectangle
     plane: xy
     when: has_rear
-    args: {min: '[-w / 2 + panel_thickness, -d / 2 - door_thickness]', max: '[w / 2 - panel_thickness, -d / 2]'}
+    args: {min: '[rhx0, (-d / 2 - door_thickness + -d / 2) / 2 - hinge_depth / 2]', max: '[rhx0 + hinge_width, (-d / 2 - door_thickness + -d / 2) / 2 + hinge_depth / 2]'}
   plan_front_swing:
     op: arc
     plane: xy
     when: has_front and door_open_angle > 0
-    args: {center: '[hs * (w / 2 - panel_thickness), d / 2 + door_thickness]', radius: w - 2 * panel_thickness, start_angle: 'if hs < 0 then 0 else 180 - door_open_angle', end_angle: 'if hs < 0 then door_open_angle else 180'}
+    args: {center: '[hs * lx1, d / 2 + door_thickness]', radius: leaf_w, start_angle: 'if hs < 0 then 0 else 180 - door_open_angle', end_angle: 'if hs < 0 then door_open_angle else 180'}
   plan_rear_swing:
     op: arc
     plane: xy
     when: has_rear and door_open_angle > 0
-    args: {center: '[-hs * (w / 2 - panel_thickness), -d / 2 - door_thickness]', radius: w - 2 * panel_thickness, start_angle: 'if hs > 0 then -door_open_angle else 180', end_angle: 'if hs > 0 then 0 else 180 + door_open_angle'}
+    args: {center: '[-hs * lx1, -d / 2 - door_thickness]', radius: leaf_w, start_angle: 'if hs > 0 then -door_open_angle else 180', end_angle: 'if hs > 0 then 0 else 180 + door_open_angle'}
+  plan_front_leaf:
+    op: line
+    plane: xy
+    when: has_front and door_open_angle > 0
+    args: {start: '[hs * lx1, d / 2 + door_thickness]', end: '[hs * lx1 + leaf_w * cos(if hs < 0 then door_open_angle else 180 - door_open_angle), d / 2 + door_thickness + leaf_w * sin(if hs < 0 then door_open_angle else 180 - door_open_angle)]'}
+  plan_rear_leaf:
+    op: line
+    plane: xy
+    when: has_rear and door_open_angle > 0
+    args: {start: '[-hs * lx1, -d / 2 - door_thickness]', end: '[-hs * lx1 + leaf_w * cos(if hs > 0 then -door_open_angle else 180 + door_open_angle), -d / 2 - door_thickness + leaf_w * sin(if hs > 0 then -door_open_angle else 180 + door_open_angle)]'}
+  plan_entry_top:
+    op: rectangle
+    plane: xy
+    when: cable_entry = "top"
+    args: {min: '[-entry_half, entry_y - entry_size / 2]', max: '[entry_half, entry_y + entry_size / 2]'}
+  plan_entry_bottom:
+    op: rectangle
+    plane: xy
+    when: cable_entry = "bottom"
+    args: {min: '[-entry_half, entry_y - entry_size / 2]', max: '[entry_half, entry_y + entry_size / 2]'}
   plan_rails:
     op: for_each
     args: {items: '[{x0: -rail_x - rail_width, x1: -rail_x, y0: rail_y_front - rail_depth, y1: rail_y_front}, {x0: rail_x, x1: rail_x + rail_width, y0: rail_y_front - rail_depth, y1: rail_y_front}, {x0: -rail_x - rail_width, x1: -rail_x, y0: rail_y_rear, y1: rail_y_rear + rail_depth}, {x0: rail_x, x1: rail_x + rail_width, y0: rail_y_rear, y1: rail_y_rear + rail_depth}]', as: k, do: 'rectangle([k.x0, k.y0], [k.x1, k.y1])'}
@@ -270,10 +436,26 @@ representations:
     - {geometry: rail_fr, material: frame_material, part: Mounting rails}
     - {geometry: rail_rl, material: frame_material, part: Mounting rails}
     - {geometry: rail_rr, material: frame_material, part: Mounting rails}
-    - {geometry: front_glass, material: glass_material, part: Front door}
-    - {geometry: front_metal, material: door_material, part: Front door}
-    - {geometry: rear_glass, material: glass_material, part: Rear door}
-    - {geometry: rear_metal, material: door_material, part: Rear door}
+    - {geometry: front_glass_stile_a, material: door_material, part: Front door}
+    - {geometry: front_glass_stile_b, material: door_material, part: Front door}
+    - {geometry: front_glass_rail_lo, material: door_material, part: Front door}
+    - {geometry: front_glass_rail_hi, material: door_material, part: Front door}
+    - {geometry: front_solid_leaf, material: door_material, part: Front door}
+    - {geometry: front_perf_leaf, material: door_material, part: Front door}
+    - {geometry: front_glass_pane, material: glass_material, part: Front door}
+    - {geometry: front_hinges, material: frame_material, part: Front door hinges}
+    - {geometry: rear_glass_stile_a, material: door_material, part: Rear door}
+    - {geometry: rear_glass_stile_b, material: door_material, part: Rear door}
+    - {geometry: rear_glass_rail_lo, material: door_material, part: Rear door}
+    - {geometry: rear_glass_rail_hi, material: door_material, part: Rear door}
+    - {geometry: rear_solid_leaf, material: door_material, part: Rear door}
+    - {geometry: rear_perf_leaf, material: door_material, part: Rear door}
+    - {geometry: rear_glass_pane, material: glass_material, part: Rear door}
+    - {geometry: rear_hinges, material: frame_material, part: Rear door hinges}
+    - {geometry: foot_fl, material: frame_material, part: Feet}
+    - {geometry: foot_fr, material: frame_material, part: Feet}
+    - {geometry: foot_rl, material: frame_material, part: Feet}
+    - {geometry: foot_rr, material: frame_material, part: Feet}
   model.high:
     context: model
     lod: high
@@ -293,10 +475,22 @@ representations:
     - {geometry: rail_fr, material: frame_material, part: Mounting rails}
     - {geometry: rail_rl, material: frame_material, part: Mounting rails}
     - {geometry: rail_rr, material: frame_material, part: Mounting rails}
-    - {geometry: front_glass, material: glass_material, part: Front door}
-    - {geometry: front_metal, material: door_material, part: Front door}
-    - {geometry: rear_glass, material: glass_material, part: Rear door}
-    - {geometry: rear_metal, material: door_material, part: Rear door}
+    - {geometry: front_glass_stile_a, material: door_material, part: Front door}
+    - {geometry: front_glass_stile_b, material: door_material, part: Front door}
+    - {geometry: front_glass_rail_lo, material: door_material, part: Front door}
+    - {geometry: front_glass_rail_hi, material: door_material, part: Front door}
+    - {geometry: front_solid_leaf, material: door_material, part: Front door}
+    - {geometry: front_perf_leaf, material: door_material, part: Front door}
+    - {geometry: front_glass_pane, material: glass_material, part: Front door}
+    - {geometry: front_hinges, material: frame_material, part: Front door hinges}
+    - {geometry: rear_glass_stile_a, material: door_material, part: Rear door}
+    - {geometry: rear_glass_stile_b, material: door_material, part: Rear door}
+    - {geometry: rear_glass_rail_lo, material: door_material, part: Rear door}
+    - {geometry: rear_glass_rail_hi, material: door_material, part: Rear door}
+    - {geometry: rear_solid_leaf, material: door_material, part: Rear door}
+    - {geometry: rear_perf_leaf, material: door_material, part: Rear door}
+    - {geometry: rear_glass_pane, material: glass_material, part: Rear door}
+    - {geometry: rear_hinges, material: frame_material, part: Rear door hinges}
   plan.low:
     context: plan
     lod: low
@@ -326,10 +520,20 @@ representations:
     items:
     - {geometry: plan_body, class: projected}
     - {geometry: plan_rails, class: projected}
-    - {geometry: plan_front_door, class: projected}
-    - {geometry: plan_rear_door, class: projected}
+    - {geometry: plan_front_glass, class: projected}
+    - {geometry: plan_front_solid, class: projected}
+    - {geometry: plan_front_perf, class: projected}
+    - {geometry: plan_front_hinges, class: projected}
+    - {geometry: plan_rear_glass, class: projected}
+    - {geometry: plan_rear_solid, class: projected}
+    - {geometry: plan_rear_perf, class: projected}
+    - {geometry: plan_rear_hinges, class: projected}
+    - {geometry: plan_entry_top, class: projected}
+    - {geometry: plan_entry_bottom, class: hidden}
     - {geometry: plan_front_swing, class: annotation}
+    - {geometry: plan_front_leaf, class: annotation}
     - {geometry: plan_rear_swing, class: annotation}
+    - {geometry: plan_rear_leaf, class: annotation}
     - {geometry: plan_front_zone, class: annotation}
     - {geometry: plan_rear_zone, class: annotation}
     - {geometry: plan_code, class: annotation}

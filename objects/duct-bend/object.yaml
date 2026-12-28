@@ -1,6 +1,6 @@
 id: duct-bend
 name: Duct bend
-version: 0.1.0
+version: 0.1.1
 status: draft
 priority: P3
 description: 'Hollow duct bend in plan: a section swept along a circular arc, with a duct port at each end. Sizes, wall thickness and the bend radius ratio are illustrative, not maker or norm values; each is to_verify. Port 1 (start) is at the origin pointing along -x; the bend turns left or right in plan.'
@@ -43,6 +43,7 @@ parameters:
     label: Object type (user-defined)
     group: IFC
     visible: predefined_type = "USERDEFINED"
+    description: 'Free-text name of the fitting type, kept in the IFC data. Used only when the predefined type is set to user-defined.'
   section:
     type: choice
     default: rect
@@ -66,6 +67,7 @@ parameters:
     limits:
       min: 0.05
       max: 2
+    description: 'Width of the duct across the bend, in metres; for a round duct, its diameter. The bend radius is a multiple of this.'
   depth:
     type: length
     default:
@@ -78,6 +80,7 @@ parameters:
     limits:
       min: 0.05
       max: 2
+    description: 'Height of the duct section, in metres, for a rectangular duct. A round duct uses the width as its diameter and ignores this.'
   wall_thickness:
     type: length
     default:
@@ -89,6 +92,7 @@ parameters:
     limits:
       min: 0.0003
       max: 0.01
+    description: 'Thickness of the duct wall (the sheet), in metres. It is not the thickness of a host wall.'
   elevation:
     type: length
     default: 2.6
@@ -106,6 +110,7 @@ parameters:
     limits:
       min: 1
       max: 180
+    description: 'Angle the duct turns through along the bend, in degrees, from the direction it starts in. 90 is a right-angle bend.'
   turn:
     type: choice
     default: left
@@ -117,6 +122,7 @@ parameters:
     option_labels:
       left: Left (towards +y)
       right: Right (towards -y)
+    description: 'Which way the bend turns, seen along the duct from its start: to the left (towards +y) or to the right (towards -y).'
   bend_radius_factor:
     type: number
     default:
@@ -128,6 +134,7 @@ parameters:
     limits:
       min: 0.6
       max: 10
+    description: 'Radius of the bend along the centre line of the duct, as a multiple of the width (the diameter for a round duct). The radius must be more than half the width.'
   material:
     type: material
     default:
@@ -137,6 +144,7 @@ parameters:
     label: Material
     group: Materials
     options: materials
+    description: Material of the duct wall.
   Pset_DuctFittingOccurrence:
     type: property_set
     default: {}
@@ -422,6 +430,10 @@ ports:
   nominal_size: width
   position: p_start
   direction: '[-1, 0, 0]'
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
 - name: end
   system_type: VENTILATION
   flow_direction: SOURCEANDSINK
@@ -429,6 +441,10 @@ ports:
   nominal_size: width
   position: bend_end
   direction: bend_dir
+  shape: if is_round then "round" else "rectangular"
+  diameter: if is_round then width else null
+  width: if is_round then null else width
+  height: if is_round then null else depth
 materials:
 - sheet_metal
 - steel

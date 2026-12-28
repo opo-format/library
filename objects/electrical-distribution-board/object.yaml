@@ -1,6 +1,6 @@
 id: "electrical-distribution-board"
 name: "Distribution board"
-version: "0.1.0"
+version: "0.1.1"
 status: "draft"
 priority: "P3"
 catalogue_id: "M-14"
@@ -76,6 +76,7 @@ parameters:
     limits:
       min: 0.1
       max: 2.5
+    description: "Height of the underside of the board above the finished floor, in metres. The top of the board is this height plus the board height."
   clearance_front:
     type: "length"
     default: {value: 1.0, status: to_verify, note: "Service clearance in front, a drawing zone. Illustrative, not from a norm; check against the electrical installation rules of the project."}
@@ -93,6 +94,7 @@ parameters:
     limits:
       min: 0
       max: 1
+    description: "Width of the service clearance zone drawn in the plan on each side of the board, measured outwards from the side edges, in metres. It is drawn only when a front or side clearance is above 0."
   cable_size:
     type: "length"
     default: {value: 0.02, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
@@ -101,23 +103,27 @@ parameters:
     limits:
       min: 0.005
       max: 0.2
+    description: "Nominal size of the cable connection ports for the incoming supply (top) and the outgoing circuits (bottom), in metres."
   symbol_code:
     type: "text"
     default: "DB"
     label: "Plan symbol code"
     group: "Drawing"
+    description: "Text printed on the plan symbol of the board, for example a board reference. Leave it empty to print nothing."
   casing_material:
     type: "material"
     default: "steel"
     label: "Enclosure and trim"
     group: "Materials"
     options: "materials"
+    description: "Material of the enclosure and the trim."
   door_material:
     type: "material"
     default: "steel"
     label: "Door and device cover"
     group: "Materials"
     options: "materials"
+    description: "Material of the front door and the device cover."
 slots: {}
 values:
   module_width: {value: 0.0175, status: to_verify, note: "Width of one rail module (17.5 mm is the usual figure). No norm or maker table is entered; check against the maker data."}
@@ -230,7 +236,7 @@ recipe:
     plane: "xy"
     when: "symbol_code != \"\""
     args:
-      at: "[0, (box_y0 + front_y) / 2]"
+      at: "[(0) + (0), ((box_y0 + front_y) / 2) + (0.55)]"
       value: "symbol_code"
       height: "code_text_height"
 representations:

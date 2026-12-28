@@ -30,9 +30,10 @@ parameters:
     limits:
       min: 0.15
       max: 1.2
+    description: "Overall width of the unit from side to side, in metres. The unit is centred on its own middle line."
   depth:
     type: "length"
-    default: {value: 0.56, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data (24 in in the US market, a separate size catalogue)."}
+    default: {value: 0.56, source: nobilia-technical-product-description, status: maker, note: "Matches one public maker document: nobilia carcase depth 560 mm, or optionally 460 mm (Technische Produktbeschreibung, read 28 Dec 2026). One maker; EN 1116 not opened (paid). The US market uses 24 in, a separate size catalogue."}
     label: "Depth"
     group: "Size"
     limits:
@@ -56,6 +57,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.1
+    description: "Thickness of the worktop that will sit on the unit, in metres. It is subtracted, with the plinth height, from the worktop height to give the carcase height."
   plinth_height:
     type: "length"
     default: {value: 0.12, status: "to_verify", note: "Illustrative default in the 0.1 to 0.15 m range of the sheet, to verify against EN 1116 and maker data."}
@@ -64,6 +66,7 @@ parameters:
     limits:
       min: 0.05
       max: 0.2
+    description: "Height of the plinth, in metres, from the floor to the underside of the carcase. It is subtracted from the worktop height to give the carcase height."
   plinth_setback:
     type: "length"
     default: {value: 0.05, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
@@ -81,6 +84,7 @@ parameters:
     limits:
       min: 0.012
       max: 0.03
+    description: "Thickness of the carcase panels (sides, top and bottom) and of the plinth board, in metres."
   fronts:
     type: "choice"
     default: "doors_2"
@@ -98,6 +102,7 @@ parameters:
       drawer_door: "One drawer and one door"
       drawers_3: "Three drawers"
       drawers_4: "Four drawers"
+    description: "Layout of the fronts: one door, two doors side by side, one drawer above one door, or three or four drawers stacked. The front heights and widths follow from the layout."
   front_style:
     type: "choice"
     default: "slab"
@@ -109,6 +114,7 @@ parameters:
     option_labels:
       slab: "Slab"
       shaker: "Shaker"
+    description: "Look of the fronts: slab is flat; shaker has a raised panel set in from the edges of each front."
   handle:
     type: "choice"
     default: "bar"
@@ -124,6 +130,7 @@ parameters:
       knob: "Knob"
       recessed: "Recessed (finger pull)"
       none: "None"
+    description: "Type of handle on each front: a bar, a knob, a recessed finger-pull slot cut into the top edge of the front, or none."
   front_thickness:
     type: "length"
     default: {value: 0.018, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
@@ -132,6 +139,7 @@ parameters:
     limits:
       min: 0.01
       max: 0.04
+    description: "Thickness of each door or drawer front, in metres. The fronts stand in front of the carcase front line by this amount."
   front_gap:
     type: "length"
     default: {value: 0.003, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
@@ -140,6 +148,7 @@ parameters:
     limits:
       min: 0.001
       max: 0.01
+    description: "Gap between neighbouring fronts, and between a front and the edge of the unit, in metres. Half the gap is left at each edge."
   drawer_front_height:
     type: "length"
     default: {value: 0.2, status: "to_verify", note: "Illustrative default; to verify against EN 1116 and maker data."}
@@ -155,18 +164,21 @@ parameters:
     label: "Carcase"
     group: "Materials"
     options: "materials"
+    description: "Material of the carcase panels and the plinth board."
   front_material:
     type: "material"
     default: "painted_timber"
     label: "Fronts"
     group: "Materials"
     options: "materials"
+    description: "Material of the door and drawer fronts, including the raised panel of a shaker front."
   handle_material:
     type: "material"
     default: "stainless_steel"
     label: "Handles"
     group: "Materials"
     options: "materials"
+    description: "Material of the bar and knob handles. It has no effect when the handle is recessed or none."
 values:
   handle_h: {value: 0.1, status: illustrative, note: "Length of a vertical bar handle on a door; illustrative size, no maker table entered."}
   min_carcase_height: {value: 0.4, status: illustrative, note: "Least height of the carcase (the check message says 40 cm); illustrative check limit."}

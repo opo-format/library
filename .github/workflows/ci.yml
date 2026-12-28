@@ -8,12 +8,21 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels the older run of it. Runs on main are never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     name: "just check"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Two commits: on a pull request the checkout is a merge commit, and ci/scope.sh
+          # compares it with its first parent.
+          fetch-depth: 2
       - name: "Standard repository at the pinned commit (golden comparison)"
         uses: actions/checkout@v5
         with:
@@ -39,8 +48,13 @@ jobs:
           tool: just
       - name: "Install opo at the pinned commit"
         run: test -x ~/.cargo/bin/opo || just install
-      - run: just check
+      - name: "just check (a pull request that changes only objects checks those and the ones that nest them)"
+        env:
+          CHECK_BASE: ${{ github.event.pull_request.base.sha }}
+        run: just check
       - name: "Previews (not committed, decision 0016)"
+        env:
+          CHECK_BASE: ${{ github.event.pull_request.base.sha }}
         run: just previews
       - uses: actions/upload-artifact@v4
         with:

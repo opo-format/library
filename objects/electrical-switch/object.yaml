@@ -1,6 +1,6 @@
 id: "electrical-switch"
 name: "Switch"
-version: "0.1.1"
+version: "0.1.2"
 status: "draft"
 priority: "P3"
 catalogue_id: "M-04"
@@ -68,6 +68,7 @@ parameters:
     limits:
       min: 0.03
       max: 0.3
+    description: "Width of the plate of one gang along x, in metres. Used only when the plate size is set to custom; a plate of several gangs adds the gang spacing for each extra gang."
   height:
     type: "length"
     default: {value: 0.086, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
@@ -77,6 +78,7 @@ parameters:
     limits:
       min: 0.03
       max: 0.3
+    description: "Height of the plate, in metres. Used only when the plate size is set to custom."
   gang_pitch:
     type: "length"
     default: {value: 0.071, status: to_verify, note: "Illustrative value, not from a norm or a maker; check against the maker's data or the norm."}
@@ -155,17 +157,20 @@ parameters:
     limits:
       min: 0.005
       max: 0.2
+    description: "Nominal size of the power cable connection port on the back box, in metres."
   symbol_code:
     type: "text"
     default: "S"
     label: "Plan symbol code"
     group: "Drawing"
+    description: "Text printed on the plan symbol of the switch, for example a type code. Leave it empty to print nothing."
   casing_material:
     type: "material"
     default: "plastic"
     label: "Plate and box"
     group: "Materials"
     options: "materials"
+    description: "Material of the plate and of the back box."
 values:
   eu_plate_size: {value: 0.086, status: to_verify, note: "Side of the typical European 86 mm square plate (width and height). Check against the industry size or a maker table; none is entered."}
   us_plate_w: {value: 0.0699, status: to_verify, note: "Width of a US single gang plate, 2¾ in. Check against the US industry size; none is entered."}
@@ -253,7 +258,7 @@ recipe:
     plane: "xy"
     when: "symbol_code != \"\""
     args:
-      at: "[0, fy + plate_thickness / 2]"
+      at: "[(0) + (0), (fy + plate_thickness / 2) + (0.19)]"
       value: "symbol_code"
       height: "code_text_height"
 representations:
@@ -291,7 +296,7 @@ representations:
         part: "Plate"
       - geometry: "pocket"
         role: "void"
-      - geometry: "pocket"
+      - geometry: "back_box"
         material: "casing_material"
         part: "Back box"
   model.high:

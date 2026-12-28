@@ -101,6 +101,7 @@ values:
   blade_t: {value: 0.006, status: illustrative, note: Thickness of an air blade as drawn; drawing size.}
   cable_size: {value: 0.02, status: illustrative, note: Outside diameter of the cable entry as drawn; drawing size.}
   text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
+  label_gap: {value: 0.15, status: illustrative, note: 'Distance from the front of the casing to the middle of the symbol code in the plan, inside the front clearance; drawing size, chosen so the code stays clear of the casing at 1:50 and 1:100.'}
 rules:
   derived:
     is_hands: kind = "hands_in"
@@ -180,7 +181,7 @@ recipe:
     op: text
     plane: xy
     when: symbol_code != ""
-    args: {at: '[0, d * 0.25]', value: symbol_code, height: text_height}
+    args: {at: '[0, d + label_gap]', value: symbol_code, height: text_height}
 representations:
   model.low:
     context: model
@@ -205,6 +206,7 @@ representations:
     - geometry: fittings
       material: nozzle_material
       part: Nozzle
+    - geometry: cable
   model.high:
     context: model
     lod: high

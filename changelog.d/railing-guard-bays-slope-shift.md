@@ -1,0 +1,2 @@
+date: 2026-12-28
+- **railing-guard 0.10.1, balusters beside a post moved off a change of slope:** with `posts_off_slope_change` on, the post moves along the stretch after the corner, but the bay between posts (and so the balusters or glass panel of that bay) was still planned from the corner. A baluster could stand 2 mm from the shifted post and share about 57 cm³ with it (seen on stair-walkline with winders, left rail). The bay now starts and ends at the shifted post. Only guards with the option on change; every other guard is as before.

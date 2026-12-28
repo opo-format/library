@@ -1,6 +1,6 @@
 id: "curtain-wall-panel"
 name: "Curtain wall panel"
-version: "0.1.0"
+version: "0.2.0"
 status: "draft"
 priority: "P1"
 description: "A curtain wall infill panel for one grid cell (a rectangle, or a polygon of any number of corners at a sloping edge): an insulating glass unit (vision) or opaque glass with an insulated back panel (spandrel). Fills the panel interface. Defaults are illustrative design values."
@@ -79,7 +79,38 @@ parameters:
     group: "Material"
     options: "materials"
     visible: "kind = \"spandrel\""
+  arc_radius:
+    type: "length"
+    default: 0.0
+    label: "Arc radius"
+    group: "Panel"
+    limits:
+      min: 0.0
+      max: 1000.0
+    description: "0 gives a flat panel. Above 0 the panel is one curved sheet over an arc in plan (proposal 0069): the arc the cell reports (centre, radius, start angle, sweep), the glass and the back panel following it. The outline is then the chord quadrilateral of the cell (its heights are the heights of the panel); voids are not cut in a curved panel."
+  arc_start:
+    type: "angle"
+    label: "Arc start"
+    group: "Panel"
+    default: 0.0
+    limits:
+      min: -720.0
+      max: 720.0
+    description: "The direction, in degrees from the x axis, in which the arc starts from its centre."
+  arc_sweep:
+    type: "angle"
+    label: "Arc sweep"
+    group: "Panel"
+    default: 0.0
+    limits:
+      min: -180.0
+      max: 180.0
+    description: "The angle the arc turns through, positive counter-clockwise. The front of the panel is to the right of the direction of travel."
 slots:
+  arc_centre:
+    type: "point"
+    default: [0.0, 0.0, 0.0]
+    description: "Centre of the arc in plan (x, y), in the frame of the outline (used when arc_radius is above 0)."
   outline:
     type: "polyline3"
     default: [[0.0, 0.0, 0.0], [1.5, 0.0, 0.0], [1.5, 0.0, 2.4], [0.0, 0.0, 2.4]]
@@ -120,6 +151,14 @@ rules:
       expr: "max(vs) - min(vs)"
       note: "Extent of the outline up the panel."
     corners: "count(outline)"
+    curved:
+      expr: "arc_radius > 0 and arc_sweep != 0"
+      note: "The panel is one curved sheet (an arc radius and a sweep were given)."
+    arc_curve:
+      expr: "if curved then {start: [arc_centre[1] + arc_radius * cos(arc_start), arc_centre[2] + arc_radius * sin(arc_start)], segments: [{arc: {through: [arc_centre[1] + arc_radius * cos(arc_start + arc_sweep / 2), arc_centre[2] + arc_radius * sin(arc_start + arc_sweep / 2)], to: [arc_centre[1] + arc_radius * cos(arc_start + arc_sweep), arc_centre[2] + arc_radius * sin(arc_start + arc_sweep)]}}]} else null"
+      note: "The arc of the cell at the glass plane, from its start."
+    z_low: "min(for p in outline return p[3])"
+    z_high: "max(for p in outline return p[3])"
     thickness:
       expr: "glass_thickness"
       note: "Reported to the curtain wall (panel interface)."
@@ -142,23 +181,41 @@ rules:
       severity: "error"
       message: "The panel outline is too small (the frames are wider than the cell)."
 recipe:
+  glass_arc:
+    op: "extrude"
+    when: "curved and glass_thickness > 0"
+    plane: "xy"
+    args:
+      profile: "band(arc_curve, -(glass_shift - glass_thickness / 2), -(glass_shift + glass_thickness / 2))"
+      from: "z_low"
+      to: "z_high"
+    note: "The glass as one curved sheet: the arc band of the glass thickness, as high as the panel."
+  back_arc:
+    op: "extrude"
+    when: "curved and kind = \"spandrel\""
+    plane: "xy"
+    args:
+      profile: "band(arc_curve, -(glass_shift - glass_thickness / 2 - back_panel_gap), -(glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness))"
+      from: "z_low"
+      to: "z_high"
+    note: "The insulated back panel of a spandrel, curved the same way."
   glass:
     op: "difference"
-    when: "glass_thickness > 0"
+    when: "glass_thickness > 0 and not(curved)"
     args:
       a: "[loft([for p in outline return [p[1] + normal[1] * (glass_shift + glass_thickness / 2), p[2] + normal[2] * (glass_shift + glass_thickness / 2), p[3] + normal[3] * (glass_shift + glass_thickness / 2)], for p in outline return [p[1] + normal[1] * (glass_shift - glass_thickness / 2), p[2] + normal[2] * (glass_shift - glass_thickness / 2), p[3] + normal[3] * (glass_shift - glass_thickness / 2)]])]"
       b: "concatenate(for v in voids return [loft([for p in v return [p[1] + normal[1] * (glass_shift + glass_thickness / 2 + 0.05), p[2] + normal[2] * (glass_shift + glass_thickness / 2 + 0.05), p[3] + normal[3] * (glass_shift + glass_thickness / 2 + 0.05)], for p in v return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - 0.05), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - 0.05), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - 0.05)]])])"
     note: "The outline (any number of corners) pulled through the thickness of the glass."
   back:
     op: "difference"
-    when: "kind = \"spandrel\""
+    when: "kind = \"spandrel\" and not(curved)"
     args:
       a: "[loft([for p in outline return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap)], for p in outline return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness)]])]"
       b: "concatenate(for v in voids return [loft([for p in v return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap + 0.05), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap + 0.05), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap + 0.05)], for p in v return [p[1] + normal[1] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness - 0.05), p[2] + normal[2] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness - 0.05), p[3] + normal[3] * (glass_shift - glass_thickness / 2 - back_panel_gap - back_panel_thickness - 0.05)]])])"
   face_region:
     op: "polygon"
     plane: "xy"
-    when: "glass_thickness = 0"
+    when: "glass_thickness = 0 and not(curved)"
     args:
       points: "for k in 1..count(outline) return [us[k], vs[k]]"
     note: "The outline in the cell's own u and v, to be placed in 3D as one face."
@@ -220,10 +277,16 @@ representations:
       - geometry: "glass"
         material: "glass_material"
         part: "Glazing"
+      - geometry: "glass_arc"
+        material: "glass_material"
+        part: "Glazing"
       - geometry: "glass_face"
         material: "glass_material"
         part: "Glazing"
       - geometry: "back"
+        material: "back_material"
+        part: "Back panel"
+      - geometry: "back_arc"
         material: "back_material"
         part: "Back panel"
   model.medium:
@@ -237,10 +300,16 @@ representations:
       - geometry: "glass"
         material: "glass_material"
         part: "Glazing"
+      - geometry: "glass_arc"
+        material: "glass_material"
+        part: "Glazing"
       - geometry: "glass_face"
         material: "glass_material"
         part: "Glazing"
       - geometry: "back"
+        material: "back_material"
+        part: "Back panel"
+      - geometry: "back_arc"
         material: "back_material"
         part: "Back panel"
   model.high:
@@ -254,10 +323,16 @@ representations:
       - geometry: "glass"
         material: "glass_material"
         part: "Glazing"
+      - geometry: "glass_arc"
+        material: "glass_material"
+        part: "Glazing"
       - geometry: "glass_face"
         material: "glass_material"
         part: "Glazing"
       - geometry: "back"
+        material: "back_material"
+        part: "Back panel"
+      - geometry: "back_arc"
         material: "back_material"
         part: "Back panel"
   plan.low:

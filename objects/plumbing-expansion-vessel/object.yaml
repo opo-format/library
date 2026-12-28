@@ -77,7 +77,7 @@ parameters:
     group: Data
     limits: {min: 0, max: 100}
     description: Data only, in m³ (0.024 is 24 litres). 0 means not given.
-  symbol_code: {type: text, default: EV, label: Plan symbol code, group: Drawing}
+  symbol_code: {type: text, default: EXP, label: Plan symbol code, group: Drawing}
   vessel_material: {type: material, default: steel, label: Vessel, group: Materials, options: materials}
   connection_material: {type: material, default: copper, label: Connection, group: Materials, options: materials}
 values:
@@ -96,6 +96,9 @@ values:
   boss_margin: {value: 0.01, status: illustrative, note: Radius of the connection boss beyond the pipe radius as drawn; drawing size.}
   back_gap: {value: 0.02, status: illustrative, note: Distance of a floor-standing vessel from the wall face; drawing choice.}
   stub_length: {value: 0.06, status: illustrative, note: Length of the connection stub as drawn; drawing size.}
+  label_gap: {value: 0.05, status: illustrative, note: 'Smallest clear distance, in model metres, between the symbol code and the symbol or the clearance line in the plan; drawing size.'}
+  label_scale: {value: 100, status: illustrative, note: 'Largest plan scale (1:100) the symbol code is placed for; the code is placed to clear the lines at that scale and so at every smaller one; drawing choice.'}
+  label_chars: {value: 3, status: illustrative, note: 'Number of letters of the symbol code the space in the clearance zone and beside the symbol is kept for; drawing choice.'}
   text_height: {value: 0.0025, status: illustrative, note: Height of the symbol code in the plan; drawing size.}
 rules:
   derived:
@@ -114,6 +117,11 @@ rules:
     ring_mid: ring_r - skirt_t / 2
     zt: zb + h
     yc: if is_floor then back_gap + r else bracket_t + r
+    label_h: text_height * label_scale
+    label_w: 0.6 * label_h * label_chars
+    label_in_zone: clearance_front >= label_h + 2 * label_gap and d >= label_w + 2 * label_gap
+    label_x: if label_in_zone then 0 else r + label_gap + label_w / 2
+    label_y: if label_in_zone then yc + r + label_gap + label_h / 2 else yc
     port_z: zb - boss_h - stub_length
     top: zt
   checks:
@@ -199,7 +207,7 @@ recipe:
     op: text
     plane: xy
     when: symbol_code != ""
-    args: {at: '[0, yc + r * 0.5]', value: symbol_code, height: text_height}
+    args: {at: '[label_x, label_y]', value: symbol_code, height: text_height}
 representations:
   model.low:
     context: model
@@ -227,6 +235,7 @@ representations:
     - geometry: skirt
       material: vessel_material
       part: Base ring
+    - geometry: stub
   model.high:
     context: model
     lod: high

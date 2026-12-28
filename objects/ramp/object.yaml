@@ -1,10 +1,10 @@
 id: "ramp"
 name: "Ramp"
-version: "0.1.0"
+version: "0.3.2"
 status: "draft"
 priority: "P2"
 catalogue_id: "C-06"
-description: "Straight ramp between two levels with level landings at the bottom, the top and between flights: the number of flights comes from the total rise and the maximum rise of a flight, each flight has the same gradient, a concrete slab or solid fill, kerbs or wheel-guard rails along the edges, and nested handrails on one or both sides. Defaults are illustrative design values, not norm values; the shared accessibility and handrails rule sets give ISO 21542, UK and US limits. Turning and spiral ramps are not drawn yet."
+description: "Ramp (straight, or with a quarter or half turn) between two levels with level landings at the bottom, the top and between flights: the number of flights comes from the total rise and the maximum rise of a flight, each flight has the same gradient, a concrete slab or solid fill, kerbs or wheel-guard rails along the edges, and nested handrails on one or both sides. Defaults are illustrative design values, not norm values; the shared accessibility and handrails rule sets give ISO 21542, UK and US limits. Turning layouts (quarter turn or half turn, to the left or right) turn on a landing in the middle; spiral ramps are not drawn yet."
 tags:
   - "ramp"
   - "landing"
@@ -44,6 +44,7 @@ parameters:
     option_labels:
       storey: "Storey height"
       value: "Value"
+    description: "Where the total rise comes from: the storey height of the level the ramp is on, or the value entered in the total rise setting below."
   rise_value:
     type: "length"
     default: {value: 0.5, status: illustrative, note: "Design choice for the default; not taken from a norm or a maker."}
@@ -53,6 +54,7 @@ parameters:
     limits:
       min: 0.05
       max: 10
+    description: "Total height the ramp climbs from the bottom to the top surface, in metres. Only used when the rise is set by value."
   gradient:
     type: "number"
     default: {value: 0.05, status: illustrative, note: "Illustrative value 5 % (1:20), not a norm value."}
@@ -89,11 +91,39 @@ parameters:
       min: 0.5
       max: 5.0
     description: "Applies to landings between flights and, when on, to the bottom and top landings."
+  layout:
+    type: "choice"
+    default: "straight"
+    label: "Layout"
+    group: "Landings"
+    options:
+      - "straight"
+      - "l_left"
+      - "l_right"
+      - "u_left"
+      - "u_right"
+    option_labels:
+      straight: "Straight"
+      l_left: "Quarter turn to the left"
+      l_right: "Quarter turn to the right"
+      u_left: "Half turn to the left (switchback)"
+      u_right: "Half turn to the right (switchback)"
+    description: "Turning layouts have at least two flights and turn on the landing in the middle: a square landing as wide as the landing length (or the width, if that is more) for a quarter turn, a landing across both flights for a half turn. Edge protection round the turn is a kerb; the wheel-guard rail on posts is drawn as a kerb there."
+  turn_gap:
+    type: "length"
+    default: {value: 0.1, status: to_verify, note: "Gap between the two flights of a half turn (switchback); illustrative, check the guard and fire rules that apply."}
+    label: "Gap between flights (half turn)"
+    group: "Landings"
+    visible: "layout = \"u_left\" or layout = \"u_right\""
+    limits:
+      min: 0
+      max: 1.0
   end_landings:
     type: "boolean"
     default: true
     label: "Landings at bottom and top"
     group: "Landings"
+    description: "On adds a level landing at the bottom and at the top of the ramp, each as long as the landing length. Off starts and ends the ramp directly with a sloping flight."
   structure:
     type: "choice"
     default: "slab"
@@ -105,6 +135,7 @@ parameters:
     option_labels:
       slab: "Concrete slab"
       solid: "Solid (on fill or masonry)"
+    description: "What is under the ramp surface: a concrete slab of the given thickness, or a solid body filled down to the floor."
   slab_thickness:
     type: "length"
     default: {value: 0.15, status: illustrative, note: "Design choice for the default; not taken from a norm or a maker."}
@@ -128,6 +159,7 @@ parameters:
       none: "None"
       kerb: "Kerb"
       rail: "Wheel-guard rail on posts"
+    description: "What runs along both side edges of the ramp: nothing, a kerb, or a wheel-guard rail on posts."
   edge_height:
     type: "length"
     default: {value: 0.1, status: illustrative, note: "Illustrative value, not a norm value."}
@@ -137,6 +169,7 @@ parameters:
     limits:
       min: 0.05
       max: 0.3
+    description: "Height of the kerb or wheel-guard rail above the ramp surface, in metres."
   handrails:
     type: "choice"
     default: "both"
@@ -163,12 +196,58 @@ parameters:
       min: 0.6
       max: 1.2
     description: "Measured vertically above the ramp surface; the handrails rule sets check it."
+  handrail_extension:
+    type: "length"
+    default: 0
+    label: "Handrail extension"
+    group: "Handrails"
+    visible: "handrails != \"none\""
+    limits:
+      min: 0.0
+      max: 1.0
+    description: "How far each handrail runs on, level, past the bottom and the top end of the ramp (onto the floor). 0: the rail stops at the ends. Accessibility guidance often asks for about 0.3 m; the value for the market in force is to_verify against its rule set."
+  second_rail:
+    type: "boolean"
+    default: false
+    label: "Second, lower handrail"
+    group: "Handrails"
+    visible: "handrails != \"none\""
+    description: "Adds a lower rail on each handrail for children and wheelchair users (double-height rail). Its height is second_rail_height."
+  second_rail_height:
+    type: "length"
+    default: {value: 0.7, status: illustrative, note: "Design choice for the default; not taken from a norm or a maker. to_verify against the accessibility rule set in force."}
+    label: "Second rail height"
+    group: "Handrails"
+    visible: "handrails != \"none\" and second_rail"
+    limits:
+      min: 0.4
+      max: 0.85
+    description: "Height of the centre of the lower rail above the ramp surface. to_verify."
+  headroom:
+    type: "length"
+    default: 2.0
+    label: "Headroom"
+    group: "Slab opening"
+    limits:
+      min: 1.8
+      max: 2.5
+    description: "Clear height straight up from the ramp surface that the opening in the floor above must give (proposal 0068). 2.0 m is a design value, to_verify against the headroom of the rule set in force."
+  floor_thickness:
+    type: "length"
+    default: 0.2
+    label: "Floor thickness above"
+    group: "Slab opening"
+    limits:
+      min: 0.05
+      max: 0.6
+    description: "Thickness of the floor the ramp arrives at, with its finish, used only to find where the opening in that floor starts (proposal 0068). 0.2 m is illustrative, to_verify."
   material:
     type: "material"
     default: "reinforced_concrete"
     label: "Concrete or fill"
     group: "Materials"
     options: "materials"
+    description: "Material of the ramp body (slab or fill) and of a kerb. A wheel-guard rail is always steel."
   Pset_RampCommon:
     type: "property_set"
     default: {}
@@ -211,6 +290,7 @@ parameters:
     default: "UP"
     label: "Slope arrow label"
     group: "Drawing"
+    description: "Text written in plan at the foot of the slope arrow, next to the gradient figure. The arrow points up the ramp."
 slots: {}
 values:
   handrail_edge_distance: {value: 0.1, status: illustrative, note: "Distance of the handrail line from the edge of the ramp, clear of the kerb; illustrative size, no maker table entered."}
@@ -228,17 +308,34 @@ values:
 rules:
   derived:
     total_rise: "if rise_mode = \"storey\" then level.height else rise_value"
+    turning: "layout != \"straight\""
+    is_u: "layout = \"u_left\" or layout = \"u_right\""
+    sg:
+      expr: "if layout = \"l_left\" or layout = \"u_left\" then 1 else -1"
+      note: "+1 where the ramp turns to the left, -1 to the right."
+    turn_t:
+      expr: "max(landing_length, width)"
+      note: "Depth of the turning landing along the first flight."
+    g2:
+      expr: "width + turn_gap"
+      note: "Distance between the centre lines of the two flights of a half turn."
     flights:
-      expr: "max(1, ceiling(total_rise / max_flight_rise))"
-      note: "Number of flights; a landing is inserted between two flights."
+      expr: "max(if turning then 2 else 1, ceiling(total_rise / max_flight_rise))"
+      note: "Number of flights; a landing is inserted between two flights. A turning layout has at least two."
     flight_rise: "total_rise / flights"
     flight_run: "flight_rise / gradient"
     lb: "if end_landings then landing_length else 0"
+    k_turn:
+      expr: "ceiling(flights / 2)"
+      note: "The turn is on the landing after this flight."
+    d_turn:
+      expr: "if turning then turn_t - landing_length else 0"
+      note: "How much longer the turning landing is than the other landings."
     flight_x0:
-      expr: "for i in 1..flights return lb + (i - 1) * (flight_run + landing_length)"
+      expr: "for i in 1..flights return lb + (i - 1) * (flight_run + landing_length) + (if turning and i > k_turn then d_turn else 0)"
       note: "Start of each flight along the ramp."
     run:
-      expr: "lb + flights * flight_run + (flights - 1) * landing_length + lb"
+      expr: "lb + flights * flight_run + (flights - 1) * landing_length + d_turn + lb"
       note: "Overall length, bottom landing to top landing."
     top_pts:
       expr: "concatenate(if lb > 0 then [[0, 0]] else [], for j in 1..2 * flights return if modulo(j, 2) = 1 then [flight_x0[(j + 1) / 2], ((j + 1) / 2 - 1) * flight_rise] else [flight_x0[j / 2] + flight_run, j / 2 * flight_rise], if lb > 0 then [[run, total_rise]] else [])"
@@ -246,6 +343,9 @@ rules:
     n_top: "count(top_pts)"
     under_pts: "for i in 1..n_top return [top_pts[n_top + 1 - i][1], top_pts[n_top + 1 - i][2] - slab_thickness]"
     profile_points: "if structure = \"slab\" then concatenate(top_pts, under_pts) else concatenate(top_pts, [[run, 0]])"
+    z_line:
+      expr: "total_rise - floor_thickness - headroom"
+      note: "Height of the ramp surface above which the floor over it needs the opening: from there the clearance under the floor is less than the headroom (proposal 0068)."
     hw: "width / 2"
     pitch: "atan2(gradient, 1)"
     has_left: "handrails = \"both\" or handrails = \"left\""
@@ -253,14 +353,55 @@ rules:
     rail_inset:
       expr: "handrail_edge_distance"
       note: "Handrail line from the edge, clear of the kerb."
+    s_t0:
+      expr: "flight_x0[k_turn] + flight_run"
+      note: "Where the turning landing starts, along the ramp (turning layouts)."
+    s_t1: "s_t0 + turn_t"
+    cx2: "s_t0 + turn_t - hw"
+    ty0: "if is_u then (if sg = 1 then -hw else -g2 - hw) else (if sg = 1 then -hw else hw - turn_t)"
+    ty1: "if is_u then (if sg = 1 then g2 + hw else hw) else (if sg = 1 then -hw + turn_t else hw)"
+    turn_poly:
+      expr: "[[s_t0, ty0], [s_t1, ty0], [s_t1, ty1], [s_t0, ty1]]"
+      note: "Plan outline of the turning landing."
+    mouth2:
+      expr: "[[min((if (s_t1 - kerb_width - 0.01) <= s_t0 + 0.000001 then (s_t1 - kerb_width - 0.01) else if is_u then s_t0 - ((s_t1 - kerb_width - 0.01) - s_t1) else cx2 - sg * (hw)), (if (s_t1 + 0.01) <= s_t0 + 0.000001 then (s_t1 + 0.01) else if is_u then s_t0 - ((s_t1 + 0.01) - s_t1) else cx2 - sg * (-hw))), min((if (s_t1 - kerb_width - 0.01) <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + (s_t1 - kerb_width - 0.01) - s_t1)), (if (s_t1 + 0.01) <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + (s_t1 + 0.01) - s_t1)))], [max((if (s_t1 - kerb_width - 0.01) <= s_t0 + 0.000001 then (s_t1 - kerb_width - 0.01) else if is_u then s_t0 - ((s_t1 - kerb_width - 0.01) - s_t1) else cx2 - sg * (hw)), (if (s_t1 + 0.01) <= s_t0 + 0.000001 then (s_t1 + 0.01) else if is_u then s_t0 - ((s_t1 + 0.01) - s_t1) else cx2 - sg * (-hw))), min((if (s_t1 - kerb_width - 0.01) <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + (s_t1 - kerb_width - 0.01) - s_t1)), (if (s_t1 + 0.01) <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + (s_t1 + 0.01) - s_t1)))], [max((if (s_t1 - kerb_width - 0.01) <= s_t0 + 0.000001 then (s_t1 - kerb_width - 0.01) else if is_u then s_t0 - ((s_t1 - kerb_width - 0.01) - s_t1) else cx2 - sg * (hw)), (if (s_t1 + 0.01) <= s_t0 + 0.000001 then (s_t1 + 0.01) else if is_u then s_t0 - ((s_t1 + 0.01) - s_t1) else cx2 - sg * (-hw))), max((if (s_t1 - kerb_width - 0.01) <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + (s_t1 - kerb_width - 0.01) - s_t1)), (if (s_t1 + 0.01) <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + (s_t1 + 0.01) - s_t1)))], [min((if (s_t1 - kerb_width - 0.01) <= s_t0 + 0.000001 then (s_t1 - kerb_width - 0.01) else if is_u then s_t0 - ((s_t1 - kerb_width - 0.01) - s_t1) else cx2 - sg * (hw)), (if (s_t1 + 0.01) <= s_t0 + 0.000001 then (s_t1 + 0.01) else if is_u then s_t0 - ((s_t1 + 0.01) - s_t1) else cx2 - sg * (-hw))), max((if (s_t1 - kerb_width - 0.01) <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + (s_t1 - kerb_width - 0.01) - s_t1)), (if (s_t1 + 0.01) <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + (s_t1 + 0.01) - s_t1)))]]"
+      note: "Where the second flight leaves the turning landing (for the kerb round the landing), as a rectangle."
+    stretches:
+      expr: "for j in 1..n_top - 1 return {a: top_pts[j][1], b: top_pts[j + 1][1], za: top_pts[j][2], zb: top_pts[j + 1][2]}"
+      note: "Landings and flights in order along the ramp, each from its start to its end and from its height to its height."
+    slope_x: "if turning then s_t0 / 2 else run / 2"
+    inner_corner:
+      expr: "if turn_t - width > 0.0001 then [[s_t0 + rail_inset, sg * (hw - rail_inset), (k_turn * flight_rise)], [s_t0 + rail_inset, sg * (turn_t - hw - rail_inset), (k_turn * flight_rise)], [cx2 - (hw - rail_inset), sg * (turn_t - hw - rail_inset), (k_turn * flight_rise)]] else [[cx2 - (hw - rail_inset), sg * (hw - rail_inset), (k_turn * flight_rise)]]"
+      note: "Where the rail on the inside of a quarter turn goes: along the open edges of the landing, with a post at each corner (one corner where the landing is as wide as the ramp)."
+    left_corner:
+      expr: "if is_u then [[(if sg = 1 then s_t0 + rail_inset else s_t1 - rail_inset), (hw - rail_inset), (k_turn * flight_rise)], [(if sg = 1 then s_t0 + rail_inset else s_t1 - rail_inset), sg * g2 - (hw - rail_inset), (k_turn * flight_rise)]] else if sg = 1 then inner_corner else [[cx2 + (hw - rail_inset), (hw - rail_inset), (k_turn * flight_rise)]]"
+      note: "Where the left handrail turns on the landing (x, y, z of the surface)."
+    right_corner:
+      expr: "if is_u then [[(if sg = 1 then s_t1 - rail_inset else s_t0 + rail_inset), -(hw - rail_inset), (k_turn * flight_rise)], [(if sg = 1 then s_t1 - rail_inset else s_t0 + rail_inset), sg * g2 + (hw - rail_inset), (k_turn * flight_rise)]] else if sg = 1 then [[cx2 + (hw - rail_inset), -(hw - rail_inset), (k_turn * flight_rise)]] else inner_corner"
+      note: "Where the right handrail turns on the landing."
     clear_width:
       expr: "width - (if has_left then 2 * rail_inset else 0) - (if has_right then 2 * rail_inset else 0)"
       note: "Clear width between handrails (or the edge when there is no handrail on that side)."
     rail_pts:
       expr: "for i in 1..n_top return [if i = 1 then top_pts[i][1] + post_half_width else if i = n_top then top_pts[i][1] - post_half_width else top_pts[i][1], if lb > 0 then top_pts[i][2] else if i = 1 then top_pts[i][2] + post_half_width * gradient else if i = n_top then top_pts[i][2] - post_half_width * gradient else top_pts[i][2]]"
       note: "Surface line for the handrails, pulled in by half a post (0.025 m, the guard's default post) at both ends so the end posts stand on the ramp and not past its ends. On a flight that starts at the end the height follows the slope."
-    rail_path_left: "for p in rail_pts return [p[1], hw - rail_inset, p[2] + handrail_height]"
-    rail_path_right: "for p in rail_pts return [p[1], -hw + rail_inset, p[2] + handrail_height]"
+    rail_pts_x:
+      expr: "concatenate(if handrail_extension > 0 then [[top_pts[1][1] - handrail_extension, rail_pts[1][2]]] else [], rail_pts, if handrail_extension > 0 then [[top_pts[n_top][1] + handrail_extension, rail_pts[n_top][2]]] else [])"
+      note: "The rail line with the level run-on past both ends (handrail_extension); the same as rail_pts at 0."
+    rail_path_left: "for p in rail_pts_x return [p[1], hw - rail_inset, p[2] + handrail_height]"
+    rail_path_right: "for p in rail_pts_x return [p[1], -hw + rail_inset, p[2] + handrail_height]"
+    n_pre:
+      expr: "sum(for p in rail_pts_x return if p[1] <= s_t0 + 0.000001 then 1 else 0)"
+      note: "How many points of the handrail line lie before the turning landing."
+    rail_path_left_t:
+      expr: "concatenate(for i in 1..n_pre return [(if rail_pts_x[i][1] <= s_t0 + 0.000001 then rail_pts_x[i][1] else if is_u then s_t0 - (rail_pts_x[i][1] - s_t1) else cx2 - sg * ((hw - rail_inset))), (if rail_pts_x[i][1] <= s_t0 + 0.000001 then (hw - rail_inset) else if is_u then sg * g2 - ((hw - rail_inset)) else sg * (turn_t - hw + rail_pts_x[i][1] - s_t1)), rail_pts_x[i][2] + handrail_height], for c in left_corner return [c[1], c[2], c[3] + handrail_height], for i in n_pre + 1..count(rail_pts_x) return [(if rail_pts_x[i][1] <= s_t0 + 0.000001 then rail_pts_x[i][1] else if is_u then s_t0 - (rail_pts_x[i][1] - s_t1) else cx2 - sg * ((hw - rail_inset))), (if rail_pts_x[i][1] <= s_t0 + 0.000001 then (hw - rail_inset) else if is_u then sg * g2 - ((hw - rail_inset)) else sg * (turn_t - hw + rail_pts_x[i][1] - s_t1)), rail_pts_x[i][2] + handrail_height])"
+      note: "The left handrail of a turning layout: up the first flight, round the landing, up the second."
+    rail_path_right_t:
+      expr: "concatenate(for i in 1..n_pre return [(if rail_pts_x[i][1] <= s_t0 + 0.000001 then rail_pts_x[i][1] else if is_u then s_t0 - (rail_pts_x[i][1] - s_t1) else cx2 - sg * (-(hw - rail_inset))), (if rail_pts_x[i][1] <= s_t0 + 0.000001 then -(hw - rail_inset) else if is_u then sg * g2 - (-(hw - rail_inset)) else sg * (turn_t - hw + rail_pts_x[i][1] - s_t1)), rail_pts_x[i][2] + handrail_height], for c in right_corner return [c[1], c[2], c[3] + handrail_height], for i in n_pre + 1..count(rail_pts_x) return [(if rail_pts_x[i][1] <= s_t0 + 0.000001 then rail_pts_x[i][1] else if is_u then s_t0 - (rail_pts_x[i][1] - s_t1) else cx2 - sg * (-(hw - rail_inset))), (if rail_pts_x[i][1] <= s_t0 + 0.000001 then -(hw - rail_inset) else if is_u then sg * g2 - (-(hw - rail_inset)) else sg * (turn_t - hw + rail_pts_x[i][1] - s_t1)), rail_pts_x[i][2] + handrail_height])"
+      note: "The right handrail of a turning layout."
+    walk_pts:
+      expr: "concatenate([[arrow_start, 0]], if is_u then [[s_t0 + turn_t / 2, 0], [s_t0 + turn_t / 2, sg * g2]] else [[cx2, 0]], [[(if (run - arrow_end_gap) <= s_t0 + 0.000001 then (run - arrow_end_gap) else if is_u then s_t0 - ((run - arrow_end_gap) - s_t1) else cx2 - sg * (0)), (if (run - arrow_end_gap) <= s_t0 + 0.000001 then 0 else if is_u then sg * g2 - (0) else sg * (turn_t - hw + (run - arrow_end_gap) - s_t1))]])"
+      note: "The slope arrow of a turning layout: along the centre of the first flight, round the landing, up the second."
     edge_posts:
       expr: "concatenate(top_pts, for i in 1..n_top - 1 return [(top_pts[i][1] + top_pts[i + 1][1]) / 2, (top_pts[i][2] + top_pts[i + 1][2]) / 2])"
       note: "Posts of a wheel-guard rail: at every change of slope and half-way along each stretch."
@@ -314,6 +455,7 @@ recipe:
   body:
     op: "extrude"
     plane: "xz"
+    when: "not(turning)"
     args:
       profile: "profile"
       from: "-hw"
@@ -321,44 +463,44 @@ recipe:
   edge_strip:
     op: "polygon"
     plane: "xz"
-    when: "edge_protection != \"none\""
+    when: "edge_protection != \"none\" and not(turning)"
     args:
       points: "edge_profile"
   edges:
     op: "union"
-    when: "edge_protection != \"none\""
+    when: "edge_protection != \"none\" and not(turning)"
     args:
       items: "[extrude(edge_strip, hw - kerb_w, hw), extrude(edge_strip, -hw, -hw + kerb_w)]"
     note: "A kerb or the wheel-guard rail along both edges."
   edge_posts_left:
     op: "for_each"
-    when: "edge_protection = \"rail\""
+    when: "edge_protection = \"rail\" and not(turning)"
     args:
       items: "edge_posts"
       as: "p"
       do: "box([p[1] - post_half_width, hw - kerb_w, p[2]], [p[1] + post_half_width, hw, p[2] + edge_height - edge_rail_strip])"
   edge_posts_right:
     op: "for_each"
-    when: "edge_protection = \"rail\""
+    when: "edge_protection = \"rail\" and not(turning)"
     args:
       items: "edge_posts"
       as: "p"
       do: "box([p[1] - post_half_width, -hw, p[2]], [p[1] + post_half_width, -hw + kerb_w, p[2] + edge_height - edge_rail_strip])"
   railing_left_obj:
     op: "instance"
-    when: "has_left"
+    when: "has_left and not(turning)"
     args:
       object: "\"opo-format.org/library/objects/railing-guard\""
-      values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true}"
-      inputs: "{path: rail_path_left, ground: for p in rail_path_left return [p[1], p[2], p[3] - handrail_height]}"
+      values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true, middle_rail: second_rail, middle_rail_height: second_rail_height}"
+      inputs: "{path: for p in rail_path_left return [p[1], p[2], p[3] - handrail_height], ground: for p in rail_path_left return [p[1], p[2], p[3] - handrail_height]}"
     note: "The handrail follows the slope and the landings and stands on the ramp surface."
   railing_right_obj:
     op: "instance"
-    when: "has_right"
+    when: "has_right and not(turning)"
     args:
       object: "\"opo-format.org/library/objects/railing-guard\""
-      values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true}"
-      inputs: "{path: rail_path_right, ground: for p in rail_path_right return [p[1], p[2], p[3] - handrail_height]}"
+      values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true, middle_rail: second_rail, middle_rail_height: second_rail_height}"
+      inputs: "{path: for p in rail_path_right return [p[1], p[2], p[3] - handrail_height], ground: for p in rail_path_right return [p[1], p[2], p[3] - handrail_height]}"
     note: "The handrail follows the slope and the landings and stands on the ramp surface."
   outline:
     op: "rectangle"
@@ -366,9 +508,16 @@ recipe:
     args:
       min: "[0, -hw]"
       max: "[run, hw]"
+  slab_opening_upper:
+    op: "union"
+    plane: "xy"
+    args:
+      items: "for s in stretches return if s.b - s.a < 0.000001 or (if s.zb > s.za then s.zb <= z_line else s.za <= z_line) then null else (if turning and abs(s.a - s_t0) < 0.000001 and abs(s.b - s_t1) < 0.000001 then polygon(turn_poly) else (if not(turning) or s.b <= s_t0 + 0.000001 then polygon([[(if s.za >= z_line then s.a else s.a + (z_line - s.za) / (s.zb - s.za) * (s.b - s.a)), -hw], [s.b, -hw], [s.b, hw], [(if s.za >= z_line then s.a else s.a + (z_line - s.za) / (s.zb - s.za) * (s.b - s.a)), hw]]) else (if is_u then polygon([[s_t0 - ((if s.za >= z_line then s.a else s.a + (z_line - s.za) / (s.zb - s.za) * (s.b - s.a)) - s_t1), sg * g2 - hw], [s_t0 - ((if s.za >= z_line then s.a else s.a + (z_line - s.za) / (s.zb - s.za) * (s.b - s.a)) - s_t1), sg * g2 + hw], [s_t0 - (s.b - s_t1), sg * g2 + hw], [s_t0 - (s.b - s_t1), sg * g2 - hw]]) else polygon([[cx2 - sg * hw, sg * (turn_t - hw + (if s.za >= z_line then s.a else s.a + (z_line - s.za) / (s.zb - s.za) * (s.b - s.a)) - s_t1)], [cx2 + sg * hw, sg * (turn_t - hw + (if s.za >= z_line then s.a else s.a + (z_line - s.za) / (s.zb - s.za) * (s.b - s.a)) - s_t1)], [cx2 + sg * hw, sg * (turn_t - hw + s.b - s_t1)], [cx2 - sg * hw, sg * (turn_t - hw + s.b - s_t1)]]))))"
+    note: "The plan area of the ramp surface that is higher than the headroom line, from where the surface is exactly the headroom below the underside of the floor above, over the flights, landings and the turning landing, to the top (proposal 0068). The headroom is measured straight up from the surface. The application adds its clearance."
   flight_lines:
     op: "for_each"
     plane: "xy"
+    when: "not(turning)"
     args:
       items: "for p in top_pts return p[1]"
       as: "x"
@@ -377,11 +526,13 @@ recipe:
   walk_line:
     op: "polyline"
     plane: "xy"
+    when: "not(turning)"
     args:
       points: "[[arrow_start, 0], [run - arrow_end_gap, 0]]"
   arrow:
     op: "polyline"
     plane: "xy"
+    when: "not(turning)"
     args:
       points: "[[run - arrow_head_start, -arrow_head_half_width], [run - arrow_end_gap, 0], [run - arrow_head_start, arrow_head_half_width]]"
   label:
@@ -395,7 +546,7 @@ recipe:
     op: "text"
     plane: "xy"
     args:
-      at: "[run / 2, slope_label_offset]"
+      at: "[slope_x, slope_label_offset]"
       value: "slope_pct"
       height: "code_text_height"
     note: "Gradient in per cent, written beside the slope arrow."
@@ -403,14 +554,94 @@ recipe:
     op: "text"
     plane: "xy"
     args:
-      at: "[run / 2 + slope_label_gap, slope_label_offset]"
+      at: "[slope_x + slope_label_gap, slope_label_offset]"
       value: "\"%\""
       height: "code_text_height"
   plan_rails:
     op: "union"
     plane: "xy"
+    when: "not(turning)"
     args:
       items: "[if has_left then line([0, hw - rail_inset], [run, hw - rail_inset]) else null, if has_right then line([0, -hw + rail_inset], [run, -hw + rail_inset]) else null]"
+  body_turn:
+    op: "for_each"
+    plane: "xy"
+    when: "turning"
+    args:
+      items: "stretches"
+      as: "s"
+      do: "if s.b - s.a < 0.000001 then null else if abs(s.a - s_t0) < 0.000001 and abs(s.b - s_t1) < 0.000001 then extrude(polygon(turn_poly), (if structure = \"slab\" then s.za - slab_thickness else (if s.za < 0.000001 then -0.00001 else 0)), s.za) else if structure != \"slab\" and s.za < 0.000001 and s.zb < 0.000001 then null else loft([[[(if s.a <= s_t0 + 0.000001 then s.a else if is_u then s_t0 - (s.a - s_t1) else cx2 - sg * (hw)), (if s.a <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + s.a - s_t1)), s.za], [(if s.a <= s_t0 + 0.000001 then s.a else if is_u then s_t0 - (s.a - s_t1) else cx2 - sg * (-hw)), (if s.a <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + s.a - s_t1)), s.za], [(if s.a <= s_t0 + 0.000001 then s.a else if is_u then s_t0 - (s.a - s_t1) else cx2 - sg * (-hw)), (if s.a <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + s.a - s_t1)), (if structure = \"slab\" then s.za - slab_thickness else (if s.za < 0.000001 then -0.00001 else 0))], [(if s.a <= s_t0 + 0.000001 then s.a else if is_u then s_t0 - (s.a - s_t1) else cx2 - sg * (hw)), (if s.a <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + s.a - s_t1)), (if structure = \"slab\" then s.za - slab_thickness else (if s.za < 0.000001 then -0.00001 else 0))]], [[(if s.b <= s_t0 + 0.000001 then s.b else if is_u then s_t0 - (s.b - s_t1) else cx2 - sg * (hw)), (if s.b <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + s.b - s_t1)), s.zb], [(if s.b <= s_t0 + 0.000001 then s.b else if is_u then s_t0 - (s.b - s_t1) else cx2 - sg * (-hw)), (if s.b <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + s.b - s_t1)), s.zb], [(if s.b <= s_t0 + 0.000001 then s.b else if is_u then s_t0 - (s.b - s_t1) else cx2 - sg * (-hw)), (if s.b <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + s.b - s_t1)), (if structure = \"slab\" then s.zb - slab_thickness else (if s.zb < 0.000001 then -0.00001 else 0))], [(if s.b <= s_t0 + 0.000001 then s.b else if is_u then s_t0 - (s.b - s_t1) else cx2 - sg * (hw)), (if s.b <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + s.b - s_t1)), (if structure = \"slab\" then s.zb - slab_thickness else (if s.zb < 0.000001 then -0.00001 else 0))]]])"
+    note: "A turning ramp: every flight and landing is its own solid between two cross sections, so each follows its leg; the turning landing is a flat slab."
+  edges_left_turn:
+    op: "for_each"
+    plane: "xy"
+    when: "turning and edge_protection != \"none\""
+    args:
+      items: "stretches"
+      as: "s"
+      do: "if s.b - s.a < 0.000001 or (abs(s.a - s_t0) < 0.000001 and abs(s.b - s_t1) < 0.000001) then null else loft([[[(if s.a <= s_t0 + 0.000001 then s.a else if is_u then s_t0 - (s.a - s_t1) else cx2 - sg * (hw)), (if s.a <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + s.a - s_t1)), s.za + edge_height], [(if s.a <= s_t0 + 0.000001 then s.a else if is_u then s_t0 - (s.a - s_t1) else cx2 - sg * (hw - kerb_w)), (if s.a <= s_t0 + 0.000001 then hw - kerb_w else if is_u then sg * g2 - (hw - kerb_w) else sg * (turn_t - hw + s.a - s_t1)), s.za + edge_height], [(if s.a <= s_t0 + 0.000001 then s.a else if is_u then s_t0 - (s.a - s_t1) else cx2 - sg * (hw - kerb_w)), (if s.a <= s_t0 + 0.000001 then hw - kerb_w else if is_u then sg * g2 - (hw - kerb_w) else sg * (turn_t - hw + s.a - s_t1)), s.za], [(if s.a <= s_t0 + 0.000001 then s.a else if is_u then s_t0 - (s.a - s_t1) else cx2 - sg * (hw)), (if s.a <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + s.a - s_t1)), s.za]], [[(if s.b <= s_t0 + 0.000001 then s.b else if is_u then s_t0 - (s.b - s_t1) else cx2 - sg * (hw)), (if s.b <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + s.b - s_t1)), s.zb + edge_height], [(if s.b <= s_t0 + 0.000001 then s.b else if is_u then s_t0 - (s.b - s_t1) else cx2 - sg * (hw - kerb_w)), (if s.b <= s_t0 + 0.000001 then hw - kerb_w else if is_u then sg * g2 - (hw - kerb_w) else sg * (turn_t - hw + s.b - s_t1)), s.zb + edge_height], [(if s.b <= s_t0 + 0.000001 then s.b else if is_u then s_t0 - (s.b - s_t1) else cx2 - sg * (hw - kerb_w)), (if s.b <= s_t0 + 0.000001 then hw - kerb_w else if is_u then sg * g2 - (hw - kerb_w) else sg * (turn_t - hw + s.b - s_t1)), s.zb], [(if s.b <= s_t0 + 0.000001 then s.b else if is_u then s_t0 - (s.b - s_t1) else cx2 - sg * (hw)), (if s.b <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + s.b - s_t1)), s.zb]]])"
+    note: "The kerb along the left edge of each flight and landing of a turning ramp."
+  edges_right_turn:
+    op: "for_each"
+    plane: "xy"
+    when: "turning and edge_protection != \"none\""
+    args:
+      items: "stretches"
+      as: "s"
+      do: "if s.b - s.a < 0.000001 or (abs(s.a - s_t0) < 0.000001 and abs(s.b - s_t1) < 0.000001) then null else loft([[[(if s.a <= s_t0 + 0.000001 then s.a else if is_u then s_t0 - (s.a - s_t1) else cx2 - sg * (-hw + kerb_w)), (if s.a <= s_t0 + 0.000001 then -hw + kerb_w else if is_u then sg * g2 - (-hw + kerb_w) else sg * (turn_t - hw + s.a - s_t1)), s.za + edge_height], [(if s.a <= s_t0 + 0.000001 then s.a else if is_u then s_t0 - (s.a - s_t1) else cx2 - sg * (-hw)), (if s.a <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + s.a - s_t1)), s.za + edge_height], [(if s.a <= s_t0 + 0.000001 then s.a else if is_u then s_t0 - (s.a - s_t1) else cx2 - sg * (-hw)), (if s.a <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + s.a - s_t1)), s.za], [(if s.a <= s_t0 + 0.000001 then s.a else if is_u then s_t0 - (s.a - s_t1) else cx2 - sg * (-hw + kerb_w)), (if s.a <= s_t0 + 0.000001 then -hw + kerb_w else if is_u then sg * g2 - (-hw + kerb_w) else sg * (turn_t - hw + s.a - s_t1)), s.za]], [[(if s.b <= s_t0 + 0.000001 then s.b else if is_u then s_t0 - (s.b - s_t1) else cx2 - sg * (-hw + kerb_w)), (if s.b <= s_t0 + 0.000001 then -hw + kerb_w else if is_u then sg * g2 - (-hw + kerb_w) else sg * (turn_t - hw + s.b - s_t1)), s.zb + edge_height], [(if s.b <= s_t0 + 0.000001 then s.b else if is_u then s_t0 - (s.b - s_t1) else cx2 - sg * (-hw)), (if s.b <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + s.b - s_t1)), s.zb + edge_height], [(if s.b <= s_t0 + 0.000001 then s.b else if is_u then s_t0 - (s.b - s_t1) else cx2 - sg * (-hw)), (if s.b <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + s.b - s_t1)), s.zb], [(if s.b <= s_t0 + 0.000001 then s.b else if is_u then s_t0 - (s.b - s_t1) else cx2 - sg * (-hw + kerb_w)), (if s.b <= s_t0 + 0.000001 then -hw + kerb_w else if is_u then sg * g2 - (-hw + kerb_w) else sg * (turn_t - hw + s.b - s_t1)), s.zb]]])"
+    note: "The kerb along the right edge."
+  edges_landing_turn:
+    op: "extrude"
+    plane: "xy"
+    when: "turning and edge_protection != \"none\""
+    args:
+      profile: "difference(polygon(turn_poly), [polygon([[s_t0 + kerb_w, ty0 + kerb_w], [s_t1 - kerb_w, ty0 + kerb_w], [s_t1 - kerb_w, ty1 - kerb_w], [s_t0 + kerb_w, ty1 - kerb_w]]), polygon([[s_t0 - 0.01, -hw], [s_t0 + kerb_w + 0.01, -hw], [s_t0 + kerb_w + 0.01, hw], [s_t0 - 0.01, hw]]), polygon(mouth2)])"
+      from: "(k_turn * flight_rise)"
+      to: "(k_turn * flight_rise) + edge_height"
+    note: "The kerb round the turning landing, open where the flights come in."
+  railing_left_turn_obj:
+    op: "instance"
+    when: "has_left and turning"
+    args:
+      object: "\"opo-format.org/library/objects/railing-guard\""
+      values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true, middle_rail: second_rail, middle_rail_height: second_rail_height}"
+      inputs: "{path: for p in rail_path_left_t return [p[1], p[2], p[3] - handrail_height], ground: for p in rail_path_left_t return [p[1], p[2], p[3] - handrail_height]}"
+    note: "The left handrail of a turning ramp follows the slope and the landing."
+  railing_right_turn_obj:
+    op: "instance"
+    when: "has_right and turning"
+    args:
+      object: "\"opo-format.org/library/objects/railing-guard\""
+      values: "{predefined_type: \"BALUSTRADE\", height: handrail_height, mount: \"top\", top_is_handrail: true, middle_rail: second_rail, middle_rail_height: second_rail_height}"
+      inputs: "{path: for p in rail_path_right_t return [p[1], p[2], p[3] - handrail_height], ground: for p in rail_path_right_t return [p[1], p[2], p[3] - handrail_height]}"
+    note: "The right handrail of a turning ramp."
+  flight_lines_turn:
+    op: "for_each"
+    plane: "xy"
+    when: "turning"
+    args:
+      items: "for p in top_pts return p[1]"
+      as: "x"
+      do: "if x > 0 and x < run - 0.000001 then line([(if x <= s_t0 + 0.000001 then x else if is_u then s_t0 - (x - s_t1) else cx2 - sg * (hw)), (if x <= s_t0 + 0.000001 then hw else if is_u then sg * g2 - (hw) else sg * (turn_t - hw + x - s_t1))], [(if x <= s_t0 + 0.000001 then x else if is_u then s_t0 - (x - s_t1) else cx2 - sg * (-hw)), (if x <= s_t0 + 0.000001 then -hw else if is_u then sg * g2 - (-hw) else sg * (turn_t - hw + x - s_t1))]) else null"
+    note: "Edges of the landings and flights, across each leg."
+  walk_line_turn:
+    op: "polyline"
+    plane: "xy"
+    when: "turning"
+    args:
+      points: "walk_pts"
+  arrow_turn:
+    op: "polyline"
+    plane: "xy"
+    when: "turning"
+    args:
+      points: "[[(if (run - arrow_head_start) <= s_t0 + 0.000001 then (run - arrow_head_start) else if is_u then s_t0 - ((run - arrow_head_start) - s_t1) else cx2 - sg * (-arrow_head_half_width)), (if (run - arrow_head_start) <= s_t0 + 0.000001 then -arrow_head_half_width else if is_u then sg * g2 - (-arrow_head_half_width) else sg * (turn_t - hw + (run - arrow_head_start) - s_t1))], [(if (run - arrow_end_gap) <= s_t0 + 0.000001 then (run - arrow_end_gap) else if is_u then s_t0 - ((run - arrow_end_gap) - s_t1) else cx2 - sg * (0)), (if (run - arrow_end_gap) <= s_t0 + 0.000001 then 0 else if is_u then sg * g2 - (0) else sg * (turn_t - hw + (run - arrow_end_gap) - s_t1))], [(if (run - arrow_head_start) <= s_t0 + 0.000001 then (run - arrow_head_start) else if is_u then s_t0 - ((run - arrow_head_start) - s_t1) else cx2 - sg * (arrow_head_half_width)), (if (run - arrow_head_start) <= s_t0 + 0.000001 then arrow_head_half_width else if is_u then sg * g2 - (arrow_head_half_width) else sg * (turn_t - hw + (run - arrow_head_start) - s_t1))]]"
+  plan_rails_turn:
+    op: "union"
+    plane: "xy"
+    when: "turning"
+    args:
+      items: "[if has_left then polyline(for p in rail_path_left_t return [p[1], p[2]]) else null, if has_right then polyline(for p in rail_path_right_t return [p[1], p[2]]) else null]"
 representations:
   model.low:
     context: "model"
@@ -423,6 +654,8 @@ representations:
       targetView: "MODEL_VIEW"
     items:
       - geometry: "body"
+        material: "material"
+      - geometry: "body_turn"
         material: "material"
   model.medium:
     context: "model"
@@ -437,12 +670,27 @@ representations:
     items:
       - geometry: "body"
         material: "material"
+      - geometry: "body_turn"
+        material: "material"
       - geometry: "edges"
+        material: "if edge_protection = \"kerb\" then material else \"steel\""
+        part: "Edge protection"
+      - geometry: "edges_left_turn"
+        material: "if edge_protection = \"kerb\" then material else \"steel\""
+        part: "Edge protection"
+      - geometry: "edges_right_turn"
+        material: "if edge_protection = \"kerb\" then material else \"steel\""
+        part: "Edge protection"
+      - geometry: "edges_landing_turn"
         material: "if edge_protection = \"kerb\" then material else \"steel\""
         part: "Edge protection"
       - geometry: "railing_left_obj"
         part: "Railing"
+      - geometry: "railing_left_turn_obj"
+        part: "Railing"
       - geometry: "railing_right_obj"
+        part: "Railing"
+      - geometry: "railing_right_turn_obj"
         part: "Railing"
   model.high:
     context: "model"
@@ -456,7 +704,18 @@ representations:
     items:
       - geometry: "body"
         material: "material"
+      - geometry: "body_turn"
+        material: "material"
       - geometry: "edges"
+        material: "if edge_protection = \"kerb\" then material else \"steel\""
+        part: "Edge protection"
+      - geometry: "edges_left_turn"
+        material: "if edge_protection = \"kerb\" then material else \"steel\""
+        part: "Edge protection"
+      - geometry: "edges_right_turn"
+        material: "if edge_protection = \"kerb\" then material else \"steel\""
+        part: "Edge protection"
+      - geometry: "edges_landing_turn"
         material: "if edge_protection = \"kerb\" then material else \"steel\""
         part: "Edge protection"
       - geometry: "edge_posts_left"
@@ -467,7 +726,11 @@ representations:
         part: "Edge protection"
       - geometry: "railing_left_obj"
         part: "Railing"
+      - geometry: "railing_left_turn_obj"
+        part: "Railing"
       - geometry: "railing_right_obj"
+        part: "Railing"
+      - geometry: "railing_right_turn_obj"
         part: "Railing"
   plan.low:
     context: "plan"
@@ -485,7 +748,13 @@ representations:
       - geometry: "walk_line"
         class: "annotation"
         role: "slope_arrow"
+      - geometry: "walk_line_turn"
+        class: "annotation"
+        role: "slope_arrow"
       - geometry: "arrow"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "arrow_turn"
         class: "annotation"
         role: "slope_arrow"
       - geometry: "label"
@@ -513,10 +782,18 @@ representations:
     overlay:
       - geometry: "flight_lines"
         class: "projected"
+      - geometry: "flight_lines_turn"
+        class: "projected"
       - geometry: "walk_line"
         class: "annotation"
         role: "slope_arrow"
+      - geometry: "walk_line_turn"
+        class: "annotation"
+        role: "slope_arrow"
       - geometry: "arrow"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "arrow_turn"
         class: "annotation"
         role: "slope_arrow"
       - geometry: "label"
@@ -526,6 +803,9 @@ representations:
       - geometry: "slope_unit"
         class: "annotation"
       - geometry: "plan_rails"
+        class: "projected"
+        role: "railing_line"
+      - geometry: "plan_rails_turn"
         class: "projected"
         role: "railing_line"
   plan.high:
@@ -545,10 +825,18 @@ representations:
     overlay:
       - geometry: "flight_lines"
         class: "projected"
+      - geometry: "flight_lines_turn"
+        class: "projected"
       - geometry: "walk_line"
         class: "annotation"
         role: "slope_arrow"
+      - geometry: "walk_line_turn"
+        class: "annotation"
+        role: "slope_arrow"
       - geometry: "arrow"
+        class: "annotation"
+        role: "slope_arrow"
+      - geometry: "arrow_turn"
         class: "annotation"
         role: "slope_arrow"
       - geometry: "label"
@@ -558,6 +846,9 @@ representations:
       - geometry: "slope_unit"
         class: "annotation"
       - geometry: "plan_rails"
+        class: "projected"
+        role: "railing_line"
+      - geometry: "plan_rails_turn"
         class: "projected"
         role: "railing_line"
   section:
@@ -580,11 +871,82 @@ representations:
     derive:
       from: "model.{lod}"
       method: "project"
+  plan_above.low:
+    context: "plan_above"
+    lod: "low"
+    scale:
+      min_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the ramp arrives at (proposal 0057): the whole ramp seen from above with its edges and landings. The opening in the floor and what lies under it are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.low"
+      method: "project"
+      cut_height: "total_rise + 1.5"
+    overlay:
+  plan_above.medium:
+    context: "plan_above"
+    lod: "medium"
+    scale:
+      min_scale: 50
+      max_scale: 200
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the ramp arrives at (proposal 0057): the whole ramp seen from above with its edges and landings. The opening in the floor and what lies under it are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.medium"
+      method: "project"
+      cut_height: "total_rise + 1.5"
+      exclude_parts:
+        - "Railing"
+    overlay:
+      - geometry: "flight_lines"
+        class: "projected"
+      - geometry: "flight_lines_turn"
+        class: "projected"
+      - geometry: "plan_rails"
+        class: "projected"
+        role: "railing_line"
+      - geometry: "plan_rails_turn"
+        class: "projected"
+        role: "railing_line"
+  plan_above.high:
+    context: "plan_above"
+    lod: "high"
+    scale:
+      max_scale: 50
+    ifc:
+      context: "Plan"
+      targetView: "PLAN_VIEW"
+    note: "The plan of the floor the ramp arrives at (proposal 0057): the whole ramp seen from above with its edges and landings. The opening in the floor and what lies under it are added by the drawing of the whole floor."
+    source: "derived"
+    derive:
+      from: "model.high"
+      method: "project"
+      cut_height: "total_rise + 1.5"
+      exclude_parts:
+        - "Railing"
+    overlay:
+      - geometry: "flight_lines"
+        class: "projected"
+      - geometry: "flight_lines_turn"
+        class: "projected"
+      - geometry: "plan_rails"
+        class: "projected"
+        role: "railing_line"
+      - geometry: "plan_rails_turn"
+        class: "projected"
+        role: "railing_line"
 host:
   is_host: false
   level: "Base on a storey, top at the next storey (or a set rise)."
   slab_opening:
-    note: "The application cuts the upper slab over the ramp plus headroom where the ramp climbs through it."
+    upper: "slab_opening_upper"
+    note: "The plan area of the ramp surface higher than the headroom line, in the floor above (geometry slab_opening_upper, proposal 0068). The application adds its clearance."
   nested:
     objects:
       - "opo-format.org/library/objects/railing-guard"
@@ -600,7 +962,7 @@ materials:
   - "steel"
 ifc:
   class: "IfcRamp"
-  predefinedType: "if flights = 1 then \"STRAIGHT_RUN_RAMP\" else if flights = 2 then \"TWO_STRAIGHT_RUN_RAMP\" else \"NOTDEFINED\""
+  predefinedType: "if turning then (if flights = 2 then (if is_u then \"HALF_TURN_RAMP\" else \"QUARTER_TURN_RAMP\") else \"NOTDEFINED\") else if flights = 1 then \"STRAIGHT_RUN_RAMP\" else if flights = 2 then \"TWO_STRAIGHT_RUN_RAMP\" else \"NOTDEFINED\""
   property_sets: "all parameters of type property_set, with the values set by `value` formulas"
   properties:
     Pset_RampCommon.RequiredSlope: "pitch"

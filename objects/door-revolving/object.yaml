@@ -1,6 +1,6 @@
 "id": "door-revolving"
 "name": "Revolving door"
-"version": "0.1.0"
+"version": "0.1.2"
 "status": "draft"
 "priority": "P3"
 "catalogue_id": "O-19"
@@ -325,12 +325,24 @@
       "start": "[0, 0, z0]"
       "end": "[0, 0, zb]"
       "radius": "rad"
-  "canopy":
+  "canopy_full":
     "op": "cylinder"
     "args":
       "start": "[0, 0, zt]"
       "end": "[0, 0, sill_height + height]"
       "radius": "rad"
+  "canopy_hollow":
+    "op": "cylinder"
+    "args":
+      "start": "[0, 0, zt - 0.01]"
+      "end": "[0, 0, sill_height + height - shell_thickness]"
+      "radius": "rad - shell_thickness"
+  "canopy":
+    "op": "difference"
+    "args":
+      "a": "canopy_full"
+      "b": "canopy_hollow"
+    "note": "The canopy is a shallow tray (rim and top plate of the shell thickness), open below, so its section is thin lines, not a solid band."
   "shaft_profile":
     "op": "region"
     "plane": "xy"
@@ -341,7 +353,7 @@
     "args":
       "profile": "shaft_profile"
       "from": "zb"
-      "to": "zt"
+      "to": "sill_height + height - shell_thickness"
   "wing0":
     "op": "box"
     "args":
@@ -353,6 +365,25 @@
       "items": "wing_angles"
       "as": "a"
       "do": "rotate(wing0, [0, 0, 0], a)"
+  "plan_canopy_a":
+    "op": "arc"
+    "plane": "xy"
+    "args":
+      "center": "[0, 0]"
+      "radius": "rad"
+      "start_angle": "span / 2"
+      "end_angle": "180 - span / 2"
+      "segments": "96"
+    "note": "The canopy (ceiling disc) above the plan cut over one entrance opening: drawn dashed, as an overhead part. Over the curved walls the walls themselves show."
+  "plan_canopy_b":
+    "op": "arc"
+    "plane": "xy"
+    "args":
+      "center": "[0, 0]"
+      "radius": "rad"
+      "start_angle": "180 + span / 2"
+      "end_angle": "360 - span / 2"
+      "segments": "96"
   "plan_arc_a_out":
     "op": "arc"
     "plane": "xy"
@@ -361,7 +392,7 @@
       "radius": "rad"
       "start_angle": "-span / 2"
       "end_angle": "span / 2"
-      "segments": "32"
+      "segments": "96"
   "plan_arc_b_out":
     "op": "arc"
     "plane": "xy"
@@ -370,7 +401,7 @@
       "radius": "rad"
       "start_angle": "180 - span / 2"
       "end_angle": "180 + span / 2"
-      "segments": "32"
+      "segments": "96"
   "plan_arc_a_in":
     "op": "arc"
     "plane": "xy"
@@ -379,7 +410,7 @@
       "radius": "rad - shell_thickness"
       "start_angle": "-span / 2"
       "end_angle": "span / 2"
-      "segments": "32"
+      "segments": "96"
   "plan_arc_b_in":
     "op": "arc"
     "plane": "xy"
@@ -388,7 +419,7 @@
       "radius": "rad - shell_thickness"
       "start_angle": "180 - span / 2"
       "end_angle": "180 + span / 2"
-      "segments": "32"
+      "segments": "96"
   "plan_wings":
     "op": "for_each"
     "args":
@@ -557,6 +588,10 @@
       "class": "cut"
     - "geometry": "plan_shaft"
       "class": "cut"
+    - "geometry": "plan_canopy_a"
+      "class": "overhead"
+    - "geometry": "plan_canopy_b"
+      "class": "overhead"
     - "geometry": "plan_code"
       "class": "annotation"
   "plan.high":
@@ -581,6 +616,10 @@
       "class": "cut"
     - "geometry": "plan_shaft"
       "class": "cut"
+    - "geometry": "plan_canopy_a"
+      "class": "overhead"
+    - "geometry": "plan_canopy_b"
+      "class": "overhead"
     - "geometry": "plan_code"
       "class": "annotation"
   "elevation":
