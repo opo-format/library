@@ -71,6 +71,7 @@ parameters:
     group: Placement
     limits: {min: 0.05, max: 4}
     visible: unit = "outdoor" and outdoor_mount = "wall"
+    description: "Height of the underside of the outdoor unit casing above the floor, in metres. Used only for an outdoor unit on wall brackets; a unit standing on feet sits on the floor or ground."
   connection_side:
     type: choice
     default: right
@@ -84,12 +85,14 @@ parameters:
     label: Refrigerant liquid line outside diameter
     group: Connection
     limits: {min: 0.004, max: 0.05}
+    description: "Outside diameter of the refrigerant liquid pipe stub that leaves the end of the unit, in metres."
   suction_size:
     type: length
     default: {value: 0.0095, status: to_verify, note: 'Illustrative value, not from a norm or a maker; small split units commonly have a 3/8 inch suction line, to verify against the maker''s data.'}
     label: Refrigerant suction line outside diameter
     group: Connection
     limits: {min: 0.004, max: 0.06}
+    description: "Outside diameter of the refrigerant suction pipe stub that leaves the end of the unit, in metres."
   drain_size:
     type: length
     default: {value: 0.016, status: to_verify, note: 'Illustrative value, not from a norm or a maker; to verify against the maker''s data.'}
@@ -97,6 +100,7 @@ parameters:
     group: Connection
     limits: {min: 0.01, max: 0.05}
     visible: unit = "indoor"
+    description: "Outside diameter of the condensate drain stub of the indoor unit, in metres. Not used for the outdoor unit."
   clearance_front:
     type: length
     default: {value: 0.6, status: to_verify, note: 'Service and air clearance depends on the maker''s installation instructions; this default is illustrative, to verify.'}
@@ -118,9 +122,9 @@ parameters:
     group: Data
     description: Data only, in W at the maker's rating conditions. 0 means not given.
     limits: {min: 0, max: 2000000}
-  symbol_code: {type: text, default: AC, label: Plan symbol code, group: Drawing}
-  casing_material: {type: material, default: sheet_metal, label: Casing, group: Materials, options: materials}
-  connection_material: {type: material, default: copper, label: Refrigerant and drain stubs, group: Materials, options: materials}
+  symbol_code: {type: text, default: AC, label: Plan symbol code, group: Drawing, description: "Short text written on the unit in plan. Leave empty for no text."}
+  casing_material: {type: material, default: sheet_metal, label: Casing, group: Materials, options: materials, description: "Material of the unit casing."}
+  connection_material: {type: material, default: copper, label: Refrigerant and drain stubs, group: Materials, options: materials, description: "Material of the refrigerant and condensate drain stubs."}
 values:
   ind_width: {value: 0.8, status: to_verify, note: 'Typical size for a small indoor wall unit, not from a maker or a norm; no maker table entered.'}
   ind_depth: {value: 0.21, status: to_verify, note: 'Typical size for a small indoor wall unit, not from a maker or a norm; no maker table entered.'}

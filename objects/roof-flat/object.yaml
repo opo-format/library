@@ -1,6 +1,6 @@
 id: roof-flat
 name: Flat roof (falls, parapet and upstand)
-version: 0.4.1
+version: 0.5.1
 status: draft
 priority: P2
 description: Flat roof over a closed boundary of straight edges, with a fall in one plane to a low edge, an optional parapet round the whole boundary and an optional waterproofing upstand against its inside face. The roof is one solid with a level underside and a top that falls to the low edge; its layers (membrane, insulation, deck, ...) are hatches where it is cut and layer solids for the engine only, never 3D geometry (decision 0031). The first insulation layer takes up the fall, so it is thinnest at the low edge. The parapet and the upstand are separate parts that touch the deck exactly, so the deck, parapet and upstand have no overlap. Holes (roof drains, rooflights) are cut straight down through every layer. Sizes, the fall and the build-up are illustrative defaults, not maker or norm values; none is cited. Pitched roofs are the object roof-pitched, not this one.
@@ -529,7 +529,16 @@ rules:
       note: Plan area of the roof deck inside the parapet, less holes.
     surface_factor:
       expr: sqrt(1 + fall * fall)
-      note: Sloping area over plan area.
+      note: 'Sloping area over plan area where every face has the slope `fall`: the one-fall mode, and `fall_mode` drains with `fall_given` fall (every face of the funnels has the slope `fall`).'
+    inset_turn:
+      expr: for j in 1..n_pts return (inset_1[modulo(j, n_pts) + 1][1] - inset_1[j][1]) * (inset_1[modulo(j + 1, n_pts) + 1][2] - inset_1[modulo(j, n_pts) + 1][2]) - (inset_1[modulo(j, n_pts) + 1][2] - inset_1[j][2]) * (inset_1[modulo(j + 1, n_pts) + 1][1] - inset_1[modulo(j, n_pts) + 1][1])
+      note: Cross product at each corner of the deck outline; all of one sign means the outline is convex.
+    rise_area_one_drain:
+      expr: if fall_mode = "drains" and fall_given = "rise" and count(drains) = 1 and drain_line = null and count(holes) = 0 and (min(inset_turn) >= 0 or max(inset_turn) <= 0) then sum(for j in 1..n_pts return (0.5 * sqrt((inset_1[modulo(j, n_pts) + 1][1] - inset_1[j][1]) ** 2 + (inset_1[modulo(j, n_pts) + 1][2] - inset_1[j][2]) ** 2) * abs(nx[j] * (inset_1[j][1] - drains[1][1]) + ny[j] * (inset_1[j][2] - drains[1][2]))) * sqrt(1 + (rise / abs(nx[j] * (inset_1[j][1] - drains[1][1]) + ny[j] * (inset_1[j][2] - drains[1][2]))) ** 2)) else null
+      note: 'The sloping area of the top with `fall_given` rise, one drain point and a convex deck outline: each edge has its own slope, `rise` over the distance of the drain from the edge, on the triangle between the drain and the edge. Triangle area times sqrt(1 + slope squared), summed. With several low places, a drain line or holes the faces are cut by each other and the area is not given (the quantity is left out).'
+    net_area:
+      expr: if fall_mode = "drains" and fall_given = "rise" then (if rise_area_one_drain = null then null else rise_area_one_drain) else deck_area * surface_factor
+      note: 'Sloping area of the finished top, less the holes: exact for every mode of fall except `fall_given` rise with several low places, a drain line or holes, where it is null.'
     up_sec:
       expr: for j in 1..n_pts return [[inset_1[j][1], inset_1[j][2], top_z + fall * (s_max - (inset_1[j][1] * wx + inset_1[j][2] * wy))], [inset_2[j][1], inset_2[j][2], top_z + fall * (s_max - (inset_2[j][1] * wx + inset_2[j][2] * wy))], [inset_2[j][1], inset_2[j][2], top_z + fall * (s_max - (inset_2[j][1] * wx + inset_2[j][2] * wy)) + upstand_height], [inset_1[j][1], inset_1[j][2], top_z + fall * (s_max - (inset_1[j][1] * wx + inset_1[j][2] * wy)) + upstand_height]]
       note: At each corner, the upright section of the upstand across the corner's mitre line (base on the finished surface, top above it).
@@ -923,8 +932,11 @@ ifc:
     Qto_RoofBaseQuantities:
       values:
         GrossArea: gross_area
-        NetArea: deck_area * surface_factor
+        NetArea: net_area
         ProjectedArea: deck_area
+      from_geometry:
+      - GrossVolume
+      - NetVolume
   parameter_pset: OPO_Parameters
   material_layer_set:
     layers: layers

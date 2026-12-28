@@ -40,6 +40,7 @@ parameters:
     label: "Projection from the wall"
     group: Size
     limits: {min: 0.3, max: 5}
+    description: "How far the canopy reaches out from the wall face to the front edge, in metres."
   clear_height:
     type: length
     default: {value: 2.6, status: illustrative, note: "Design choice; clear heights of entrances depend on the project and the accessibility rules of the country (to_verify: none cited)."}
@@ -93,18 +94,21 @@ parameters:
     label: "Rafter width"
     group: Frame
     limits: {min: 0.04, max: 0.3}
+    description: "Width of each rafter, measured along the wall (x), in metres."
   beam_width:
     type: length
     default: {value: 0.12, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
     label: "Front beam width (wall to front)"
     group: Frame
     limits: {min: 0.05, max: 0.4}
+    description: "Width of the front beam, measured from the wall towards the front, in metres. It is the beam's depth in plan; its height is the beam and rafter depth."
   beam_depth:
     type: length
     default: {value: 0.2, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
     label: "Beam and rafter depth"
     group: Frame
     limits: {min: 0.08, max: 0.6}
+    description: "Vertical height of the front beam and of the rafters, in metres. The roof panel rests on top of them."
   roof_thickness:
     type: length
     default: {value: 0.04, status: illustrative, note: "Illustrative design or drawing choice; no norm or maker value entered."}
@@ -112,9 +116,9 @@ parameters:
     group: Roof
     limits: {min: 0.01, max: 0.2}
     description: "Thickness of the roof panel, measured at right angles to the slope."
-  symbol_code: {type: text, default: "", label: "Plan symbol code", group: Drawing}
-  frame_material: {type: material, default: steel, label: "Posts, beam and rafters", group: Materials, options: materials}
-  roof_material: {type: material, default: glass, label: "Roof panel", group: Materials, options: materials}
+  symbol_code: {type: text, default: "", label: "Plan symbol code", group: Drawing, description: "Short text written in the middle of the canopy in the plan. Leave empty to draw no text."}
+  frame_material: {type: material, default: steel, label: "Posts, beam and rafters", group: Materials, options: materials, description: "Material of the posts, the front beam and the rafters."}
+  roof_material: {type: material, default: glass, label: "Roof panel", group: Materials, options: materials, description: "Material of the roof panel."}
 values:
   text_height: {value: 0.0025, status: illustrative, note: "Height of the symbol code in the plan; drawing size."}
 rules:

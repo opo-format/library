@@ -1,6 +1,6 @@
 id: cable-tray-bend
 name: Cable tray bend
-version: 0.1.0
+version: 0.1.1
 status: draft
 priority: P3
 description: 'Open cable tray bend in plan: a channel swept along a circular arc, open side up, with a cable carrier port at each end. Sizes, sheet thickness and the bend radius ratio are illustrative, not maker or norm values; each is to_verify. Port 1 (start) is at the origin pointing along -x; the bend turns left or right.'
@@ -42,6 +42,7 @@ parameters:
     label: Object type (user-defined)
     group: IFC
     visible: predefined_type = "USERDEFINED"
+    description: "Free-text name of the fitting type, written to the IFC object type. Used only when the predefined type is user-defined."
   width:
     type: length
     default:
@@ -53,6 +54,7 @@ parameters:
     limits:
       min: 0.05
       max: 1.5
+    description: "Overall width of the tray across the channel, in metres. The bend radius is this width times the radius factor."
   height:
     type: length
     default:
@@ -64,6 +66,7 @@ parameters:
     limits:
       min: 0.02
       max: 0.3
+    description: "Height of the tray sides, measured from the bottom of the channel to the top of its sides, in metres."
   wall_thickness:
     type: length
     default:
@@ -75,6 +78,7 @@ parameters:
     limits:
       min: 0.0005
       max: 0.01
+    description: "Thickness of the sheet metal the tray is made of, in metres. It is not the thickness of a host wall."
   elevation:
     type: length
     default: 2.6
@@ -92,6 +96,7 @@ parameters:
     limits:
       min: 1
       max: 180
+    description: "Angle the tray turns through along the bend, in degrees. 90 is a right-angle bend."
   turn:
     type: choice
     default: left
@@ -103,6 +108,7 @@ parameters:
     option_labels:
       left: Left (towards +y)
       right: Right (towards -y)
+    description: "Which way the tray turns, seen from port 1 looking along the run: left (towards +y) or right (towards -y)."
   bend_radius_factor:
     type: number
     default:
@@ -114,6 +120,7 @@ parameters:
     limits:
       min: 0.6
       max: 10
+    description: "Radius of the bend, to the centre line of the tray, divided by the tray width. A plain ratio with no unit."
   material:
     type: material
     default:
@@ -123,6 +130,7 @@ parameters:
     label: Material
     group: Materials
     options: materials
+    description: "Material of the tray sheet."
   Pset_CableCarrierFittingTypeCommon:
     type: property_set
     default: {}
@@ -373,6 +381,9 @@ ports:
   nominal_size: width
   position: p_start
   direction: '[-1, 0, 0]'
+  shape: '"tray"'
+  width: width
+  height: height
 - name: end
   system_type: ELECTRICAL
   flow_direction: SOURCEANDSINK
@@ -380,6 +391,9 @@ ports:
   nominal_size: width
   position: bend_end
   direction: bend_dir
+  shape: '"tray"'
+  width: width
+  height: height
 materials:
 - steel
 - aluminium

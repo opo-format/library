@@ -52,33 +52,45 @@ check: build
     shopt -s nullglob
     {{opo}} catalogue --library . -o build/catalogue.md
     {{opo}} coverage --library . --ifc build/ifc -o build/coverage.md
-    dirs=(build/library/templates/*/ build/library/objects/*/)
+    # On a pull request that changes only objects, only those objects (and the ones that nest
+    # them) are checked, audited and cut (ci/scope.sh); main and any other change check all.
+    scope=$(ci/scope.sh "${CHECK_BASE:-}")
+    if [ -n "$scope" ]; then
+        echo "scope: $scope"
+        dirs=(build/library/templates/*/)
+        for n in $scope; do dirs+=("build/library/objects/$n/"); done
+    else
+        echo "scope: every object"
+        dirs=(build/library/templates/*/ build/library/objects/*/)
+    fi
     if [ ${#dirs[@]} -gt 0 ]; then {{opo}} check --root build --ifc build/ifc/psets.json "${dirs[@]}"; fi
-    {{opo}} audit --known audit/known-overlaps.txt build
-    {{opo}} audit --sizes --known audit/known-overlaps.txt build
-    {{opo}} audit --ports build
+    {{opo}} audit --known audit/known-overlaps.txt build $scope
+    {{opo}} audit --sizes --known audit/known-overlaps.txt build $scope
+    {{opo}} audit --ports build $scope
     just opo={{opo}} golden
     just layered-one-solid
     just opo={{opo}} spiral-waist
     just opo={{opo}} rail-height
-    just opo={{opo}} sections
+    just opo={{opo}} desk-modesty
+    just opo={{opo}} sections "$scope"
     just changelog-check
 
 # Hosted objects (windows, doors, openings) in walls of several kinds, with every head shape,
 # and a house storey under a pitched roof on a slab. Slow: the objects run side by side.
 # window-roof and window-bay are left out: the bay stands on a straight wall face only.
+# window-corner is left out too: it stands in two walls, which these one-wall scenes do not have.
 scenes: build
     #!/usr/bin/env bash
     set -euo pipefail
-    ids=$(ls build/library/objects | grep -E '^(window|door|opening)-' | grep -v '^window-roof$' | grep -v '^window-bay$')
+    ids=$(ls build/library/objects | grep -E '^(window|door|opening)-' | grep -v '^window-roof$' | grep -v '^window-bay$' | grep -v '^window-corner$')
     mkdir -p build/scenes
     echo "$ids" | xargs -P 4 -I{} sh -c '{{opo}} audit --scenes build {} > build/scenes/{}.txt 2>&1 || { grep -v "^warning" build/scenes/{}.txt | head -30; exit 255; }'
     {{opo}} audit --scenes build wall-brick-cavity roof-pitched
 
 # Every object cut along x and y at five places, hosted objects in three wall types, free objects
 # in a scene: a section that cannot be drawn, or a part left out of it, fails. About 2 minutes.
-sections:
-    python3 -I ci/section_check.py {{opo}} build
+sections scope="":
+    python3 -I ci/section_check.py {{opo}} build {{scope}}
 
 # Changelog fragments (changelog.d/*.md): `just changelog` gathers them into CHANGELOG.md.
 changelog:
@@ -95,9 +107,18 @@ layered-one-solid:
 spiral-waist:
     OPO={{opo}} python3 ci/check_spiral_waist.py build
 
+# The automatic cut of a stair in the floor above (proposal 0068): no shared space with the slab, headroom kept.
+# All six stairs are checked.
+slab-cut:
+    OPO={{opo}} python3 ci/check_slab_cut.py build stair-straight stair-l-shaped stair-u-shaped stair-walkline stair-curved stair-spiral
+
 # Every object that places a railing-guard stands the rail at the height set (not twice).
 rail-height:
     OPO={{opo}} python3 ci/check_rail_height.py build
+
+# The desk's modesty panel ends at a fixed pedestal (no shared space when both are on).
+desk-modesty:
+    OPO={{opo}} python3 ci/check_desk_modesty.py
 
 # Regression guard: the generated templates equal the frozen fixtures of the conformance suite
 # in the standard repository (checked out at the commit in opo-spec-version into ./opo-spec).
@@ -131,7 +152,10 @@ previews: build
     set -euo pipefail
     shopt -s nullglob
     mkdir -p build/previews
-    for d in build/library/templates/*/ build/library/objects/*/; do
+    scope=$(ci/scope.sh "${CHECK_BASE:-}")
+    dirs=(build/library/templates/*/ build/library/objects/*/)
+    if [ -n "$scope" ]; then dirs=(build/library/templates/*/); for n in $scope; do dirs+=("build/library/objects/$n/"); done; fi
+    for d in "${dirs[@]}"; do
         n=$(basename "$d")
         {{opo}} render "$d" --root build -o "build/previews/$n-plan.svg"
         {{opo}} render "$d" --root build --view model -o "build/previews/$n-model.svg"

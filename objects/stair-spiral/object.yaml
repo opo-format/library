@@ -1,6 +1,6 @@
 id: "stair-spiral"
 name: "Spiral stair"
-version: "0.4.2"
+version: "0.4.3"
 status: "draft"
 priority: "P2"
 catalogue_id: "C-05"
@@ -511,12 +511,16 @@ rules:
     landing_a1: "sa + turn_sign * (turn + landing_angle)"
     z_line:
       expr: "total_rise - floor_thickness - headroom"
-      note: "Height of the line below which the steps are under the floor above: a tread whose top is above it needs the opening (proposal 0068)."
-    so_j1: "max(1, floor(z_line / riser) + 1)"
-    so_in: "so_j1 <= treads or not(floor_makes_last_riser)"
-    so_a0: "if so_j1 <= treads then sa + turn_sign * (so_j1 - 1) * ta else landing_a0"
+      note: "Height of the line of step edges at which the opening starts: the underside of the floor above minus the headroom (proposal 0068). Where the line of step edges is higher, the stair needs the opening."
+    so_a0:
+      expr: "sa + turn_sign * max(0, z_line / riser - 1) * ta"
+      note: "Where the opening starts, as an angle: the line of step edges is exactly the headroom below the underside of the floor above (a step edge is a radius, so the height is the same across the width). From here the clearance is at least the headroom."
     so_a1: "if floor_makes_last_riser then sa + turn_sign * turn else landing_a1"
+    so_r:
+      expr: "r_out + 0.005"
+      note: "The opening reaches 5 mm past the outer radius: the treads and the opening are both faceted when they are measured, and the facets of a round edge do not lie on each other."
     so_sweep: "abs(so_a1 - so_a0)"
+    so_in: "so_sweep > 0.001"
     so_am: "(so_a0 + so_a1) / 2"
     rail_r: "r_out - handrail_inset"
     slab_on: "structure = \"blocks\""
@@ -573,8 +577,8 @@ recipe:
     op: "union"
     plane: "xy"
     args:
-      items: "[if so_in then (if so_sweep >= 359.999 then circle([0, 0], r_out) else region({start: [0, 0], segments: [{line: {to: [r_out * cos(so_a0), r_out * sin(so_a0)]}}, {arc: {through: [r_out * cos(so_am), r_out * sin(so_am)], to: [r_out * cos(so_a1), r_out * sin(so_a1)]}}, {line: {to: [0, 0]}}]}) ) else null]"
-    note: "The plan area the stair needs in the floor above (proposal 0068): the sector of the whole disc, the column and the middle included, from the first tread whose top is above the headroom line to the arrival edge (the end of the last tread, or of the landing when the stair has its own). A full disc where that is a whole turn or more. True arcs; the handrail and balusters stand inside the outer radius. A clearance is added by the application."
+      items: "[if not(so_in) then circle([0, 0], r_in + 0.01) else if so_sweep >= 359.999 then circle([0, 0], so_r) else region({start: [(r_in + 0.01) * cos(so_a0), (r_in + 0.01) * sin(so_a0)], segments: [{line: {to: [so_r * cos(so_a0), so_r * sin(so_a0)]}}, {arc: {through: [so_r * cos(so_am), so_r * sin(so_am)], to: [so_r * cos(so_a1), so_r * sin(so_a1)]}}, {line: {to: [(r_in + 0.01) * cos(so_a1), (r_in + 0.01) * sin(so_a1)]}}, {arc: {through: [(r_in + 0.01) * cos(so_a1 + turn_sign * (360 - so_sweep) / 2), (r_in + 0.01) * sin(so_a1 + turn_sign * (360 - so_sweep) / 2)], to: [(r_in + 0.01) * cos(so_a0), (r_in + 0.01) * sin(so_a0)]}}]})]"
+    note: "The plan area the stair needs in the floor above (proposal 0068): the sector of the whole disc from where the line of step edges is the headroom below the underside of the floor to the arrival edge, and the whole column (it passes through the floor) (the end of the last tread, or of the landing when the stair has its own). A full disc where that is a whole turn or more. True arcs; the handrail and balusters stand inside the outer radius. A clearance is added by the application."
   treads_body:
     op: "for_each"
     when: "not(concrete_on)"

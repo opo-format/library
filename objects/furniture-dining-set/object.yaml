@@ -36,6 +36,7 @@ parameters:
     option_labels:
       rectangle: "Rectangular"
       round: "Round"
+    description: "Whether the table has a rectangular or a round top. A round table is as deep as it is wide, and its chairs stand evenly around it instead of along the sides."
   table_width:
     type: "length"
     default: {value: 1.6, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
@@ -54,6 +55,7 @@ parameters:
     limits:
       min: 0.5
       max: 2
+    description: "Size of a rectangular top across the table (the y direction), in metres. Not used for a round table, which is as deep as its diameter."
   table_height:
     type: "length"
     default: {value: 0.75, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
@@ -62,6 +64,7 @@ parameters:
     limits:
       min: 0.5
       max: 1.3
+    description: "Height of the top of the table above the floor, in metres."
   legs:
     type: "choice"
     default: "four"
@@ -73,6 +76,7 @@ parameters:
     option_labels:
       four: "Four legs"
       pedestal: "Central pedestal"
+    description: "How the table stands: on four legs or on one central pedestal. It changes the table only, not the chairs."
   chairs_per_side:
     type: "integer"
     default: 2
@@ -115,6 +119,7 @@ parameters:
     option_labels:
       even: "Evenly over the table length"
       fixed: "Fixed pitch, centred"
+    description: "How chairs on the long sides are spread: evenly over the table length, or at a fixed pitch (see the chair pitch) centred on the table. Applies to rectangular tables only."
   chair_pitch:
     type: "length"
     default: {value: 0.6, status: illustrative, note: "Illustrative drawing choice, no maker value entered."}
@@ -142,6 +147,7 @@ parameters:
     limits:
       min: 0.25
       max: 0.8
+    description: "Width of each chair across the seat, in metres."
   chair_depth:
     type: "length"
     default: {value: 0.45, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
@@ -150,6 +156,7 @@ parameters:
     limits:
       min: 0.25
       max: 0.8
+    description: "Depth of each chair from front to back, in metres. It also sets how far the chair stands out from the table edge, together with the gap."
   seat_height:
     type: "length"
     default: {value: 0.46, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
@@ -158,6 +165,7 @@ parameters:
     limits:
       min: 0.3
       max: 0.8
+    description: "Height of the top of the seat above the floor, in metres."
   back_height:
     type: "length"
     default: {value: 0.45, status: to_verify, note: "Illustrative design value, not from a norm or a maker; check against maker data or the market before the object is stable (decision 0017)."}
@@ -166,18 +174,21 @@ parameters:
     limits:
       min: 0
       max: 1.0
+    description: "Height of the chair back above the seat, in metres. 0 gives a stool without a back."
   table_material:
     type: "material"
     default: "timber"
     label: "Table"
     group: "Materials"
     options: "materials"
+    description: "Material of the table, covering both the top and the legs or pedestal."
   chair_material:
     type: "material"
     default: "timber"
     label: "Chairs"
     group: "Materials"
     options: "materials"
+    description: "Material of the chairs, covering the seat, the back and the legs."
 values:
   chair_min_space: {value: 0.02, status: illustrative, note: "Smallest clear space between two neighbouring chairs, used by the check. Illustrative design limit."}
   round_start: {value: -90, status: illustrative, note: "Direction, in degrees from +x, of the first chair round a round table: -90 is the front (-y). Illustrative drawing choice."}
